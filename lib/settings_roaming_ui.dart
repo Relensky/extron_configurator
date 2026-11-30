@@ -179,7 +179,11 @@ class _SettingsRoamingSectionState extends State<SettingsRoamingSection> {
                   ? null
                   : () async {
                       await Directory(folder).create(recursive: true);
-                      await Process.run('explorer.exe', [folder]);
+                      await Process.run(
+                          Platform.isWindows
+                              ? 'explorer.exe'
+                              : (Platform.isMacOS ? 'open' : 'xdg-open'),
+                          [folder]);
                     },
               icon: const Icon(Icons.folder_open),
               label: const Text('Open my folder'),

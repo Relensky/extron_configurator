@@ -1,14 +1,18 @@
 // Application-level settings for the Runner target.
-//
-// This may be replaced with something auto-generated from metadata (e.g., pubspec.yaml) in the
-// future. If not, the values below would default to using the project name when this becomes a
-// 'flutter create' template.
 
-// The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = extron_configurator
+// The application's name. This is also the .app's name and the title of the
+// Flutter window.
+PRODUCT_NAME = Room Config Builder
 
-// The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.extronConfigurator
+// The application's bundle identifier. Its own ID beside the iOS app's
+// (edu.csuchico.roomconfigbuilder): the Mac app is the desktop build, signed
+// with Developer ID and shipped as a DMG outside the App Store.
+PRODUCT_BUNDLE_IDENTIFIER = edu.csuchico.roomconfigbuilder.mac
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 California State University, Chico. All rights reserved.
+
+// Signing: the same team as the iOS app. Hardened runtime is required for
+// notarization (Developer ID builds handed out as a DMG).
+DEVELOPMENT_TEAM = VX6A9KX2V3
+ENABLE_HARDENED_RUNTIME = YES

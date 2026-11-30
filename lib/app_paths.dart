@@ -19,6 +19,7 @@ import 'package:path/path.dart' as path;
 
 /// The per-user folder this app owns: `%APPDATA%\RoomConfigBuilder` on Windows,
 /// `Library/Application Support/RoomConfigBuilder` in the iOS sandbox,
+/// `~/Library/Application Support/Room Config Builder` on a Mac,
 /// `$XDG_CONFIG_HOME/.room_config_builder` (or `$HOME/...`) elsewhere.
 ///
 /// Null when the environment names no home at all, which leaves it to the
@@ -33,6 +34,14 @@ String? userDataDirOrNull() {
     final home = _iosContainerOrNull();
     if (home == null) return null;
     return path.join(home, 'Library', 'Application Support', 'RoomConfigBuilder');
+  }
+  // macOS: not sandboxed (a Developer ID build), so HOME is the user's own
+  // home. The app's files go where Mac apps keep theirs.
+  if (Platform.isMacOS && !runningUnderTest) {
+    final home = env['HOME'] ?? '';
+    if (home.isEmpty) return null;
+    return path.join(
+        home, 'Library', 'Application Support', 'Room Config Builder');
   }
   final String base = Platform.isWindows
       ? (env['APPDATA'] ?? env['LOCALAPPDATA'] ?? '')

@@ -1327,6 +1327,19 @@ class AppStateProvider extends ChangeNotifier {
     // reachable from the Files app; ios_seed.dart fills it on first launch.
     final iosDocs = iosDocumentsDirOrNull();
     if (iosDocs != null) return _cachedAppBaseDir = iosDocs;
+    // macOS: an app opened from Finder starts in /, and its executable is
+    // inside the signed .app bundle, which must not be written to. Its own
+    // folder in Application Support is the base instead; the data files come
+    // from the share (/Volumes/ATEC, see services/mac_share.dart).
+    if (Platform.isMacOS && !runningUnderTest) {
+      final macDir = userDataDirOrNull();
+      if (macDir != null) {
+        try {
+          Directory(macDir).createSync(recursive: true);
+          return _cachedAppBaseDir = macDir;
+        } catch (_) {}
+      }
+    }
 
     final List<String> candidates = [Directory.current.path];
     try {
@@ -1377,6 +1390,14 @@ class AppStateProvider extends ChangeNotifier {
           return false;
         }
       }();
+
+  /// [MAC SHARE]: the share was connected after start-up, so the one-a-run
+  /// "can the share be reached" answers taken without it are asked again.
+  static void forgetShareChecks() {
+    _sharedRootReachable = null;
+    _sharedCalendarReachable = null;
+    _sharedManualsReachable = null;
+  }
 
   /// Where the Facilities class schedule export is kept on the file server.
   static const String kSharedCalendarFolder =

@@ -34,16 +34,19 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import '../app_paths.dart';
+import 'mac_share.dart';
 
 /// [path] as this device reaches it: a \\doit-files path under the picked
-/// share folder (or its offline copy) on iOS; anything else as it was.
-String sharePath(String path) =>
-    IosShare.translate(rehomeIosContainerPath(path));
+/// share folder (or its offline copy) on iOS, under the Finder mount
+/// (/Volumes/ATEC) on a Mac; anything else as it was.
+String sharePath(String path) => MacShare.translate(
+    IosShare.translate(rehomeIosContainerPath(path)));
 
-/// The reverse of [sharePath]: a path under the picked folder or the offline
-/// copy as the \\doit-files path the Windows apps use, so what is written into
-/// a shared file still opens on a desktop. Anything else as it was.
-String uncPath(String path) => IosShare.toUnc(path);
+/// The reverse of [sharePath]: a path under the picked folder, the offline
+/// copy or the Mac's mount as the \\doit-files path the Windows apps use, so
+/// what is written into a shared file still opens on a desktop. Anything else
+/// as it was.
+String uncPath(String path) => MacShare.toUnc(IosShare.toUnc(path));
 
 class IosShare {
   IosShare._();

@@ -6,3 +6,6 @@ String? readKitValue(String name) => null;
 void writeKitValue(String name, String value) {}
 
 Future<bool> kitPathExists(String path, {bool folder = false}) async => true;
+
+/// See settings_kit_io.dart.
+String Function(String path) kitPathOnThisDevice = (String p) => p;

@@ -81,6 +81,8 @@ import 'ios_share_button.dart';
 import 'ios_seed.dart';
 import 'mobile_sign_in.dart';
 import 'services/ios_share.dart';
+import 'services/mac_share.dart';
+import 'settings_kit/settings_kit_platform.dart' as kit_platform;
 import 'services/share_sync.dart';
 import 'project_search.dart';
 import 'google_sheets_export.dart' show kBuiltInGoogleClientId;
@@ -133,6 +135,12 @@ Future<void> main(List<String> args) async {
   // iOS: the shipped data files go into the app's Documents folder before
   // anything reads them - see ios_seed.dart. Does nothing on the desktop.
   seedIosDocuments();
+  // macOS: the CTS share as Finder mounts it (/Volumes/ATEC), so the
+  // \\doit-files paths the app holds open there. See services/mac_share.dart.
+  if (Platform.isMacOS) await MacShare.restore();
+  // The settings kit's "is it there" checks (App Config, first-run setup)
+  // look where this device reaches the share.
+  kit_platform.kitPathOnThisDevice = sharePath;
   // iOS: the CTS share picked on an earlier run (or its offline copy), then
   // who is using the device - both before the app state is made, which takes
   // its paths and its identity when it is created. See services/ios_share.dart
@@ -237,6 +245,24 @@ Future<void> main(List<String> args) async {
   // 10" on every Windows 11 machine. See lib/log_viewer/os_name.dart.
   unawaited(AppLogger.logInfo(
       'Room Config Builder $kAppVersion started on ${describeOperatingSystem()}.'));
+  if (Platform.isMacOS) {
+    unawaited(AppLogger.logInfo(MacShare.active
+        ? 'Mac share: ${MacShare.mountRoot}'
+        : 'Mac share not in use: ${MacShare.problem ?? 'unknown'}'));
+    // Connected after start-up (the Finder sign-in): paths reach it from now
+    // on; what was already loaded came from this Mac's own folder.
+    MacShare.onMounted = () {
+      unawaited(AppLogger.logInfo('Mac share connected: ${MacShare.mountRoot}'));
+      AppStateProvider.forgetShareChecks();
+      final context = RoomConfigApp.navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
+        duration: Duration(seconds: 12),
+        content: Text('Connected to the CTS share. Quit and reopen the app '
+            'to load everything from it.'),
+      ));
+    };
+  }
   // Sign-ins made in the built-in browser are kept here, per user.
   final dataDir = userDataDirOrNull();
   if (dataDir != null) {
@@ -6185,7 +6211,7 @@ class _FileServerBoxState extends State<_FileServerBox> {
       return;
     }
     try {
-      there = await Directory(AppStateProvider.kSharedRootFolder)
+      there = await Directory(sharePath(AppStateProvider.kSharedRootFolder))
           .exists()
           .timeout(const Duration(seconds: 8), onTimeout: () => false);
     } catch (_) {}
@@ -6196,7 +6222,7 @@ class _FileServerBoxState extends State<_FileServerBox> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final reachable =
-        await Directory(AppStateProvider.kSharedRootFolder).exists();
+        await Directory(sharePath(AppStateProvider.kSharedRootFolder)).exists();
     await provider.useSharedFolderForAll();
     if (!mounted) return;
     setState(() => _busy = false);
@@ -6217,9 +6243,10 @@ class _FileServerBoxState extends State<_FileServerBox> {
   Widget build(BuildContext context) {
     final provider = context.watch<AppStateProvider>();
     final scheme = Theme.of(context).colorScheme;
+    // As this device reaches the share: /Volumes/ATEC/... on a Mac.
     final onServer = path.equals(
       provider.effectiveRootFolder,
-      AppStateProvider.kSharedRootFolder,
+      sharePath(AppStateProvider.kSharedRootFolder),
     );
     return Container(
       padding: const EdgeInsets.all(12),
@@ -6610,7 +6637,7 @@ Future<void> _useSharedFolder(
   );
   if (ok != true || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
-  final reachable = await Directory(AppStateProvider.kSharedRootFolder).exists();
+  final reachable = await Directory(sharePath(AppStateProvider.kSharedRootFolder)).exists();
   await provider.useSharedFolderForAll();
   showTimedSnackBar(
     messenger,
