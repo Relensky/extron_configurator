@@ -1832,7 +1832,59 @@ class AppStateProvider extends ChangeNotifier {
   /// Python modules folder: explicit choice, else `<root>/devices`.
   /// Out of the box this is the Root Folder's (the app's own) - the file
   /// server's once the Root Folder is set to it on First-Time Setup.
-  String get effectiveModulesPath => sharePath(modulesPath.isNotEmpty ? modulesPath : _inRootOrApp('devices'));
+  /// A chosen folder with no modules in it on this device falls back to
+  /// `<root>/devices` when that has them - see [modulesPathMisses].
+  String get effectiveModulesPath {
+    final fallback = _inRootOrApp('devices');
+    if (modulesPath.isEmpty || modulesPathMisses(fallback)) {
+      return sharePath(fallback);
+    }
+    return sharePath(modulesPath);
+  }
+
+  /// True when [chosen] has no python modules and [fallback] does, so
+  /// [fallback] is the one to read. [hasModules] is injectable for tests.
+  @visibleForTesting
+  static bool modulesFolderMisses(String chosen, String fallback,
+      {bool Function(String dir)? hasModules}) {
+    final has = hasModules ??
+        (String dir) {
+          try {
+            final d = Directory(dir);
+            if (!d.existsSync()) return false;
+            return d.listSync(followLinks: false).any(
+                (e) => e is File && e.path.toLowerCase().endsWith('.py'));
+          } catch (_) {
+            return false;
+          }
+        };
+    return !_samePath(chosen, fallback) && !has(chosen) && has(fallback);
+  }
+
+  String? _modulesCheckKey;
+  bool _modulesMiss = false;
+
+  /// True when the chosen Python Modules Path holds no modules on this
+  /// device while [fallback] (`<root>/devices`) does - the same rescue as
+  /// [rootFolderMisses]. An iPhone once sent its own path (a folder above
+  /// the modules, under its own SMB mount) to the share's settings; an iPad
+  /// took it and found no modules, so its module lists, keep-alive commands
+  /// and device manuals were all empty.
+  bool modulesPathMisses(String fallback) {
+    final chosen = modulesPath.trim();
+    if (chosen.isEmpty || runningUnderTest) return false;
+    final here = sharePath(chosen);
+    final there = sharePath(fallback);
+    final key = '$here|$there';
+    if (_modulesCheckKey == key) return _modulesMiss;
+    _modulesCheckKey = key;
+    _modulesMiss = modulesFolderMisses(here, there);
+    if (_modulesMiss) {
+      AppLogger.logError('The Python Modules Path "$chosen" has no modules on '
+          'this device; using $fallback instead.');
+    }
+    return _modulesMiss;
+  }
 
   /// PDF manuals folder: explicit choice, else `<root>/documentation`.
   /// Each module's manual is `<module file name>.pdf` in this folder.

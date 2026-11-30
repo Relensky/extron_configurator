@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.276+286';
+const String kAppVersion = '0.5.277+287';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,14 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.277',
+    date: 'November 30, 2026',
+    title: 'iPad and iPhone: python modules and device manuals from the share again',
+    changes: [
+      'A Python Modules Path with no modules in it on this device gives way to the Root Folder\'s devices folder when that has them, as the Root Folder already did for the catalog. An iPhone had sent its own path to the shared settings and an iPad took it, so its module lists, keep-alive commands and device manuals were all empty.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.276',
     date: 'November 30, 2026',
