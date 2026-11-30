@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.269+279';
+const String kAppVersion = '0.5.270+280';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.270',
+    date: 'November 29, 2026',
+    title: 'iPhone: the equipment list\'s figures have room at any text size',
+    changes: [
+      'iPhone: a part\'s pin, change-out and edit buttons are one menu at the end of the price line, so the quantity, unit price and extended price have the width to be read.',
+      'iPhone: the quantity column grows with the text size, so "1 spare" stays on one line, and the unit and extended prices have a gap between them.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.269',
     date: 'November 29, 2026',

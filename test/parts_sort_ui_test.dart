@@ -190,12 +190,20 @@ void main() {
   // table on a desktop, two lines on an iPad, three on a phone. The figures
   // used to wrap freely under the name on the iPad and phone, and lined up
   // with nothing.
-  for (final width in [390.0, 820.0, 1700.0]) {
-    testWidgets('at $width wide the headings line up with the row', (
-      tester,
-    ) async {
+  for (final (width, textScale) in [
+    (390.0, 1.0),
+    // An iPhone with the text made larger: the case that wrapped "1 spare"
+    // and ran the unit price into the extended one.
+    (390.0, 1.35),
+    (820.0, 1.0),
+    (1700.0, 1.0),
+  ]) {
+    testWidgets('at $width wide, text x$textScale, the headings line up with '
+        'the row', (tester) async {
       final p = job();
       await openParts(tester, p);
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       tester.view.physicalSize = Size(width, 1500);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
