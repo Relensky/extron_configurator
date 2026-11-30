@@ -15,5 +15,9 @@
 	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<!-- Not needed without the sandbox, but the file_picker plugin will not
+	     show its Open/Save dialogs unless it is there. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
 </dict>
 </plist>
