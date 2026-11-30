@@ -163,6 +163,57 @@ void main() {
       expect(mark('Technology on site'), findsOneWidget);
     });
 
+    // A DATE IS A THING, NOT ONLY A NAME. Tapping a card says what is on that
+    // day: the phase's notes, and the parts that have to be ordered then.
+    testWidgets('tapping a date shows what is on that day', (tester) async {
+      await pump(
+        tester,
+        job(
+          deadline: DateTime(2026, 12, 1),
+          leadTimes: const {'Projection screen': 120, 'Rack switcher': 30},
+          tracks: [
+            ProjectTrack(
+              id: 'trk1',
+              name: 'Infrastructure',
+              deadline: DateTime(2026, 5, 1),
+              notes: 'Conduit and backboxes before the walls close',
+            ),
+          ],
+        ),
+      );
+
+      await tester.tap(mark('Infrastructure on site'));
+      await tester.pumpAndSettle();
+      final day = find.byKey(const ValueKey('timeline_day_dialog'));
+      expect(day, findsOneWidget);
+      expect(
+        find.descendant(
+          of: day,
+          matching: find.text('Conduit and backboxes before the walls close'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(mark('First order'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('timeline_day_dialog')),
+          matching: find.textContaining('Projection screen'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('timeline_day_dialog')),
+          matching: find.textContaining('Rack switcher'),
+        ),
+        findsNothing,
+      );
+    });
+
     // THE DISTANCE IS THE WHOLE POINT. A list puts two dates a fortnight apart
     // and two a year apart one row from each other either way; the graph exists
     // to say which is which, and it only does that if the rail is to scale.

@@ -29,6 +29,7 @@ import 'diagram_grid.dart';
 import 'layout_tools.dart';
 import 'live_text_field.dart';
 import 'placed_devices.dart';
+import 'report_pdf_preview.dart';
 import 'report_tools.dart';
 import 'run_painting.dart';
 import 'screenshot_tools.dart';
@@ -693,10 +694,16 @@ class _CablingViewState extends State<CablingView> {
           PopupMenuButton<String>(
             key: const ValueKey('cabling_schedule_menu'),
             tooltip: 'Export the run schedule',
-            onSelected: (v) => v == 'copy'
-                ? _copyReportText(provider)
-                : _exportReport(provider, asXlsx: v == 'xlsx'),
+            onSelected: (v) => switch (v) {
+              'copy' => _copyReportText(provider),
+              'pdf' => _previewReportPdf(provider),
+              _ => _exportReport(provider, asXlsx: v == 'xlsx'),
+            },
             itemBuilder: (ctx) => const [
+              PopupMenuItem(
+                value: 'pdf',
+                child: Text('PDF with the drawings (preview)'),
+              ),
               PopupMenuItem(
                 value: 'xlsx',
                 child: Text('Workbook with the drawings (.xlsx)'),
@@ -1625,6 +1632,27 @@ class _CablingViewState extends State<CablingView> {
       ClipboardData(text: renderTextReport(title, sections)),
     );
     _snack('Run schedule copied to the clipboard.');
+  }
+
+  /// The run schedule as a PDF - the schedule, then the drawing a layer per
+  /// cable - shown before it is saved.
+  Future<void> _previewReportPdf(AppStateProvider provider) async {
+    final model = provider.avFlowModel;
+    final sections = cablingSections(model);
+    if (sections.isEmpty) {
+      _snack('Nothing to report yet - the drawing is empty.');
+      return;
+    }
+    await previewReportPdf(
+      context,
+      title: model.roomTitle.isEmpty ? 'Cabling' : model.roomTitle,
+      sections: sections,
+      fileName: roomFileStem(provider, 'cabling'),
+      what: 'Cable run schedule',
+      images: () async => [
+        for (final layer in await _captureCableLayers(provider)) layer.bytes,
+      ],
+    );
   }
 
   /// The run schedule, as a workbook or as plain text.

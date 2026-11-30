@@ -45,6 +45,7 @@ import 'placed_devices.dart';
 import 'plan_annotations.dart';
 import 'projection_calc.dart';
 import 'projection_calculator_dialog.dart';
+import 'report_pdf_preview.dart';
 import 'report_tools.dart';
 import 'run_painting.dart';
 import 'room_locations.dart';
@@ -1171,6 +1172,27 @@ class _FloorPlanViewState extends State<FloorPlanView> {
       ClipboardData(text: renderTextReport(title, sections)),
     );
     _snack('Location report copied to the clipboard.');
+  }
+
+  /// The location report as a PDF - the tables, then every sheet and layer
+  /// in the room - shown before it is saved.
+  Future<void> _previewReportPdf(AppStateProvider provider) async {
+    final model = provider.avFlowModel;
+    final sections = locationSections(model);
+    if (sections.isEmpty) {
+      _snack('Nothing to report yet - no locations, runs or callouts.');
+      return;
+    }
+    await previewReportPdf(
+      context,
+      title: model.roomTitle.isEmpty ? 'Floor plan' : model.roomTitle,
+      sections: sections,
+      fileName: roomFileStem(provider, 'locations'),
+      what: 'Location report',
+      images: () async => [
+        for (final d in await capturePlanSheets(perLayer: true)) d.bytes,
+      ],
+    );
   }
 
   /// The location report, as a workbook or as plain text.
@@ -2411,10 +2433,16 @@ class _FloorPlanViewState extends State<FloorPlanView> {
       PopupMenuButton<String>(
         key: const ValueKey('plan_report_menu'),
         tooltip: 'Export the location report',
-        onSelected: (v) => v == 'copy'
-            ? _copyReportText(provider)
-            : _exportReport(provider, asXlsx: v == 'xlsx'),
+        onSelected: (v) => switch (v) {
+          'copy' => _copyReportText(provider),
+          'pdf' => _previewReportPdf(provider),
+          _ => _exportReport(provider, asXlsx: v == 'xlsx'),
+        },
         itemBuilder: (ctx) => const [
+          PopupMenuItem(
+            value: 'pdf',
+            child: Text('PDF with the drawings (preview)'),
+          ),
           PopupMenuItem(
             value: 'xlsx',
             child: Text('Workbook with the drawings (.xlsx)'),

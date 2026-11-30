@@ -4561,8 +4561,6 @@ class _PartsHeaderRow extends StatelessWidget {
       final aligned = Align(
         alignment:
             align == TextAlign.right ? Alignment.centerRight : Alignment.centerLeft,
-        // Stacked, the headings sit in a Wrap and must size to their text.
-        widthFactor: stacked ? 1 : null,
         child: content,
       );
       if (onSort == null) return aligned;
@@ -4620,28 +4618,52 @@ class _PartsHeaderRow extends StatelessWidget {
           )
         : null;
 
-    // Narrow: the rows stack, so the headings are sort buttons, not columns.
-    if (stacked) {
+    // An iPad: the rows are two lines, so the headings are too - the part on
+    // the first, and the figures' columns on the second at the widths the
+    // rows give them.
+    if (_partsTwoLine(context)) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ?tick,
-            Expanded(
-              child: Wrap(
-                spacing: 14,
-                runSpacing: 4,
-                children: [
-                  label('Part', TextAlign.left, PartSortKey.part),
-                  label('Qty', TextAlign.left, PartSortKey.qty),
-                  label('Unit', TextAlign.left, PartSortKey.unit),
-                  label('Extended', TextAlign.left, PartSortKey.extended),
-                  label('Vendor', TextAlign.left, PartSortKey.vendor),
-                  label('Lead time', TextAlign.left, PartSortKey.leadTime),
-                  label('Order by', TextAlign.left, PartSortKey.orderBy),
-                ],
-              ),
+            Row(children: [?tick, h('Part', 1, PartSortKey.part)]),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                if (selectable) const SizedBox(width: kPartTickWidth),
+                ..._figureHeadings(context, h, fixed, label),
+              ],
             ),
+          ],
+        ),
+      );
+    }
+
+    // A phone: three lines, as the rows are.
+    if (stacked) {
+      final figures = _figureHeadings(context, h, fixed, label);
+      const indent = SizedBox(width: kPartTickWidth);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(children: [?tick, h('Part', 1, PartSortKey.part)]),
+            const SizedBox(height: 4),
+            // The row's three buttons end this line.
+            Row(
+              children: [
+                if (selectable) indent,
+                ...figures.take(3),
+                const SizedBox(width: 120),
+              ],
+            ),
+            const SizedBox(height: 4),
+            // Past the gap in front of the vendor.
+            Row(children: [if (selectable) indent, ...figures.skip(4)]),
           ],
         ),
       );
@@ -4653,30 +4675,7 @@ class _PartsHeaderRow extends StatelessWidget {
         children: [
           ?tick,
           h('Part', 5, PartSortKey.part),
-          h('Qty', 1, PartSortKey.qty, align: TextAlign.right),
-          h('Unit', 2, PartSortKey.unit, align: TextAlign.right),
-          h('Extended', 2, PartSortKey.extended, align: TextAlign.right),
-          // The gap the row has in front of its vendor cell. Without it every
-          // heading from here rightwards sat eight pixels left of the column
-          // it names.
-          const SizedBox(width: 8),
-          h('Vendor', 3, PartSortKey.vendor),
-          // Who buys it - OFCI, CFCI, CTS - the procurement log's Company.
-          if (_companyColumn(context)) const SizedBox(width: 8),
-          if (_companyColumn(context))
-          SizedBox(
-            width: kPartCompanyWidth,
-            child: label('Who buys', TextAlign.left, PartSortKey.company),
-          ),
-          // When it has to be bought, beside who buys it — the two halves of
-          // placing one order, and the reason the lead time lives on this list
-          // rather than on a screen of its own. Fixed widths rather than flex,
-          // to line up with [_ScheduleCells], which cannot flex: a date is a
-          // fixed amount of text and a column that shrinks below it would
-          // ellipsize the one thing the column is for.
-          fixed('Lead time', 84, PartSortKey.leadTime),
-          const SizedBox(width: 8),
-          fixed('Order by', 132, PartSortKey.orderBy),
+          ..._figureHeadings(context, h, fixed, label),
           const SizedBox(width: 40),
           const SizedBox(width: 40),
           const SizedBox(width: 40),
@@ -4684,6 +4683,41 @@ class _PartsHeaderRow extends StatelessWidget {
       ),
     );
   }
+
+  /// Qty through Order by - the figures' headings, the same on the one-line
+  /// table and on the second line of the two-line one, because the row's
+  /// cells are the same in both.
+  List<Widget> _figureHeadings(
+    BuildContext context,
+    Widget Function(String, int, PartSortKey, {TextAlign align}) h,
+    Widget Function(String, double, PartSortKey) fixed,
+    Widget Function(String, TextAlign, PartSortKey) label,
+  ) => [
+    h('Qty', 1, PartSortKey.qty, align: TextAlign.right),
+    h('Unit', 2, PartSortKey.unit, align: TextAlign.right),
+    h('Extended', 2, PartSortKey.extended, align: TextAlign.right),
+    // The gap the row has in front of its vendor cell. Without it every
+    // heading from here rightwards sat eight pixels left of the column it
+    // names.
+    const SizedBox(width: 8),
+    h('Vendor', 3, PartSortKey.vendor),
+    // Who buys it - OFCI, CFCI, CTS - the procurement log's Company.
+    if (_companyColumn(context)) const SizedBox(width: 8),
+    if (_companyColumn(context))
+      SizedBox(
+        width: kPartCompanyWidth,
+        child: label('Who buys', TextAlign.left, PartSortKey.company),
+      ),
+    // When it has to be bought, beside who buys it — the two halves of
+    // placing one order, and the reason the lead time lives on this list
+    // rather than on a screen of its own. Fixed widths rather than flex, to
+    // line up with [_ScheduleCells], which cannot flex: a date is a fixed
+    // amount of text and a column that shrinks below it would ellipsize the
+    // one thing the column is for.
+    fixed('Lead time', 84, PartSortKey.leadTime),
+    const SizedBox(width: 8),
+    fixed('Order by', 132, PartSortKey.orderBy),
+  ];
 }
 
 /// The tick column's width, shared by the heading and every row so the two
@@ -4701,20 +4735,33 @@ const double kPartCompanyColumnMinWidth = 1000;
 bool _companyColumn(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= kPartCompanyColumnMinWidth;
 
-/// Below this window width a part row stacks: the name gets the full width
-/// and the figures wrap underneath it, instead of squeezing the name into a
-/// sliver beside fixed-width columns.
+/// Below this window width (an iPhone) a part row is THREE LINES OF ONE TABLE:
+/// the name, then Qty / Unit / Extended, then Vendor / Lead time / Order by,
+/// each in columns that line up with the heading's matching line. The figures
+/// used to wrap freely under the name, which fitted them and lined up with
+/// nothing.
+const double kPartStackWidth = 700;
+
+/// Below this window width, and above [kPartStackWidth], a part row is TWO
+/// LINES OF ONE TABLE: the name and its buttons on the first, the figures on
+/// the second in columns that line up with a second line of headings.
 ///
-/// NOT ONLY A PHONE. The table's fixed columns (tick, lead time, order by,
-/// three buttons) take about four hundred pixels before anything flexes, so an
-/// iPad in portrait - 820 to 1030 wide, less the tab rail - left the Unit and
+/// The one-line table's fixed columns (tick, lead time, order by, three
+/// buttons) take about four hundred pixels before anything flexes, so an iPad
+/// in portrait - 820 to 1030 wide, less the tab rail - left the Unit and
 /// Extended columns about sixty pixels each: "$14,721.49" broke across two
-/// lines and the vendor read "Roo...". Below this the figures get their own
-/// line at widths that fit them.
-const double kPartStackWidth = 1100;
+/// lines and the vendor read "Roo...". Giving the figures a line of their own
+/// hands them the part name's share of the width as well. A wrap, as on the
+/// phone, fitted them but lined up with nothing.
+const double kPartTwoLineWidth = 1100;
 
 bool _partsStacked(BuildContext context) =>
     MediaQuery.sizeOf(context).width < kPartStackWidth;
+
+bool _partsTwoLine(BuildContext context) {
+  final w = MediaQuery.sizeOf(context).width;
+  return w >= kPartStackWidth && w < kPartTwoLineWidth;
+}
 
 /// The room a part-level flag is really about: the FIRST of [ids] that is
 /// still on the job.
@@ -4996,18 +5043,51 @@ class _PartRow extends StatelessWidget {
 
     // On a phone the name takes the full width and the rest wraps under it.
     final stacked = _partsStacked(context);
-    Widget cell(int flex, double width, Widget child) => stacked
-        ? SizedBox(width: width, child: child)
-        : Expanded(flex: flex, child: child);
+    Widget cell(int flex, double width, Widget child) =>
+        Expanded(flex: flex, child: child);
     Widget layout(List<Widget> cells) {
+      // An iPad: the tick, the name and the three buttons on the first line;
+      // the figures on the second, under the name, in the columns the
+      // heading's second line names.
+      if (_partsTwoLine(context)) {
+        final lead = onSelect != null ? 2 : 1;
+        final buttons = cells.length - 3;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ...cells.take(lead),
+                ...cells.skip(buttons),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (onSelect != null) const SizedBox(width: kPartTickWidth),
+                ...cells.sublist(lead, buttons),
+              ],
+            ),
+          ],
+        );
+      }
       if (!stacked) {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: cells,
         );
       }
-      // The tick (when there is one) and the name, then everything else.
+      // A phone: the tick and the name, alone - a long list of rooms needs
+      // every pixel of a phone's width; then Qty, Unit, Extended and the
+      // three buttons; then the vendor and the dates - each line in the
+      // columns the heading's matching line names.
       final lead = onSelect != null ? 2 : 1;
+      final buttons = cells.length - 3;
+      final figures = cells.sublist(lead, buttons);
+      const indent = SizedBox(width: kPartTickWidth);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -5016,13 +5096,20 @@ class _PartRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: cells.take(lead).toList(),
           ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            alignment: WrapAlignment.end,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: cells.skip(lead).toList(),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (onSelect != null) indent,
+              ...figures.take(3),
+              ...cells.skip(buttons),
+            ],
+          ),
+          const SizedBox(height: 6),
+          // Past the gap in front of the vendor.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [if (onSelect != null) indent, ...figures.skip(4)],
           ),
         ],
       );
@@ -5513,11 +5600,9 @@ class _PartRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            // Stacked (a phone): wide enough for a package's whole name -
-            // at 180 "Room hardware" read "Room hardw...".
             cell(
               3,
-              stacked ? 280 : 180,
+              180,
               _VendorPicker(line: line, estimate: estimate),
             ),
             if (_companyColumn(context)) const SizedBox(width: 8),

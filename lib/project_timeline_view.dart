@@ -2206,8 +2206,14 @@ class _TrackCard extends StatelessWidget {
 //  cards below - which is exactly the point. It is the same schedule seen from
 //  far enough away to have a shape.
 
-/// One date the graph points at, and the words that go beside it.
-typedef _DateMark = ({DateTime date, String label, Color color});
+/// One date the graph points at, the words that go beside it, and what the
+/// thing on that date is - shown when its card is tapped.
+typedef _DateMark = ({
+  DateTime date,
+  String label,
+  Color color,
+  List<String> details,
+});
 
 /// A callout's size before the reader's text size is applied, the lanes they
 /// stack in, and the gap that counts as clear.
@@ -2557,6 +2563,50 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
   /// The dates worth a label. Order days are on the rail as dots - there can
   /// be thirty of them and a name on each is a graph nobody can read - so what
   /// gets named is the handful somebody actually diarizes.
+  List<String> _trackDetails(ProjectTrack track) => [
+    if (track.deadline != null)
+      'On site by ${formatScheduleDate(track.deadline!)}',
+    if (track.completion != null)
+      'Finished by ${formatScheduleDate(track.completion!)}',
+    if (track.notes.trim().isNotEmpty) track.notes.trim(),
+  ];
+
+  List<String> _rfqDetails(ProjectRfq rfq) {
+    final winner = project.vendorById(rfq.awardedVendorId);
+    return [
+      '${rfq.stage.label}${winner == null ? '' : ' to ${winner.name}'}',
+      for (final b in rfq.bids)
+        [
+          project.vendorById(b.vendorId)?.name ?? 'A vendor',
+          if (b.sentOn != null) 'sent ${formatScheduleDate(b.sentOn!)}',
+          if (b.quotedOn != null) 'quoted ${formatScheduleDate(b.quotedOn!)}',
+          if (b.amount > 0) formatMoney(b.amount, widget.currency),
+        ].join(' · '),
+    ];
+  }
+
+  /// EVERYTHING ON ONE DAY, from tapping any card on it: what each thing is,
+  /// and the parts that have to be ordered that day. The card says a name and
+  /// a date; this says what the name is.
+  Future<void> _showDay(BuildContext context, DateTime day) {
+    final key = formatIsoDate(day);
+    final marks = [
+      for (final m in _marks(context))
+        if (formatIsoDate(m.date) == key && m.label != _kTodayLabel) m,
+    ];
+    final orders = [
+      for (final l in schedule.lines)
+        if (l.orderBy != null &&
+            formatIsoDate(l.orderBy!) == key &&
+            !l.isBought)
+          l,
+    ];
+    return showDialog<void>(
+      context: context,
+      builder: (_) => _DayDialog(day: day, marks: marks, orders: orders),
+    );
+  }
+
   List<_DateMark> _marks(BuildContext context) {
     final theme = Theme.of(context);
     final out = <_DateMark>[
@@ -2564,6 +2614,7 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
         date: schedule.asOf,
         label: _kTodayLabel,
         color: theme.colorScheme.onSurfaceVariant,
+        details: const <String>[],
       ),
     ];
 
@@ -2584,6 +2635,12 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
                   ? OrderStatus.dueSoon
                   : OrderStatus.onTrack,
         ),
+        details: [
+          'The earliest day a part on this job has to be ordered by.',
+          if (schedule.lateCount > 0)
+            '${schedule.lateCount} part${schedule.lateCount == 1 ? ' is' : 's are'} '
+                'already late to order.',
+        ],
       ));
     }
 
@@ -2597,6 +2654,7 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
           date: deadline,
           label: '${track.name} on site',
           color: theme.colorScheme.tertiary,
+          details: _trackDetails(track),
         ));
       }
       final done = track.completion;
@@ -2605,6 +2663,7 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
           date: done,
           label: '${track.name} finished',
           color: theme.colorScheme.primary,
+          details: _trackDetails(track),
         ));
       }
     }
@@ -2615,6 +2674,10 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
         date: walk.date,
         label: 'Walkthrough',
         color: theme.colorScheme.secondary,
+        details: [
+          if (walk.by.trim().isNotEmpty) 'By ${walk.by.trim()}',
+          if (walk.notes.trim().isNotEmpty) walk.notes.trim(),
+        ],
       ));
     }
 
@@ -2626,6 +2689,11 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
         color: schedule.lateCount > 0
             ? errorTextOn(theme.colorScheme, theme.cardColor)
             : theme.colorScheme.primary,
+        details: [
+          'Everything on the job is due on site by this day.',
+          '${schedule.toBuyLines.length} of ${schedule.lines.length} parts '
+              'still to order; ${schedule.receivedCount} arrived.',
+        ],
       ));
     }
 
@@ -2665,6 +2733,7 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
               date: first,
               label: '$name out to $n',
               color: tint,
+              details: _rfqDetails(rfq),
             ));
           }
         case RfqStage.quoted:
@@ -2679,6 +2748,7 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
               date: back.reduce((a, b) => a.isAfter(b) ? a : b),
               label: '$name quoted',
               color: tint,
+              details: _rfqDetails(rfq),
             ));
           }
         case RfqStage.awarded:
@@ -2686,7 +2756,12 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
           // number against - real, and not a point on a calendar.
           final on = rfq.awardedOn;
           if (on != null) {
-            out.add((date: on, label: '$name awarded', color: tint));
+            out.add((
+              date: on,
+              label: '$name awarded',
+              color: tint,
+              details: _rfqDetails(rfq),
+            ));
           }
       }
     }
@@ -2701,6 +2776,11 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
         color: theme.brightness == Brightness.dark
             ? Colors.greenAccent
             : Colors.green[800]!,
+        details: [
+          w.roomLabel.trim().isEmpty ? w.roomCode : w.roomLabel.trim(),
+          w.timeLabel,
+          if (w.notes.trim().isNotEmpty) w.notes.trim(),
+        ],
       ));
     }
 
@@ -2717,6 +2797,11 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
         color: theme.brightness == Brightness.dark
             ? Colors.orangeAccent
             : Colors.orange[900]!,
+        details: [
+          // The whole of it: the card cuts it at 48 characters.
+          todo.text.trim(),
+          if (todo.scopeLabel.trim().isNotEmpty) todo.scopeLabel.trim(),
+        ],
       ));
     }
 
@@ -3159,6 +3244,7 @@ class _ProjectDateGraphState extends State<ProjectDateGraph>
             alignment: Alignment.bottomCenter,
             child: _DateCallout(
               markKey: ValueKey('timeline_date_mark_${p.mark.label}'),
+              onTap: () => _showDay(context, p.mark.date),
               label: p.mark.label,
               date: p.mark.date,
               color: p.mark.color,
@@ -3394,6 +3480,9 @@ class _DateCallout extends StatelessWidget {
   /// on the card 'Take me there' just ran to.
   final double beat;
 
+  /// Shows what is on this date.
+  final VoidCallback? onTap;
+
   const _DateCallout({
     required this.markKey,
     required this.label,
@@ -3401,6 +3490,7 @@ class _DateCallout extends StatelessWidget {
     required this.color,
     this.focused = false,
     this.beat = 0,
+    this.onTap,
   });
 
   @override
@@ -3414,68 +3504,156 @@ class _DateCallout extends StatelessWidget {
     final fill = (focused ? 0.24 : 0.12) + 0.16 * glow;
 
     return Tooltip(
-      message: '$label  ·  ${formatScheduleDate(date)}',
-      child: Transform.scale(
-        scale: 1 + 0.05 * glow,
-        child: Container(
-          key: markKey,
-          padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
-          decoration: BoxDecoration(
-            // A wash that fades to the right, so a lane of cards reads as
-            // cards rather than as a row of colored blocks.
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                color.withValues(alpha: fill),
-                color.withValues(alpha: fill * 0.3),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(5),
-            // The color is a second way to read the rail, never the only one -
-            // this tab gets printed and photographed. The words say it too.
-            //
-            // Lit, the card is ringed rather than given a heavier left edge: a
-            // rounded box can only carry a border of ONE color, so a thick left
-            // rule and three thin sides is not a border Flutter will paint.
-            border: focused
-                ? Border.fromBorderSide(BorderSide(color: color, width: 2))
-                : Border(left: BorderSide(color: color, width: 2.5)),
-            boxShadow: glow <= 0
-                ? null
-                : [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.45 * glow),
-                      blurRadius: 6 + 10 * glow,
-                    ),
+      message:
+          '$label  ·  ${formatScheduleDate(date)}'
+          '${onTap == null ? '' : '\nTap to see what is on this day.'}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: MouseRegion(
+          cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+          child: Transform.scale(
+            scale: 1 + 0.05 * glow,
+            child: Container(
+              key: markKey,
+              padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
+              decoration: BoxDecoration(
+                // A wash that fades to the right, so a lane of cards reads as
+                // cards rather than as a row of colored blocks.
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    color.withValues(alpha: fill),
+                    color.withValues(alpha: fill * 0.3),
                   ],
+                ),
+                borderRadius: BorderRadius.circular(5),
+                // The color is a second way to read the rail, never the only one -
+                // this tab gets printed and photographed. The words say it too.
+                //
+                // Lit, the card is ringed rather than given a heavier left edge: a
+                // rounded box can only carry a border of ONE color, so a thick left
+                // rule and three thin sides is not a border Flutter will paint.
+                border: focused
+                    ? Border.fromBorderSide(BorderSide(color: color, width: 2))
+                    : Border(left: BorderSide(color: color, width: 2.5)),
+                boxShadow: glow <= 0
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: color.withValues(alpha: 0.45 * glow),
+                          blurRadius: 6 + 10 * glow,
+                        ),
+                      ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  Text(
+                    formatScheduleDate(date),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What is on one day of the rail - see [_ProjectDateGraphState._showDay].
+class _DayDialog extends StatelessWidget {
+  final DateTime day;
+  final List<_DateMark> marks;
+  final List<PartScheduleLine> orders;
+
+  const _DayDialog({
+    required this.day,
+    required this.marks,
+    required this.orders,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    Widget entry(Color color, String title, List<String> lines) => Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
+      decoration: BoxDecoration(
+        border: Border(left: BorderSide(color: color, width: 3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: theme.textTheme.titleSmall),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                line,
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    return AlertDialog(
+      key: const ValueKey('timeline_day_dialog'),
+      title: Text(formatScheduleDate(day)),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurface,
+              for (final m in marks) entry(m.color, m.label, m.details),
+              if (orders.isNotEmpty)
+                entry(
+                  orderStatusColor(context, orders.first.status),
+                  'Order by this day: ${orders.length} '
+                  'part${orders.length == 1 ? '' : 's'}',
+                  [
+                    for (final o in orders)
+                      '${trimNumber(o.line.qty)} × ${o.line.description}'
+                          '${o.line.partNumber.trim().isEmpty ? '' : ' (${o.line.partNumber.trim()})'}',
+                  ],
                 ),
-              ),
-              Text(
-                formatScheduleDate(date),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              if (marks.isEmpty && orders.isEmpty)
+                Text(
+                  'Nothing else is on this day.',
+                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                 ),
-              ),
             ],
           ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+      ],
     );
   }
 }

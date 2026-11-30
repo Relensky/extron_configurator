@@ -18,6 +18,7 @@ import 'name_colors.dart';
 import 'pdf_viewer_dialog.dart';
 import 'pinned_grid.dart';
 import 'project_estimate.dart';
+import 'report_pdf_preview.dart';
 import 'report_tools.dart';
 import 'responsibility_matrix.dart';
 import 'screenshot_tools.dart';
@@ -130,10 +131,80 @@ List<Widget> responsibilitySlivers(
 /// still finds its own documents.
 String resolveCutsheetPath(AppStateProvider provider, ResponsibilityItem item) {
   if (item.productLink.trim().isEmpty || item.productIsUrl) return '';
-  return BuildingProject.resolvePath(
-    item.productLink.trim(),
-    provider.currentProjectPath,
-  );
+  return findCutsheet(item.productLink.trim(), provider.currentProjectPath);
+}
+
+/// The folder beside the project file that cutsheets are copied into.
+const String kCutsheetFolder = 'Cutsheets';
+
+/// Where the cutsheet stored as [link] is, for a project saved at
+/// [projectPath]: the stored path itself when the file is there, otherwise a
+/// file of the same name in the job's [kCutsheetFolder] or beside the project
+/// file.
+///
+/// THE FALLBACK IS FOR LINKS THAT ONLY EVER WORKED ON ONE COMPUTER. A line
+/// whose cutsheet was chosen as `C:\Users\...\Box\...\spec.pdf` opened on
+/// that PC and nowhere else - not on the Mac, not on the iPad. Dropping the
+/// file into the job's Cutsheets folder mends every such line at once, without
+/// anybody re-picking it.
+///
+/// The stored path, unfound, when nothing turns up - so the message can say
+/// where the matrix thinks it is.
+String findCutsheet(String link, String projectPath) {
+  final stored = BuildingProject.resolvePath(link, projectPath);
+  if (stored.isEmpty || File(stored).existsSync() || projectPath.isEmpty) {
+    return stored;
+  }
+  final name = path.basename(link.replaceAll('\\', '/'));
+  final root = path.dirname(projectPath);
+  for (final candidate in [
+    path.join(root, kCutsheetFolder, name),
+    path.join(root, name),
+  ]) {
+    if (File(candidate).existsSync()) return candidate;
+  }
+  return stored;
+}
+
+/// True for a path on a Windows computer's own drive (`C:\...`) - which no
+/// other computer, and no iPad, can open.
+bool isLocalDrivePath(String link) =>
+    RegExp(r'^[A-Za-z]:[\\/]').hasMatch(link.trim());
+
+/// How a cutsheet chosen at [chosen] is stored on a project saved at
+/// [projectPath].
+///
+/// Under the job's folder: relative, as a plan is. ANYWHERE ELSE IT IS COPIED
+/// IN, into [kCutsheetFolder] beside the project file, and stored relative to
+/// that. A path into somebody's C: drive, their Box folder or an iPad's
+/// temporary picker copy opens on the one device it was chosen on and nowhere
+/// else - and the matrix is read on all of them.
+///
+/// A project not saved yet has no folder to copy into: the path is kept as
+/// chosen.
+Future<String> importCutsheet(String chosen, String projectPath) async {
+  chosen = path.normalize(chosen);
+  if (projectPath.isEmpty) return BuildingProject.storePath(chosen, '');
+  final root = path.dirname(projectPath);
+  if (path.isWithin(root, chosen)) {
+    return BuildingProject.storePath(chosen, projectPath);
+  }
+  final folder = Directory(path.join(root, kCutsheetFolder));
+  await folder.create(recursive: true);
+  final source = File(chosen);
+  final size = await source.length();
+  final stem = path.basenameWithoutExtension(chosen);
+  final ext = path.extension(chosen);
+  // The same file picked twice is one copy; a different file that happens to
+  // share its name gets a number rather than overwriting the first.
+  var target = File(path.join(folder.path, '$stem$ext'));
+  for (var n = 2;
+      target.existsSync() && target.lengthSync() != size;
+      n++) {
+    target = File(path.join(folder.path, '$stem ($n)$ext'));
+  }
+  if (!target.existsSync()) await source.copy(target.path);
+  return BuildingProject.storePath(target.path, projectPath);
 }
 
 /// Opens the cutsheet behind one line: IN THE APP where it can be drawn,
@@ -173,9 +244,21 @@ Future<void> openResponsibilityCutsheet(
     showTimedSnackBar(
       messenger,
       SnackBar(
+        // The long one says what to do, and takes longer to read.
+        duration: isLocalDrivePath(link)
+            ? const Duration(seconds: 10)
+            : const Duration(milliseconds: 4000),
         content: Text(
-          'The cutsheet for ${item.scope} is not where the matrix says it '
-          'is${resolved.isEmpty ? '' : ' ($resolved)'}.',
+          isLocalDrivePath(link)
+              ? 'The cutsheet for ${item.scope} is on the drive of the PC it '
+                    'was chosen on ($link), so only that PC can open it. Edit '
+                    'the line and choose the file again - it is copied into '
+                    "the job's $kCutsheetFolder folder, where every computer "
+                    'and the iPad can open it. Or put '
+                    '"${path.basename(link.replaceAll('\\', '/'))}" in that '
+                    'folder yourself.'
+              : 'The cutsheet for ${item.scope} is not where the matrix says '
+                    'it is${resolved.isEmpty ? '' : ' ($resolved)'}.',
         ),
       ),
     );
@@ -333,6 +416,26 @@ class _Toolbar extends StatelessWidget {
             label: const Text('Add the usual lines'),
           ),
           if (items.isNotEmpty) ...[
+            OutlinedButton.icon(
+              key: const ValueKey('responsibility_export_pdf'),
+              onPressed: () => previewReportPdf(
+                context,
+                title: project.name.trim().isEmpty
+                    ? 'Responsibility matrix'
+                    : project.name.trim(),
+                sections: responsibilityMatrixSections(
+                  project.responsibility,
+                  roomNames: columns,
+                  partyColors: project.partyColors,
+                ),
+                fileName:
+                    '${project.name.trim().isEmpty ? 'project' : project.name.trim().replaceAll(RegExp(r'[^\w\-]+'), '_')}'
+                    '_responsibility',
+                what: 'Responsibility matrix',
+              ),
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+              label: const Text('PDF'),
+            ),
             OutlinedButton.icon(
               key: const ValueKey('responsibility_export_xlsx'),
               onPressed: () => _exportSpreadsheet(context, project, columns),
@@ -2485,12 +2588,24 @@ class _ResponsibilityEditorDialogState
     );
     final chosen = picked?.files.firstOrNull?.path;
     if (chosen == null) return;
-    setState(
-      () => _link.text = BuildingProject.storePath(
-        path.normalize(chosen),
-        provider.currentProjectPath,
-      ),
-    );
+    final String stored;
+    try {
+      stored = await importCutsheet(chosen, provider.currentProjectPath);
+    } on FileSystemException catch (e) {
+      if (!mounted) return;
+      showTimedSnackBar(
+        ScaffoldMessenger.of(context),
+        SnackBar(
+          content: Text(
+            "Could not copy the cutsheet into the job's $kCutsheetFolder "
+            'folder: ${e.osError?.message ?? e.message}',
+          ),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _link.text = stored);
   }
 
   @override

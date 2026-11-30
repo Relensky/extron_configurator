@@ -42,6 +42,7 @@ import 'view_zoom.dart';
 import 'diagram_grid.dart';
 import 'keyboard_shortcuts.dart';
 import 'layout_tools.dart';
+import 'report_pdf_preview.dart';
 import 'report_tools.dart';
 import 'room_locations.dart';
 import 'room_locations_view.dart';
@@ -1173,6 +1174,22 @@ class _AvFlowViewState extends State<AvFlowView>
     );
   }
 
+  /// The AV report as a PDF, the diagram after the tables, shown before it
+  /// is saved.
+  Future<void> _previewReportPdf(AppStateProvider provider) async {
+    final model = provider.avFlowModel;
+    await previewReportPdf(
+      context,
+      title: model.roomTitle,
+      sections: avReportSections(provider, model),
+      fileName: _fileStem(provider, 'av_report'),
+      what: 'AV report',
+      images: () async => [
+        ?await captureBoundary(_diagramKey, pixelRatio: 2.0),
+      ],
+    );
+  }
+
   Future<void> _exportReport(AppStateProvider provider, bool asXlsx) async {
     final model = provider.avFlowModel;
     final sections = avReportSections(provider, model);
@@ -1622,6 +1639,7 @@ class _AvFlowViewState extends State<AvFlowView>
         tooltip: 'Export the room report',
         onSelected: (v) => switch (v) {
           'copy' => _copyReportText(provider),
+          'pdf' => _previewReportPdf(provider),
           'preset' => _saveAsRoomPreset(provider),
           _ => _exportReport(provider, v == 'xlsx'),
         },
@@ -1631,6 +1649,10 @@ class _AvFlowViewState extends State<AvFlowView>
             child: Text('Save this room as a room type...'),
           ),
           PopupMenuDivider(),
+          PopupMenuItem(
+            value: 'pdf',
+            child: Text('AV report (PDF, with preview)'),
+          ),
           PopupMenuItem(value: 'xlsx', child: Text('AV report (.xlsx)')),
           PopupMenuItem(
             value: 'txt',
