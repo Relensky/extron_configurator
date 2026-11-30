@@ -526,6 +526,8 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
     final bool? found = _found[value];
     final Color missing =
         p.optional ? Colors.amber.shade700 : theme.colorScheme.error;
+    // A phone: Browse is an icon, so the label keeps its room.
+    final bool narrow = MediaQuery.sizeOf(context).width < 600;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -566,12 +568,21 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
           ),
           const SizedBox(width: 8),
           if (p.browse != null && !p.readOnly)
-            TextButton.icon(
-              icon: Icon(p.isFolder ? Icons.folder_open : Icons.file_open,
-                  size: 18),
-              label: const Text('Browse'),
-              onPressed: () => _browse(p),
-            ),
+            narrow
+                ? IconButton(
+                    tooltip: 'Browse',
+                    icon: Icon(
+                        p.isFolder ? Icons.folder_open : Icons.file_open,
+                        size: 18),
+                    onPressed: () => _browse(p),
+                  )
+                : TextButton.icon(
+                    icon: Icon(
+                        p.isFolder ? Icons.folder_open : Icons.file_open,
+                        size: 18),
+                    label: const Text('Browse'),
+                    onPressed: () => _browse(p),
+                  ),
           if (!p.readOnly)
             IconButton(
               tooltip: 'Type the location',
@@ -592,18 +603,7 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
     final bool inUse = source.inUse();
     _ask(source.location, true);
     final bool? reachable = _found[source.location];
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.dns_outlined, color: scheme.onSecondaryContainer),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
+    final Widget text = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(source.title,
@@ -624,10 +624,8 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
                   style: small,
                 ),
               ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          inUse
+            );
+    final Widget action = inUse
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -651,8 +649,42 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
                         },
                   icon: const Icon(Icons.folder_shared, size: 18),
                   label: Text(source.buttonLabel),
-                ),
-        ],
+                );
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      // On a phone the button goes under the text: beside it, the text was
+      // squeezed to one letter a line.
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 420
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.dns_outlined,
+                          color: scheme.onSecondaryContainer),
+                      const SizedBox(width: 12),
+                      Expanded(child: text),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  action,
+                ],
+              )
+            : Row(
+                children: [
+                  Icon(Icons.dns_outlined, color: scheme.onSecondaryContainer),
+                  const SizedBox(width: 12),
+                  Expanded(child: text),
+                  const SizedBox(width: 12),
+                  action,
+                ],
+              ),
       ),
     );
   }
@@ -669,8 +701,14 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
     final ThemeData theme = Theme.of(context);
     final TextStyle heading =
         const TextStyle(fontWeight: FontWeight.bold, fontSize: 13);
+    final bool phone = MediaQuery.sizeOf(context).width < 600;
     return AlertDialog(
       key: const ValueKey('kit_first_run_setup'),
+      // Less margin on a phone, where every point of width counts.
+      insetPadding: phone
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 24)
+          : null,
+      contentPadding: phone ? const EdgeInsets.fromLTRB(16, 16, 0, 16) : null,
       title: Row(
         children: [
           const Icon(Icons.tune),
