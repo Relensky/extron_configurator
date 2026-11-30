@@ -4659,11 +4659,13 @@ class _PartsHeaderRow extends StatelessWidget {
               children: [
                 if (selectable) indent,
                 SizedBox(
-                  width: kPartPhoneQtyWidth,
+                  width: partPhoneQtyWidth(context),
                   child: label('Qty', TextAlign.right, PartSortKey.qty),
                 ),
-                ...figures.skip(1).take(2),
-                const SizedBox(width: 120),
+                figures[1],
+                const SizedBox(width: kPartPhoneFigureGap),
+                figures[2],
+                const SizedBox(width: 40),
               ],
             ),
             const SizedBox(height: 4),
@@ -4731,8 +4733,15 @@ class _PartsHeaderRow extends StatelessWidget {
 const double kPartTickWidth = 34;
 
 /// The Qty column's width on a phone, shared by the heading and every row:
-/// wide enough for "1 spare" under the count.
-const double kPartPhoneQtyWidth = 52;
+/// wide enough for "1 spare" under the count, AT THE READER'S TEXT SIZE. A
+/// fixed number of pixels wrapped it onto two lines as soon as the text was
+/// made larger.
+double partPhoneQtyWidth(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(56);
+
+/// The gap between Unit and Extended on a phone, where both are right-aligned
+/// and would otherwise read as one figure.
+const double kPartPhoneFigureGap = 10;
 
 /// The Who buys column's width, shared by the heading and every row.
 const double kPartCompanyWidth = 90;
@@ -5098,7 +5107,8 @@ class _PartRow extends StatelessWidget {
       // three buttons; then the vendor and the dates - each line in the
       // columns the heading's matching line names.
       final lead = onSelect != null ? 2 : 1;
-      final buttons = cells.length - 3;
+      // The one menu that stands for the three buttons on a phone.
+      final buttons = cells.length - 1;
       final figures = cells.sublist(lead, buttons);
       const indent = SizedBox(width: kPartTickWidth);
       return Column(
@@ -5114,7 +5124,10 @@ class _PartRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (onSelect != null) indent,
-              ...figures.take(3),
+              figures[0],
+              figures[1],
+              const SizedBox(width: kPartPhoneFigureGap),
+              figures[2],
               ...cells.skip(buttons),
             ],
           ),
@@ -5486,7 +5499,7 @@ class _PartRow extends StatelessWidget {
             cell(
               1,
               56,
-              phone: kPartPhoneQtyWidth,
+              phone: partPhoneQtyWidth(context),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
@@ -5640,6 +5653,75 @@ class _PartRow extends StatelessWidget {
                   : const SizedBox(),
             ),
             _ScheduleCells(line: line, provider: provider),
+            // ON A PHONE, ONE MENU FOR THE THREE. The buttons took 120
+            // pixels of the line the prices are on, and at a large text size
+            // that left "\$700.00-\$999.00" and "\$6,599.00" running into one
+            // another. The same three actions, one press further away.
+            if (stacked)
+              SizedBox(
+                width: 40,
+                child: PopupMenuButton<String>(
+                  key: ValueKey('part_actions_${line.key}'),
+                  tooltip: 'More for this part',
+                  icon: Icon(
+                    Icons.more_vert,
+                    // Untagged is the one state worth seeing without opening
+                    // the menu, as the question mark said it on a wide screen.
+                    color: line.tagSource == RfqTagSource.none
+                        ? errorTextOn(theme.colorScheme, theme.cardColor)
+                        : null,
+                  ),
+                  onSelected: (v) => switch (v) {
+                    'unpin' => provider.pinProjectPart(
+                      line.key,
+                      '',
+                      partName: line.description,
+                    ),
+                    'swap' => swapPartAcrossProject(context, provider, line),
+                    _ => editPartAcrossProject(
+                      context,
+                      provider,
+                      line,
+                      estimate,
+                      company: companies.length == 1 ? companies.single : '',
+                    ),
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      enabled: false,
+                      child: Text(kRfqTagSourceLabels[line.tagSource] ?? ''),
+                    ),
+                    const PopupMenuDivider(),
+                    if (line.tagSource == RfqTagSource.pinned)
+                      const PopupMenuItem(
+                        value: 'unpin',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.push_pin),
+                          title: Text('Clear the pin'),
+                        ),
+                      ),
+                    if (line.kind == MasterPartKind.equipment)
+                      const PopupMenuItem(
+                        value: 'swap',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.find_replace),
+                          title: Text('Change out this part'),
+                        ),
+                      ),
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        dense: true,
+                        leading: Icon(Icons.edit_outlined),
+                        title: Text('Edit this part'),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else ...[
             SizedBox(
               width: 40,
               child: line.tagSource == RfqTagSource.pinned
@@ -5699,6 +5781,7 @@ class _PartRow extends StatelessWidget {
                 ),
               ),
             ),
+            ],
           ],
         ),
       ),
