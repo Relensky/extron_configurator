@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.273+283';
+const String kAppVersion = '0.5.274+284';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,14 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.274',
+    date: 'November 30, 2026',
+    title: 'No more long freezes when a teammate is online',
+    changes: [
+      'The window could stop responding for 10 to 40 seconds at a time while other people on the team were signed in. For each change in the team folder, Windows had the app check the changed file on the UI thread, and a slow file share held the whole window until it answered. Team presence, chat and claims now watch the team folder from a background thread, so a slow share can delay a teammate\'s update but no longer freezes the window (the same fix as the CTS Dashboard 1.71.1).',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.273',
     date: 'November 30, 2026',
