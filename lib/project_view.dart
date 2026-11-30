@@ -9203,6 +9203,124 @@ List<Widget> vendorsSlivers(BuildContext context, ProjectEstimate estimate) {
 /// because two never fitted on screen together. Collapsed, the whole list is
 /// one screen and the priority is readable at a glance; the detail is one
 /// press away for the one being worked on.
+/// [PHONE]: the packages' order - which one claims a part first - as a list
+/// of one line each, dragged by a finger-sized handle (or a long press
+/// anywhere on the line). On a phone the cards themselves are too tall to
+/// drag past one another. Changes apply as they are made.
+Future<void> showRfqOrderSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheetContext) => const _RfqOrderSheet(),
+  );
+}
+
+class _RfqOrderSheet extends StatelessWidget {
+  const _RfqOrderSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final provider = context.watch<AppStateProvider>();
+    final rfqs = provider.project.rfqs;
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: Text('Package order', style: theme.textTheme.titleMedium),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                'A part goes on the first package that claims it. Drag a '
+                'package up to give it priority.',
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            ),
+            Flexible(
+              child: ReorderableListView.builder(
+                key: const ValueKey('rfq_order_list'),
+                shrinkWrap: true,
+                buildDefaultDragHandles: false,
+                itemCount: rfqs.length,
+                onReorderItem: provider.reorderProjectRfq,
+                itemBuilder: (context, i) {
+                  final rfq = rfqs[i];
+                  return ReorderableDelayedDragStartListener(
+                    key: ValueKey('rfq_order_${rfq.id}'),
+                    index: i,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          children: [
+                            ReorderableDragStartListener(
+                              key: ValueKey('rfq_order_handle_${rfq.id}'),
+                              index: i,
+                              child: SizedBox(
+                                width: 48,
+                                height: 52,
+                                child: Icon(
+                                  Icons.drag_indicator,
+                                  size: 26,
+                                  color: muted,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 28,
+                              child: Text(
+                                '${i + 1}',
+                                style: theme.textTheme.labelLarge
+                                    ?.copyWith(color: muted),
+                              ),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
+                                child: Text(
+                                  rfq.name,
+                                  style: theme.textTheme.bodyLarge,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton(
+                  key: const ValueKey('rfq_order_done'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Done'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _RfqCard extends StatefulWidget {
   final int index;
   final ProjectRfq rfq;
@@ -9281,20 +9399,22 @@ class _RfqCardState extends State<_RfqCard> {
             if (MediaQuery.sizeOf(context).width < 600) ...[
               Row(
                 children: [
-                ReorderableDragStartListener(
+                // [PHONE]: the order is set in a list of one line per package
+                // (showRfqOrderSheet). An open card is taller than the
+                // screen, and dragging it past the others by a 20-point
+                // handle did not work with a finger.
+                IconButton(
                   key: ValueKey('rfq_drag_${rfq.id}'),
-                  index: widget.index,
-                  child: Tooltip(
-                    message: 'Drag to change which package claims a part first',
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        Icons.drag_indicator,
-                        size: 20,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                  tooltip: 'Change which package claims a part first',
+                  constraints:
+                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    Icons.drag_indicator,
+                    size: 24,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
+                  onPressed: () => showRfqOrderSheet(context),
                 ),
                 // The position, because it IS the rule. A list whose order
                 // decides the answer should say what the order is rather than

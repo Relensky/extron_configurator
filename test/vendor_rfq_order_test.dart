@@ -877,6 +877,36 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('the handle opens the order list, where a drag moves a '
+        'package up', (tester) async {
+      final (:p, rfqId: _, alpha: _, beta: _) = job();
+      p.addProjectRfq(title: 'Sharp package');
+      // The bottom package is the one dragged to the top.
+      final second = p.project.rfqs.last;
+      expect(p.project.rfqs.length, greaterThan(1));
+      await openPane(tester, p, 'vendors', size: const Size(400, 2400));
+
+      await tester.tap(find.byKey(ValueKey('rfq_drag_${second.id}')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('rfq_order_list')), findsOneWidget);
+
+      // Drag the handle well above the first line.
+      final handle = find.byKey(ValueKey('rfq_order_handle_${second.id}'));
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      await tester.pump(const Duration(milliseconds: 50));
+      for (var i = 0; i < 20; i++) {
+        await gesture.moveBy(const Offset(0, -40));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(p.project.rfqs.first.id, second.id);
+
+      await tester.tap(find.byKey(const ValueKey('rfq_order_done')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('rfq_order_list')), findsNothing);
+    });
+
     testWidgets('a wide screen keeps the columns', (tester) async {
       final (:p, :rfqId, :alpha, beta: _) = job();
       p.markRfqSent(rfqId, sentOn: DateTime(2026, 3, 4));
