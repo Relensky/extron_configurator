@@ -1350,38 +1350,15 @@ class DeviceConfigurationForm extends StatelessWidget {
                 ? () => confirmRemoveConfigKey(
                     context, provider, deviceKey, 'keep_alive_command')
                 : null,
-            FutureBuilder<List<String>>(
-            // Only the commands the picked model has, when the driver's
-            // DEVICE_INFO "model_support" says which those are.
-            future: provider.getCommandsForModule(moduleName,
-                model: deviceData['model']?.toString()),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) return const CircularProgressIndicator();
-              List<String> commands = snapshot.data?.toSet().toList() ?? [];
-              String currentValue = deviceData['keep_alive_command']?.toString() ?? '';
-              
-              if (currentValue.isNotEmpty && !commands.contains(currentValue)) commands.insert(0, currentValue);
-              if (!commands.contains('')) commands.insert(0, ''); 
-
-              return DropdownButtonFormField<String>(
-                initialValue: currentValue,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: 'Keep Alive Command',
-                  helperText: provider.modelSupportFor(
-                              moduleName, deviceData['model']?.toString()) ==
-                          null
-                      ? 'Parsed from $moduleName.py'
-                      : 'Parsed from $moduleName.py, for the ${deviceData['model']}',
-                  border: const OutlineInputBorder(),
-                ),
-                items: commands.map((cmd) => DropdownMenuItem(value: cmd, child: Text(cmd.isEmpty ? '-- None --' : cmd, overflow: TextOverflow.ellipsis))).toList(),
-                onChanged: (val) {
-                  if (val != null) provider.updateDeviceValue(deviceKey, 'keep_alive_command', val);
-                },
-              );
-            },
-          )),
+            _KeepAliveField(
+              key: ValueKey('$deviceKey.keep_alive_command'),
+              provider: provider,
+              deviceKey: deviceKey,
+              moduleName: moduleName,
+              model: deviceData['model']?.toString(),
+              value: deviceData['keep_alive_command']?.toString() ?? '',
+            ),
+          ),
         const SizedBox(height: 20),
 
         // --- INPUT (fixed slot, under Keep Alive) ---
@@ -1453,6 +1430,111 @@ class DeviceConfigurationForm extends StatelessWidget {
         // --- AUTO-GENERATED FIELDS ---
         ...dynamicFormFields,
       ],
+    );
+  }
+}
+
+/// The Keep Alive Command dropdown: the module's commands, read once per
+/// module and model and kept here across rebuilds.
+///
+/// It read them in its build, so every rebuild started a new read and showed
+/// a spinner until it came back - on an iPad, where the page rebuilds with
+/// every sync and presence tick and a module on the share can be slow or
+/// missing, the spinner never settled, and stretched across the row it drew
+/// as a moving line. Now the dropdown stays put while the read runs and says
+/// so in its helper line.
+class _KeepAliveField extends StatefulWidget {
+  final AppStateProvider provider;
+  final String deviceKey;
+  final String moduleName;
+  final String? model;
+  final String value;
+
+  const _KeepAliveField({
+    super.key,
+    required this.provider,
+    required this.deviceKey,
+    required this.moduleName,
+    required this.model,
+    required this.value,
+  });
+
+  @override
+  State<_KeepAliveField> createState() => _KeepAliveFieldState();
+}
+
+class _KeepAliveFieldState extends State<_KeepAliveField> {
+  late Future<List<String>> _commands;
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  // Only the commands the picked model has, when the driver's DEVICE_INFO
+  // "model_support" says which those are.
+  void _read() => _commands = widget.provider
+      .getCommandsForModule(widget.moduleName, model: widget.model);
+
+  @override
+  void didUpdateWidget(covariant _KeepAliveField old) {
+    super.didUpdateWidget(old);
+    if (old.moduleName != widget.moduleName || old.model != widget.model) {
+      _read();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final moduleName = widget.moduleName;
+    final model = widget.model;
+    return FutureBuilder<List<String>>(
+      future: _commands,
+      builder: (context, snapshot) {
+        final reading = snapshot.connectionState != ConnectionState.done;
+        final commands = snapshot.data?.toSet().toList() ?? <String>[];
+        final currentValue = widget.value;
+        if (currentValue.isNotEmpty && !commands.contains(currentValue)) {
+          commands.insert(0, currentValue);
+        }
+        if (!commands.contains('')) commands.insert(0, '');
+        final String helper;
+        if (reading) {
+          helper = 'Reading commands from $moduleName.py...';
+        } else if (widget.provider.modelSupportFor(moduleName, model) ==
+            null) {
+          helper = 'Parsed from $moduleName.py';
+        } else {
+          helper = 'Parsed from $moduleName.py, for the $model';
+        }
+        return DropdownButtonFormField<String>(
+          // Made again once the commands are in, so the menu offers them,
+          // and when the value changes from outside (Undo, a default).
+          key: ValueKey(
+              'keep_alive_${widget.deviceKey}_${reading}_$currentValue'),
+          initialValue: currentValue,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: 'Keep Alive Command',
+            helperText: helper,
+            border: const OutlineInputBorder(),
+          ),
+          items: commands
+              .map((cmd) => DropdownMenuItem(
+                    value: cmd,
+                    child: Text(cmd.isEmpty ? '-- None --' : cmd,
+                        overflow: TextOverflow.ellipsis),
+                  ))
+              .toList(),
+          onChanged: (val) {
+            if (val != null) {
+              widget.provider
+                  .updateDeviceValue(widget.deviceKey, 'keep_alive_command', val);
+            }
+          },
+        );
+      },
     );
   }
 }

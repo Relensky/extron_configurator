@@ -2629,23 +2629,37 @@ class TopLevelBar extends StatelessWidget {
             // when the bar fills. See collab/collab_widgets.dart.
             Expanded(
               child: LayoutBuilder(
-                builder: (context, slot) => Row(
-                  children: [
-                    Expanded(
-                      // A phone gives the name a line of its own, under
-                      // this row - beside the buttons it had no room.
-                      child: phone ? const SizedBox.shrink() : nameText,
-                    ),
-                    if (selectedIndex >= 0 &&
-                        selectedIndex < AppTab.values.length)
-                      CollabPresenceStrip(
-                        tab: AppTab.values[selectedIndex],
-                        shareWidth: slot.maxWidth,
-                        // iPad and iPhone: on a line of its own, below.
-                        showIncoming: !_isMobile,
-                      ),
-                  ],
-                ),
+                builder: (context, slot) {
+                  final strip = selectedIndex >= 0 &&
+                          selectedIndex < AppTab.values.length
+                      ? CollabPresenceStrip(
+                          tab: AppTab.values[selectedIndex],
+                          shareWidth: slot.maxWidth,
+                          // iPad and iPhone: on a line of its own, below.
+                          showIncoming: !_isMobile,
+                          // A phone's name is on its own line too.
+                          ownLine: phone,
+                        )
+                      : null;
+                  // A phone gives the name a line of its own, under this row
+                  // - beside the buttons it had no room - and the strip the
+                  // whole slot, scaled down rather than left to run on: wider
+                  // than the slot, it painted over the export button.
+                  if (phone) {
+                    return Align(
+                      alignment: Alignment.centerRight,
+                      child: strip == null
+                          ? null
+                          : FittedBox(fit: BoxFit.scaleDown, child: strip),
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: nameText),
+                      ?strip,
+                    ],
+                  );
+                },
               ),
             ),
             // THE DOCUMENT'S BUTTONS, MEASURED AGAINST THE STRIP THEY SIT ON.

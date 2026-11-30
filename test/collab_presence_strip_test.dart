@@ -145,6 +145,98 @@ void main() {
     p.dispose();
   });
 
+  testWidgets('on a phone the strip stays in its slot, beside the export '
+      'button', (tester) async {
+    final p = AppStateProvider(
+      autoLoadSettings: false,
+      collabIdentity: const CollabIdentity(user: 'me', machine: 'MY-PC'),
+    )..collab.enabled = true;
+    final file = path.join(dir.path, 'Job_project.json');
+    await tester.runAsync(() async {
+      p.newProject(name: 'Job');
+      await p.saveProject(to: file);
+      final now = DateTime.now();
+      for (final user in ['zp', 'ann', 'ben', 'cat']) {
+        await PresenceBoard(file).announce(EditorPresence(
+          user: user,
+          machine: '$user-PC',
+          since: now,
+          heartbeat: now,
+          room: 'BSS 100',
+          tab: 'Cost',
+        ));
+      }
+      await p.collab.tick();
+    });
+
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // The banner's phone slot: the strip, scaled down to fit, then the
+    // export button - see the project bar in main.dart.
+    const slot = 120.0;
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppStateProvider>.value(
+        value: p,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Row(
+              children: [
+                SizedBox(
+                  width: slot,
+                  child: LayoutBuilder(
+                    builder: (context, box) => Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: CollabPresenceStrip(
+                          tab: AppTab.project,
+                          shareWidth: box.maxWidth,
+                          ownLine: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('export'),
+                  icon: const Icon(Icons.ios_share),
+                  onPressed: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // None of the slot is kept for a name that is on its own line: as many
+    // faces as fit, then '+N' for the rest.
+    final faces = find.byType(CollabEditorAvatar).evaluate().length;
+    expect(faces, collabCompactFit(
+      shareWidth: slot, otherChips: 1, nameRoom: 0, atLeast: 0));
+    expect(find.text('+${4 - faces}'), findsOneWidget);
+
+    // And it ends before the export button starts.
+    final strip = tester.getRect(
+        find.byKey(const ValueKey('collab_presence_strip')));
+    final export = tester.getRect(find.byKey(const ValueKey('export')));
+    expect(strip.right, lessThanOrEqualTo(export.left + 0.5));
+    p.dispose();
+  });
+
+  test('with no room for a face, a phone lists everyone under +N', () {
+    expect(
+      collabCompactFit(
+          shareWidth: 90, otherChips: 1, nameRoom: 0, atLeast: 0),
+      0,
+    );
+    // The desktop still shows at least one.
+    expect(collabCompactFit(shareWidth: 90, otherChips: 1), 1);
+  });
+
   test('this copy says which room and tab it is on', () async {
     final p = AppStateProvider(
       autoLoadSettings: false,

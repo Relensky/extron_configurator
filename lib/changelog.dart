@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.274+284';
+const String kAppVersion = '0.5.276+286';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -33,11 +33,29 @@ class ChangelogEntry {
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
   ChangelogEntry(
-    version: '0.5.274',
+    version: '0.5.276',
     date: 'November 30, 2026',
     title: 'No more long freezes when a teammate is online',
     changes: [
       'The window could stop responding for 10 to 40 seconds at a time while other people on the team were signed in. For each change in the team folder, Windows had the app check the changed file on the UI thread, and a slow file share held the whole window until it answered. Team presence, chat and claims now watch the team folder from a background thread, so a slow share can delay a teammate\'s update but no longer freezes the window (the same fix as the CTS Dashboard 1.71.1).',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.275',
+    date: 'November 30, 2026',
+    title: 'iPad and iPhone: no moving line under the module; the team strip keeps clear of export',
+    changes: [
+      'Devices: the Keep Alive Command reads its module\'s commands once and keeps them, and shows the dropdown with "Reading commands..." while it does. It read them again every time the page redrew, with a spinner that on an iPad never settled and showed as a moving line across the row.',
+      'iPhone: the people on the project bar fit the space beside the room button - as many faces as fit, then +N - and no longer run over the export button.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.274',
+    date: 'November 30, 2026',
+    title: 'iPhone: package names in full; the tab bar in the side rail\'s order',
+    changes: [
+      'iPhone: a package\'s name (with the awarded vendor in front) has a line of its own under the package\'s buttons, and wraps instead of being cut off.',
+      'iPhone: the tabs along the bottom are in the same order as the side rail on the desktop and the iPad - Cost, Lifecycle, Wizard, Devices, System and on down to Flow Rules - instead of the most-used ones first.',
     ],
   ),
   ChangelogEntry(

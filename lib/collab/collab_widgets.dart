@@ -146,6 +146,7 @@ bool collabStripCompact({
   required int otherChips,
   TextStyle? style,
   TextScaler textScaler = TextScaler.noScaling,
+  double nameRoom = kCollabNameRoom,
 }) {
   var needed = 12.0 + otherChips * 100;
   for (final label in labels) {
@@ -159,7 +160,7 @@ bool collabStripCompact({
     needed += painter.width + 60;
     painter.dispose();
   }
-  return shareWidth - needed < kCollabNameRoom;
+  return shareWidth - needed < nameRoom;
 }
 
 /// What an editor shrunk to its icon takes on the bar: the circle, its
@@ -167,10 +168,16 @@ bool collabStripCompact({
 const double kCollabCompactWidth = 34;
 
 /// How many editors fit on the bar as icons beside [otherChips], leaving the
-/// name [kCollabNameRoom]. At least one.
-int collabCompactFit({required double shareWidth, required int otherChips}) {
-  final room = shareWidth - kCollabNameRoom - 12 - otherChips * 100;
-  return math.max(1, (room / kCollabCompactWidth).floor());
+/// name [nameRoom]. At least [atLeast] - one, unless the bar has asked for
+/// none when even one does not fit (a phone: see [CollabPresenceStrip]).
+int collabCompactFit({
+  required double shareWidth,
+  required int otherChips,
+  double nameRoom = kCollabNameRoom,
+  int atLeast = 1,
+}) {
+  final room = shareWidth - nameRoom - 12 - otherChips * 100;
+  return math.max(atLeast, (room / kCollabCompactWidth).floor());
 }
 
 /// The label on an editor's chip: their name, and the room they are in.
@@ -191,11 +198,19 @@ class CollabPresenceStrip extends StatelessWidget {
   /// shows them on their own line - see [CollabIncomingRow].
   final bool showIncoming;
 
+  /// [PHONE]: the name is on a line of its own, so [shareWidth] is the
+  /// strip's alone - none of it is kept for the name - and when not even one
+  /// face fits beside the '+N' chip, everyone goes in its list. Before, it
+  /// still kept 240 points for a name that was not there and always showed
+  /// at least one face, and the strip ran over the export button.
+  final bool ownLine;
+
   const CollabPresenceStrip({
     super.key,
     required this.tab,
     this.shareWidth,
     this.showIncoming = true,
+    this.ownLine = false,
   });
 
   @override
@@ -237,6 +252,8 @@ class CollabPresenceStrip extends StatelessWidget {
         // the names on hover, and only then a few icons and a '+N' list.
         // With no width to measure, a few chips and the rest in a list.
         final width = shareWidth;
+        final nameRoom = ownLine ? 0.0 : kCollabNameRoom;
+        final atLeast = ownLine ? 0 : 1;
         var shown = editors.take(kCollabChipsShown).toList();
         var compact = false;
         if (width != null && editors.isNotEmpty) {
@@ -247,17 +264,22 @@ class CollabPresenceStrip extends StatelessWidget {
             otherChips: chips.length,
             style: Theme.of(context).textTheme.labelMedium,
             textScaler: MediaQuery.textScalerOf(context),
+            nameRoom: nameRoom,
           );
           if (compact) {
             final all = collabCompactFit(
               shareWidth: width,
               otherChips: chips.length,
+              nameRoom: nameRoom,
+              atLeast: atLeast,
             );
             if (editors.length > all) {
               shown = editors
                   .take(collabCompactFit(
                     shareWidth: width,
                     otherChips: chips.length + 1,
+                    nameRoom: nameRoom,
+                    atLeast: atLeast,
                   ))
                   .toList();
             }

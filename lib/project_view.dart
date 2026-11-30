@@ -9470,33 +9470,20 @@ class _RfqCardState extends State<_RfqCard> {
                     ),
                   ),
                 ),
+                // The open/close arrow here; the name is on a line of its
+                // own below, where it has the card's whole width.
                 Expanded(
                   child: InkWell(
-                    key: ValueKey('rfq_toggle_${rfq.id}'),
+                    key: ValueKey('rfq_toggle_arrow_${rfq.id}'),
                     onTap: () => setState(() => _open = !_open),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        children: [
-                          Icon(
-                            _open ? Icons.expand_less : Icons.expand_more,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              // AWARDED READS AS THE VENDOR. Once a package is
-                              // won, "who is supplying this" is the question
-                              // being asked of the row, and the package name
-                              // is the subtitle to it.
-                              winner == null
-                                  ? rfq.name
-                                  : '${winner.name} - ${rfq.name}',
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall,
-                            ),
-                          ),
-                        ],
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Icon(
+                          _open ? Icons.expand_less : Icons.expand_more,
+                          size: 22,
+                        ),
                       ),
                     ),
                   ),
@@ -9525,8 +9512,26 @@ class _RfqCardState extends State<_RfqCard> {
                 ),
                 ],
               ),
+              // [PHONE]: THE NAME, WHOLE. Beside the handle, the position,
+              // the color and three buttons it had a third of the width and
+              // was cut off ("Extron Direc..."); here it wraps instead.
+              InkWell(
+                key: ValueKey('rfq_toggle_${rfq.id}'),
+                onTap: () => setState(() => _open = !_open),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 2, 4, 8),
+                  child: Text(
+                    // AWARDED READS AS THE VENDOR. Once a package is won,
+                    // "who is supplying this" is the question being asked of
+                    // the row, and the package name is the subtitle to it.
+                    winner == null ? rfq.name : '${winner.name} - ${rfq.name}',
+                    key: ValueKey('rfq_name_${rfq.id}'),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+              ),
               Padding(
-                padding: const EdgeInsets.only(left: 30),
+                padding: const EdgeInsets.only(left: 8),
                 child: Wrap(
                   spacing: 8,
                   runSpacing: 4,
