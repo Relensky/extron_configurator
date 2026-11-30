@@ -15,6 +15,7 @@ import 'file_dialogs.dart';
 import 'form_factor.dart' show isMobileDevice;
 import 'name_colors.dart' show kNameTintWheel;
 import 'pinned_grid.dart';
+import 'report_pdf_preview.dart';
 import 'procurement_log.dart';
 import 'procurement_sync.dart';
 import 'project_estimate.dart';
@@ -387,6 +388,30 @@ class _Toolbar extends StatelessWidget {
               label: 'Add rooms back',
             ),
           if (entries.isNotEmpty) ...[
+            sheetButton(
+              key: const ValueKey('procurement_export_pdf'),
+              onPressed: () {
+                final provider = context.read<AppStateProvider>();
+                final project = provider.project;
+                previewReportPdf(
+                  context,
+                  title: project.name.trim().isEmpty
+                      ? kProcurementLogSheet
+                      : '${project.name.trim()} - $kProcurementLogSheet',
+                  sections: procurementLogSections(
+                    liveProcurement(project, provider.priceProject()),
+                    labels: project.procurementColumnLabels,
+                    columns: project.procurementColumns,
+                  ),
+                  fileName:
+                      '${project.name.trim().isEmpty ? 'project' : project.name.trim().replaceAll(RegExp(r'[^\w\-]+'), '_')}'
+                      '_AV_Procurement_Log',
+                  what: 'Procurement log',
+                );
+              },
+              icon: Icons.picture_as_pdf_outlined,
+              label: 'PDF',
+            ),
             sheetButton(
               key: const ValueKey('procurement_export_xlsx'),
               onPressed: () => _exportSpreadsheet(context),

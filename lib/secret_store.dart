@@ -38,7 +38,13 @@ class OsSecretStore implements SecretStore {
   final FlutterSecureStorage _storage;
 
   OsSecretStore([FlutterSecureStorage? storage])
-      : _storage = storage ?? const FlutterSecureStorage();
+      : _storage = storage ??
+            // [MAC]: the login keychain, not the data-protection one. That
+            // one needs the app signed with a team provisioning profile;
+            // without it every read and write fails (-34018), so a locally
+            // built copy could never remember a password.
+            const FlutterSecureStorage(
+                mOptions: MacOsOptions(usesDataProtectionKeychain: false));
 
   @override
   Future<String?> read(String key) async {

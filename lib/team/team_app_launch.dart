@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 import 'team_host.dart';
 import 'team_widgets.dart' show TeamAppStyle;
@@ -50,6 +51,32 @@ class TeamAppInstall {
   const TeamAppInstall(this.folder, this.exe);
   final String folder;
   final String exe;
+}
+
+/// [iOS]: the link each CTS app answers on an iPhone or iPad, where there is
+/// no program to start. A request goes as `<scheme>://<action>?<args>` -
+/// `ctsdashboard://openRoom?room=BSS%20110`, read by the dashboard's
+/// services/app_links.dart - and plain `<scheme>://open` only opens the app.
+/// An app missing here (or one whose iOS app has not registered its link)
+/// is said to be opened by hand.
+const Map<String, String> kTeamAppLinkSchemes = {
+  'dashboard': 'ctsdashboard',
+};
+
+/// The link that hands [request] to [appId] on iOS; null when [appId] has no
+/// link (see [kTeamAppLinkSchemes]). A string, not a [Uri]: a Uri lower-cases
+/// its host, and the receiving app reads the action ('openRoom') as typed.
+String? teamAppLink(String appId, TeamAppRequest? request) {
+  final scheme = kTeamAppLinkSchemes[appId];
+  if (scheme == null) return null;
+  final action =
+      request == null || request.action.isEmpty ? 'open' : request.action;
+  final args = request?.args ?? const <String, String>{};
+  final query = [
+    for (final e in args.entries)
+      '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+  ].join('&');
+  return query.isEmpty ? '$scheme://$action' : '$scheme://$action?$query';
 }
 
 /// Every CTS app by its team app id (kTeamApps).
@@ -380,12 +407,43 @@ class TeamAppLaunch {
   /// Opens [appId]: to the front when it is running (handed [request]),
   /// else started (with TeamHost.launchArgs and [request]). Asks where it is
   /// when it cannot be found. Returns whether it was started or reached.
+  /// [open] on iOS: [appId]'s link, or a note saying how to get there when
+  /// it has none or nothing on the device answers it.
+  static Future<bool> _openByLink(BuildContext? context, String appId,
+      String name, TeamAppRequest? request) async {
+    final messenger = context != null && context.mounted
+        ? ScaffoldMessenger.maybeOf(context)
+        : null;
+    final link = teamAppLink(appId, request);
+    var opened = false;
+    if (link != null) {
+      try {
+        opened = await launchUrlString(link,
+            mode: LaunchMode.externalApplication);
+      } catch (_) {}
+    }
+    TeamHost.log(opened
+        ? '[TEAM] opened $name with $link'
+        : '[TEAM] $name could not be opened from here (${link ?? 'no link'})');
+    if (!opened) {
+      final room = request?.args['room'] ?? '';
+      messenger?.showSnackBar(SnackBar(
+        content: Text('The $name app on this device can\'t be opened from '
+            'here yet. Open it yourself'
+            '${room.isEmpty ? '' : ' and go to $room'}.'),
+      ));
+    }
+    return opened;
+  }
+
   static Future<bool> open(BuildContext? context, String appId,
       {TeamAppRequest? request}) async {
     final test = debugOpen;
     if (test != null) return test(appId, request);
-    final install = kTeamAppInstalls[appId];
     final name = teamAppName(appId);
+    // iPhone / iPad: no programs to find or start - the app's link instead.
+    if (!kCanRunProcesses) return _openByLink(context, appId, name, request);
+    final install = kTeamAppInstalls[appId];
     if (install == null) {
       TeamHost.log('[TEAM] no program known for $appId');
       return false;

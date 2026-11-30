@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -110,7 +111,7 @@ class DisplayWatch with WidgetsBindingObserver {
         if (held.isControlPressed) 'Ctrl',
         if (held.isAltPressed) 'Alt',
         if (held.isShiftPressed) 'Shift',
-        if (held.isMetaPressed) 'Win',
+        if (held.isMetaPressed) Platform.isMacOS ? 'Cmd' : 'Win',
         event.logicalKey.keyLabel,
       ].join('+');
       _lastKey = (key: name, at: DateTime.now());

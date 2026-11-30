@@ -54,10 +54,15 @@ const Set<AppTab> kPhoneTabs = {
 };
 
 /// Which kind of screen this is, for settings kept apart per kind - the
-/// Interface Size and Text Size: '' on the desktop, '_ipad' or '_iphone'.
+/// Interface Size and Text Size: '' on a PC, '_mac', '_ipad' or '_iphone'.
 /// Read off the device's own screen, so it is known before anything is
 /// drawn.
 String get deviceSettingSuffix {
+  // A Mac's Retina points are not a PC monitor's pixels, and a pinch there
+  // must not resize every PC on the account: its own pair.
+  if (Platform.isMacOS && !Platform.environment.containsKey('FLUTTER_TEST')) {
+    return '_mac';
+  }
   if (!isMobileDevice) return '';
   try {
     final view = PlatformDispatcher.instance.views.first;
@@ -69,8 +74,8 @@ String get deviceSettingSuffix {
   }
 }
 
-/// The three kinds of screen the size settings are kept for.
-const List<String> kDeviceSettingSuffixes = ['', '_ipad', '_iphone'];
+/// The four kinds of screen the size settings are kept for.
+const List<String> kDeviceSettingSuffixes = ['', '_mac', '_ipad', '_iphone'];
 
 /// A phone turned on its side: about 400 points high, so the bars across the
 /// top and the tab bar along the bottom shrink to give the page the height.

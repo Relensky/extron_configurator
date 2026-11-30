@@ -18,6 +18,7 @@ import 'schematic_layout.dart';
 import 'screenshot_tools.dart';
 import 'collapsible_bar.dart';
 import 'view_zoom.dart';
+import 'report_pdf_preview.dart';
 import 'side_pane.dart';
 import 'workbook_export.dart';
 import 'xlsx_writer.dart';
@@ -770,6 +771,22 @@ class _SchematicViewState extends State<SchematicView> {
         '(${text.split('\n').length} lines).');
   }
 
+  /// The device report as a PDF, with the schematic drawn after the tables,
+  /// shown before it is saved.
+  Future<void> _previewReportPdf(AppStateProvider provider) async {
+    final model = SchematicModel.build(provider);
+    await previewReportPdf(
+      context,
+      title: model.roomTitle,
+      sections: reportSections(provider, model),
+      fileName: _fileStem(provider, 'device_report'),
+      what: 'Device report',
+      images: () async => [
+        ?await captureBoundary(_diagramKey, pixelRatio: 2.0),
+      ],
+    );
+  }
+
   Future<void> _exportReport(AppStateProvider provider, bool asXlsx) async {
     final model = SchematicModel.build(provider);
     final sections = reportSections(provider, model);
@@ -1453,6 +1470,7 @@ class _SchematicViewState extends State<SchematicView> {
             tooltip: 'Export device report',
             onSelected: (v) => switch (v) {
               'copy' => _copyReportText(provider),
+              'pdf' => _previewReportPdf(provider),
               'workbook' => _exportWorkbook(provider),
               _ => _exportReport(provider, v == 'xlsx'),
             },
@@ -1461,6 +1479,9 @@ class _SchematicViewState extends State<SchematicView> {
                   value: 'workbook',
                   child: Text('Full room workbook (.xlsx, 4 sheets)')),
               PopupMenuDivider(),
+              PopupMenuItem(
+                  value: 'pdf',
+                  child: Text('Device report (PDF, with preview)')),
               PopupMenuItem(
                   value: 'xlsx', child: Text('Device report (.xlsx)')),
               PopupMenuItem(

@@ -700,9 +700,10 @@ void main() {
   Future<void> openPane(
     WidgetTester tester,
     AppStateProvider p,
-    String pane,
-  ) async {
-    tester.view.physicalSize = const Size(1700, 1600);
+    String pane, {
+    Size size = const Size(1700, 1600),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -834,6 +835,88 @@ void main() {
       // And the order itself can be attached from here.
       final po = p.project.poByNumber('PO-1188')!;
       expect(find.byKey(ValueKey('po_attach_${po.id}')), findsOneWidget);
+    });
+  });
+
+  group('on a phone-width screen', () {
+    testWidgets('the award and every quote are shown whole', (tester) async {
+      final (:p, :rfqId, :alpha, beta: _) = job();
+      final longName = p.addProjectVendor(
+        name: 'Extron Direct Sales and Distribution',
+      );
+      p.inviteVendorToRfq(rfqId, longName.id);
+      p.markRfqSent(rfqId, sentOn: DateTime(2026, 9, 2));
+      p.setBidQuote(rfqId, alpha, quotedOn: DateTime(2026, 9, 9), amount: 18400);
+      final package = p.priceProject().packageFor(rfqId)!;
+      p.awardRfq(
+        rfqId,
+        vendorId: longName.id,
+        poNumber: 'PO-7574654',
+        awardedOn: DateTime(2026, 9, 14),
+        partKeys: [for (final l in package.lines) l.key],
+      );
+      await openPane(tester, p, 'vendors', size: const Size(400, 2400));
+      await tester.tap(find.byKey(ValueKey('rfq_toggle_$rfqId')));
+      await tester.pumpAndSettle();
+
+      // Stacked, not four columns squeezed into the width.
+      expect(
+        find.byKey(ValueKey('rfq_bid_stacked_${rfqId}_${longName.id}')),
+        findsOneWidget,
+      );
+      // Nothing in the quotes is cut off with an ellipsis.
+      final row = find.byKey(ValueKey('rfq_bid_${rfqId}_${longName.id}'));
+      for (final t in tester.widgetList<Text>(
+        find.descendant(of: row, matching: find.byType(Text)),
+      )) {
+        expect(t.overflow, isNot(TextOverflow.ellipsis), reason: t.data);
+      }
+      final award = find.textContaining('awarded to Extron Direct Sales');
+      expect(award, findsOneWidget);
+      expect(tester.widget<Text>(award).overflow, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the handle opens the order list, where a drag moves a '
+        'package up', (tester) async {
+      final (:p, rfqId: _, alpha: _, beta: _) = job();
+      p.addProjectRfq(title: 'Sharp package');
+      // The bottom package is the one dragged to the top.
+      final second = p.project.rfqs.last;
+      expect(p.project.rfqs.length, greaterThan(1));
+      await openPane(tester, p, 'vendors', size: const Size(400, 2400));
+
+      await tester.tap(find.byKey(ValueKey('rfq_drag_${second.id}')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('rfq_order_list')), findsOneWidget);
+
+      // Drag the handle well above the first line.
+      final handle = find.byKey(ValueKey('rfq_order_handle_${second.id}'));
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      await tester.pump(const Duration(milliseconds: 50));
+      for (var i = 0; i < 20; i++) {
+        await gesture.moveBy(const Offset(0, -40));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(p.project.rfqs.first.id, second.id);
+
+      await tester.tap(find.byKey(const ValueKey('rfq_order_done')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('rfq_order_list')), findsNothing);
+    });
+
+    testWidgets('a wide screen keeps the columns', (tester) async {
+      final (:p, :rfqId, :alpha, beta: _) = job();
+      p.markRfqSent(rfqId, sentOn: DateTime(2026, 3, 4));
+      await openPane(tester, p, 'vendors');
+      await tester.tap(find.byKey(ValueKey('rfq_toggle_$rfqId')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ValueKey('rfq_bid_stacked_${rfqId}_$alpha')),
+        findsNothing,
+      );
     });
   });
 

@@ -1074,7 +1074,8 @@ class AppStateProvider extends ChangeNotifier {
     // iOS working offline: nothing either - the team folder is live chat and
     // presence, not part of the offline copy - and joined again as soon as
     // the share answers.
-    final offline = Platform.isIOS && IosShare.active && IosShare.offline;
+    // (iOS and a Mac: the only places the share has an offline copy.)
+    final offline = IosShare.active && IosShare.offline;
     final folder = teamFeaturesOn && !offline ? effectiveTeamFolder : '';
     IosShare.changes
       ..removeListener(_shareChanged)
@@ -1327,6 +1328,19 @@ class AppStateProvider extends ChangeNotifier {
     // reachable from the Files app; ios_seed.dart fills it on first launch.
     final iosDocs = iosDocumentsDirOrNull();
     if (iosDocs != null) return _cachedAppBaseDir = iosDocs;
+    // macOS: an app opened from Finder starts in /, and its executable is
+    // inside the signed .app bundle, which must not be written to. Its own
+    // folder in Application Support is the base instead; the data files come
+    // from the share (/Volumes/ATEC, see services/mac_share.dart).
+    if (Platform.isMacOS && !runningUnderTest) {
+      final macDir = userDataDirOrNull();
+      if (macDir != null) {
+        try {
+          Directory(macDir).createSync(recursive: true);
+          return _cachedAppBaseDir = macDir;
+        } catch (_) {}
+      }
+    }
 
     final List<String> candidates = [Directory.current.path];
     try {
@@ -1377,6 +1391,14 @@ class AppStateProvider extends ChangeNotifier {
           return false;
         }
       }();
+
+  /// [MAC SHARE]: the share was connected after start-up, so the one-a-run
+  /// "can the share be reached" answers taken without it are asked again.
+  static void forgetShareChecks() {
+    _sharedRootReachable = null;
+    _sharedCalendarReachable = null;
+    _sharedManualsReachable = null;
+  }
 
   /// Where the Facilities class schedule export is kept on the file server.
   static const String kSharedCalendarFolder =
@@ -1862,7 +1884,11 @@ class AppStateProvider extends ChangeNotifier {
     // iPad / iPhone: the share's manuals whenever a share folder is picked -
     // looked up once, a start with the share not answering pointed the app
     // at an empty <root>/manuals for the whole run.
-    if (Platform.isIOS && !runningUnderTest && IosShare.active) return true;
+    if ((Platform.isIOS || Platform.isMacOS) &&
+        !runningUnderTest &&
+        IosShare.active) {
+      return true;
+    }
     return _sharedManualsReachableOnce;
   }
 
@@ -2194,7 +2220,7 @@ class AppStateProvider extends ChangeNotifier {
   String _roamingFolderNow() {
     final team = _roamingTeamFolder;
     if (team == null) return '';
-    if (Platform.isIOS && IosShare.active && IosShare.offline) return '';
+    if (IosShare.active && IosShare.offline) return '';
     return sharePath(team);
   }
 

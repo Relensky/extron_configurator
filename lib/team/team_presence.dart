@@ -296,6 +296,21 @@ class TeamPresenceBoard extends ChangeNotifier {
   /// Everyone else with the dashboard open now.
   List<TeamPresence> get others => _others;
 
+  /// [others] without this person's own notes from other computers (their
+  /// PC while this is their Mac or iPad): everyone else, for "who is online"
+  /// and the chart's other rows.
+  List<TeamPresence> get otherPeople => [
+        for (final p in _others)
+          if (p.user.toLowerCase() != me.user.toLowerCase()) p,
+      ];
+
+  /// This person's apps on other computers - they belong in this person's
+  /// own row, not a second row with the same name.
+  List<TeamPresence> get myOtherComputers => [
+        for (final p in _others)
+          if (p.user.toLowerCase() == me.user.toLowerCase()) p,
+      ];
+
   /// [TEAM KIT]: this person's notes from the OTHER CTS apps on this PC -
   /// the same person, so never in [others], but where else they are.
   List<TeamPresence> get mineElsewhere => _mineElsewhere;

@@ -185,4 +185,62 @@ void main() {
       );
     }
   });
+
+  // THE HEADINGS SIT OVER THE FIGURES THEY NAME, at every width: the one-line
+  // table on a desktop, two lines on an iPad, three on a phone. The figures
+  // used to wrap freely under the name on the iPad and phone, and lined up
+  // with nothing.
+  for (final (width, textScale) in [
+    (390.0, 1.0),
+    // An iPhone with the text made larger: the case that wrapped "1 spare"
+    // and ran the unit price into the extended one.
+    (390.0, 1.35),
+    (820.0, 1.0),
+    (1700.0, 1.0),
+  ]) {
+    testWidgets('at $width wide, text x$textScale, the headings line up with '
+        'the row', (tester) async {
+      final p = job();
+      await openParts(tester, p);
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = Size(width, 1500);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final key = p.priceProject().master.first.key;
+      await tester.scrollUntilVisible(
+        find.byKey(ValueKey('part_orderby_$key')),
+        200,
+        scrollable: find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      Rect heading(PartSortKey k) =>
+          tester.getRect(find.byKey(ValueKey('parts_sort_${k.name}')));
+      Rect cell(String name) =>
+          tester.getRect(find.byKey(ValueKey('part_${name}_$key')));
+      // Right-aligned figures share a right edge; the vendor a left one.
+      expect(
+        cell('price').right,
+        moreOrLessEquals(heading(PartSortKey.unit).right, epsilon: 1),
+      );
+      expect(
+        cell('lead').right,
+        moreOrLessEquals(heading(PartSortKey.leadTime).right, epsilon: 1),
+      );
+      expect(
+        cell('orderby').right,
+        moreOrLessEquals(heading(PartSortKey.orderBy).right, epsilon: 1),
+      );
+      expect(
+        cell('vendor').left,
+        moreOrLessEquals(heading(PartSortKey.vendor).left, epsilon: 1),
+      );
+      // And on the same line as one another, under their own headings.
+      expect(cell('price').top, greaterThan(heading(PartSortKey.unit).bottom));
+    });
+  }
 }

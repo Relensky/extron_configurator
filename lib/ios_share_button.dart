@@ -28,7 +28,11 @@ class IosShareButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!Platform.isIOS) return const SizedBox.shrink();
+    // A Mac too - but not under `flutter test` on one, where the desktop
+    // layout the tests check has no share button.
+    final mac =
+        Platform.isMacOS && !Platform.environment.containsKey('FLUTTER_TEST');
+    if (!Platform.isIOS && !mac) return const SizedBox.shrink();
     return ListenableBuilder(
       listenable: Listenable.merge([IosShare.changes, ShareSync.status]),
       builder: (context, _) {
@@ -46,7 +50,9 @@ class IosShareButton extends StatelessWidget {
           tip = 'Syncing with the CTS share';
         } else if (IosShare.offline) {
           icon = Icons.cloud_off;
-          tip = 'Working offline from the copy on this device';
+          tip = Platform.isMacOS
+              ? 'Working offline from the copy on this Mac'
+              : 'Working offline from the copy on this device';
           color = Colors.orange.shade700;
         } else {
           icon = Icons.cloud_done_outlined;
@@ -102,12 +108,14 @@ class _SharePanelState extends State<_SharePanel> {
       final added = await ShareSync.keepJobOffline(files);
       if (!mounted) return;
       final rooms = provider.project.rooms.length;
-      setState(() => _message = IosShare.offline
-          ? 'Kept $added more folder${added == 1 ? '' : 's'} for this job; '
-              'they come down when the share answers.'
-          : '${provider.projectDisplayName} is on this device: the job, '
-              '$rooms room${rooms == 1 ? '' : 's'} and its plans. Changes '
-              'keep syncing.');
+      setState(
+        () => _message = IosShare.offline
+            ? 'Kept $added more folder${added == 1 ? '' : 's'} for this job; '
+                  'they come down when the share answers.'
+            : '${provider.projectDisplayName} is on this device: the job, '
+                  '$rooms room${rooms == 1 ? '' : 's'} and its plans. Changes '
+                  'keep syncing.',
+      );
     } catch (e) {
       if (mounted) setState(() => _message = 'Could not download the job: $e');
     } finally {
@@ -117,7 +125,21 @@ class _SharePanelState extends State<_SharePanel> {
 
   Future<void> _connect() async {
     setState(() => _busy = true);
-    final problem = await IosShare.pick();
+    // macOS: Finder connects the share; nothing to pick.
+    final problem = Platform.isMacOS
+        ? await IosShare.connectMac()
+        : await IosShare.pick();
+    if (Platform.isMacOS && problem == null) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _message =
+            'Connected to the CTS share. Changes made offline are '
+            'being sent to it.';
+      });
+      await ShareSync.syncNow();
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -141,6 +163,9 @@ class _SharePanelState extends State<_SharePanel> {
       _busy = false;
       _message = ok
           ? ''
+          : Platform.isMacOS
+          ? 'The share is not connected. On campus Wi-Fi or the VPN, press '
+                'Connect (or connect to it in Finder), then try again.'
           : 'The share did not answer. On campus Wi-Fi or the VPN, open the '
                 'Files app and tap the doit-files server to reconnect, then try '
                 'again.';
@@ -472,17 +497,17 @@ class _SharePanelState extends State<_SharePanel> {
                         ),
                     ],
                     Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: OutlinedButton.icon(
-                          key: const ValueKey('ios_discard_changes'),
-                          icon: const Icon(Icons.restore, size: 18),
-                          label: const Text('Discard changes and resync'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: scheme.error,
-                          ),
-                          onPressed: _busy || status.running ? null : _discard,
+                      padding: const EdgeInsets.only(top: 8),
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('ios_discard_changes'),
+                        icon: const Icon(Icons.restore, size: 18),
+                        label: const Text('Discard changes and resync'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: scheme.error,
                         ),
+                        onPressed: _busy || status.running ? null : _discard,
                       ),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       'Kept: Configurator_Files and every job opened here'
@@ -497,8 +522,10 @@ class _SharePanelState extends State<_SharePanel> {
                     if (!ShareSync.keepEveryJob &&
                         ShareSync.keptFolders.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      Text('Jobs on this device',
-                          style: theme.textTheme.titleSmall),
+                      Text(
+                        'Jobs on this device',
+                        style: theme.textTheme.titleSmall,
+                      ),
                       Text(
                         'Turn a job off to stop syncing it - its files stay '
                         'here and its changes wait. The sync button syncs '
@@ -513,9 +540,8 @@ class _SharePanelState extends State<_SharePanel> {
                           unc: unc,
                           busy: _busy || status.running,
                           onSync: () => _syncFolder(unc),
-                          onPaused: (paused) => setState(
-                            () => ShareSync.setPaused(unc, paused),
-                          ),
+                          onPaused: (paused) =>
+                              setState(() => ShareSync.setPaused(unc, paused)),
                         ),
                     ],
                     if (ShareSync.keepEveryJob)
@@ -560,11 +586,13 @@ class _SharePanelState extends State<_SharePanel> {
                         if (!await _confirmKeep(
                           on: on,
                           what: 'every job',
-                          onText: 'The whole Projects folder comes down to '
+                          onText:
+                              'The whole Projects folder comes down to '
                               'this device and is kept in step with the '
                               'share. The first sync can take a while and '
                               'use a lot of space.',
-                          offText: 'Only the jobs opened here stay on this '
+                          offText:
+                              'Only the jobs opened here stay on this '
                               'device. The others are no longer brought down '
                               'or kept up to date for use offline.',
                         )) {
@@ -588,10 +616,12 @@ class _SharePanelState extends State<_SharePanel> {
                         if (!await _confirmKeep(
                           on: on,
                           what: 'device manuals',
-                          onText: 'The Dashboard\'s manuals folder comes '
+                          onText:
+                              'The Dashboard\'s manuals folder comes '
                               'down to this device, so a manual opens with no '
                               'network. It can take a while and use space.',
-                          offText: 'Manuals are no longer brought down, so '
+                          offText:
+                              'Manuals are no longer brought down, so '
                               'one opens only while the share answers.',
                         )) {
                           return;
@@ -607,32 +637,41 @@ class _SharePanelState extends State<_SharePanel> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(_message),
                     ),
-                  const Divider(height: 24),
-                  Text(
-                    'Signed in as ${TeamIdentity.userOverride ?? 'unknown'}'
-                    ' on ${TeamIdentity.machineOverride ?? 'this device'}.',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  // iPad / iPhone only: a Mac is signed in as its own user.
+                  if (Platform.isIOS) ...[
+                    const Divider(height: 24),
+                    Text(
+                      'Signed in as ${TeamIdentity.userOverride ?? 'unknown'}'
+                      ' on ${TeamIdentity.machineOverride ?? 'this device'}.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () async {
-                signOutMobile();
-                setState(
-                  () => _message =
-                      'Signed out. Close and reopen the app to sign in again.',
-                );
-              },
-              child: const Text('Sign out'),
-            ),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.dns_outlined, size: 18),
-              label: Text(IosShare.active ? 'Pick again' : 'Connect'),
-              onPressed: _busy ? null : _connect,
-            ),
+            if (Platform.isIOS)
+              TextButton(
+                onPressed: () async {
+                  signOutMobile();
+                  setState(
+                    () => _message =
+                        'Signed out. Close and reopen the app to sign in again.',
+                  );
+                },
+                child: const Text('Sign out'),
+              ),
+            // macOS: Connect only while the share isn't connected - Finder
+            // does the rest; there is no folder to pick again.
+            if (Platform.isIOS || !IosShare.active || IosShare.offline)
+              OutlinedButton.icon(
+                icon: const Icon(Icons.dns_outlined, size: 18),
+                label: Text(
+                  Platform.isIOS && IosShare.active ? 'Pick again' : 'Connect',
+                ),
+                onPressed: _busy ? null : _connect,
+              ),
             if (IosShare.active)
               FilledButton.icon(
                 icon: status.running || _busy
@@ -655,7 +694,6 @@ class _SharePanelState extends State<_SharePanel> {
     );
   }
 }
-
 
 /// A kept folder's name for a person: its path under Projects, or its last
 /// part when it is elsewhere on the share.

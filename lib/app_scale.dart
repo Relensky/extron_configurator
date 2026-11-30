@@ -34,6 +34,7 @@ class AppScale extends StatefulWidget {
     required this.child,
     this.fitToMonitor = true,
     this.followDevice = false,
+    this.followSystem = false,
   });
 
   /// Interface Size: 1.0 is the reference layout. 0 or less follows Windows.
@@ -50,6 +51,11 @@ class AppScale extends StatefulWidget {
   /// window without a monitor size does, halved everything on a 2x iPad screen
   /// and left the text too small to read.
   final bool followDevice;
+
+  /// True on a Mac: the layout is in macOS's own points, as its Displays
+  /// setting sizes them, and Interface Size zooms that. Drawing at [scale]
+  /// physical pixels per point halved everything on a Retina screen.
+  final bool followSystem;
 
   static const Size referenceSize = Size(1920, 1080);
 
@@ -139,6 +145,8 @@ class _AppScaleState extends State<AppScale> {
       target = widget.scale *
           mq.devicePixelRatio *
           (phone ? kPhoneDensity : kMobileDensity);
+    } else if (widget.followSystem) {
+      target = widget.scale * mq.devicePixelRatio;
     } else if (widget.fitToMonitor) {
       Size screen = Size.zero;
       try {

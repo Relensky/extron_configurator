@@ -34,16 +34,19 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import '../app_paths.dart';
+import 'mac_share.dart';
 
 /// [path] as this device reaches it: a \\doit-files path under the picked
-/// share folder (or its offline copy) on iOS; anything else as it was.
-String sharePath(String path) =>
-    IosShare.translate(rehomeIosContainerPath(path));
+/// share folder (or its offline copy) on iOS, under the Finder mount
+/// (/Volumes/ATEC) on a Mac; anything else as it was.
+String sharePath(String path) => MacShare.translate(
+    IosShare.translate(rehomeIosContainerPath(path)));
 
-/// The reverse of [sharePath]: a path under the picked folder or the offline
-/// copy as the \\doit-files path the Windows apps use, so what is written into
-/// a shared file still opens on a desktop. Anything else as it was.
-String uncPath(String path) => IosShare.toUnc(path);
+/// The reverse of [sharePath]: a path under the picked folder, the offline
+/// copy or the Mac's mount as the \\doit-files path the Windows apps use, so
+/// what is written into a shared file still opens on a desktop. Anything else
+/// as it was.
+String uncPath(String path) => MacShare.toUnc(IosShare.toUnc(path));
 
 class IosShare {
   IosShare._();
@@ -113,6 +116,7 @@ class IosShare {
   /// Never waits more than about [answerWithin]: a share that doesn't answer
   /// leaves the app on the offline copy, with [problem] saying why.
   static Future<void> restore() async {
+    if (Platform.isMacOS) return _restoreMac();
     if (!Platform.isIOS) return;
     problem = null;
     try {
@@ -147,6 +151,46 @@ class IosShare {
     }
     _changed();
   }
+
+  // ---------------------------------------------------------------------
+  //  macOS: the Finder mount (/Volumes/ATEC, see mac_share.dart) is the
+  //  "picked folder". With no mount, or one that doesn't answer, the app
+  //  works from the same offline copy the iPad keeps, and goes back to the
+  //  share as soon as it is mounted again.
+  // ---------------------------------------------------------------------
+
+  static Future<void> _restoreMac() async {
+    if (runningUnderTest) return;
+    problem = null;
+    final String? root = MacShare.mountRoot;
+    final _Match? match = root == null ? null : await _use(root);
+    if (match != _Match.found) {
+      problem = _goOffline() ? _offlineProblem() : _macNotConnected;
+    }
+    _changed();
+  }
+
+  /// macOS: the share was mounted (again) at [root] - work from it. False
+  /// when it isn't the CTS share or doesn't answer.
+  static Future<bool> useMacMount(String root) async {
+    if (await _use(root) != _Match.found) return false;
+    problem = null;
+    _changed();
+    return true;
+  }
+
+  /// macOS: asks Finder to connect the share (the usual sign-in when it has
+  /// to) and works from it. Null when connected, else what went wrong.
+  static Future<String?> connectMac() async {
+    final String? root = await MacShare.mountNow();
+    if (root == null) return _macNotConnected;
+    return await useMacMount(root) ? null : _unreachableProblem;
+  }
+
+  static const String _macNotConnected =
+      'The CTS share is not connected. On campus Wi-Fi or the VPN, connect '
+      'to ${MacShare.smbUrl} in Finder (Go > Connect to Server), or press '
+      'Connect here.';
 
   /// Shows the Files folder picker. Returns null when a usable folder was
   /// picked, else a message for the user ('' when cancelled).
@@ -231,7 +275,16 @@ class IosShare {
   static Future<bool> checkReachable({Duration timeout = answerWithin}) async {
     if (!active) return false;
     final String dir = p.join(_translateOnline(projectsUnc), _marker);
-    final bool ok = await _dirExists(dir, timeout) ?? false;
+    bool ok = Platform.isMacOS && MacShare.simulateNoShare
+        ? false
+        : await _dirExists(dir, timeout) ?? false;
+    // macOS: connected again in Finder, perhaps as ATEC-1 this time.
+    if (!ok && Platform.isMacOS && !runningUnderTest) {
+      final String? mount = await MacShare.findMount();
+      if (mount != null && mount != localRoot) {
+        ok = await _use(mount) == _Match.found;
+      }
+    }
     if (ok != !offline) {
       offline = !ok;
       problem = ok ? null : _offlineProblem();
@@ -292,15 +345,21 @@ class IosShare {
     }
   }
 
-  static const String _unreachableProblem =
-      'The CTS share did not answer. On campus Wi-Fi or the VPN, open the '
-      'Files app and tap the doit-files server to reconnect.';
+  static String get _unreachableProblem => Platform.isMacOS
+      ? 'The CTS share did not answer. On campus Wi-Fi or the VPN, connect '
+          'to ${MacShare.smbUrl} in Finder (Go > Connect to Server).'
+      : 'The CTS share did not answer. On campus Wi-Fi or the VPN, open the '
+          'Files app and tap the doit-files server to reconnect.';
 
-  static String _offlineProblem() =>
-      'Working offline: the CTS share did not answer, so files come from the '
-      'copy kept on this device. Changes are kept and sent to the share when '
-      'it answers again (campus Wi-Fi or the VPN, and the doit-files server '
-      'opened once in the Files app).';
+  static String _offlineProblem() => Platform.isMacOS
+      ? 'Working offline: the CTS share is not connected, so files come from '
+          'the copy kept on this Mac. Changes are kept and sent to the share '
+          'when it is connected again (campus Wi-Fi or the VPN, then '
+          '${MacShare.smbUrl} in Finder).'
+      : 'Working offline: the CTS share did not answer, so files come from the '
+          'copy kept on this device. Changes are kept and sent to the share when '
+          'it answers again (campus Wi-Fi or the VPN, and the doit-files server '
+          'opened once in the Files app).';
 
   static Future<bool?> _dirExists(String path, Duration timeout) async {
     try {

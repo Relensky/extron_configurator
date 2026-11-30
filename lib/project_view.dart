@@ -4561,8 +4561,6 @@ class _PartsHeaderRow extends StatelessWidget {
       final aligned = Align(
         alignment:
             align == TextAlign.right ? Alignment.centerRight : Alignment.centerLeft,
-        // Stacked, the headings sit in a Wrap and must size to their text.
-        widthFactor: stacked ? 1 : null,
         child: content,
       );
       if (onSort == null) return aligned;
@@ -4620,28 +4618,59 @@ class _PartsHeaderRow extends StatelessWidget {
           )
         : null;
 
-    // Narrow: the rows stack, so the headings are sort buttons, not columns.
-    if (stacked) {
+    // An iPad: the rows are two lines, so the headings are too - the part on
+    // the first, and the figures' columns on the second at the widths the
+    // rows give them.
+    if (_partsTwoLine(context)) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ?tick,
-            Expanded(
-              child: Wrap(
-                spacing: 14,
-                runSpacing: 4,
-                children: [
-                  label('Part', TextAlign.left, PartSortKey.part),
-                  label('Qty', TextAlign.left, PartSortKey.qty),
-                  label('Unit', TextAlign.left, PartSortKey.unit),
-                  label('Extended', TextAlign.left, PartSortKey.extended),
-                  label('Vendor', TextAlign.left, PartSortKey.vendor),
-                  label('Lead time', TextAlign.left, PartSortKey.leadTime),
-                  label('Order by', TextAlign.left, PartSortKey.orderBy),
-                ],
-              ),
+            Row(children: [?tick, h('Part', 1, PartSortKey.part)]),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                if (selectable) const SizedBox(width: kPartTickWidth),
+                ..._figureHeadings(context, h, fixed, label),
+              ],
             ),
+          ],
+        ),
+      );
+    }
+
+    // A phone: three lines, as the rows are.
+    if (stacked) {
+      final figures = _figureHeadings(context, h, fixed, label);
+      const indent = SizedBox(width: kPartTickWidth);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(children: [?tick, h('Part', 1, PartSortKey.part)]),
+            const SizedBox(height: 4),
+            // The row's three buttons end this line. Qty is a fixed width
+            // here, as the row's is.
+            Row(
+              children: [
+                if (selectable) indent,
+                SizedBox(
+                  width: partPhoneQtyWidth(context),
+                  child: label('Qty', TextAlign.right, PartSortKey.qty),
+                ),
+                figures[1],
+                const SizedBox(width: kPartPhoneFigureGap),
+                figures[2],
+                const SizedBox(width: 40),
+              ],
+            ),
+            const SizedBox(height: 4),
+            // Past the gap in front of the vendor.
+            Row(children: [if (selectable) indent, ...figures.skip(4)]),
           ],
         ),
       );
@@ -4653,30 +4682,7 @@ class _PartsHeaderRow extends StatelessWidget {
         children: [
           ?tick,
           h('Part', 5, PartSortKey.part),
-          h('Qty', 1, PartSortKey.qty, align: TextAlign.right),
-          h('Unit', 2, PartSortKey.unit, align: TextAlign.right),
-          h('Extended', 2, PartSortKey.extended, align: TextAlign.right),
-          // The gap the row has in front of its vendor cell. Without it every
-          // heading from here rightwards sat eight pixels left of the column
-          // it names.
-          const SizedBox(width: 8),
-          h('Vendor', 3, PartSortKey.vendor),
-          // Who buys it - OFCI, CFCI, CTS - the procurement log's Company.
-          if (_companyColumn(context)) const SizedBox(width: 8),
-          if (_companyColumn(context))
-          SizedBox(
-            width: kPartCompanyWidth,
-            child: label('Who buys', TextAlign.left, PartSortKey.company),
-          ),
-          // When it has to be bought, beside who buys it — the two halves of
-          // placing one order, and the reason the lead time lives on this list
-          // rather than on a screen of its own. Fixed widths rather than flex,
-          // to line up with [_ScheduleCells], which cannot flex: a date is a
-          // fixed amount of text and a column that shrinks below it would
-          // ellipsize the one thing the column is for.
-          fixed('Lead time', 84, PartSortKey.leadTime),
-          const SizedBox(width: 8),
-          fixed('Order by', 132, PartSortKey.orderBy),
+          ..._figureHeadings(context, h, fixed, label),
           const SizedBox(width: 40),
           const SizedBox(width: 40),
           const SizedBox(width: 40),
@@ -4684,12 +4690,58 @@ class _PartsHeaderRow extends StatelessWidget {
       ),
     );
   }
+
+  /// Qty through Order by - the figures' headings, the same on the one-line
+  /// table and on the second line of the two-line one, because the row's
+  /// cells are the same in both.
+  List<Widget> _figureHeadings(
+    BuildContext context,
+    Widget Function(String, int, PartSortKey, {TextAlign align}) h,
+    Widget Function(String, double, PartSortKey) fixed,
+    Widget Function(String, TextAlign, PartSortKey) label,
+  ) => [
+    h('Qty', 1, PartSortKey.qty, align: TextAlign.right),
+    h('Unit', 2, PartSortKey.unit, align: TextAlign.right),
+    h('Extended', 2, PartSortKey.extended, align: TextAlign.right),
+    // The gap the row has in front of its vendor cell. Without it every
+    // heading from here rightwards sat eight pixels left of the column it
+    // names.
+    const SizedBox(width: 8),
+    h('Vendor', 3, PartSortKey.vendor),
+    // Who buys it - OFCI, CFCI, CTS - the procurement log's Company.
+    if (_companyColumn(context)) const SizedBox(width: 8),
+    if (_companyColumn(context))
+      SizedBox(
+        width: kPartCompanyWidth,
+        child: label('Who buys', TextAlign.left, PartSortKey.company),
+      ),
+    // When it has to be bought, beside who buys it — the two halves of
+    // placing one order, and the reason the lead time lives on this list
+    // rather than on a screen of its own. Fixed widths rather than flex, to
+    // line up with [_ScheduleCells], which cannot flex: a date is a fixed
+    // amount of text and a column that shrinks below it would ellipsize the
+    // one thing the column is for.
+    fixed('Lead time', 84, PartSortKey.leadTime),
+    const SizedBox(width: 8),
+    fixed('Order by', 132, PartSortKey.orderBy),
+  ];
 }
 
 /// The tick column's width, shared by the heading and every row so the two
 /// line up. A row whose first column is two pixels off the heading's is a
 /// table that reads as broken however right the figures on it are.
 const double kPartTickWidth = 34;
+
+/// The Qty column's width on a phone, shared by the heading and every row:
+/// wide enough for "1 spare" under the count, AT THE READER'S TEXT SIZE. A
+/// fixed number of pixels wrapped it onto two lines as soon as the text was
+/// made larger.
+double partPhoneQtyWidth(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(56);
+
+/// The gap between Unit and Extended on a phone, where both are right-aligned
+/// and would otherwise read as one figure.
+const double kPartPhoneFigureGap = 10;
 
 /// The Who buys column's width, shared by the heading and every row.
 const double kPartCompanyWidth = 90;
@@ -4701,13 +4753,33 @@ const double kPartCompanyColumnMinWidth = 1000;
 bool _companyColumn(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= kPartCompanyColumnMinWidth;
 
-/// Below this window width (an iPhone) a part row stacks: the name gets the
-/// full width and the figures wrap underneath it, instead of squeezing the
-/// name into a sliver beside fixed-width columns.
+/// Below this window width (an iPhone) a part row is THREE LINES OF ONE TABLE:
+/// the name, then Qty / Unit / Extended, then Vendor / Lead time / Order by,
+/// each in columns that line up with the heading's matching line. The figures
+/// used to wrap freely under the name, which fitted them and lined up with
+/// nothing.
 const double kPartStackWidth = 700;
+
+/// Below this window width, and above [kPartStackWidth], a part row is TWO
+/// LINES OF ONE TABLE: the name and its buttons on the first, the figures on
+/// the second in columns that line up with a second line of headings.
+///
+/// The one-line table's fixed columns (tick, lead time, order by, three
+/// buttons) take about four hundred pixels before anything flexes, so an iPad
+/// in portrait - 820 to 1030 wide, less the tab rail - left the Unit and
+/// Extended columns about sixty pixels each: "$14,721.49" broke across two
+/// lines and the vendor read "Roo...". Giving the figures a line of their own
+/// hands them the part name's share of the width as well. A wrap, as on the
+/// phone, fitted them but lined up with nothing.
+const double kPartTwoLineWidth = 1100;
 
 bool _partsStacked(BuildContext context) =>
     MediaQuery.sizeOf(context).width < kPartStackWidth;
+
+bool _partsTwoLine(BuildContext context) {
+  final w = MediaQuery.sizeOf(context).width;
+  return w >= kPartStackWidth && w < kPartTwoLineWidth;
+}
 
 /// The room a part-level flag is really about: the FIRST of [ids] that is
 /// still on the job.
@@ -4989,18 +5061,56 @@ class _PartRow extends StatelessWidget {
 
     // On a phone the name takes the full width and the rest wraps under it.
     final stacked = _partsStacked(context);
-    Widget cell(int flex, double width, Widget child) => stacked
-        ? SizedBox(width: width, child: child)
+    // [phone], when given, is the cell's fixed width on a phone, where a flex
+    // share of what the buttons leave would be too thin for it.
+    Widget cell(int flex, double width, Widget child, {double? phone}) =>
+        stacked && phone != null
+        ? SizedBox(width: phone, child: child)
         : Expanded(flex: flex, child: child);
     Widget layout(List<Widget> cells) {
+      // An iPad: the tick, the name and the three buttons on the first line;
+      // the figures on the second, under the name, in the columns the
+      // heading's second line names.
+      if (_partsTwoLine(context)) {
+        final lead = onSelect != null ? 2 : 1;
+        final buttons = cells.length - 3;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ...cells.take(lead),
+                ...cells.skip(buttons),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (onSelect != null) const SizedBox(width: kPartTickWidth),
+                ...cells.sublist(lead, buttons),
+              ],
+            ),
+          ],
+        );
+      }
       if (!stacked) {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: cells,
         );
       }
-      // The tick (when there is one) and the name, then everything else.
+      // A phone: the tick and the name, alone - a long list of rooms needs
+      // every pixel of a phone's width; then Qty, Unit, Extended and the
+      // three buttons; then the vendor and the dates - each line in the
+      // columns the heading's matching line names.
       final lead = onSelect != null ? 2 : 1;
+      // The one menu that stands for the three buttons on a phone.
+      final buttons = cells.length - 1;
+      final figures = cells.sublist(lead, buttons);
+      const indent = SizedBox(width: kPartTickWidth);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -5009,13 +5119,23 @@ class _PartRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: cells.take(lead).toList(),
           ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            alignment: WrapAlignment.end,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: cells.skip(lead).toList(),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (onSelect != null) indent,
+              figures[0],
+              figures[1],
+              const SizedBox(width: kPartPhoneFigureGap),
+              figures[2],
+              ...cells.skip(buttons),
+            ],
+          ),
+          const SizedBox(height: 6),
+          // Past the gap in front of the vendor.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [if (onSelect != null) indent, ...figures.skip(4)],
           ),
         ],
       );
@@ -5379,6 +5499,7 @@ class _PartRow extends StatelessWidget {
             cell(
               1,
               56,
+              phone: partPhoneQtyWidth(context),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
@@ -5464,11 +5585,15 @@ class _PartRow extends StatelessWidget {
                             costLineKey:
                                 _costLineIn(line, priceRoom.ref.id),
                           ),
+                  child: _OneLineFigure(
                   child: Text(
                   line.unpriced
                       ? 'not priced'
                       : line.priceVaries
+                      // A range on two lines where the column is narrow,
+                      // rather than one line shrunk until it cannot be read.
                       ? '${formatMoney(line.unitPrice, currency)}-'
+                            '${stacked || _partsTwoLine(context) ? '\n' : ''}'
                             '${formatMoney(line.maxUnitPrice, currency)}'
                       : formatMoney(line.unitPrice, currency),
                   textAlign: TextAlign.right,
@@ -5489,24 +5614,25 @@ class _PartRow extends StatelessWidget {
                         errorTextOn(theme.colorScheme, theme.cardColor),
                   ),
                   ),
+                  ),
                 ),
               ),
             ),
             cell(
               2,
               110,
-              Text(
-                formatMoney(line.total, currency),
-                textAlign: TextAlign.right,
-                style: theme.textTheme.bodyMedium,
+              _OneLineFigure(
+                child: Text(
+                  formatMoney(line.total, currency),
+                  textAlign: TextAlign.right,
+                  style: theme.textTheme.bodyMedium,
+                ),
               ),
             ),
             const SizedBox(width: 8),
-            // Stacked (a phone): wide enough for a package's whole name -
-            // at 180 "Room hardware" read "Room hardw...".
             cell(
               3,
-              stacked ? 280 : 180,
+              180,
               _VendorPicker(line: line, estimate: estimate),
             ),
             if (_companyColumn(context)) const SizedBox(width: 8),
@@ -5527,6 +5653,75 @@ class _PartRow extends StatelessWidget {
                   : const SizedBox(),
             ),
             _ScheduleCells(line: line, provider: provider),
+            // ON A PHONE, ONE MENU FOR THE THREE. The buttons took 120
+            // pixels of the line the prices are on, and at a large text size
+            // that left "\$700.00-\$999.00" and "\$6,599.00" running into one
+            // another. The same three actions, one press further away.
+            if (stacked)
+              SizedBox(
+                width: 40,
+                child: PopupMenuButton<String>(
+                  key: ValueKey('part_actions_${line.key}'),
+                  tooltip: 'More for this part',
+                  icon: Icon(
+                    Icons.more_vert,
+                    // Untagged is the one state worth seeing without opening
+                    // the menu, as the question mark said it on a wide screen.
+                    color: line.tagSource == RfqTagSource.none
+                        ? errorTextOn(theme.colorScheme, theme.cardColor)
+                        : null,
+                  ),
+                  onSelected: (v) => switch (v) {
+                    'unpin' => provider.pinProjectPart(
+                      line.key,
+                      '',
+                      partName: line.description,
+                    ),
+                    'swap' => swapPartAcrossProject(context, provider, line),
+                    _ => editPartAcrossProject(
+                      context,
+                      provider,
+                      line,
+                      estimate,
+                      company: companies.length == 1 ? companies.single : '',
+                    ),
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      enabled: false,
+                      child: Text(kRfqTagSourceLabels[line.tagSource] ?? ''),
+                    ),
+                    const PopupMenuDivider(),
+                    if (line.tagSource == RfqTagSource.pinned)
+                      const PopupMenuItem(
+                        value: 'unpin',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.push_pin),
+                          title: Text('Clear the pin'),
+                        ),
+                      ),
+                    if (line.kind == MasterPartKind.equipment)
+                      const PopupMenuItem(
+                        value: 'swap',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.find_replace),
+                          title: Text('Change out this part'),
+                        ),
+                      ),
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        dense: true,
+                        leading: Icon(Icons.edit_outlined),
+                        title: Text('Edit this part'),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else ...[
             SizedBox(
               width: 40,
               child: line.tagSource == RfqTagSource.pinned
@@ -5586,6 +5781,7 @@ class _PartRow extends StatelessWidget {
                 ),
               ),
             ),
+            ],
           ],
         ),
       ),
@@ -7327,6 +7523,24 @@ class _NeverNeedsModuleButtonState extends State<_NeverNeedsModuleButton> {
 /// Not a vendor picker any more, and that is the point: who supplies a part
 /// follows from which package won, and picking a company here would be
 /// choosing a supplier for one line before anybody has quoted it.
+/// A money figure that stays on one line. Squeezed, it shrinks to fit rather
+/// than wrapping: "$14,721.\n49" read as two numbers.
+class _OneLineFigure extends StatelessWidget {
+  final Widget child;
+
+  const _OneLineFigure({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerRight,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: child,
+    ),
+  );
+}
+
 class _VendorPicker extends StatelessWidget {
   final MasterPartLine line;
   final ProjectEstimate estimate;
@@ -7348,57 +7562,94 @@ class _VendorPicker extends StatelessWidget {
       );
     }
 
-    return DropdownButtonHideUnderline(
-      child: DropdownButton<String>(
-        isDense: true,
-        isExpanded: true,
-        value: line.rfq?.id ?? '',
-        items: [
-          DropdownMenuItem(
-            value: '',
-            child: Text(
-              'Untagged',
-              style: TextStyle(
-                color: errorTextOn(theme.colorScheme, theme.cardColor),
-              ),
-            ),
-          ),
-          // The dot in front of the name is the same color the row is washed
-          // in, which is what ties the two together: picking a package here is
-          // what recolors the row.
-          for (final r in rfqs)
-            DropdownMenuItem(
-              value: r.id,
-              child: Row(
-                children: [
-                  NameTintDot(color: projectRfqColor(r), size: 10),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(r.name, overflow: TextOverflow.ellipsis),
+    final untaggedInk = errorTextOn(theme.colorScheme, theme.cardColor);
+    final current = line.rfq;
+
+    // A POPUP MENU RATHER THAN A DROPDOWN BUTTON. A DropdownButton's menu is
+    // exactly as wide as the button, and on the parts table the button is a
+    // flex column - so on an iPad every package name in the list was cut
+    // short at the moment somebody was trying to read them to pick one. This
+    // menu sizes to the names instead, and wraps a long one rather than
+    // cutting it.
+    return PopupMenuButton<String>(
+      key: ValueKey('part_vendor_${line.key}'),
+      tooltip: 'Pick the package this part is quoted in',
+      initialValue: current?.id ?? '',
+      position: PopupMenuPosition.under,
+      constraints: const BoxConstraints(minWidth: 220, maxWidth: 420),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: '',
+          child: Text('Untagged', style: TextStyle(color: untaggedInk)),
+        ),
+        // The dot in front of the name is the same color the row is washed
+        // in, which is what ties the two together: picking a package here is
+        // what recolors the row.
+        for (final r in rfqs)
+          PopupMenuItem(
+            value: r.id,
+            child: Row(
+              children: [
+                NameTintDot(color: projectRfqColor(r), size: 10),
+                const SizedBox(width: 8),
+                Flexible(child: Text(r.name)),
+                if (r.id == current?.id) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.check,
+                    size: 18,
+                    color: theme.colorScheme.primary,
                   ),
                 ],
+              ],
+            ),
+          ),
+      ],
+      onSelected: (id) {
+        // Choosing the package the rules already picked clears the pin
+        // instead of freezing it. Otherwise a glance down the column and a
+        // few confirming clicks would quietly pin half the list, and the
+        // next rule change would skip every part somebody had "agreed" with.
+        final chosen = id;
+        final rule = _ruleOnly(line);
+        provider.pinProjectPart(
+          line.key,
+          chosen == rule
+              ? ''
+              // Untagged where a rule would tag it: kept out on purpose,
+              // or the rule would only put it straight back.
+              : chosen.isEmpty
+              ? kRfqUntaggedPin
+              : chosen,
+          partName: line.description,
+        );
+      },
+      // The closed picker: the whole name on up to two lines before it is
+      // cut, so a narrow column still says which package it is.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          children: [
+            if (current != null) ...[
+              NameTintDot(color: projectRfqColor(current), size: 10),
+              const SizedBox(width: 6),
+            ],
+            Expanded(
+              child: Text(
+                current?.name ?? 'Untagged',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: current == null ? untaggedInk : null,
+                ),
               ),
             ),
-        ],
-        onChanged: (id) {
-          // Choosing the package the rules already picked clears the pin
-          // instead of freezing it. Otherwise a glance down the column and a
-          // few confirming clicks would quietly pin half the list, and the
-          // next rule change would skip every part somebody had "agreed" with.
-          final chosen = id ?? '';
-          final rule = _ruleOnly(line);
-          provider.pinProjectPart(
-            line.key,
-            chosen == rule
-                ? ''
-                // Untagged where a rule would tag it: kept out on purpose,
-                // or the rule would only put it straight back.
-                : chosen.isEmpty
-                ? kRfqUntaggedPin
-                : chosen,
-            partName: line.description,
-          );
-        },
+            Icon(
+              Icons.arrow_drop_down,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -7494,10 +7745,11 @@ class VendorRfqStrip extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
+              // Wraps rather than being cut off: on an iPhone the award
+              // ("awarded to ... on PO-...") is past the first line.
               Expanded(
                 child: Text(
                   rfqSentence(rfq, awardedVendorName: winner?.name ?? ''),
-                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(color: muted),
                 ),
               ),
@@ -7831,147 +8083,185 @@ class _BidRow extends StatelessWidget {
     final over = bid.hasPrice && estimated > 0 && bid.amount > estimated;
     final quote = bid.filePath.trim();
 
+    final marker = SizedBox(
+      width: 22,
+      child: won
+          ? Icon(Icons.check_circle, size: 16, color: ink)
+          : bid.declined
+          ? Icon(Icons.block, size: 14, color: muted)
+          : const SizedBox.shrink(),
+    );
+    // WHO.
+    Text who({required bool wrap}) => Text(
+      vendorName,
+      overflow: wrap ? null : TextOverflow.ellipsis,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: ink,
+        fontWeight: won ? FontWeight.bold : FontWeight.normal,
+      ),
+    );
+    // HOW MUCH.
+    final price = Text(
+      bid.hasPrice ? formatMoney(bid.amount, currency) : '',
+      textAlign: TextAlign.right,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: ink,
+        fontWeight: won || lowest ? FontWeight.bold : FontWeight.normal,
+      ),
+    );
+    // HOW FAR OFF. Red only when it is OVER: under budget is good news and
+    // colouring it as an exception trains people to ignore the column.
+    final delta = Text(
+      _delta(),
+      textAlign: TextAlign.right,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: over ? errorTextOn(theme.colorScheme, theme.cardColor) : muted,
+      ),
+    );
+    // WHEN, and what state the bid is in when there is no price to show.
+    final whenText = bid.declined
+        ? 'declined'
+        : bid.quotedOn == null
+        ? bid.isSent
+              ? 'sent ${formatScheduleDate(bid.sentOn!)} - no reply'
+              : 'not sent yet'
+        : bid.expectedOn == null
+        ? 'no date promised'
+        : 'promised ${formatScheduleDate(bid.expectedOn!)}';
+    Text when({required bool wrap}) => Text(
+      whenText,
+      overflow: wrap ? null : TextOverflow.ellipsis,
+      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+    );
+    // The lowest price is marked even when it did not win - especially then.
+    // "We did not take the cheapest" is the decision that gets asked about
+    // later, and hiding which one it was does not help.
+    final lowestTag = Text(
+      'lowest',
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: muted,
+        fontStyle: FontStyle.italic,
+      ),
+    );
+    final buttons = <Widget>[
+      // THE PAPER, one press from the price it explains.
+      if (quote.isNotEmpty)
+        IconButton(
+          key: ValueKey('rfq_bid_quote_${rfq.id}_${bid.vendorId}'),
+          visualDensity: VisualDensity.compact,
+          tooltip: 'Open $vendorName\'s quote',
+          icon: Icon(
+            quoteDrawableHere(quote)
+                ? Icons.picture_as_pdf
+                : Icons.description_outlined,
+            size: 18,
+          ),
+          onPressed: () => openVendorQuoteFile(
+            context,
+            provider,
+            stored: quote,
+            vendorName: vendorName,
+          ),
+        ),
+      IconButton(
+        key: ValueKey('rfq_bid_edit_${rfq.id}_${bid.vendorId}'),
+        visualDensity: VisualDensity.compact,
+        tooltip: bid.quotedOn == null
+            ? 'Record what $vendorName quoted'
+            : 'Edit $vendorName\'s quote',
+        icon: const Icon(Icons.request_quote_outlined, size: 18),
+        onPressed: () => showDialog<void>(
+          context: context,
+          builder: (_) => _QuoteReturnedDialog(
+            rfq: rfq,
+            bid: bid,
+            vendorName: vendorName,
+            currency: currency,
+            estimated: estimated,
+          ),
+        ),
+      ),
+      // Taking a bidder off is only offered while they have not won -
+      // un-inviting the winner is [clearRfqAward]'s job, which says what it
+      // leaves standing.
+      if (!won)
+        IconButton(
+          key: ValueKey('rfq_bid_remove_${rfq.id}_${bid.vendorId}'),
+          visualDensity: VisualDensity.compact,
+          tooltip: 'Take $vendorName off this package',
+          icon: const Icon(Icons.close, size: 16),
+          onPressed: () => provider.removeVendorFromRfq(rfq.id, bid.vendorId),
+        ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 22,
-            child: won
-                ? Icon(Icons.check_circle, size: 16, color: ink)
-                : bid.declined
-                ? Icon(Icons.block, size: 14, color: muted)
-                : const SizedBox.shrink(),
-          ),
-          // WHO.
-          Expanded(
-            flex: 3,
-            child: Text(
-              vendorName,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: ink,
-                fontWeight: won ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-          ),
-          // HOW MUCH.
-          SizedBox(
-            width: 96,
-            child: Text(
-              bid.hasPrice ? formatMoney(bid.amount, currency) : '',
-              textAlign: TextAlign.right,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: ink,
-                fontWeight: won || lowest
-                    ? FontWeight.bold
-                    : FontWeight.normal,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          // HOW FAR OFF. Red only when it is OVER: under budget is good news
-          // and colouring it as an exception trains people to ignore the
-          // column.
-          SizedBox(
-            width: 92,
-            child: Text(
-              _delta(),
-              textAlign: TextAlign.right,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: over
-                    ? errorTextOn(theme.colorScheme, theme.cardColor)
-                    : muted,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          // WHEN, and what state the bid is in when there is no price to show.
-          Expanded(
-            flex: 2,
-            child: Text(
-              bid.declined
-                  ? 'declined'
-                  : bid.quotedOn == null
-                  ? bid.isSent
-                        ? 'sent ${formatScheduleDate(bid.sentOn!)} - no reply'
-                        : 'not sent yet'
-                  : bid.expectedOn == null
-                  ? 'no date promised'
-                  : 'promised ${formatScheduleDate(bid.expectedOn!)}',
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            ),
-          ),
-          // The lowest price is marked even when it did not win - especially
-          // then. "We did not take the cheapest" is the decision that gets
-          // asked about later, and hiding which one it was does not help.
-          if (lowest && !won)
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: Text(
-                'lowest',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: muted,
-                  fontStyle: FontStyle.italic,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // [PHONE]: too narrow for the four columns side by side - the name
+          // and the status were cut to a few letters. The vendor and the
+          // buttons on one line, the figures under it, then the status, all
+          // whole.
+          if (box.maxWidth < _kBidRowStackBelow) {
+            return Column(
+              key: ValueKey('rfq_bid_stacked_${rfq.id}_${bid.vendorId}'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    marker,
+                    Expanded(child: who(wrap: true)),
+                    ...buttons,
+                  ],
                 ),
-              ),
-            ),
-          // THE PAPER, one press from the price it explains.
-          if (quote.isNotEmpty)
-            IconButton(
-              key: ValueKey('rfq_bid_quote_${rfq.id}_${bid.vendorId}'),
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Open $vendorName\'s quote',
-              icon: Icon(
-                quoteDrawableHere(quote)
-                    ? Icons.picture_as_pdf
-                    : Icons.description_outlined,
-                size: 18,
-              ),
-              onPressed: () => openVendorQuoteFile(
-                context,
-                provider,
-                stored: quote,
-                vendorName: vendorName,
-              ),
-            ),
-          IconButton(
-            key: ValueKey('rfq_bid_edit_${rfq.id}_${bid.vendorId}'),
-            visualDensity: VisualDensity.compact,
-            tooltip: bid.quotedOn == null
-                ? 'Record what $vendorName quoted'
-                : 'Edit $vendorName\'s quote',
-            icon: const Icon(Icons.request_quote_outlined, size: 18),
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => _QuoteReturnedDialog(
-                rfq: rfq,
-                bid: bid,
-                vendorName: vendorName,
-                currency: currency,
-                estimated: estimated,
-              ),
-            ),
-          ),
-          // Taking a bidder off is only offered while they have not won -
-          // un-inviting the winner is [clearRfqAward]'s job, which says what
-          // it leaves standing.
-          if (!won)
-            IconButton(
-              key: ValueKey('rfq_bid_remove_${rfq.id}_${bid.vendorId}'),
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Take $vendorName off this package',
-              icon: const Icon(Icons.close, size: 16),
-              onPressed: () =>
-                  provider.removeVendorFromRfq(rfq.id, bid.vendorId),
-            ),
-        ],
+                Padding(
+                  padding: const EdgeInsets.only(left: 22),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (bid.hasPrice) price,
+                      if (_delta().isNotEmpty) delta,
+                      if (lowest && !won) lowestTag,
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 22, top: 2),
+                  child: when(wrap: true),
+                ),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              marker,
+              Expanded(flex: 3, child: who(wrap: false)),
+              SizedBox(width: 96, child: price),
+              const SizedBox(width: 10),
+              SizedBox(width: 92, child: delta),
+              const SizedBox(width: 10),
+              Expanded(flex: 2, child: when(wrap: false)),
+              if (lowest && !won)
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: lowestTag,
+                ),
+              ...buttons,
+            ],
+          );
+        },
       ),
     );
   }
 }
+
+/// Below this width a quote row is stacked (see [_BidRow]): the four columns
+/// and three buttons side by side need about this much to show the vendor and
+/// the status whole.
+const double _kBidRowStackBelow = 560;
 
 /// What came back from ONE vendor on ONE package: when, for how much, under
 /// what reference, what they promised — and the quote itself.
@@ -8913,6 +9203,124 @@ List<Widget> vendorsSlivers(BuildContext context, ProjectEstimate estimate) {
 /// because two never fitted on screen together. Collapsed, the whole list is
 /// one screen and the priority is readable at a glance; the detail is one
 /// press away for the one being worked on.
+/// [PHONE]: the packages' order - which one claims a part first - as a list
+/// of one line each, dragged by a finger-sized handle (or a long press
+/// anywhere on the line). On a phone the cards themselves are too tall to
+/// drag past one another. Changes apply as they are made.
+Future<void> showRfqOrderSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheetContext) => const _RfqOrderSheet(),
+  );
+}
+
+class _RfqOrderSheet extends StatelessWidget {
+  const _RfqOrderSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final provider = context.watch<AppStateProvider>();
+    final rfqs = provider.project.rfqs;
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: Text('Package order', style: theme.textTheme.titleMedium),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                'A part goes on the first package that claims it. Drag a '
+                'package up to give it priority.',
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            ),
+            Flexible(
+              child: ReorderableListView.builder(
+                key: const ValueKey('rfq_order_list'),
+                shrinkWrap: true,
+                buildDefaultDragHandles: false,
+                itemCount: rfqs.length,
+                onReorderItem: provider.reorderProjectRfq,
+                itemBuilder: (context, i) {
+                  final rfq = rfqs[i];
+                  return ReorderableDelayedDragStartListener(
+                    key: ValueKey('rfq_order_${rfq.id}'),
+                    index: i,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          children: [
+                            ReorderableDragStartListener(
+                              key: ValueKey('rfq_order_handle_${rfq.id}'),
+                              index: i,
+                              child: SizedBox(
+                                width: 48,
+                                height: 52,
+                                child: Icon(
+                                  Icons.drag_indicator,
+                                  size: 26,
+                                  color: muted,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 28,
+                              child: Text(
+                                '${i + 1}',
+                                style: theme.textTheme.labelLarge
+                                    ?.copyWith(color: muted),
+                              ),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
+                                child: Text(
+                                  rfq.name,
+                                  style: theme.textTheme.bodyLarge,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton(
+                  key: const ValueKey('rfq_order_done'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Done'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _RfqCard extends StatefulWidget {
   final int index;
   final ProjectRfq rfq;
@@ -8991,20 +9399,22 @@ class _RfqCardState extends State<_RfqCard> {
             if (MediaQuery.sizeOf(context).width < 600) ...[
               Row(
                 children: [
-                ReorderableDragStartListener(
+                // [PHONE]: the order is set in a list of one line per package
+                // (showRfqOrderSheet). An open card is taller than the
+                // screen, and dragging it past the others by a 20-point
+                // handle did not work with a finger.
+                IconButton(
                   key: ValueKey('rfq_drag_${rfq.id}'),
-                  index: widget.index,
-                  child: Tooltip(
-                    message: 'Drag to change which package claims a part first',
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        Icons.drag_indicator,
-                        size: 20,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                  tooltip: 'Change which package claims a part first',
+                  constraints:
+                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    Icons.drag_indicator,
+                    size: 24,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
+                  onPressed: () => showRfqOrderSheet(context),
                 ),
                 // The position, because it IS the rule. A list whose order
                 // decides the answer should say what the order is rather than

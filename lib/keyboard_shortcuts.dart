@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,13 +44,27 @@ class KeyBinding {
   SingleActivator get activator =>
       SingleActivator(key, control: control, shift: shift, alt: alt);
 
-  /// "Ctrl+Shift+S".
-  String get label => [
-    if (control) 'Ctrl',
-    if (alt) 'Alt',
-    if (shift) 'Shift',
-    keyName(key),
-  ].join('+');
+  /// [MAC SHORTCUTS]: what to bind for this key - on a Mac a Ctrl binding
+  /// answers to Command as well, which is what a Mac user presses.
+  List<SingleActivator> get activators => [
+    activator,
+    if (control && isMacShortcuts)
+      SingleActivator(key, meta: true, shift: shift, alt: alt),
+  ];
+
+  /// The keys one by one: "Ctrl", "Shift", "S" - on a Mac "⌘", "⇧", "S".
+  List<String> get labelParts => isMacShortcuts
+      ? [if (control) '⌘', if (alt) '⌥', if (shift) '⇧', keyName(key)]
+      : [
+          if (control) 'Ctrl',
+          if (alt) 'Alt',
+          if (shift) 'Shift',
+          keyName(key),
+        ];
+
+  /// "Ctrl+Shift+S" - on a Mac "⌘⇧S", as its menus write it.
+  String get label =>
+      isMacShortcuts ? labelParts.join() : labelParts.join('+');
 
   /// How it is written in the settings file.
   String get storage =>
@@ -107,6 +123,37 @@ class KeyBinding {
 
   @override
   int get hashCode => Object.hash(key, control, shift, alt);
+}
+
+/// [MAC SHORTCUTS]: on a Mac, Command is the shortcut key - every Ctrl
+/// binding answers to ⌘ as well, and is shown as ⌘.
+bool get isMacShortcuts =>
+    debugMacShortcuts ??
+    (Platform.isMacOS && !Platform.environment.containsKey('FLUTTER_TEST'));
+
+/// Tests: force the Mac (true) or Windows (false) behaviour; null = real.
+bool? debugMacShortcuts;
+
+/// [MAC SHORTCUTS]: whether the shortcut key is held - Ctrl, or on a Mac ⌘
+/// too. For key handlers that check modifiers by hand.
+bool get isShortcutModifierPressed {
+  final keys = HardwareKeyboard.instance;
+  return keys.isControlPressed || (isMacShortcuts && keys.isMetaPressed);
+}
+
+/// [MAC SHORTCUTS]: a shortcut written the Windows way ("Ctrl+Shift+S"),
+/// as a Mac writes it ("⌘⇧S"). Unchanged off a Mac.
+String shortcutText(String windows) {
+  if (!isMacShortcuts) return windows;
+  final parts = windows.split('+');
+  final key = parts.removeLast();
+  const marks = {'Ctrl': '⌘', 'Alt': '⌥', 'Shift': '⇧'};
+  final order = ['Ctrl', 'Alt', 'Shift'];
+  return [
+    for (final m in order)
+      if (parts.contains(m)) marks[m]!,
+    key,
+  ].join();
 }
 
 /// A key's name as people say it.
@@ -563,11 +610,12 @@ const List<(String, Intent)> _textIntents = [
 /// and the key carries on up.
 Map<ShortcutActivator, Intent> textBoxShortcuts(KeyboardShortcuts keys) => {
   for (final (id, intent) in _textIntents)
-    for (final k in keys.bindingsFor(id)) k.activator: intent,
+    for (final k in keys.bindingsFor(id))
+      for (final a in k.activators) a: intent,
   for (final k in keys.bindingsFor(Shortcut.scrollLeft))
-    k.activator: const ScrollSidewaysIntent(right: false),
+    for (final a in k.activators) a: const ScrollSidewaysIntent(right: false),
   for (final k in keys.bindingsFor(Shortcut.scrollRight))
-    k.activator: const ScrollSidewaysIntent(right: true),
+    for (final a in k.activators) a: const ScrollSidewaysIntent(right: true),
 };
 
 /// The actions behind [textBoxShortcuts] that Flutter does not supply.

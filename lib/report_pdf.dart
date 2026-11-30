@@ -32,11 +32,44 @@ class ReportPdfDress {
   });
 }
 
+/// [section] without the columns that are blank on every row.
+///
+/// A PAGE HAS NO WIDTH TO SPARE. On a spreadsheet an empty Length column costs
+/// nothing - it scrolls - but on paper three empty columns took a quarter of
+/// the cable schedule and squeezed "Switcher - DTP CrossPoint 84" onto five
+/// lines. The first column always stays: it names the row. A section with no
+/// rows keeps all of its headings, which say what would be there.
+ReportSection dropBlankColumns(ReportSection section) {
+  final rows = [
+    for (final r in section.rows)
+      if (!(r.length == 1 && r.first is ReportParagraph)) r,
+  ];
+  if (rows.isEmpty) return section;
+  bool blank(dynamic v) => v == null || v.toString().trim().isEmpty;
+  final keep = [
+    for (var c = 0; c < section.header.length; c++)
+      if (c == 0 || rows.any((r) => c < r.length && !blank(r[c]))) c,
+  ];
+  if (keep.length == section.header.length) return section;
+  return (
+    title: section.title,
+    header: [for (final c in keep) section.header[c]],
+    rows: [
+      for (final r in section.rows)
+        if (r.length == 1 && r.first is ReportParagraph)
+          r
+        else
+          [for (final c in keep) c < r.length ? r[c] : ''],
+    ],
+  );
+}
+
 /// Report sections as a PDF: a title, then each section as a table. A
 /// section whose header is all blank prints as label/value pairs.
 ///
 /// [theme] null uses the built-in Helvetica (Latin-1 only). [compress] is off
-/// in tests so the text can be read back.
+/// in tests so the text can be read back. [images] - the drawing a report is
+/// about, as PNGs - follow the tables, a page each.
 Future<Uint8List> buildReportSectionsPdf({
   required String title,
   required List<ReportSection> sections,
@@ -45,6 +78,7 @@ Future<Uint8List> buildReportSectionsPdf({
   bool landscape = true,
   bool compress = true,
   ReportPdfDress dress = const ReportPdfDress(),
+  List<Uint8List> images = const [],
 }) async {
   final String Function(String) t = theme != null
       ? (s) => s
@@ -127,6 +161,72 @@ Future<Uint8List> buildReportSectionsPdf({
         ),
     ],
   );
+
+  // FACTS READ ACROSS. A section that is a list of things about the room -
+  // Item / Value - was drawn as a two-column spreadsheet: a heading saying
+  // "Value", the names down the left and the answers squeezed into a sliver
+  // down the right, "Behavioral And Social Science 109" over five lines. On
+  // paper it is a block of labelled facts, four to a line, the way the date
+  // and preparer are at the top of the page; a long answer takes two places.
+  pw.Widget facts(ReportSection s) => pw.LayoutBuilder(
+    builder: (context, constraints) {
+      const gap = 14.0;
+      final room = constraints?.maxWidth ?? 700;
+      final one = (room - gap * 3) / 4;
+      return pw.Wrap(
+        spacing: gap,
+        runSpacing: 8,
+        children: [
+          for (final r in s.rows)
+            if (r.length == 1)
+              // A paragraph row: the whole width.
+              pw.SizedBox(
+                width: room,
+                child: pw.Text(t(cell(r.first)), style: body),
+              )
+            else
+              () {
+                final label = cell(r.isNotEmpty ? r[0] : '');
+                final value = r
+                    .skip(1)
+                    .map(cell)
+                    .join(' ')
+                    .trim()
+                    // A list kept one to a line for the spreadsheet reads
+                    // across here.
+                    .replaceAll(RegExp(r'\s*\n\s*'), ', ');
+                return pw.SizedBox(
+                  width: value.length > 34 ? one * 2 + gap : one,
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        t(label.toUpperCase()),
+                        style: pw.TextStyle(
+                          fontSize: 7,
+                          color: muted,
+                          fontWeight: pw.FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      pw.SizedBox(height: 1.5),
+                      pw.Text(
+                        t(value.isEmpty ? '-' : value),
+                        style: body,
+                      ),
+                    ],
+                  ),
+                );
+              }(),
+        ],
+      );
+    },
+  );
+
+  /// True for a section that is a list of labelled facts rather than a table.
+  bool isFacts(ReportSection s) =>
+      s.header.length == 2 &&
+      s.header[1].trim().toLowerCase() == 'value';
 
   pw.Widget table(ReportSection s) {
     final cols = s.header.length;
@@ -278,10 +378,27 @@ Future<Uint8List> buildReportSectionsPdf({
         ),
         for (final s in sections) ...[
           heading(s.title),
-          s.header.every((h) => h.trim().isEmpty) ? pairs(s) : table(s),
+          s.header.every((h) => h.trim().isEmpty)
+              ? pairs(s)
+              : isFacts(s)
+              ? facts(s)
+              : table(dropBlankColumns(s)),
         ],
       ],
     ),
   );
+  for (final png in images) {
+    doc.addPage(
+      pw.Page(
+        theme: theme,
+        pageFormat:
+            landscape ? PdfPageFormat.letter.landscape : PdfPageFormat.letter,
+        margin: const pw.EdgeInsets.all(36),
+        build: (_) => pw.Center(
+          child: pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain),
+        ),
+      ),
+    );
+  }
   return doc.save();
 }

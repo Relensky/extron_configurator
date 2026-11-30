@@ -19,7 +19,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as path;
 
@@ -81,6 +80,9 @@ import 'ios_share_button.dart';
 import 'ios_seed.dart';
 import 'mobile_sign_in.dart';
 import 'services/ios_share.dart';
+import 'services/mac_share.dart';
+import 'trackpad_pinch_zoom.dart';
+import 'settings_kit/settings_kit_platform.dart' as kit_platform;
 import 'services/share_sync.dart';
 import 'project_search.dart';
 import 'google_sheets_export.dart' show kBuiltInGoogleClientId;
@@ -133,15 +135,26 @@ Future<void> main(List<String> args) async {
   // iOS: the shipped data files go into the app's Documents folder before
   // anything reads them - see ios_seed.dart. Does nothing on the desktop.
   seedIosDocuments();
+  // macOS: the CTS share as Finder mounts it (/Volumes/ATEC), so the
+  // \\doit-files paths the app holds open there. See services/mac_share.dart.
+  if (Platform.isMacOS) await MacShare.restore();
+  // The settings kit's "is it there" checks (App Config, first-run setup)
+  // look where this device reaches the share.
+  kit_platform.kitPathOnThisDevice = sharePath;
   // iOS: the CTS share picked on an earlier run (or its offline copy), then
   // who is using the device - both before the app state is made, which takes
   // its paths and its identity when it is created. See services/ios_share.dart
   // and mobile_sign_in.dart.
-  if (Platform.isIOS) {
+  // macOS: the Finder mount found above, or - with no share - the copy of it
+  // kept on this Mac, the same offline copy and sync as the iPad's.
+  if (Platform.isIOS || Platform.isMacOS) {
     WidgetsFlutterBinding.ensureInitialized();
     await IosShare.restore();
-    await ensureMobileSignIn();
-    IosFileBrowser.contextOf = () => RoomConfigApp.navigatorKey.currentContext;
+    if (Platform.isIOS) {
+      await ensureMobileSignIn();
+      IosFileBrowser.contextOf =
+          () => RoomConfigApp.navigatorKey.currentContext;
+    }
     // Files changed here and on the share are held, not combined: say so,
     // with the way to review them.
     // A FILE WAITING FOR ITS COMBINE IS SAID ONCE. The sync runs every
@@ -188,7 +201,7 @@ Future<void> main(List<String> args) async {
     // The page toolbars start folded to their names on a tablet: open, they
     // filled the top half of the screen and the floor plan under them could
     // not be read. Each opens with a tap, and stays open while the app runs.
-    BarFolds.setAll(kMobileStartFolded, true);
+    if (Platform.isIOS) BarFolds.setAll(kMobileStartFolded, true);
     _syncOnResume = AppLifecycleListener(onResume: ShareSync.resumed);
   }
   // [TEAM KIT]: lib/team/ (shared with the CTS Dashboard and Instructor
@@ -237,6 +250,32 @@ Future<void> main(List<String> args) async {
   // 10" on every Windows 11 machine. See lib/log_viewer/os_name.dart.
   unawaited(AppLogger.logInfo(
       'Room Config Builder $kAppVersion started on ${describeOperatingSystem()}.'));
+  if (Platform.isMacOS) {
+    unawaited(AppLogger.logInfo(MacShare.active
+        ? 'Mac share: ${MacShare.mountRoot}'
+        : 'Mac share not in use: ${MacShare.problem ?? 'unknown'}'));
+    if (IosShare.active) {
+      unawaited(AppLogger.logInfo(IosShare.offline
+          ? 'Mac share: working offline from ${IosShare.mirrorRoot}'
+          : 'Mac share: offline copy kept in ${IosShare.mirrorRoot}'));
+    }
+    // Connected after start-up (the Finder sign-in): the share again, and
+    // what was changed here meanwhile goes up with the next sync.
+    MacShare.onMounted = () async {
+      final root = MacShare.mountRoot;
+      unawaited(AppLogger.logInfo('Mac share connected: $root'));
+      if (root == null || !await IosShare.useMacMount(root)) return;
+      AppStateProvider.forgetShareChecks();
+      unawaited(ShareSync.syncNow());
+      final context = RoomConfigApp.navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
+        duration: Duration(seconds: 8),
+        content: Text('Connected to the CTS share. Changes made offline are '
+            'being sent to it.'),
+      ));
+    };
+  }
   // Sign-ins made in the built-in browser are kept here, per user.
   final dataDir = userDataDirOrNull();
   if (dataDir != null) {
@@ -260,28 +299,6 @@ Future<void> main(List<String> args) async {
   // once the user is not in the middle of an edit. See app_updates.dart.
   unawaited(appUpdater.start());
   UserActivityWatcher(appUpdater).start();
-}
-
-/// iOS: [room] in the CTS Dashboard app's Room Hub. On Windows the button
-/// starts the dashboard's program, which an iPad can't do; there it is the
-/// dashboard app's link, `ctsdashboard://openRoom?room=<id>`. A dashboard that
-/// doesn't answer that link yet says so instead of the button doing nothing.
-Future<void> _openRoomInDashboardIos(BuildContext context, String room) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final link = Uri(
-    scheme: 'ctsdashboard',
-    host: 'openRoom',
-    queryParameters: {'room': room},
-  );
-  var opened = false;
-  try {
-    opened = await launchUrl(link, mode: LaunchMode.externalApplication);
-  } catch (_) {}
-  if (opened) return;
-  messenger.showSnackBar(SnackBar(
-    content: Text('The CTS Dashboard on this device can\'t be opened at a '
-        'room yet. Open the dashboard and go to Room Hub > $room.'),
-  ));
 }
 
 /// iOS: syncs the offline copy when the app comes back to the front.
@@ -477,11 +494,21 @@ class RoomConfigApp extends StatelessWidget {
       // App-wide text size (App Config > Text Size): scale every text style
       // by wrapping the whole app in a MediaQuery text scaler.
       navigatorKey: navigatorKey,
-      builder: (context, child) => _mobileSafeArea(context, AppScale(
+      // A trackpad pinch (MacBook, precision touchpad) changes the Interface
+      // Size; see trackpad_pinch_zoom.dart.
+      builder: (context, child) => TrackpadPinchZoom(
+        scale: theme.uiScale,
+        onScale: (z) => context
+            .read<AppStateProvider>()
+            .updateSetting('uiScale', '$z'),
+        child: _mobileSafeArea(context, AppScale(
         scale: theme.uiScale,
         fitToMonitor: Platform.isWindows &&
             !Platform.environment.containsKey('FLUTTER_TEST'),
         followDevice: isMobileDevice,
+        // macOS: its own display scaling, like every other Mac app.
+        followSystem: Platform.isMacOS &&
+            !Platform.environment.containsKey('FLUTTER_TEST'),
         child: Builder(builder: (scaled) => MediaQuery(
         // iPad / iPhone: read from INSIDE the scaler and the safe area, so the
         // pages see the scaled size and no status-bar inset - the outer
@@ -532,7 +559,7 @@ class RoomConfigApp extends StatelessWidget {
           ),
         ),
       ),
-      ))),
+      )))),
       home: const MainDashboard(),
     );
   }
@@ -598,16 +625,16 @@ class RoomConfigApp extends StatelessWidget {
     shortcuts: {
       ...textBoxShortcuts(keys),
       for (final k in keys.bindingsFor(Shortcut.help))
-        k.activator: const _OpenHelpIntent(),
+        for (final a in k.activators) a: const _OpenHelpIntent(),
       for (final k in keys.bindingsFor(Shortcut.find))
-        k.activator: const _OpenFindIntent(),
+        for (final a in k.activators) a: const _OpenFindIntent(),
       // Undo and redo for when nothing in the page has focus - after
       // clicking a toolbar button like Tidy layout, which does not take it.
       // The page's own binding answers first whenever it can.
       for (final k in keys.bindingsFor(Shortcut.undo))
-        k.activator: const _UndoIntent(redo: false),
+        for (final a in k.activators) a: const _UndoIntent(redo: false),
       for (final k in keys.bindingsFor(Shortcut.redo))
-        k.activator: const _UndoIntent(redo: true),
+        for (final a in k.activators) a: const _UndoIntent(redo: true),
     },
     child: Actions(
       actions: {
@@ -1408,11 +1435,10 @@ class _MainDashboardState extends State<MainDashboard> {
                 visualDensity: VisualDensity.compact,
                 iconSize: 20,
                 icon: const Icon(Icons.dashboard_outlined),
-                onPressed: () => Platform.isIOS
-                    ? _openRoomInDashboardIos(context, provider.teamRoomId)
-                    : teamOpenInApp(context, 'dashboard',
-                        action: 'openRoom',
-                        args: {'room': provider.teamRoomId}),
+                // On an iPhone or iPad this is the dashboard's link
+                // (team_app_launch.dart, kTeamAppLinkSchemes).
+                onPressed: () => teamOpenInApp(context, 'dashboard',
+                    action: 'openRoom', args: {'room': provider.teamRoomId}),
               ),
               // Ready for review / review complete.
               RoomReviewMenu(roomId: provider.teamRoomId),
@@ -1618,7 +1644,8 @@ class _MainDashboardState extends State<MainDashboard> {
     // shortcuts), so a changed key works here the moment it is picked.
     final keys = provider.shortcuts;
     Map<ShortcutActivator, VoidCallback> bind(String id, VoidCallback run) => {
-      for (final k in keys.bindingsFor(id)) k.activator: run,
+      for (final k in keys.bindingsFor(id))
+        for (final a in k.activators) a: run,
     };
     return CallbackShortcuts(
       bindings: {
@@ -3670,7 +3697,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${Platform.isIOS ? 'Signed in' : 'Signed in to Windows'} as '
+                '${Platform.isIOS ? 'Signed in' : Platform.isMacOS ? 'Signed in to this Mac' : 'Signed in to Windows'} as '
                 '${provider.collab.me.user} on '
                 '${provider.collab.me.machine}.',
                 style: theme.textTheme.bodySmall,
@@ -3816,8 +3843,8 @@ class AppearanceSettings extends StatelessWidget {
         // The whole window's scale on top of the fit to the monitor, not
         // Windows' display scaling. See [AppScale].
         Builder(builder: (context) {
-          const Map<String, String> sizes = {
-            '0': 'Follow Windows',
+          final Map<String, String> sizes = {
+            '0': Platform.isWindows ? 'Follow Windows' : 'Follow the system',
             '0.5': '50%',
             '0.6': '60%',
             '0.7': '70%',
@@ -3836,11 +3863,15 @@ class AppearanceSettings extends StatelessWidget {
               orElse: () => '');
           return DropdownButtonFormField<String>(
             key: const ValueKey('ui_scale'),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Interface Size',
-              helperText: 'The app fits itself to the screen, whatever the '
-                  'Windows display scaling is; this makes it smaller or '
-                  'larger on top of that.',
+              helperText: Platform.isMacOS
+                  ? 'This makes the whole app smaller or larger than macOS '
+                      'draws it. Pinch on the trackpad to change it too.'
+                  : 'The app fits itself to the screen, whatever the '
+                      'Windows display scaling is; this makes it smaller or '
+                      'larger on top of that. Pinch on a touchpad to change '
+                      'it too.',
               border: OutlineInputBorder(),
             ),
             initialValue: (current.isNotEmpty) ? current : null,
@@ -6185,7 +6216,7 @@ class _FileServerBoxState extends State<_FileServerBox> {
       return;
     }
     try {
-      there = await Directory(AppStateProvider.kSharedRootFolder)
+      there = await Directory(sharePath(AppStateProvider.kSharedRootFolder))
           .exists()
           .timeout(const Duration(seconds: 8), onTimeout: () => false);
     } catch (_) {}
@@ -6196,7 +6227,7 @@ class _FileServerBoxState extends State<_FileServerBox> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final reachable =
-        await Directory(AppStateProvider.kSharedRootFolder).exists();
+        await Directory(sharePath(AppStateProvider.kSharedRootFolder)).exists();
     await provider.useSharedFolderForAll();
     if (!mounted) return;
     setState(() => _busy = false);
@@ -6217,9 +6248,10 @@ class _FileServerBoxState extends State<_FileServerBox> {
   Widget build(BuildContext context) {
     final provider = context.watch<AppStateProvider>();
     final scheme = Theme.of(context).colorScheme;
+    // As this device reaches the share: /Volumes/ATEC/... on a Mac.
     final onServer = path.equals(
       provider.effectiveRootFolder,
-      AppStateProvider.kSharedRootFolder,
+      sharePath(AppStateProvider.kSharedRootFolder),
     );
     return Container(
       padding: const EdgeInsets.all(12),
@@ -6610,7 +6642,7 @@ Future<void> _useSharedFolder(
   );
   if (ok != true || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
-  final reachable = await Directory(AppStateProvider.kSharedRootFolder).exists();
+  final reachable = await Directory(sharePath(AppStateProvider.kSharedRootFolder)).exists();
   await provider.useSharedFolderForAll();
   showTimedSnackBar(
     messenger,
@@ -6919,6 +6951,8 @@ class _ExportButton extends StatelessWidget {
         ],
         if (tabExports) ...[
           const PopupMenuDivider(),
+          item('tab_pdf', Icons.picture_as_pdf_outlined,
+              '$tabLabel as PDF', 'Previewed full screen, then save'),
           item('tab_xlsx', Icons.grid_on, '$tabLabel as a spreadsheet (.xlsx)',
               'This tab\'s tables'),
           item('tab_txt', Icons.description_outlined,
@@ -6962,6 +6996,7 @@ class _ExportButton extends StatelessWidget {
             await publishRoomCopy(context, provider);
           case 'publish_project':
             await showOnlineCopyDialog(context, provider);
+          case 'tab_pdf':
           case 'tab_xlsx':
           case 'tab_txt':
           case 'tab_copy':

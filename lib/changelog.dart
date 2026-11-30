@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.266+276';
+const String kAppVersion = '0.5.273+283';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,74 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.273',
+    date: 'November 30, 2026',
+    title: 'iPhone: the order of the packages is set in a list of its own',
+    changes: [
+      'iPhone: the handle on a package opens Package order - one line per package, dragged by a finger-sized handle or a long press anywhere on the line - instead of dragging the whole card, which is taller than the screen once open. A wider screen still drags the cards.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.272',
+    date: 'November 30, 2026',
+    title: 'iPhone: quotes and the award read in full; Open in the CTS Dashboard works',
+    changes: [
+      'iPhone: a package\'s award line ("Awarded · sent to ... · awarded to ... on PO-...") wraps instead of being cut off.',
+      'iPhone: each vendor\'s quote is stacked - the vendor\'s whole name with its buttons, then the price and how far it is from the job\'s figure, then when they promised it - instead of four columns cut to a few letters. A wide screen keeps the columns.',
+      'iPhone and iPad: Open in the CTS Dashboard (the room tag, the team page and the top bar) opens the dashboard app at the room through its link, instead of saying the dashboard was not found. The dashboard app needs its matching update to answer it.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.271',
+    date: 'November 30, 2026',
+    title: 'Mac: plans saved on a PC open, and passwords are remembered',
+    changes: [
+      'Mac: a plan added on a PC from its own disk (C:\\...) is no longer looked for inside the job\'s folder. One in Box opens from Box Drive (~/Library/CloudStorage/Box-Box); any other is shown with its PC path and marked missing.',
+      'Mac: saved passwords go in the login keychain, so they are remembered - the keychain the app used before needs a provisioning profile the Mac build does not have, and every save failed.',
+      'Mac: Settings says "Signed in to this Mac" rather than "Signed in to Windows".',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.270',
+    date: 'November 29, 2026',
+    title: 'iPhone: the equipment list\'s figures have room at any text size',
+    changes: [
+      'iPhone: a part\'s pin, change-out and edit buttons are one menu at the end of the price line, so the quantity, unit price and extended price have the width to be read.',
+      'iPhone: the quantity column grows with the text size, so "1 spare" stays on one line, and the unit and extended prices have a gap between them.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.269',
+    date: 'November 29, 2026',
+    title: 'iPhone: the equipment list\'s prices are readable',
+    changes: [
+      'iPhone: on the equipment list the quantity has a column of its own width, so "1 spare" sits under the count instead of wrapping, and the unit price and extended price get the rest of the line.',
+      'A price range ("\$700.00-\$999.00") goes onto two lines where the column is narrow - on an iPhone or an iPad - instead of being shrunk until it cannot be read.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.268',
+    date: 'November 29, 2026',
+    title: 'Every report as a PDF with a preview; equipment columns line up on iPad and iPhone; tap a timeline date',
+    changes: [
+      'Every report can be made as a PDF and is shown full screen before it is saved: the device report, the AV report, the location report, the cable run schedule, every tab\'s export, the maintenance windows, the timeline, the responsibility matrix, the procurement log and the building and campus replacement plans. Room reports carry their drawings after the tables.',
+      'Report PDFs: a list of facts about the room reads across the page in labelled blocks instead of a two-column table headed Value, and a column that is blank on every row is left off so the rest have room.',
+      'Equipment list on an iPad: each part is two lines, the name and its buttons over the figures, with headings above that line up with them. On an iPhone it is three lines, with the name across the whole row.',
+      'Timeline: tap any date on the rail to see what is on that day - the phase and its notes, the quote package and who quoted, the walkthrough, a to-do in full, and the parts that have to be ordered then.',
+      'Responsibility matrix: a cutsheet chosen from outside the job folder is copied into a Cutsheets folder beside the project file, so every computer and the iPad can open it. A link to one PC\'s C: drive finds the file by name in that folder, and says what to do when it is not there.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.267',
+    date: 'November 29, 2026',
+    title: 'iPad: the equipment list\'s prices and vendor are readable',
+    changes: [
+      'iPad (and any window under 1100 pixels wide): each part on the equipment list puts its quantity, unit price, extended price, vendor and dates on a line of their own under the name, instead of squeezing them into narrow columns that broke prices across two lines and cut the vendor short.',
+      'A price never breaks across two lines: in a tight column it shrinks to fit.',
+      'Picking a part\'s vendor package shows every package name whole, with a check by the current one, instead of a menu as narrow as the column.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.266',
     date: 'November 24, 2026',

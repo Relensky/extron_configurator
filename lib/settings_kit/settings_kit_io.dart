@@ -4,9 +4,17 @@ import 'dart:io';
 // not keep it themselves - one file each in %LOCALAPPDATA%\<exe name>\settings,
 // beside the updater's %LOCALAPPDATA%\<exe name>\updates.
 
+// On a Mac, ~/Library/Application Support/<app name>/settings: the temp
+// folder macOS clears now and then.
+
 Directory get _folder {
   final String local = Platform.environment['LOCALAPPDATA'] ?? '';
-  final String base = local.isNotEmpty ? local : Directory.systemTemp.path;
+  final String home = Platform.environment['HOME'] ?? '';
+  final String base = local.isNotEmpty
+      ? local
+      : Platform.isMacOS && home.isNotEmpty
+          ? '$home/Library/Application Support'
+          : Directory.systemTemp.path;
   final String exe = Platform.resolvedExecutable
       .split(RegExp(r'[/\\]'))
       .last;
@@ -41,10 +49,15 @@ void writeKitValue(String name, String value) {
   }
 }
 
+/// [path] as this device reaches it, set by the app: a \\server\share path
+/// is a Finder mount (/Volumes/...) on a Mac, a picked folder on an iPad.
+/// Every path is taken as it is until then.
+String Function(String path) kitPathOnThisDevice = (String p) => p;
+
 /// Whether [path] is there. Asked in the background with a time limit: a
 /// share that routes but never answers takes about 40 seconds to say so.
 Future<bool> kitPathExists(String path, {bool folder = false}) async {
-  final String p = path.trim();
+  final String p = kitPathOnThisDevice(path.trim());
   if (p.isEmpty) return false;
   try {
     final Future<bool> asked =

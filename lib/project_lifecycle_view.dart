@@ -12,6 +12,7 @@ import 'campus_lifecycle_view.dart' show showCampusLifecycle;
 import 'equipment_lifecycle.dart';
 import 'assumed_cycle_bar.dart';
 import 'lifecycle_export.dart';
+import 'report_pdf_preview.dart';
 import 'lifecycle_picture.dart';
 import 'lifecycle_spend_chart.dart';
 import 'manual_room_equipment.dart' show manualRoomEquipmentSummary;
@@ -596,6 +597,30 @@ class _PlanExportButtonsState extends State<_PlanExportButtons> {
         onPressed: _busy ? null : _picture,
         icon: const Icon(Icons.image_outlined, size: 18),
         label: const Text('Picture…'),
+      ),
+      OutlinedButton.icon(
+        key: const ValueKey('lifecycle_pdf'),
+        onPressed: _busy
+            ? null
+            : () => previewReportPdf(
+                context,
+                title: widget.title,
+                // Twelve years to a table: a PDF page is not a spreadsheet,
+                // and a grid of thirty year columns prints as thirty slivers.
+                sections: buildingLifecycleSections(widget.building),
+                fileName: widget.fileStem,
+                what: 'Replacement plan',
+                images: () async {
+                  setState(() => _busy = true);
+                  try {
+                    return [?await captureOffscreenSheet(context, _sheet)];
+                  } finally {
+                    if (mounted) setState(() => _busy = false);
+                  }
+                },
+              ),
+        icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+        label: const Text('PDF…'),
       ),
       FilledButton.tonalIcon(
         key: const ValueKey('lifecycle_spreadsheet'),

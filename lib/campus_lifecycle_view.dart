@@ -25,6 +25,7 @@ import 'room_sidecar.dart' show roomStem;
 import 'contrast.dart';
 import 'equipment_lifecycle.dart';
 import 'lifecycle_export.dart';
+import 'report_pdf_preview.dart';
 import 'lifecycle_picture.dart';
 import 'lifecycle_spend_chart.dart';
 import 'lifecycle_view.dart'
@@ -790,6 +791,29 @@ class _CampusViewState extends State<_CampusView> {
     );
   }
 
+  /// The campus tables as a PDF, the calendar drawn after them, shown before
+  /// it is saved.
+  Future<void> _pdf() async {
+    final campus = _campus;
+    if (campus == null) return;
+    await previewReportPdf(
+      context,
+      title: _name,
+      sections: campusLifecycleSections(campus),
+      fileName: _fileStem,
+      what: 'Campus refresh plan',
+      images: () async {
+        if (campus.isEmpty) return const [];
+        setState(() => _exporting = true);
+        try {
+          return [?await captureOffscreenSheet(context, _sheet)];
+        } finally {
+          if (mounted) setState(() => _exporting = false);
+        }
+      },
+    );
+  }
+
   Future<void> _spreadsheet() async {
     final campus = _campus;
     if (campus == null) return;
@@ -1066,6 +1090,7 @@ class _CampusViewState extends State<_CampusView> {
             onSelected: (v) => switch (v) {
               'picture' => _picture(),
               'online' => _publishOnline(),
+              'pdf' => _pdf(),
               _ => _spreadsheet(),
             },
             itemBuilder: (_) => const [
@@ -1073,6 +1098,11 @@ class _CampusViewState extends State<_CampusView> {
                 key: ValueKey('campus_picture'),
                 value: 'picture',
                 child: Text('Picture…'),
+              ),
+              PopupMenuItem(
+                key: ValueKey('campus_pdf'),
+                value: 'pdf',
+                child: Text('PDF…'),
               ),
               PopupMenuItem(
                 key: ValueKey('campus_spreadsheet'),

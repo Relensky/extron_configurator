@@ -4892,6 +4892,31 @@ class BuildingProject {
   /// A stored room path made absolute, against the folder the project file is
   /// in. An absolute stored path is returned as-is, so a room deliberately
   /// kept somewhere else still resolves.
+  static final RegExp _kDrivePath = RegExp(r'^[A-Za-z]:(/|$)');
+
+  /// A PC's C:/Users/<login>/Box/... path as this Mac reaches the same Box
+  /// file: Box Drive keeps it under ~/Library/CloudStorage/Box-Box (or ~/Box
+  /// on older installs). Any other drive path comes back as it was - there is
+  /// no knowing where a PC's own disk is from here.
+  /// [home] stands in for this Mac's home folder in a test, and maps the
+  /// path on any platform; without it only a Mac maps Box paths.
+  static String windowsDrivePathHere(String drivePath, {String? home}) {
+    final m = RegExp(r'^[A-Za-z]:/Users/[^/]+/Box(?: Sync)?(/.*)?$',
+            caseSensitive: false)
+        .firstMatch(drivePath);
+    if (m == null || (home == null && !Platform.isMacOS)) return drivePath;
+    home ??= Platform.environment['HOME'] ?? '';
+    if (home.isEmpty) return drivePath;
+    final rest = m[1] ?? '';
+    final modern = path.join(home, 'Library', 'CloudStorage', 'Box-Box');
+    final legacy = path.join(home, 'Box');
+    final root = !Directory(modern).existsSync() &&
+            Directory(legacy).existsSync()
+        ? legacy
+        : modern;
+    return path.normalize('$root$rest');
+  }
+
   static String resolvePath(String stored, String projectPath) {
     if (stored.isEmpty) return '';
     // A job saved on Windows holds `\\doit-files\...` paths and relative
@@ -4901,6 +4926,10 @@ class BuildingProject {
     stored = sharePath(stored);
     if (!Platform.isWindows && !stored.startsWith(r'\\')) {
       stored = stored.replaceAll('\\', '/');
+      // [MAC]: C:/... is a full path on the PC that saved it, never a name
+      // under the job's folder. Box comes across to Box Drive's folder here;
+      // anything else is shown as it was, and is said to be missing.
+      if (_kDrivePath.hasMatch(stored)) return windowsDrivePathHere(stored);
     }
     if (path.isAbsolute(stored)) return path.normalize(stored);
     if (projectPath.isEmpty) return path.normalize(stored);
