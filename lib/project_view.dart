@@ -4653,11 +4653,16 @@ class _PartsHeaderRow extends StatelessWidget {
           children: [
             Row(children: [?tick, h('Part', 1, PartSortKey.part)]),
             const SizedBox(height: 4),
-            // The row's three buttons end this line.
+            // The row's three buttons end this line. Qty is a fixed width
+            // here, as the row's is.
             Row(
               children: [
                 if (selectable) indent,
-                ...figures.take(3),
+                SizedBox(
+                  width: kPartPhoneQtyWidth,
+                  child: label('Qty', TextAlign.right, PartSortKey.qty),
+                ),
+                ...figures.skip(1).take(2),
                 const SizedBox(width: 120),
               ],
             ),
@@ -4724,6 +4729,10 @@ class _PartsHeaderRow extends StatelessWidget {
 /// line up. A row whose first column is two pixels off the heading's is a
 /// table that reads as broken however right the figures on it are.
 const double kPartTickWidth = 34;
+
+/// The Qty column's width on a phone, shared by the heading and every row:
+/// wide enough for "1 spare" under the count.
+const double kPartPhoneQtyWidth = 52;
 
 /// The Who buys column's width, shared by the heading and every row.
 const double kPartCompanyWidth = 90;
@@ -5043,8 +5052,12 @@ class _PartRow extends StatelessWidget {
 
     // On a phone the name takes the full width and the rest wraps under it.
     final stacked = _partsStacked(context);
-    Widget cell(int flex, double width, Widget child) =>
-        Expanded(flex: flex, child: child);
+    // [phone], when given, is the cell's fixed width on a phone, where a flex
+    // share of what the buttons leave would be too thin for it.
+    Widget cell(int flex, double width, Widget child, {double? phone}) =>
+        stacked && phone != null
+        ? SizedBox(width: phone, child: child)
+        : Expanded(flex: flex, child: child);
     Widget layout(List<Widget> cells) {
       // An iPad: the tick, the name and the three buttons on the first line;
       // the figures on the second, under the name, in the columns the
@@ -5473,6 +5486,7 @@ class _PartRow extends StatelessWidget {
             cell(
               1,
               56,
+              phone: kPartPhoneQtyWidth,
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
@@ -5563,7 +5577,10 @@ class _PartRow extends StatelessWidget {
                   line.unpriced
                       ? 'not priced'
                       : line.priceVaries
+                      // A range on two lines where the column is narrow,
+                      // rather than one line shrunk until it cannot be read.
                       ? '${formatMoney(line.unitPrice, currency)}-'
+                            '${stacked || _partsTwoLine(context) ? '\n' : ''}'
                             '${formatMoney(line.maxUnitPrice, currency)}'
                       : formatMoney(line.unitPrice, currency),
                   textAlign: TextAlign.right,
