@@ -19,7 +19,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as path;
 
@@ -300,28 +299,6 @@ Future<void> main(List<String> args) async {
   // once the user is not in the middle of an edit. See app_updates.dart.
   unawaited(appUpdater.start());
   UserActivityWatcher(appUpdater).start();
-}
-
-/// iOS: [room] in the CTS Dashboard app's Room Hub. On Windows the button
-/// starts the dashboard's program, which an iPad can't do; there it is the
-/// dashboard app's link, `ctsdashboard://openRoom?room=<id>`. A dashboard that
-/// doesn't answer that link yet says so instead of the button doing nothing.
-Future<void> _openRoomInDashboardIos(BuildContext context, String room) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final link = Uri(
-    scheme: 'ctsdashboard',
-    host: 'openRoom',
-    queryParameters: {'room': room},
-  );
-  var opened = false;
-  try {
-    opened = await launchUrl(link, mode: LaunchMode.externalApplication);
-  } catch (_) {}
-  if (opened) return;
-  messenger.showSnackBar(SnackBar(
-    content: Text('The CTS Dashboard on this device can\'t be opened at a '
-        'room yet. Open the dashboard and go to Room Hub > $room.'),
-  ));
 }
 
 /// iOS: syncs the offline copy when the app comes back to the front.
@@ -1458,11 +1435,10 @@ class _MainDashboardState extends State<MainDashboard> {
                 visualDensity: VisualDensity.compact,
                 iconSize: 20,
                 icon: const Icon(Icons.dashboard_outlined),
-                onPressed: () => Platform.isIOS
-                    ? _openRoomInDashboardIos(context, provider.teamRoomId)
-                    : teamOpenInApp(context, 'dashboard',
-                        action: 'openRoom',
-                        args: {'room': provider.teamRoomId}),
+                // On an iPhone or iPad this is the dashboard's link
+                // (team_app_launch.dart, kTeamAppLinkSchemes).
+                onPressed: () => teamOpenInApp(context, 'dashboard',
+                    action: 'openRoom', args: {'room': provider.teamRoomId}),
               ),
               // Ready for review / review complete.
               RoomReviewMenu(roomId: provider.teamRoomId),

@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.271+281';
+const String kAppVersion = '0.5.272+282';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.272',
+    date: 'November 30, 2026',
+    title: 'iPhone: quotes and the award read in full; Open in the CTS Dashboard works',
+    changes: [
+      'iPhone: a package\'s award line ("Awarded · sent to ... · awarded to ... on PO-...") wraps instead of being cut off.',
+      'iPhone: each vendor\'s quote is stacked - the vendor\'s whole name with its buttons, then the price and how far it is from the job\'s figure, then when they promised it - instead of four columns cut to a few letters. A wide screen keeps the columns.',
+      'iPhone and iPad: Open in the CTS Dashboard (the room tag, the team page and the top bar) opens the dashboard app at the room through its link, instead of saying the dashboard was not found. The dashboard app needs its matching update to answer it.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.271',
     date: 'November 30, 2026',

@@ -7745,10 +7745,11 @@ class VendorRfqStrip extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
+              // Wraps rather than being cut off: on an iPhone the award
+              // ("awarded to ... on PO-...") is past the first line.
               Expanded(
                 child: Text(
                   rfqSentence(rfq, awardedVendorName: winner?.name ?? ''),
-                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(color: muted),
                 ),
               ),
@@ -8082,147 +8083,185 @@ class _BidRow extends StatelessWidget {
     final over = bid.hasPrice && estimated > 0 && bid.amount > estimated;
     final quote = bid.filePath.trim();
 
+    final marker = SizedBox(
+      width: 22,
+      child: won
+          ? Icon(Icons.check_circle, size: 16, color: ink)
+          : bid.declined
+          ? Icon(Icons.block, size: 14, color: muted)
+          : const SizedBox.shrink(),
+    );
+    // WHO.
+    Text who({required bool wrap}) => Text(
+      vendorName,
+      overflow: wrap ? null : TextOverflow.ellipsis,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: ink,
+        fontWeight: won ? FontWeight.bold : FontWeight.normal,
+      ),
+    );
+    // HOW MUCH.
+    final price = Text(
+      bid.hasPrice ? formatMoney(bid.amount, currency) : '',
+      textAlign: TextAlign.right,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: ink,
+        fontWeight: won || lowest ? FontWeight.bold : FontWeight.normal,
+      ),
+    );
+    // HOW FAR OFF. Red only when it is OVER: under budget is good news and
+    // colouring it as an exception trains people to ignore the column.
+    final delta = Text(
+      _delta(),
+      textAlign: TextAlign.right,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: over ? errorTextOn(theme.colorScheme, theme.cardColor) : muted,
+      ),
+    );
+    // WHEN, and what state the bid is in when there is no price to show.
+    final whenText = bid.declined
+        ? 'declined'
+        : bid.quotedOn == null
+        ? bid.isSent
+              ? 'sent ${formatScheduleDate(bid.sentOn!)} - no reply'
+              : 'not sent yet'
+        : bid.expectedOn == null
+        ? 'no date promised'
+        : 'promised ${formatScheduleDate(bid.expectedOn!)}';
+    Text when({required bool wrap}) => Text(
+      whenText,
+      overflow: wrap ? null : TextOverflow.ellipsis,
+      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+    );
+    // The lowest price is marked even when it did not win - especially then.
+    // "We did not take the cheapest" is the decision that gets asked about
+    // later, and hiding which one it was does not help.
+    final lowestTag = Text(
+      'lowest',
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: muted,
+        fontStyle: FontStyle.italic,
+      ),
+    );
+    final buttons = <Widget>[
+      // THE PAPER, one press from the price it explains.
+      if (quote.isNotEmpty)
+        IconButton(
+          key: ValueKey('rfq_bid_quote_${rfq.id}_${bid.vendorId}'),
+          visualDensity: VisualDensity.compact,
+          tooltip: 'Open $vendorName\'s quote',
+          icon: Icon(
+            quoteDrawableHere(quote)
+                ? Icons.picture_as_pdf
+                : Icons.description_outlined,
+            size: 18,
+          ),
+          onPressed: () => openVendorQuoteFile(
+            context,
+            provider,
+            stored: quote,
+            vendorName: vendorName,
+          ),
+        ),
+      IconButton(
+        key: ValueKey('rfq_bid_edit_${rfq.id}_${bid.vendorId}'),
+        visualDensity: VisualDensity.compact,
+        tooltip: bid.quotedOn == null
+            ? 'Record what $vendorName quoted'
+            : 'Edit $vendorName\'s quote',
+        icon: const Icon(Icons.request_quote_outlined, size: 18),
+        onPressed: () => showDialog<void>(
+          context: context,
+          builder: (_) => _QuoteReturnedDialog(
+            rfq: rfq,
+            bid: bid,
+            vendorName: vendorName,
+            currency: currency,
+            estimated: estimated,
+          ),
+        ),
+      ),
+      // Taking a bidder off is only offered while they have not won -
+      // un-inviting the winner is [clearRfqAward]'s job, which says what it
+      // leaves standing.
+      if (!won)
+        IconButton(
+          key: ValueKey('rfq_bid_remove_${rfq.id}_${bid.vendorId}'),
+          visualDensity: VisualDensity.compact,
+          tooltip: 'Take $vendorName off this package',
+          icon: const Icon(Icons.close, size: 16),
+          onPressed: () => provider.removeVendorFromRfq(rfq.id, bid.vendorId),
+        ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 22,
-            child: won
-                ? Icon(Icons.check_circle, size: 16, color: ink)
-                : bid.declined
-                ? Icon(Icons.block, size: 14, color: muted)
-                : const SizedBox.shrink(),
-          ),
-          // WHO.
-          Expanded(
-            flex: 3,
-            child: Text(
-              vendorName,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: ink,
-                fontWeight: won ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-          ),
-          // HOW MUCH.
-          SizedBox(
-            width: 96,
-            child: Text(
-              bid.hasPrice ? formatMoney(bid.amount, currency) : '',
-              textAlign: TextAlign.right,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: ink,
-                fontWeight: won || lowest
-                    ? FontWeight.bold
-                    : FontWeight.normal,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          // HOW FAR OFF. Red only when it is OVER: under budget is good news
-          // and colouring it as an exception trains people to ignore the
-          // column.
-          SizedBox(
-            width: 92,
-            child: Text(
-              _delta(),
-              textAlign: TextAlign.right,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: over
-                    ? errorTextOn(theme.colorScheme, theme.cardColor)
-                    : muted,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          // WHEN, and what state the bid is in when there is no price to show.
-          Expanded(
-            flex: 2,
-            child: Text(
-              bid.declined
-                  ? 'declined'
-                  : bid.quotedOn == null
-                  ? bid.isSent
-                        ? 'sent ${formatScheduleDate(bid.sentOn!)} - no reply'
-                        : 'not sent yet'
-                  : bid.expectedOn == null
-                  ? 'no date promised'
-                  : 'promised ${formatScheduleDate(bid.expectedOn!)}',
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            ),
-          ),
-          // The lowest price is marked even when it did not win - especially
-          // then. "We did not take the cheapest" is the decision that gets
-          // asked about later, and hiding which one it was does not help.
-          if (lowest && !won)
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: Text(
-                'lowest',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: muted,
-                  fontStyle: FontStyle.italic,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // [PHONE]: too narrow for the four columns side by side - the name
+          // and the status were cut to a few letters. The vendor and the
+          // buttons on one line, the figures under it, then the status, all
+          // whole.
+          if (box.maxWidth < _kBidRowStackBelow) {
+            return Column(
+              key: ValueKey('rfq_bid_stacked_${rfq.id}_${bid.vendorId}'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    marker,
+                    Expanded(child: who(wrap: true)),
+                    ...buttons,
+                  ],
                 ),
-              ),
-            ),
-          // THE PAPER, one press from the price it explains.
-          if (quote.isNotEmpty)
-            IconButton(
-              key: ValueKey('rfq_bid_quote_${rfq.id}_${bid.vendorId}'),
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Open $vendorName\'s quote',
-              icon: Icon(
-                quoteDrawableHere(quote)
-                    ? Icons.picture_as_pdf
-                    : Icons.description_outlined,
-                size: 18,
-              ),
-              onPressed: () => openVendorQuoteFile(
-                context,
-                provider,
-                stored: quote,
-                vendorName: vendorName,
-              ),
-            ),
-          IconButton(
-            key: ValueKey('rfq_bid_edit_${rfq.id}_${bid.vendorId}'),
-            visualDensity: VisualDensity.compact,
-            tooltip: bid.quotedOn == null
-                ? 'Record what $vendorName quoted'
-                : 'Edit $vendorName\'s quote',
-            icon: const Icon(Icons.request_quote_outlined, size: 18),
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => _QuoteReturnedDialog(
-                rfq: rfq,
-                bid: bid,
-                vendorName: vendorName,
-                currency: currency,
-                estimated: estimated,
-              ),
-            ),
-          ),
-          // Taking a bidder off is only offered while they have not won -
-          // un-inviting the winner is [clearRfqAward]'s job, which says what
-          // it leaves standing.
-          if (!won)
-            IconButton(
-              key: ValueKey('rfq_bid_remove_${rfq.id}_${bid.vendorId}'),
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Take $vendorName off this package',
-              icon: const Icon(Icons.close, size: 16),
-              onPressed: () =>
-                  provider.removeVendorFromRfq(rfq.id, bid.vendorId),
-            ),
-        ],
+                Padding(
+                  padding: const EdgeInsets.only(left: 22),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (bid.hasPrice) price,
+                      if (_delta().isNotEmpty) delta,
+                      if (lowest && !won) lowestTag,
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 22, top: 2),
+                  child: when(wrap: true),
+                ),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              marker,
+              Expanded(flex: 3, child: who(wrap: false)),
+              SizedBox(width: 96, child: price),
+              const SizedBox(width: 10),
+              SizedBox(width: 92, child: delta),
+              const SizedBox(width: 10),
+              Expanded(flex: 2, child: when(wrap: false)),
+              if (lowest && !won)
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: lowestTag,
+                ),
+              ...buttons,
+            ],
+          );
+        },
       ),
     );
   }
 }
+
+/// Below this width a quote row is stacked (see [_BidRow]): the four columns
+/// and three buttons side by side need about this much to show the vendor and
+/// the status whole.
+const double _kBidRowStackBelow = 560;
 
 /// What came back from ONE vendor on ONE package: when, for how much, under
 /// what reference, what they promised — and the quote itself.
