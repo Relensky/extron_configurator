@@ -82,6 +82,7 @@ import 'ios_seed.dart';
 import 'mobile_sign_in.dart';
 import 'services/ios_share.dart';
 import 'services/mac_share.dart';
+import 'trackpad_pinch_zoom.dart';
 import 'settings_kit/settings_kit_platform.dart' as kit_platform;
 import 'services/share_sync.dart';
 import 'project_search.dart';
@@ -503,7 +504,14 @@ class RoomConfigApp extends StatelessWidget {
       // App-wide text size (App Config > Text Size): scale every text style
       // by wrapping the whole app in a MediaQuery text scaler.
       navigatorKey: navigatorKey,
-      builder: (context, child) => _mobileSafeArea(context, AppScale(
+      // A trackpad pinch (MacBook, precision touchpad) changes the Interface
+      // Size; see trackpad_pinch_zoom.dart.
+      builder: (context, child) => TrackpadPinchZoom(
+        scale: theme.uiScale,
+        onScale: (z) => context
+            .read<AppStateProvider>()
+            .updateSetting('uiScale', '$z'),
+        child: _mobileSafeArea(context, AppScale(
         scale: theme.uiScale,
         fitToMonitor: Platform.isWindows &&
             !Platform.environment.containsKey('FLUTTER_TEST'),
@@ -561,7 +569,7 @@ class RoomConfigApp extends StatelessWidget {
           ),
         ),
       ),
-      ))),
+      )))),
       home: const MainDashboard(),
     );
   }
@@ -627,16 +635,16 @@ class RoomConfigApp extends StatelessWidget {
     shortcuts: {
       ...textBoxShortcuts(keys),
       for (final k in keys.bindingsFor(Shortcut.help))
-        k.activator: const _OpenHelpIntent(),
+        for (final a in k.activators) a: const _OpenHelpIntent(),
       for (final k in keys.bindingsFor(Shortcut.find))
-        k.activator: const _OpenFindIntent(),
+        for (final a in k.activators) a: const _OpenFindIntent(),
       // Undo and redo for when nothing in the page has focus - after
       // clicking a toolbar button like Tidy layout, which does not take it.
       // The page's own binding answers first whenever it can.
       for (final k in keys.bindingsFor(Shortcut.undo))
-        k.activator: const _UndoIntent(redo: false),
+        for (final a in k.activators) a: const _UndoIntent(redo: false),
       for (final k in keys.bindingsFor(Shortcut.redo))
-        k.activator: const _UndoIntent(redo: true),
+        for (final a in k.activators) a: const _UndoIntent(redo: true),
     },
     child: Actions(
       actions: {
@@ -1647,7 +1655,8 @@ class _MainDashboardState extends State<MainDashboard> {
     // shortcuts), so a changed key works here the moment it is picked.
     final keys = provider.shortcuts;
     Map<ShortcutActivator, VoidCallback> bind(String id, VoidCallback run) => {
-      for (final k in keys.bindingsFor(id)) k.activator: run,
+      for (final k in keys.bindingsFor(id))
+        for (final a in k.activators) a: run,
     };
     return CallbackShortcuts(
       bindings: {
@@ -3845,8 +3854,8 @@ class AppearanceSettings extends StatelessWidget {
         // The whole window's scale on top of the fit to the monitor, not
         // Windows' display scaling. See [AppScale].
         Builder(builder: (context) {
-          const Map<String, String> sizes = {
-            '0': 'Follow Windows',
+          final Map<String, String> sizes = {
+            '0': Platform.isWindows ? 'Follow Windows' : 'Follow the system',
             '0.5': '50%',
             '0.6': '60%',
             '0.7': '70%',
@@ -3865,11 +3874,15 @@ class AppearanceSettings extends StatelessWidget {
               orElse: () => '');
           return DropdownButtonFormField<String>(
             key: const ValueKey('ui_scale'),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Interface Size',
-              helperText: 'The app fits itself to the screen, whatever the '
-                  'Windows display scaling is; this makes it smaller or '
-                  'larger on top of that.',
+              helperText: Platform.isMacOS
+                  ? 'This makes the whole app smaller or larger than macOS '
+                      'draws it. Pinch on the trackpad to change it too.'
+                  : 'The app fits itself to the screen, whatever the '
+                      'Windows display scaling is; this makes it smaller or '
+                      'larger on top of that. Pinch on a touchpad to change '
+                      'it too.',
               border: OutlineInputBorder(),
             ),
             initialValue: (current.isNotEmpty) ? current : null,
