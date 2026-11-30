@@ -508,6 +508,9 @@ class RoomConfigApp extends StatelessWidget {
         fitToMonitor: Platform.isWindows &&
             !Platform.environment.containsKey('FLUTTER_TEST'),
         followDevice: isMobileDevice,
+        // macOS: its own display scaling, like every other Mac app.
+        followSystem: Platform.isMacOS &&
+            !Platform.environment.containsKey('FLUTTER_TEST'),
         child: Builder(builder: (scaled) => MediaQuery(
         // iPad / iPhone: read from INSIDE the scaler and the safe area, so the
         // pages see the scaled size and no status-bar inset - the outer
