@@ -92,10 +92,17 @@ class MacShare {
     }
     problem = 'The CTS share is not connected. On campus Wi-Fi or the VPN, '
         'connect to $smbUrl in Finder (Go > Connect to Server).';
-    unawaited(_mountInBackground());
+    if (!simulateNoShare) unawaited(_mountInBackground());
   }
 
+  /// For trying the offline copy without ejecting the share (other apps
+  /// may be using it): RCB_SIMULATE_NO_SHARE=1 in the environment makes the
+  /// app act as if it were not mounted.
+  static bool get simulateNoShare =>
+      Platform.environment['RCB_SIMULATE_NO_SHARE'] == '1';
+
   static Future<String?> _find() async {
+    if (simulateNoShare) return null;
     try {
       final Directory volumes = Directory('/Volumes');
       final List<FileSystemEntity> all = await volumes
@@ -119,6 +126,30 @@ class MacShare {
       }
     } catch (_) {}
     return null;
+  }
+
+  /// Where the share is mounted right now, or null; [mountRoot] follows.
+  /// Quick when it isn't: only /Volumes is listed.
+  static Future<String?> findMount() async {
+    if (!Platform.isMacOS) return null;
+    return mountRoot = await _find();
+  }
+
+  /// Asks macOS to connect the share now (Finder's sign-in when it has to)
+  /// and waits for it. The mount, or null when it couldn't be connected.
+  static Future<String?> mountNow() async {
+    if (!Platform.isMacOS) return null;
+    final String? already = await findMount();
+    if (already != null || simulateNoShare) return already;
+    try {
+      final ProcessResult r = await Process.run(
+              'osascript', ['-e', 'mount volume "$smbUrl"'])
+          .timeout(const Duration(minutes: 2));
+      if (r.exitCode != 0) return null;
+    } catch (_) {
+      return null;
+    }
+    return findMount();
   }
 
   static int _rank(String path) {

@@ -146,11 +146,16 @@ Future<void> main(List<String> args) async {
   // who is using the device - both before the app state is made, which takes
   // its paths and its identity when it is created. See services/ios_share.dart
   // and mobile_sign_in.dart.
-  if (Platform.isIOS) {
+  // macOS: the Finder mount found above, or - with no share - the copy of it
+  // kept on this Mac, the same offline copy and sync as the iPad's.
+  if (Platform.isIOS || Platform.isMacOS) {
     WidgetsFlutterBinding.ensureInitialized();
     await IosShare.restore();
-    await ensureMobileSignIn();
-    IosFileBrowser.contextOf = () => RoomConfigApp.navigatorKey.currentContext;
+    if (Platform.isIOS) {
+      await ensureMobileSignIn();
+      IosFileBrowser.contextOf =
+          () => RoomConfigApp.navigatorKey.currentContext;
+    }
     // Files changed here and on the share are held, not combined: say so,
     // with the way to review them.
     // A FILE WAITING FOR ITS COMBINE IS SAID ONCE. The sync runs every
@@ -197,7 +202,7 @@ Future<void> main(List<String> args) async {
     // The page toolbars start folded to their names on a tablet: open, they
     // filled the top half of the screen and the floor plan under them could
     // not be read. Each opens with a tap, and stays open while the app runs.
-    BarFolds.setAll(kMobileStartFolded, true);
+    if (Platform.isIOS) BarFolds.setAll(kMobileStartFolded, true);
     _syncOnResume = AppLifecycleListener(onResume: ShareSync.resumed);
   }
   // [TEAM KIT]: lib/team/ (shared with the CTS Dashboard and Instructor
@@ -250,17 +255,25 @@ Future<void> main(List<String> args) async {
     unawaited(AppLogger.logInfo(MacShare.active
         ? 'Mac share: ${MacShare.mountRoot}'
         : 'Mac share not in use: ${MacShare.problem ?? 'unknown'}'));
-    // Connected after start-up (the Finder sign-in): paths reach it from now
-    // on; what was already loaded came from this Mac's own folder.
-    MacShare.onMounted = () {
-      unawaited(AppLogger.logInfo('Mac share connected: ${MacShare.mountRoot}'));
+    if (IosShare.active) {
+      unawaited(AppLogger.logInfo(IosShare.offline
+          ? 'Mac share: working offline from ${IosShare.mirrorRoot}'
+          : 'Mac share: offline copy kept in ${IosShare.mirrorRoot}'));
+    }
+    // Connected after start-up (the Finder sign-in): the share again, and
+    // what was changed here meanwhile goes up with the next sync.
+    MacShare.onMounted = () async {
+      final root = MacShare.mountRoot;
+      unawaited(AppLogger.logInfo('Mac share connected: $root'));
+      if (root == null || !await IosShare.useMacMount(root)) return;
       AppStateProvider.forgetShareChecks();
+      unawaited(ShareSync.syncNow());
       final context = RoomConfigApp.navigatorKey.currentContext;
       if (context == null || !context.mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
-        duration: Duration(seconds: 12),
-        content: Text('Connected to the CTS share. Quit and reopen the app '
-            'to load everything from it.'),
+        duration: Duration(seconds: 8),
+        content: Text('Connected to the CTS share. Changes made offline are '
+            'being sent to it.'),
       ));
     };
   }

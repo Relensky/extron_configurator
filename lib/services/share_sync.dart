@@ -123,7 +123,11 @@ class ShareSync {
   @visibleForTesting
   static bool runAnywhereForTest = false;
 
-  static bool get _on => Platform.isIOS || runAnywhereForTest;
+  /// iOS, and a Mac (whose share is a Finder mount that can be missing).
+  static bool get _on =>
+      Platform.isIOS ||
+      (Platform.isMacOS && !Platform.environment.containsKey('FLUTTER_TEST')) ||
+      runAnywhereForTest;
 
   static final ValueNotifier<ShareSyncStatus> status = ValueNotifier(
     const ShareSyncStatus(),

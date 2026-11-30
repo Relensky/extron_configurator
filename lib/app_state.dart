@@ -1074,7 +1074,8 @@ class AppStateProvider extends ChangeNotifier {
     // iOS working offline: nothing either - the team folder is live chat and
     // presence, not part of the offline copy - and joined again as soon as
     // the share answers.
-    final offline = Platform.isIOS && IosShare.active && IosShare.offline;
+    // (iOS and a Mac: the only places the share has an offline copy.)
+    final offline = IosShare.active && IosShare.offline;
     final folder = teamFeaturesOn && !offline ? effectiveTeamFolder : '';
     IosShare.changes
       ..removeListener(_shareChanged)
@@ -1883,7 +1884,11 @@ class AppStateProvider extends ChangeNotifier {
     // iPad / iPhone: the share's manuals whenever a share folder is picked -
     // looked up once, a start with the share not answering pointed the app
     // at an empty <root>/manuals for the whole run.
-    if (Platform.isIOS && !runningUnderTest && IosShare.active) return true;
+    if ((Platform.isIOS || Platform.isMacOS) &&
+        !runningUnderTest &&
+        IosShare.active) {
+      return true;
+    }
     return _sharedManualsReachableOnce;
   }
 
@@ -2215,7 +2220,7 @@ class AppStateProvider extends ChangeNotifier {
   String _roamingFolderNow() {
     final team = _roamingTeamFolder;
     if (team == null) return '';
-    if (Platform.isIOS && IosShare.active && IosShare.offline) return '';
+    if (IosShare.active && IosShare.offline) return '';
     return sharePath(team);
   }
 
