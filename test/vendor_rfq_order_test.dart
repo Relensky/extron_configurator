@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:provider/provider.dart';
@@ -871,6 +872,19 @@ void main() {
       )) {
         expect(t.overflow, isNot(TextOverflow.ellipsis), reason: t.data);
       }
+      // The card's name line: the winner and the package, whole.
+      final name = find.byKey(ValueKey('rfq_name_$rfqId'));
+      expect(
+        tester.widget<Text>(name).data,
+        'Extron Direct Sales and Distribution - Epson package',
+      );
+      expect(tester.widget<Text>(name).overflow, isNull);
+      expect(
+        tester.renderObject<RenderParagraph>(
+          find.descendant(of: name, matching: find.byType(RichText)),
+        ).didExceedMaxLines,
+        isFalse,
+      );
       final award = find.textContaining('awarded to Extron Direct Sales');
       expect(award, findsOneWidget);
       expect(tester.widget<Text>(award).overflow, isNull);

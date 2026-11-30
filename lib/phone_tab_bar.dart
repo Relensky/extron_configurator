@@ -6,9 +6,9 @@ import 'form_factor.dart';
 import 'nav_rail.dart';
 
 /// The iPhone's tabs, along the bottom of the screen in place of the side
-/// rail - see [isPhone]. Every tab the rail holds, with Project first when a
-/// job is open: the ones used most in a room ([kPhoneTabs]) first, then the
-/// rest - Schematic, AV Flow, Cabling and so on - a swipe sideways away.
+/// rail - see [isPhone]. Every tab the rail holds, in the rail's order, with
+/// Project first when a job is open; the ones past the screen's edge are a
+/// swipe sideways away.
 class PhoneTabBar extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelect;
@@ -74,12 +74,11 @@ class _PhoneTabBarState extends State<PhoneTabBar> {
         // The catalog, schema and rules work with no room open.
         for (final t in all)
           if (t.tab.worksWithoutConfig) t,
-      ] else ...[
-        for (final t in all)
-          if (kPhoneTabs.contains(t.tab)) t,
-        for (final t in all)
-          if (!kPhoneTabs.contains(t.tab)) t,
-      ],
+      ] else
+        // The side rail's order, as on the desktop and the iPad - the same
+        // place to look on every device. It used to put the most-used ones
+        // first, which moved every other tab out of the order people know.
+        ...all,
     ];
     _reveal(selectedIndex);
     return Material(

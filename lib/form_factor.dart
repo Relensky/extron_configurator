@@ -4,8 +4,6 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'app_state.dart';
-
 /// ============================================================================
 ///  WHAT KIND OF SCREEN THIS IS
 /// ============================================================================
@@ -39,19 +37,6 @@ bool isPhone(BuildContext context) {
 /// True on a tablet: a mobile device that is not a phone - see [isPhone].
 bool isTablet(BuildContext context) =>
     isMobileDevice && !isPhone(context);
-
-/// The tabs a phone shows, besides Project in the bar across the top. The
-/// rest - the catalog, the schema, the drawings that need a pointer and a big
-/// screen - stay on the desktop and the iPad.
-const Set<AppTab> kPhoneTabs = {
-  AppTab.cost,
-  AppTab.lifecycle,
-  AppTab.wizard,
-  AppTab.floorPlan,
-  AppTab.walls,
-  AppTab.racks,
-  AppTab.photos,
-};
 
 /// Which kind of screen this is, for settings kept apart per kind - the
 /// Interface Size and Text Size: '' on a PC, '_mac', '_ipad' or '_iphone'.

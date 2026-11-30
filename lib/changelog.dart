@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.273+283';
+const String kAppVersion = '0.5.274+284';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.274',
+    date: 'November 30, 2026',
+    title: 'iPhone: package names in full; the tab bar in the side rail\'s order',
+    changes: [
+      'iPhone: a package\'s name (with the awarded vendor in front) has a line of its own under the package\'s buttons, and wraps instead of being cut off.',
+      'iPhone: the tabs along the bottom are in the same order as the side rail on the desktop and the iPad - Cost, Lifecycle, Wizard, Devices, System and on down to Flow Rules - instead of the most-used ones first.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.273',
     date: 'November 30, 2026',
