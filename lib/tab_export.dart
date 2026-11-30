@@ -15,6 +15,7 @@ import 'diagram_capture.dart';
 import 'equipment_lifecycle.dart';
 import 'export_tools.dart';
 import 'project_estimate.dart' show roomCodeFromConfig;
+import 'report_pdf_preview.dart';
 import 'report_tools.dart';
 import 'schematic_view.dart' show SchematicModel, reportSections;
 import 'wall_elevation.dart';
@@ -45,7 +46,7 @@ import 'xlsx_writer.dart';
 /// ============================================================================
 
 /// The three ways one tab's tables come out. 'copy' touches no disk.
-const List<String> kTabExportFormats = ['xlsx', 'txt', 'copy'];
+const List<String> kTabExportFormats = ['pdf', 'xlsx', 'txt', 'copy'];
 
 /// True when [tab] has tables worth exporting at all. The Wizard and App
 /// Config are settings pages, not documents.
@@ -392,6 +393,21 @@ Future<void> exportTabReport(
           'the room has something on it.',
         ),
       ),
+    );
+    return;
+  }
+
+  // A PDF is SEEN before it is saved: the tables, then this tab's drawings.
+  if (what == 'pdf') {
+    await previewReportPdf(
+      context,
+      title: title,
+      sections: sections,
+      fileName: roomFileStem(provider, _stem(tab)),
+      what: label,
+      images: () async => tab == AppTab.floorPlan
+          ? [for (final d in await capturePlanSheets(perLayer: true)) d.bytes]
+          : [?await captureCurrentDiagram(tab)],
     );
     return;
   }

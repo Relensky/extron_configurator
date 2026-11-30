@@ -14,6 +14,7 @@ import 'building_project.dart' show compareRoomNames;
 import 'class_schedule.dart';
 import 'install_windows.dart';
 import 'project_schedule.dart' show formatScheduleDate;
+import 'report_pdf_preview.dart';
 import 'report_tools.dart';
 import 'screenshot_tools.dart';
 import 'xlsx_writer.dart';
@@ -448,6 +449,15 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
             onSelected: (v) => _export(v, rooms, provider),
             itemBuilder: (_) => const [
               PopupMenuItem(
+                key: ValueKey('install_export_pdf'),
+                value: 'pdf',
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(Icons.picture_as_pdf_outlined),
+                  title: Text('PDF (preview, then save)'),
+                ),
+              ),
+              PopupMenuItem(
                 key: ValueKey('install_export_xlsx'),
                 value: 'xlsx',
                 child: ListTile(
@@ -844,6 +854,16 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
     final theme = Theme.of(context);
     final title = _reportTitle(provider);
     final sections = _reportSections(rooms, provider);
+    if (what == 'pdf') {
+      await previewReportPdf(
+        context,
+        title: title,
+        sections: sections,
+        fileName: _fileStem(provider),
+        what: 'Maintenance windows',
+      );
+      return;
+    }
     if (what == 'copy') {
       await Clipboard.setData(
           ClipboardData(text: renderTextReport(title, sections)));

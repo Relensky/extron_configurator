@@ -346,7 +346,7 @@ class TeamToolbarButtons extends StatelessWidget {
       listenable: Listenable.merge([presence, chat]),
       builder: (context, _) {
         // People, not sessions: one person in two apps is one.
-        final online = teamPeople(presence.others).length;
+        final online = teamPeople(presence.otherPeople).length;
         final mentions = chat.mentionCount;
         final unread = chat.unreadCount;
         return Row(
@@ -431,7 +431,7 @@ class _TeamPage extends StatelessWidget {
     final Widget page = ListenableBuilder(
           listenable: Listenable.merge([presence, Team.claims]),
           builder: (context, _) {
-            final others = presence.others;
+            final others = presence.otherPeople;
             return Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -484,7 +484,16 @@ class _TeamPage extends StatelessWidget {
                       TeamPresenceChart(
                         meUser: presence.me.user,
                         people: [
-                          [presence.mineHere, ...presence.mineElsewhere],
+                          // [TEAM - SIGNED IN TWICE]: you on another
+                          // machine (a PC and a Mac, an iPad) joins your own
+                          // row: a second row for the same login gave the
+                          // Table two cells with one key and the chart
+                          // showed an error instead.
+                          [
+                            presence.mineHere,
+                            ...presence.mineElsewhere,
+                            ...presence.myOtherComputers,
+                          ],
                           ...teamPeople(others),
                         ],
                         onMessage: (user) {
@@ -1120,7 +1129,7 @@ class _ChatHostState extends State<_ChatHost> {
     return ListenableBuilder(
       listenable: presence ?? ValueNotifier(0),
       builder: (context, _) {
-        final online = teamPeople(presence?.others ?? const []).length;
+        final online = teamPeople(presence?.otherPeople ?? const []).length;
         return IconButton(
           key: const ValueKey('team_chat_members'),
           tooltip: online == 0
@@ -2060,7 +2069,7 @@ class _ChatBodyState extends State<_ChatBody> {
     final presence = Team.presence;
     final online = presence == null || !presence.active
         ? const <TeamPresence>[]
-        : presence.others;
+        : presence.otherPeople;
     final onlinePeople = teamPeople(online);
     return SizedBox(
       // [NARROW SCREEN]: the whole width when it's shown on its own.

@@ -6975,6 +6975,8 @@ class _ExportButton extends StatelessWidget {
         ],
         if (tabExports) ...[
           const PopupMenuDivider(),
+          item('tab_pdf', Icons.picture_as_pdf_outlined,
+              '$tabLabel as PDF', 'Previewed full screen, then save'),
           item('tab_xlsx', Icons.grid_on, '$tabLabel as a spreadsheet (.xlsx)',
               'This tab\'s tables'),
           item('tab_txt', Icons.description_outlined,
@@ -7018,6 +7020,7 @@ class _ExportButton extends StatelessWidget {
             await publishRoomCopy(context, provider);
           case 'publish_project':
             await showOnlineCopyDialog(context, provider);
+          case 'tab_pdf':
           case 'tab_xlsx':
           case 'tab_txt':
           case 'tab_copy':

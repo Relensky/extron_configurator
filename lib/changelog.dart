@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.266+276';
+const String kAppVersion = '0.5.268+278';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,28 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.268',
+    date: 'November 29, 2026',
+    title: 'Every report as a PDF with a preview; equipment columns line up on iPad and iPhone; tap a timeline date',
+    changes: [
+      'Every report can be made as a PDF and is shown full screen before it is saved: the device report, the AV report, the location report, the cable run schedule, every tab\'s export, the maintenance windows, the timeline, the responsibility matrix, the procurement log and the building and campus replacement plans. Room reports carry their drawings after the tables.',
+      'Report PDFs: a list of facts about the room reads across the page in labelled blocks instead of a two-column table headed Value, and a column that is blank on every row is left off so the rest have room.',
+      'Equipment list on an iPad: each part is two lines, the name and its buttons over the figures, with headings above that line up with them. On an iPhone it is three lines, with the name across the whole row.',
+      'Timeline: tap any date on the rail to see what is on that day - the phase and its notes, the quote package and who quoted, the walkthrough, a to-do in full, and the parts that have to be ordered then.',
+      'Responsibility matrix: a cutsheet chosen from outside the job folder is copied into a Cutsheets folder beside the project file, so every computer and the iPad can open it. A link to one PC\'s C: drive finds the file by name in that folder, and says what to do when it is not there.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.267',
+    date: 'November 29, 2026',
+    title: 'iPad: the equipment list\'s prices and vendor are readable',
+    changes: [
+      'iPad (and any window under 1100 pixels wide): each part on the equipment list puts its quantity, unit price, extended price, vendor and dates on a line of their own under the name, instead of squeezing them into narrow columns that broke prices across two lines and cut the vendor short.',
+      'A price never breaks across two lines: in a tight column it shrinks to fit.',
+      'Picking a part\'s vendor package shows every package name whole, with a check by the current one, instead of a menu as narrow as the column.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.266',
     date: 'November 24, 2026',

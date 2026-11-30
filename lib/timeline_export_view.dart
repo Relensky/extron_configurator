@@ -12,6 +12,7 @@ import 'project_estimate.dart';
 import 'project_schedule.dart';
 import 'project_todo_view.dart' show TodoReminderButton;
 import 'screenshot_tools.dart';
+import 'report_pdf_preview.dart';
 import 'timeline_export.dart';
 import 'xlsx_writer.dart';
 
@@ -120,6 +121,23 @@ class TimelineExportBar extends StatelessWidget {
         Text(
           'Export the timeline',
           style: Theme.of(context).textTheme.labelMedium,
+        ),
+        OutlinedButton.icon(
+          key: const ValueKey('timeline_export_pdf'),
+          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          label: const Text('PDF'),
+          onPressed: () {
+            final provider = context.read<AppStateProvider>();
+            previewReportPdf(
+              context,
+              title: timelineTitle(provider.project.name),
+              sections: timelineSections(
+                timelineEntriesFor(provider, estimate),
+              ),
+              fileName: '${_stem(provider)}_Timeline',
+              what: 'Timeline',
+            );
+          },
         ),
         OutlinedButton.icon(
           key: const ValueKey('timeline_export_xlsx'),
