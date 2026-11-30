@@ -1,3 +1,4 @@
+import 'keyboard_shortcuts.dart' show shortcutText;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -223,7 +224,7 @@ class ToolbarUndoButtons extends StatelessWidget {
             verb: 'Undo',
             enabled: canUndo,
             label: undoLabel,
-            keys: 'Ctrl+Z',
+            keys: shortcutText('Ctrl+Z'),
             destination: goingTo(false),
           ),
           onPressed: canUndo
@@ -245,7 +246,7 @@ class ToolbarUndoButtons extends StatelessWidget {
             verb: 'Redo',
             enabled: canRedo,
             label: redoLabel,
-            keys: 'Ctrl+Y',
+            keys: shortcutText('Ctrl+Y'),
             destination: goingTo(true),
           ),
           onPressed: canRedo

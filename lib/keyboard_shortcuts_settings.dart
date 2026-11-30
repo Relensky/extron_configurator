@@ -195,9 +195,7 @@ class _KeyCombo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final parts = binding.label.split('+');
-    // "Ctrl+=" splits into an empty last part; put the plus back.
-    if (binding.label.endsWith('+')) parts[parts.length - 1] = '+';
+    final parts = binding.labelParts;
     Widget cap(String text) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(

@@ -1,3 +1,4 @@
+import 'keyboard_shortcuts.dart' show shortcutText;
 import 'file_dialogs.dart';
 import 'collab/collab_controller.dart';
 import 'collab/collab_widgets.dart';
@@ -1785,9 +1786,9 @@ class SaveToolbar extends StatelessWidget {
           tooltip: blocked.isNotEmpty
               ? 'Save $noun - $blocked'
               : saveScopeNeedsFile(provider, scope)
-                  ? 'Save $noun (Ctrl+S) - this ${noun.toLowerCase()} has no '
+                  ? 'Save $noun (${shortcutText('Ctrl+S')}) - this ${noun.toLowerCase()} has no '
                       'file yet, so this asks where to put it'
-                  : 'Save $noun (Ctrl+S) - ${saveScopeDescription(scope)}'
+                  : 'Save $noun (${shortcutText('Ctrl+S')}) - ${saveScopeDescription(scope)}'
                   '${dirty ? '\nThis $noun has unsaved changes.' : ''}',
           onPressed: blocked.isNotEmpty
               ? null
@@ -1812,7 +1813,7 @@ class SaveToolbar extends StatelessWidget {
                     : saveScopeNeedsFile(provider, scope)
                         ? 'No file yet - this asks where to put it'
                         : saveScopeDescription(scope),
-                shortcut: 'Ctrl+S',
+                shortcut: shortcutText('Ctrl+S'),
               ),
             ),
             if (saveScopeSupportsSaveAs(scope))
@@ -1822,7 +1823,7 @@ class SaveToolbar extends StatelessWidget {
                   icon: Icons.save_as,
                   label: 'Save $noun As…',
                   hint: 'Write it to a new file and work from that one',
-                  shortcut: 'Ctrl+Alt+S',
+                  shortcut: shortcutText('Ctrl+Alt+S'),
                 ),
               ),
             // THE DIAGRAM AND THE ESTIMATE ON THEIR OWN - what the Cost tab's
@@ -1871,7 +1872,7 @@ class SaveToolbar extends StatelessWidget {
                 icon: Icons.done_all,
                 label: 'Save All',
                 hint: 'Every open document that is behind its file',
-                shortcut: 'Ctrl+Shift+S',
+                shortcut: shortcutText('Ctrl+Shift+S'),
               ),
             ),
             const PopupMenuDivider(),

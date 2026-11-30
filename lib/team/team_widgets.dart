@@ -4032,13 +4032,18 @@ class _ChatBodyState extends State<_ChatBody> {
                         _send();
                         return KeyEventResult.handled;
                       }
+                      // Ctrl, or ⌘ on a Mac (inline: the team kit is
+                      // shared by the three apps).
                       if (key == LogicalKeyboardKey.keyV &&
-                          keys.isControlPressed &&
+                          (keys.isControlPressed ||
+                              (Platform.isMacOS && keys.isMetaPressed)) &&
                           !keys.isShiftPressed) {
                         _paste();
                         return KeyEventResult.handled;
                       }
-                      if (keys.isControlPressed && e is KeyDownEvent) {
+                      if ((keys.isControlPressed ||
+                              (Platform.isMacOS && keys.isMetaPressed)) &&
+                          e is KeyDownEvent) {
                         final marker = switch (key) {
                           LogicalKeyboardKey.keyB => '**',
                           LogicalKeyboardKey.keyI => '*',

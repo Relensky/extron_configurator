@@ -1,3 +1,4 @@
+import 'keyboard_shortcuts.dart' show isMacShortcuts, shortcutText;
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -866,20 +867,31 @@ class _AnnotationEditorState extends State<AnnotationEditor> {
   /// Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z) / Ctrl+C / Ctrl+S, the same four the
   /// buttons on the bar do. Each one is a no-op when its button is greyed
   /// out, so a key pressed on an empty canvas or mid-save does nothing.
-  Map<ShortcutActivator, VoidCallback> get _shortcuts => {
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () {
-          if (_annotations.isNotEmpty) _undoAnnotation();
-        },
-        const SingleActivator(LogicalKeyboardKey.keyY, control: true): () {
-          if (_undoneAnnotations.isNotEmpty) _redoAnnotation();
-        },
-        const SingleActivator(LogicalKeyboardKey.keyZ,
-            control: true, shift: true): () {
-          if (_undoneAnnotations.isNotEmpty) _redoAnnotation();
-        },
-        const SingleActivator(LogicalKeyboardKey.keyC, control: true): _copy,
-        const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
-      };
+  /// On a Mac each answers to ⌘ as well as Ctrl.
+  Map<ShortcutActivator, VoidCallback> get _shortcuts {
+    void undo() {
+      if (_annotations.isNotEmpty) _undoAnnotation();
+    }
+
+    void redo() {
+      if (_undoneAnnotations.isNotEmpty) _redoAnnotation();
+    }
+
+    return {
+      for (final meta in [false, if (isMacShortcuts) true]) ...{
+        SingleActivator(LogicalKeyboardKey.keyZ,
+            control: !meta, meta: meta): undo,
+        SingleActivator(LogicalKeyboardKey.keyY,
+            control: !meta, meta: meta): redo,
+        SingleActivator(LogicalKeyboardKey.keyZ,
+            control: !meta, meta: meta, shift: true): redo,
+        SingleActivator(LogicalKeyboardKey.keyC,
+            control: !meta, meta: meta): _copy,
+        SingleActivator(LogicalKeyboardKey.keyS,
+            control: !meta, meta: meta): _save,
+      },
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -949,7 +961,7 @@ class _AnnotationEditorState extends State<AnnotationEditor> {
                       // pasted into a ticket or an email rather than kept as a
                       // file.
                       Tooltip(
-                        message: 'Copy the marked-up picture (Ctrl+C)',
+                        message: 'Copy the marked-up picture (${shortcutText('Ctrl+C')})',
                         child: OutlinedButton.icon(
                           key: const ValueKey('annotation_copy'),
                           onPressed: _saving ? null : _copy,
@@ -959,7 +971,7 @@ class _AnnotationEditorState extends State<AnnotationEditor> {
                       ),
                       const SizedBox(width: 8),
                       Tooltip(
-                        message: 'Save the marked-up picture as a PNG (Ctrl+S)',
+                        message: 'Save the marked-up picture as a PNG (${shortcutText('Ctrl+S')})',
                         child: ElevatedButton.icon(
                           onPressed: _saving ? null : _save,
                           icon: _saving
@@ -1096,7 +1108,7 @@ class _AnnotationEditorState extends State<AnnotationEditor> {
                         icon: const Icon(Icons.undo, size: 20),
                         tooltip: _annotations.isEmpty
                             ? 'Nothing to undo - no marks on this picture yet'
-                            : 'Undo the last mark drawn on this picture (Ctrl+Z)',
+                            : 'Undo the last mark drawn on this picture (${shortcutText('Ctrl+Z')})',
                         onPressed:
                             _annotations.isEmpty ? null : _undoAnnotation,
                       ),
@@ -1105,7 +1117,7 @@ class _AnnotationEditorState extends State<AnnotationEditor> {
                         icon: const Icon(Icons.redo, size: 20),
                         tooltip: _undoneAnnotations.isEmpty
                             ? 'Nothing to redo - nothing has been undone'
-                            : 'Redo the mark that was undone (Ctrl+Y)',
+                            : 'Redo the mark that was undone (${shortcutText('Ctrl+Y')})',
                         onPressed:
                             _undoneAnnotations.isEmpty ? null : _redoAnnotation,
                       ),

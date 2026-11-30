@@ -797,7 +797,8 @@ class _FloorPlanViewState extends State<FloorPlanView> {
   bool _onPasteKey(KeyEvent event) {
     if (event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.keyV ||
-        !HardwareKeyboard.instance.isControlPressed ||
+        // Ctrl, or ⌘ on a Mac.
+        !isShortcutModifierPressed ||
         HardwareKeyboard.instance.isShiftPressed ||
         HardwareKeyboard.instance.isAltPressed) {
       return false;
