@@ -4701,10 +4701,17 @@ const double kPartCompanyColumnMinWidth = 1000;
 bool _companyColumn(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= kPartCompanyColumnMinWidth;
 
-/// Below this window width (an iPhone) a part row stacks: the name gets the
-/// full width and the figures wrap underneath it, instead of squeezing the
-/// name into a sliver beside fixed-width columns.
-const double kPartStackWidth = 700;
+/// Below this window width a part row stacks: the name gets the full width
+/// and the figures wrap underneath it, instead of squeezing the name into a
+/// sliver beside fixed-width columns.
+///
+/// NOT ONLY A PHONE. The table's fixed columns (tick, lead time, order by,
+/// three buttons) take about four hundred pixels before anything flexes, so an
+/// iPad in portrait - 820 to 1030 wide, less the tab rail - left the Unit and
+/// Extended columns about sixty pixels each: "$14,721.49" broke across two
+/// lines and the vendor read "Roo...". Below this the figures get their own
+/// line at widths that fit them.
+const double kPartStackWidth = 1100;
 
 bool _partsStacked(BuildContext context) =>
     MediaQuery.sizeOf(context).width < kPartStackWidth;
@@ -5464,6 +5471,7 @@ class _PartRow extends StatelessWidget {
                             costLineKey:
                                 _costLineIn(line, priceRoom.ref.id),
                           ),
+                  child: _OneLineFigure(
                   child: Text(
                   line.unpriced
                       ? 'not priced'
@@ -5489,16 +5497,19 @@ class _PartRow extends StatelessWidget {
                         errorTextOn(theme.colorScheme, theme.cardColor),
                   ),
                   ),
+                  ),
                 ),
               ),
             ),
             cell(
               2,
               110,
-              Text(
-                formatMoney(line.total, currency),
-                textAlign: TextAlign.right,
-                style: theme.textTheme.bodyMedium,
+              _OneLineFigure(
+                child: Text(
+                  formatMoney(line.total, currency),
+                  textAlign: TextAlign.right,
+                  style: theme.textTheme.bodyMedium,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -7327,6 +7338,24 @@ class _NeverNeedsModuleButtonState extends State<_NeverNeedsModuleButton> {
 /// Not a vendor picker any more, and that is the point: who supplies a part
 /// follows from which package won, and picking a company here would be
 /// choosing a supplier for one line before anybody has quoted it.
+/// A money figure that stays on one line. Squeezed, it shrinks to fit rather
+/// than wrapping: "$14,721.\n49" read as two numbers.
+class _OneLineFigure extends StatelessWidget {
+  final Widget child;
+
+  const _OneLineFigure({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerRight,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: child,
+    ),
+  );
+}
+
 class _VendorPicker extends StatelessWidget {
   final MasterPartLine line;
   final ProjectEstimate estimate;
@@ -7348,57 +7377,94 @@ class _VendorPicker extends StatelessWidget {
       );
     }
 
-    return DropdownButtonHideUnderline(
-      child: DropdownButton<String>(
-        isDense: true,
-        isExpanded: true,
-        value: line.rfq?.id ?? '',
-        items: [
-          DropdownMenuItem(
-            value: '',
-            child: Text(
-              'Untagged',
-              style: TextStyle(
-                color: errorTextOn(theme.colorScheme, theme.cardColor),
-              ),
-            ),
-          ),
-          // The dot in front of the name is the same color the row is washed
-          // in, which is what ties the two together: picking a package here is
-          // what recolors the row.
-          for (final r in rfqs)
-            DropdownMenuItem(
-              value: r.id,
-              child: Row(
-                children: [
-                  NameTintDot(color: projectRfqColor(r), size: 10),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(r.name, overflow: TextOverflow.ellipsis),
+    final untaggedInk = errorTextOn(theme.colorScheme, theme.cardColor);
+    final current = line.rfq;
+
+    // A POPUP MENU RATHER THAN A DROPDOWN BUTTON. A DropdownButton's menu is
+    // exactly as wide as the button, and on the parts table the button is a
+    // flex column - so on an iPad every package name in the list was cut
+    // short at the moment somebody was trying to read them to pick one. This
+    // menu sizes to the names instead, and wraps a long one rather than
+    // cutting it.
+    return PopupMenuButton<String>(
+      key: ValueKey('part_vendor_${line.key}'),
+      tooltip: 'Pick the package this part is quoted in',
+      initialValue: current?.id ?? '',
+      position: PopupMenuPosition.under,
+      constraints: const BoxConstraints(minWidth: 220, maxWidth: 420),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: '',
+          child: Text('Untagged', style: TextStyle(color: untaggedInk)),
+        ),
+        // The dot in front of the name is the same color the row is washed
+        // in, which is what ties the two together: picking a package here is
+        // what recolors the row.
+        for (final r in rfqs)
+          PopupMenuItem(
+            value: r.id,
+            child: Row(
+              children: [
+                NameTintDot(color: projectRfqColor(r), size: 10),
+                const SizedBox(width: 8),
+                Flexible(child: Text(r.name)),
+                if (r.id == current?.id) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.check,
+                    size: 18,
+                    color: theme.colorScheme.primary,
                   ),
                 ],
+              ],
+            ),
+          ),
+      ],
+      onSelected: (id) {
+        // Choosing the package the rules already picked clears the pin
+        // instead of freezing it. Otherwise a glance down the column and a
+        // few confirming clicks would quietly pin half the list, and the
+        // next rule change would skip every part somebody had "agreed" with.
+        final chosen = id;
+        final rule = _ruleOnly(line);
+        provider.pinProjectPart(
+          line.key,
+          chosen == rule
+              ? ''
+              // Untagged where a rule would tag it: kept out on purpose,
+              // or the rule would only put it straight back.
+              : chosen.isEmpty
+              ? kRfqUntaggedPin
+              : chosen,
+          partName: line.description,
+        );
+      },
+      // The closed picker: the whole name on up to two lines before it is
+      // cut, so a narrow column still says which package it is.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          children: [
+            if (current != null) ...[
+              NameTintDot(color: projectRfqColor(current), size: 10),
+              const SizedBox(width: 6),
+            ],
+            Expanded(
+              child: Text(
+                current?.name ?? 'Untagged',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: current == null ? untaggedInk : null,
+                ),
               ),
             ),
-        ],
-        onChanged: (id) {
-          // Choosing the package the rules already picked clears the pin
-          // instead of freezing it. Otherwise a glance down the column and a
-          // few confirming clicks would quietly pin half the list, and the
-          // next rule change would skip every part somebody had "agreed" with.
-          final chosen = id ?? '';
-          final rule = _ruleOnly(line);
-          provider.pinProjectPart(
-            line.key,
-            chosen == rule
-                ? ''
-                // Untagged where a rule would tag it: kept out on purpose,
-                // or the rule would only put it straight back.
-                : chosen.isEmpty
-                ? kRfqUntaggedPin
-                : chosen,
-            partName: line.description,
-          );
-        },
+            Icon(
+              Icons.arrow_drop_down,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
       ),
     );
   }
