@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../app_activity.dart';
 
 import 'team_fx.dart' show TeamEmojiStore;
+import 'folder_watch.dart';
 import 'team_host.dart';
 import 'team_presence.dart';
 
@@ -680,7 +681,7 @@ class TeamChat extends ChangeNotifier {
   /// [TEAM CHAT]: a new line in anyone's messages file is read at once; the
   /// 4 s poll stays for shares that cannot be watched. Off in tests.
   bool watch = !Platform.environment.containsKey('FLUTTER_TEST');
-  StreamSubscription<FileSystemEvent>? _watcher;
+  StreamSubscription<String>? _watcher;
   bool _watchStarting = false;
   Timer? _settle;
   bool _firstRead = true;
@@ -1423,7 +1424,8 @@ class TeamChat extends ChangeNotifier {
       if (!await dir.exists()) return;
       // Moved, stopped or watched meanwhile.
       if (!identical(store, _store) || _watcher != null) return;
-      _watcher = dir.watch().listen((_) {
+      // Off the UI isolate: see watchFolderInBackground.
+      _watcher = watchFolderInBackground(dir.path).listen((_) {
         _settle?.cancel();
         _settle = Timer(const Duration(milliseconds: 250), () {
           unawaited(poll());

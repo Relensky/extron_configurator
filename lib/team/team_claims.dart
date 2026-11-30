@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../app_activity.dart';
 
+import 'folder_watch.dart';
 import 'team_host.dart';
 import 'team_presence.dart';
 
@@ -146,7 +147,7 @@ class TeamClaims extends ChangeNotifier {
 
   String _folder = '';
   Timer? _timer;
-  StreamSubscription<FileSystemEvent>? _watcher;
+  StreamSubscription<String>? _watcher;
   Timer? _settle;
   bool _reading = false;
 
@@ -193,7 +194,8 @@ class TeamClaims extends ChangeNotifier {
     });
     if (watch) {
       try {
-        _watcher = Directory(folder).watch().listen((_) {
+        // Off the UI isolate: see watchFolderInBackground.
+        _watcher = watchFolderInBackground(folder).listen((_) {
           _settle?.cancel();
           _settle = Timer(const Duration(milliseconds: 400), refresh);
         });

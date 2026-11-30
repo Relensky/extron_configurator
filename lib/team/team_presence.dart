@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../app_activity.dart';
 
+import 'folder_watch.dart';
 import 'team_host.dart';
 
 // ============================================================================
@@ -272,7 +273,7 @@ class TeamPresenceBoard extends ChangeNotifier {
   /// Watches the folder, so a colleague moving to another room shows within
   /// a moment rather than on the next heartbeat. Off in tests.
   final bool watch;
-  StreamSubscription<FileSystemEvent>? _watcher;
+  StreamSubscription<String>? _watcher;
   bool _watchStarting = false;
   Timer? _settle;
 
@@ -352,8 +353,9 @@ class TeamPresenceBoard extends ChangeNotifier {
       if (!await dir.exists()) return;
       // Moved, stopped or watched meanwhile.
       if (folder != _folder || _watcher != null) return;
-      _watcher = dir.watch().listen((e) {
-        if (!e.path.toLowerCase().endsWith('.json')) return;
+      // Off the UI isolate: see watchFolderInBackground.
+      _watcher = watchFolderInBackground(folder).listen((path) {
+        if (!path.toLowerCase().endsWith('.json')) return;
         // A burst of events (write, rename) is one change.
         _settle?.cancel();
         _settle = Timer(const Duration(milliseconds: 300), () {
