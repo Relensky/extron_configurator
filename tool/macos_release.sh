@@ -76,11 +76,16 @@ hdiutil create -volname "$APP_NAME $VERSION" -srcfolder "$STAGE" \
 rm -rf "$STAGE"
 
 if [[ $LOCAL == 0 ]]; then
+  # The DMG needs its own Developer ID signature: notarizing and stapling an
+  # unsigned DMG works, but Gatekeeper then rejects it ("no usable signature").
+  echo "==> sign the DMG"
+  codesign --sign "${SIGN_IDENTITY:-Developer ID Application}" \
+    --timestamp "$DMG"
   echo "==> notarize the DMG"
   xcrun notarytool submit "$DMG" --wait \
     --key "$KEY_PATH" --key-id "$KEY_ID" --issuer "$ISSUER_ID"
   xcrun stapler staple "$DMG"
-  spctl -a -t open --context context:primary-signature -v "$DMG" || true
+  spctl -a -t open --context context:primary-signature -v "$DMG"
 fi
 
 echo "Done: $DMG"
