@@ -176,9 +176,14 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('matrix_cutsheet_resp1')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('is not where the matrix says it is'),
+      // On Windows the temp folder is a C:\ path, which gets the longer
+      // "only that PC can open it" message instead.
+      expect(
+          find.textContaining(Platform.isWindows
+              ? 'is on the drive of the PC it was chosen on'
+              : 'is not where the matrix says it is'),
           findsOneWidget);
-      await tester.pumpAndSettle(const Duration(seconds: 8));
+      await tester.pumpAndSettle(const Duration(seconds: 12));
     });
   });
 
