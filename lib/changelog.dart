@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.274+284';
+const String kAppVersion = '0.5.275+285';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.275',
+    date: 'November 30, 2026',
+    title: 'iPad and iPhone: no moving line under the module; the team strip keeps clear of export',
+    changes: [
+      'Devices: the Keep Alive Command reads its module\'s commands once and keeps them, and shows the dropdown with "Reading commands..." while it does. It read them again every time the page redrew, with a spinner that on an iPad never settled and showed as a moving line across the row.',
+      'iPhone: the people on the project bar fit the space beside the room button - as many faces as fit, then +N - and no longer run over the export button.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.274',
     date: 'November 30, 2026',
