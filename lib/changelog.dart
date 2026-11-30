@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.270+280';
+const String kAppVersion = '0.5.271+281';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.271',
+    date: 'November 30, 2026',
+    title: 'Mac: plans saved on a PC open, and passwords are remembered',
+    changes: [
+      'Mac: a plan added on a PC from its own disk (C:\\...) is no longer looked for inside the job\'s folder. One in Box opens from Box Drive (~/Library/CloudStorage/Box-Box); any other is shown with its PC path and marked missing.',
+      'Mac: saved passwords go in the login keychain, so they are remembered - the keychain the app used before needs a provisioning profile the Mac build does not have, and every save failed.',
+      'Mac: Settings says "Signed in to this Mac" rather than "Signed in to Windows".',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.270',
     date: 'November 29, 2026',

@@ -3721,7 +3721,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${Platform.isIOS ? 'Signed in' : 'Signed in to Windows'} as '
+                '${Platform.isIOS ? 'Signed in' : Platform.isMacOS ? 'Signed in to this Mac' : 'Signed in to Windows'} as '
                 '${provider.collab.me.user} on '
                 '${provider.collab.me.machine}.',
                 style: theme.textTheme.bodySmall,
