@@ -16,6 +16,12 @@ import 'dart:isolate';
 /// on as a [FileSystemException] and ends the stream; the watch ending
 /// ends the stream. Cancelling the subscription kills the isolate.
 Stream<String> watchFolderInBackground(String folder) {
+  // [iOS NO WATCH]: iOS has no folder watching. watch() used to throw at
+  // once on the UI isolate, inside the caller's try/catch, and the caller's
+  // poll timer did the work; from the isolate the same error arrived later
+  // on the stream, where nothing caught it, and was logged as an ERROR on
+  // every start. No events at all is what the callers expect here.
+  if (!FileSystemEntity.isWatchSupported) return const Stream<String>.empty();
   late final StreamController<String> out;
   ReceivePort? port;
   Isolate? isolate;
