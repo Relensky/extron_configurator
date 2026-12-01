@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'notes_window.dart';
 import 'team/team_claims_widgets.dart';
 import 'team/team_app_launch.dart';
+import 'services/app_links.dart';
 import 'team/team_host.dart' show TeamHost;
 import 'team/team_notices.dart';
 import 'team/team_widgets.dart';
@@ -237,6 +238,14 @@ Future<void> main(List<String> args) async {
         roomId: args['room'] ?? ''));
   };
   TeamAppLaunch.listen(startupArgs: args);
+  // [MAC APP LINKS]: on a Mac the same requests arrive as links -
+  // roomconfigbuilder://openProject?file=... (services/app_links.dart).
+  unawaited(
+    AppLinks.listen((action, a) {
+      unawaited(AppLogger.logInfo('Link from another app: $action $a'));
+      TeamHost.onAppRequest?.call(action, a);
+    }),
+  );
   final startupFile = _projectFileArg(args);
   if (startupFile != null) {
     TeamHost.onAppRequest?.call('openProject', {'file': startupFile});

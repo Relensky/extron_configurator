@@ -61,6 +61,9 @@ class TeamAppInstall {
 /// is said to be opened by hand.
 const Map<String, String> kTeamAppLinkSchemes = {
   'dashboard': 'ctsdashboard',
+  'instructor': 'instructorcontact',
+  // [MAC APP LINKS]: this app's own, on a Mac (macos/Runner/Info.plist).
+  'configurator': 'roomconfigbuilder',
 };
 
 /// The link that hands [request] to [appId] on iOS; null when [appId] has no
@@ -442,7 +445,11 @@ class TeamAppLaunch {
     if (test != null) return test(appId, request);
     final name = teamAppName(appId);
     // iPhone / iPad: no programs to find or start - the app's link instead.
-    if (!kCanRunProcesses) return _openByLink(context, appId, name, request);
+    // [MAC APP LINKS]: a Mac too - the programs looked for below are
+    // Windows ones, so on a Mac no CTS app could open another.
+    if (!kCanRunProcesses || Platform.isMacOS) {
+      return _openByLink(context, appId, name, request);
+    }
     final install = kTeamAppInstalls[appId];
     if (install == null) {
       TeamHost.log('[TEAM] no program known for $appId');

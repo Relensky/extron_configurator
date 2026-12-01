@@ -15,7 +15,12 @@ void main() {
     expect(teamAppLink('dashboard', null), 'ctsdashboard://open');
   });
 
+  test('Instructor Contact and this app have links too (a Mac)', () {
+    expect(teamAppLink('instructor', null), 'instructorcontact://open');
+    expect(teamAppLink('configurator', null), 'roomconfigbuilder://open');
+  });
+
   test('an app with no link has none', () {
-    expect(teamAppLink('instructor', null), isNull);
+    expect(teamAppLink('geoguesser', null), isNull);
   });
 }

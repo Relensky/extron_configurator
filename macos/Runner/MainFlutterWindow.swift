@@ -18,6 +18,9 @@ class MainFlutterWindow: NSWindow {
     self.setFrameAutosaveName("RoomConfigBuilderMainWindow")
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    // [MAC APP LINKS]: the other CTS apps' requests (AppDelegate.swift).
+    AppLinksPlugin.register(
+      with: flutterViewController.registrar(forPlugin: "AppLinksPlugin"))
 
     super.awakeFromNib()
   }
