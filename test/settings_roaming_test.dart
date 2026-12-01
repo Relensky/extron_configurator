@@ -320,4 +320,39 @@ void main() {
     }
     expect(utf8.decode(DpapiNg.unprotect(blob)), 'roaming check');
   }, skip: !Platform.isWindows);
+
+  // [SETTINGS SELF-REPAIR]: the share file cut off part-way by a write that
+  // stalled (an iPad's in-place write) used to fail every sync for good.
+  test('a share file cut off long ago is kept aside and rebuilt', () async {
+    a.write({'isDarkMode': true, 'Theme': 'blue'});
+    await a.roaming.sync(startup: true);
+    final share = File(a.roaming.shareFile);
+    final whole = share.readAsStringSync();
+    share.writeAsStringSync(whole.substring(0, whole.length ~/ 2));
+    share.setLastModifiedSync(DateTime.now().subtract(const Duration(minutes: 5)));
+
+    a.write({'isDarkMode': false, 'Theme': 'blue'});
+    final r = await a.roaming.sync();
+    expect(r.problem, '');
+    final cfg = shareDoc()['files']['config'] as Map;
+    expect(cfg['isDarkMode']['v'], false);
+    expect(cfg['Theme']['v'], 'blue', reason: 'unchanged keys come back too');
+    expect(File('${a.roaming.shareFile}.broken').existsSync(), isTrue);
+    expect(a.read(), {'isDarkMode': false, 'Theme': 'blue'},
+        reason: 'nothing local is lost');
+  });
+
+  test('a share file cut off just now is left for the next sync', () async {
+    a.write({'isDarkMode': true});
+    await a.roaming.sync(startup: true);
+    final share = File(a.roaming.shareFile);
+    final cut = share.readAsStringSync().substring(0, 20);
+    share.writeAsStringSync(cut);
+
+    a.write({'isDarkMode': false});
+    final r = await a.roaming.sync();
+    expect(r.problem, isNotEmpty, reason: 'may be another device writing it');
+    expect(share.readAsStringSync(), cut);
+    expect(File('${a.roaming.shareFile}.broken').existsSync(), isFalse);
+  });
 }

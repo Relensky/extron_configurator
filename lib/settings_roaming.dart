@@ -332,17 +332,36 @@ class SettingsRoaming {
 
       final File shareF = File(share);
       Map<String, dynamic>? doc;
+      bool shareBroken = false;
       if (await shareF.exists()) {
-        final Object? decoded = jsonDecode(await shareF.readAsString());
-        if (decoded is! Map<String, dynamic>) {
-          throw const FormatException('the share file is not a JSON object');
+        final String text = await shareF.readAsString();
+        try {
+          final Object? decoded = jsonDecode(text);
+          if (decoded is! Map<String, dynamic>) {
+            throw const FormatException('the share file is not a JSON object');
+          }
+          doc = decoded;
+        } on FormatException catch (e) {
+          // [SETTINGS SELF-REPAIR]: a file cut off part-way (the share
+          // stalled during an in-place write - see _writeJson) failed every
+          // sync from then on, on every device, until someone fixed it by
+          // hand. One that has been broken for a while is set aside and
+          // rebuilt from this device; a fresh one may be another device
+          // writing it right now, so it waits for the next sync.
+          if (!await _brokenLongEnough(shareF)) rethrow;
+          shareBroken = true;
+          try {
+            await File('$share.broken').writeAsString(text, flush: true);
+          } catch (_) {}
+          log?.call('[SETTINGS SYNC] $share could not be read ($e) - kept '
+              'as $share.broken and rebuilt from this device');
         }
-        doc = decoded;
       }
       final Map<String, dynamic> shareFiles =
           _map(doc?['files']) ?? <String, dynamic>{};
-      final bool fresh =
-          state['share'] != share || _map(state['files']) == null;
+      final bool fresh = shareBroken ||
+          state['share'] != share ||
+          _map(state['files']) == null;
       final bool shareHasAny = shareFiles.values.any((f) =>
           f is Map && f.values.any((e) => e is Map && e['deleted'] != true));
 
@@ -721,6 +740,19 @@ class SettingsRoaming {
     return m;
   }
 
+  /// [SETTINGS SELF-REPAIR]: a share file unreadable for this long is not
+  /// a write still in progress.
+  static const Duration brokenFileAge = Duration(minutes: 2);
+
+  static Future<bool> _brokenLongEnough(File f) async {
+    try {
+      final DateTime changed = await f.lastModified();
+      return DateTime.now().difference(changed) >= brokenFileAge;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<void> _writeJson(String path, Map<String, dynamic> data,
       {bool pretty = false}) async {
     final text = pretty
@@ -728,7 +760,29 @@ class SettingsRoaming {
         : jsonEncode(data);
     final temp = File('$path.roaming');
     await temp.writeAsString(text, flush: true);
-    await temp.rename(path);
+    try {
+      await temp.rename(path);
+    } on FileSystemException {
+      // [SETTINGS SYNC iOS]: the iOS SMB share refuses the rename ("Cannot
+      // rename file ... No such file or directory"), so settings never
+      // reached the share from an iPhone or iPad. Written in place instead.
+      await _writeInPlace(path, text);
+      try {
+        await temp.delete();
+      } catch (_) {}
+    }
+  }
+
+  /// [SETTINGS SELF-REPAIR]: an in-place write over a share that stalls can
+  /// leave the file cut off part-way. It is read back, and written once more
+  /// when what landed is not what was sent.
+  static Future<void> _writeInPlace(String path, String text) async {
+    final File f = File(path);
+    await f.writeAsString(text, flush: true);
+    try {
+      if (await f.readAsString() == text) return;
+    } catch (_) {}
+    await f.writeAsString(text, flush: true);
   }
 
   // --------------------------------------------------------------------------
