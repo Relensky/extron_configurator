@@ -745,6 +745,25 @@ class AppStateProvider extends ChangeNotifier {
     await _persistSettings();
   }
 
+  /// Whether Build for Deployment's log shows CSDU's own messages. Saved
+  /// logs always keep them.
+  bool deployShowCsduMessages = true;
+
+  Future<void> setDeployShowCsduMessages(bool value) async {
+    deployShowCsduMessages = value;
+    notifyListeners();
+    await _persistSettings();
+  }
+
+  /// Build for Deployment's log height, dragged by its bar and kept.
+  double deployLogHeight = 220;
+
+  Future<void> setDeployLogHeight(double value) async {
+    deployLogHeight = value;
+    notifyListeners();
+    await _persistSettings();
+  }
+
   /// The shared folder product spec sheets live in - one folder the whole
   /// department points at, so a spec sheet attached to a catalog entry on one
   /// machine opens on every other. Blank = `<root>/spec_sheets`. See
@@ -2114,6 +2133,8 @@ class AppStateProvider extends ChangeNotifier {
       'deployTemplatePath': deployTemplatePath,
       'deployOutputPath': deployOutputPath,
       'deployBuildFullScreen': deployBuildFullScreen,
+      'deployLogHeight': deployLogHeight,
+      'deployShowCsduMessages': deployShowCsduMessages,
       'sharedRoomsFolder': sharedRoomsFolder,
       'copyRoomsToShare': copyRoomsToShare,
       'classSchedulePath': classSchedulePath,
@@ -11286,6 +11307,10 @@ class AppStateProvider extends ChangeNotifier {
       deployTemplatePath = str('deployTemplatePath', '');
       deployOutputPath = str('deployOutputPath', '');
       deployBuildFullScreen = saved['deployBuildFullScreen'] == true;
+      deployShowCsduMessages = saved['deployShowCsduMessages'] != false;
+      final logHeight = saved['deployLogHeight'];
+      deployLogHeight =
+          logHeight is num ? logHeight.toDouble().clamp(100, 2000) : 220;
       sharedRoomsFolder = str('sharedRoomsFolder', '');
       copyRoomsToShare = saved['copyRoomsToShare'] != false;
       classSchedulePath = str('classSchedulePath', '');

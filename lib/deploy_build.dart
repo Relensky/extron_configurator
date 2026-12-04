@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:file_picker/file_picker.dart' show FileType;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:provider/provider.dart';
@@ -354,6 +355,11 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   bool _csduSendConfig = true;
   bool _csduSendWhereUsed = true;
 
+  /// A WhereUsed sheet chosen for every room, and per-room changes to it.
+  /// Neither: each room's own, else the template's base one.
+  String? _whereUsedAll;
+  final Map<String, String> _whereUsedRoom = {};
+
   /// Buildings folded open, or shut, by hand. Otherwise a building is open
   /// while one of its rooms is picked, or while the room filter has text.
   final Set<String> _openedBuildings = {};
@@ -702,7 +708,161 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     );
   }
 
-  bool get _busy => _running || _deploying;
+  bool get _busy => _running || _deploying || _scheduledAt != null;
+
+  /// A deployment waiting for its start time: the rooms (built first when
+  /// [_scheduledBuild]) or the built projects, already confirmed.
+  DateTime? _scheduledAt;
+  bool _scheduledBuild = false;
+  List<String> _scheduledRooms = const [];
+  Map<String, String> _scheduledProjects = const {};
+  Timer? _scheduleTimer;
+
+  /// Asks when, confirms, then waits in this window for that time.
+  Future<void> _schedule(AppStateProvider p, {required bool build}) async {
+    final now = DateTime.now();
+    final day = await showDatePicker(
+      context: context,
+      helpText: 'Deploy on',
+      initialDate: now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 60)),
+    );
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      helpText: 'Deploy at',
+      initialTime: const TimeOfDay(hour: 3, minute: 0),
+    );
+    if (time == null || !mounted) return;
+    final at = DateTime(day.year, day.month, day.day, time.hour, time.minute);
+    if (!at.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('That time has already passed.')));
+      return;
+    }
+    final rooms = _rooms.where(_picked.contains).toList();
+    final projects = build ? const <String, String>{} : _deployProjects(p);
+    final names = build ? rooms : projects.keys.toList();
+    if (names.isEmpty ||
+        !await _confirmDeploy(names,
+            build: build, where: _where(p, names), at: at)) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _scheduledAt = at;
+      _scheduledBuild = build;
+      _scheduledRooms = rooms;
+      _scheduledProjects = projects;
+    });
+    _line('Scheduled ${build ? 'build and deploy' : 'deploy'} of '
+        '${names.join(', ')} for ${_when(at)}');
+    _scheduleTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _scheduledAt == null) return;
+      if (DateTime.now().isBefore(_scheduledAt!)) {
+        setState(() {});
+        return;
+      }
+      _scheduleTimer?.cancel();
+      _scheduleTimer = null;
+      setState(() => _scheduledAt = null);
+      _line('Scheduled time reached; starting');
+      if (_scheduledBuild) {
+        _picked
+          ..clear()
+          ..addAll(_scheduledRooms.where(_rooms.contains));
+        _buildAndDeploy(p, confirmed: true);
+      } else {
+        _deploy(p, dryRun: false, projects: _scheduledProjects);
+      }
+    });
+  }
+
+  /// Build then deploy, or deploy what is already built.
+  Future<void> _askScheduleKind(AppStateProvider p,
+      {required bool canDeploy}) async {
+    final build = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('At the scheduled time'),
+        children: [
+          SimpleDialogOption(
+            key: const ValueKey('csdu_schedule_build'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Build, then deploy what builds and passes'),
+          ),
+          if (canDeploy)
+            SimpleDialogOption(
+              key: const ValueKey('csdu_schedule_deploy'),
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Deploy the builds already made'),
+            ),
+        ],
+      ),
+    );
+    if (build == null || !mounted) return;
+    await _schedule(p, build: build);
+  }
+
+  void _cancelSchedule() {
+    _scheduleTimer?.cancel();
+    _scheduleTimer = null;
+    setState(() => _scheduledAt = null);
+    _line('Scheduled deployment cancelled');
+  }
+
+  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  /// "Sat 12/6 3:00 AM".
+  static String _when(DateTime t) {
+    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    return '${_days[t.weekday - 1]} ${t.month}/${t.day} '
+        '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
+  }
+
+  /// "2d 5h 03m", "4h 12m 09s".
+  static String _waitLeft(Duration d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    if (d.inDays > 0) {
+      return '${d.inDays}d ${d.inHours % 24}h ${two(d.inMinutes % 60)}m';
+    }
+    return '${d.inHours}h ${two(d.inMinutes % 60)}m ${two(d.inSeconds % 60)}s';
+  }
+
+  Widget _scheduleBanner(ThemeData theme) {
+    final at = _scheduledAt!;
+    final left = at.difference(DateTime.now());
+    final n =
+        _scheduledBuild ? _scheduledRooms.length : _scheduledProjects.length;
+    return Card(
+      key: const ValueKey('csdu_schedule_banner'),
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            const Icon(Icons.schedule),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '${_scheduledBuild ? 'Build and deploy' : 'Deploy'} $n '
+                'room${n == 1 ? '' : 's'} on ${_when(at)}: in '
+                '${_waitLeft(left.isNegative ? Duration.zero : left)}.\n'
+                'Leave the app and this window open and the PC awake '
+                '(not asleep or shut down).',
+              ),
+            ),
+            TextButton(
+              key: const ValueKey('csdu_schedule_cancel'),
+              onPressed: _cancelSchedule,
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -717,14 +877,177 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     );
     _openRoom = templateRoomOf(p.currentConfigPath, _root);
     if (_rooms.contains(_openRoom)) _picked.add(_openRoom);
+    // Remember a template found from the open room, for next time.
+    if (fromOpen != null && fromOpen != p.deployTemplatePath) {
+      WidgetsBinding.instance.addPostFrameCallback(
+          (_) => p.updateSetting('deployTemplatePath', fromOpen));
+    }
   }
 
   @override
   void dispose() {
     _process?.kill();
     _csduProcess?.kill();
+    _scheduleTimer?.cancel();
     _logScroll.dispose();
     super.dispose();
+  }
+
+  /// The log's height while its bar is dragged; saved on release.
+  double? _logHeight;
+
+  /// Drag to make the log taller or shorter.
+  Widget _logResizeBar(ThemeData theme, AppStateProvider p) => MouseRegion(
+        cursor: SystemMouseCursors.resizeRow,
+        child: GestureDetector(
+          key: const ValueKey('deploy_build_log_resize'),
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragUpdate: (d) => setState(() => _logHeight =
+              ((_logHeight ?? p.deployLogHeight) + d.delta.dy)
+                  .clamp(100.0, 2000.0)),
+          onVerticalDragEnd: (_) {
+            final h = _logHeight;
+            if (h != null) p.setDeployLogHeight(h);
+          },
+          child: Tooltip(
+            message: 'Drag to resize the log',
+            child: SizedBox(
+              height: 14,
+              width: double.infinity,
+              child: Center(
+                child: Container(
+                  width: 48,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.outline,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Future<String?> _pickWhereUsed(String title) async {
+    final picked = await pickFilesCompat(
+      dialogTitle: title,
+      initialDirectory: _root.isEmpty ? null : _root,
+      type: FileType.custom,
+      allowedExtensions: const ['csv'],
+    );
+    return picked?.files.single.path;
+  }
+
+  /// Which WhereUsed sheet goes out: one for all rooms, changed per room.
+  Widget _whereUsedRow(ThemeData theme) {
+    final small = theme.textTheme.bodySmall;
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, bottom: 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            'All rooms: ${_whereUsedAll == null ? 'each room\'s own' : path.basename(_whereUsedAll!)}'
+            '${_whereUsedRoom.isEmpty ? '' : ' (${_whereUsedRoom.length} room${_whereUsedRoom.length == 1 ? '' : 's'} changed)'}',
+            style: small,
+          ),
+          TextButton(
+            key: const ValueKey('csdu_where_used_all'),
+            onPressed: _busy
+                ? null
+                : () async {
+                    final f = await _pickWhereUsed('WhereUsed sheet for every room');
+                    if (f != null && mounted) setState(() => _whereUsedAll = f);
+                  },
+            child: const Text('Choose for all'),
+          ),
+          if (_whereUsedAll != null)
+            TextButton(
+              onPressed: _busy ? null : () => setState(() => _whereUsedAll = null),
+              child: const Text('Use each room\'s own'),
+            ),
+          TextButton(
+            key: const ValueKey('csdu_where_used_rooms'),
+            onPressed: _busy || _picked.isEmpty ? null : _whereUsedPerRoom,
+            child: const Text('Per room...'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The picked rooms, each with the sheet it would send and a way to change it.
+  Future<void> _whereUsedPerRoom() async {
+    final p = context.read<AppStateProvider>();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, refresh) {
+          String shown(String room) {
+            final own = _whereUsedRoom[room];
+            if (own != null) return path.basename(own);
+            if (_whereUsedAll != null) {
+              return '${path.basename(_whereUsedAll!)} (all rooms)';
+            }
+            final dir = _copiedTo[room] ?? path.join(_dest(p), room);
+            final auto = rootFilesFor(dir, _root).whereUsed;
+            return auto.isEmpty
+                ? 'none found'
+                : '${auto.map(path.basename).join(', ')} (${auto.first.contains('${path.separator}base${path.separator}') ? 'template base' : 'room'})';
+          }
+
+          return AlertDialog(
+            title: const Text('WhereUsed sheet per room'),
+            content: SizedBox(
+              width: 560,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final r in _rooms.where(_picked.contains))
+                    ListTile(
+                      key: ValueKey('csdu_where_used_$r'),
+                      dense: true,
+                      title: Text(r),
+                      subtitle: Text(shown(r)),
+                      trailing: Wrap(
+                        spacing: 4,
+                        children: [
+                          TextButton(
+                            onPressed: () async {
+                              final f = await _pickWhereUsed('WhereUsed sheet for $r');
+                              if (f == null || !mounted) return;
+                              setState(() => _whereUsedRoom[r] = f);
+                              refresh(() {});
+                            },
+                            child: const Text('Change'),
+                          ),
+                          if (_whereUsedRoom.containsKey(r))
+                            TextButton(
+                              onPressed: () {
+                                setState(() => _whereUsedRoom.remove(r));
+                                refresh(() {});
+                              },
+                              child: const Text('Reset'),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Done'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   void _setRoot(String root) {
@@ -848,6 +1171,16 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   }
 
   /// One output line of [room]'s CSDU run, for the log.
+  static final _csduMessageLine = RegExp(r'\] CSDU [^:\s]+: ');
+
+  /// A line [_csduLogLine] made from one of CSDU's own messages.
+  static bool _isCsduMessage(String line) => _csduMessageLine.hasMatch(line);
+
+  /// The log as shown: CSDU's messages only if asked for. Saved logs keep all.
+  List<String> _shownLog(AppStateProvider p) => p.deployShowCsduMessages
+      ? _log
+      : _log.where((l) => !_isCsduMessage(l)).toList();
+
   String _csduLogLine(String room, String raw) => switch (CsduLine.parse(raw)) {
     CsduStep(:final text) => '[$room] $text',
     CsduMessage(:final severity, :final message) =>
@@ -862,6 +1195,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     List<String> rooms, {
     bool build = false,
     Map<String, String> where = const {},
+    DateTime? at,
   }) async {
     final what = rooms.length == 1 ? rooms.single : '${rooms.length} rooms';
     final listed = [
@@ -871,7 +1205,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       context: context,
       builder: (ctx) => AlertDialog(
         key: const ValueKey('csdu_deploy_confirm'),
-        title: Text(build ? 'Build and deploy $what?' : 'Deploy $what?'),
+        title: Text('${build ? 'Build and deploy' : 'Deploy'} $what'
+            '${at == null ? '' : ' on ${_when(at)}'}?'),
         content: Text(
           '${build ? 'Each room is built first; the ones that build and pass '
                     'their check then go out. ' : ''}'
@@ -904,10 +1239,12 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   /// The queue in one go: asks once, builds the picked rooms, then deploys
   /// through CSDU the ones that built and passed (or skipped) their check
   /// and were copied to the distribution folder.
-  Future<void> _buildAndDeploy(AppStateProvider p) async {
+  Future<void> _buildAndDeploy(AppStateProvider p,
+      {bool confirmed = false}) async {
     final rooms = _rooms.where(_picked.contains).toList();
     if (rooms.isEmpty ||
-        !await _confirmDeploy(rooms, build: true, where: _where(p, rooms))) {
+        !confirmed &&
+            !await _confirmDeploy(rooms, build: true, where: _where(p, rooms))) {
       return;
     }
     await _build(p);
@@ -1054,7 +1391,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         return pushRootFiles(
           sftp,
           target,
-          rootFilesFor(path.dirname(project), _root),
+          withWhereUsed(rootFilesFor(path.dirname(project), _root),
+              _whereUsedRoom[room] ?? _whereUsedAll),
           onLine: (l) => _line('[$room] $l'),
           config: _csduSendConfig,
           whereUsed: _csduSendWhereUsed,
@@ -1418,8 +1756,18 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                 _csduSection(theme, p),
               if (_log.isNotEmpty) ...[
                 const SizedBox(height: 12),
+                if (_log.any(_isCsduMessage))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: FilterChip(
+                      key: const ValueKey('deploy_build_show_csdu'),
+                      label: const Text('Show CSDU messages'),
+                      selected: p.deployShowCsduMessages,
+                      onSelected: p.setDeployShowCsduMessages,
+                    ),
+                  ),
                 Container(
-                  height: 220,
+                  height: _logHeight ?? p.deployLogHeight,
                   width: double.infinity,
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -1429,12 +1777,13 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                   child: SingleChildScrollView(
                     controller: _logScroll,
                     child: SelectableText(
-                      _log.join('\n'),
+                      _shownLog(p).join('\n'),
                       key: const ValueKey('deploy_build_log'),
                       style: small?.copyWith(fontFamily: 'monospace'),
                     ),
                   ),
                 ),
+                _logResizeBar(theme, p),
               ],
             ],
           ),
@@ -1446,7 +1795,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             icon: const Icon(Icons.copy, size: 16),
             label: const Text('Copy output'),
             onPressed: () =>
-                Clipboard.setData(ClipboardData(text: _log.join('\n'))),
+                Clipboard.setData(ClipboardData(text: _shownLog(p).join('\n'))),
           ),
         if (_copiedTo.isNotEmpty && !_busy)
           TextButton.icon(
@@ -1593,6 +1942,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               ? null
               : (v) => setState(() => _csduSendWhereUsed = v),
         ),
+        if (_csduSendWhereUsed) _whereUsedRow(theme),
         SwitchListTile(
           key: const ValueKey('csdu_check_logs'),
           dense: true,
@@ -1638,8 +1988,21 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                   ? () => _buildAndDeploy(p)
                   : null,
             ),
+            OutlinedButton.icon(
+              key: const ValueKey('csdu_schedule'),
+              icon: const Icon(Icons.schedule, size: 18),
+              label: const Text('Schedule...'),
+              onPressed:
+                  installed && !_busy && _root.isNotEmpty && _picked.isNotEmpty
+                  ? () => _askScheduleKind(p, canDeploy: canRun)
+                  : null,
+            ),
           ],
         ),
+        if (_scheduledAt != null) ...[
+          const SizedBox(height: 8),
+          _scheduleBanner(theme),
+        ],
         if (_queue.isNotEmpty) ...[
           const SizedBox(height: 8),
           // The whole queue, then each room.

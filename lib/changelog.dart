@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.280+292';
+const String kAppVersion = '0.5.281+293';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,18 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.281',
+    date: 'December 4, 2026',
+    title: 'Deploy with CSDU: scheduled starts, WhereUsed per room, a log you can resize',
+    changes: [
+      'Schedule... sets a deployment going at a day and time, such as Saturday at 3 AM: either build then deploy, or deploy the builds already made. It is confirmed when set, counts down on screen and can be cancelled. The app and the Build for Deployment window must stay open and the PC awake.',
+      'The WhereUsed sheet can be chosen for every room, then changed for some (Per room...). Rooms left alone still send their own, else the template\'s base one.',
+      'The log has a bar under it to drag it taller or shorter, and keeps that height.',
+      'Show CSDU messages hides or shows CSDU\'s own messages in the log. The saved deployment logs always keep them.',
+      'The template and distribution folders are in App Config > Files and folders, and a template found from the open room is remembered, so Build for Deployment has them as soon as the app opens.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.280',
     date: 'December 4, 2026',

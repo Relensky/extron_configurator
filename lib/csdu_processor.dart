@@ -82,6 +82,10 @@ RootFiles rootFilesFor(String builtRoomDir, String templateRoot) {
   return RootFiles(config.existsSync() ? config.path : null, whereUsed);
 }
 
+/// [files] with [chosen] as its WhereUsed sheet, when one was chosen.
+RootFiles withWhereUsed(RootFiles files, String? chosen) =>
+    chosen == null ? files : RootFiles(files.config, [chosen]);
+
 /// What a scan of the logs found.
 class LogFindings {
   /// Distinct error lines, oldest first.

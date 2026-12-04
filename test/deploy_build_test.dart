@@ -196,6 +196,9 @@ void main() {
     await tester.pump();
     expect(p.deployBuildFullScreen, isFalse);
 
+    // The template found from the open room is remembered.
+    expect(p.deployTemplatePath, root);
+
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('deploy_build_go')));
       await tester.pump();
@@ -214,7 +217,27 @@ void main() {
     expect(find.byKey(const ValueKey('deploy_build_open_dest')),
         findsOneWidget);
 
+    // Its bar drags the log taller, and the height is kept.
+    double logHeight() => tester
+        .getSize(find.ancestor(
+            of: find.byKey(const ValueKey('deploy_build_log')),
+            matching: find.byType(Container)).first)
+        .height;
+    expect(logHeight(), 220);
+    await tester.ensureVisible(
+        find.byKey(const ValueKey('deploy_build_log_resize')));
+    await tester.pumpAndSettle();
+    await tester.drag(
+        find.byKey(const ValueKey('deploy_build_log_resize')),
+        const Offset(0, 100));
+    await tester.pump();
+    expect(logHeight(), closeTo(320, 25));
+    expect(p.deployLogHeight, logHeight());
+    expect(p.settingsAsJson()['deployLogHeight'], p.deployLogHeight);
+
     // Both rooms; BSS108 fails its check and is not copied out.
+    await tester.ensureVisible(find.byKey(const ValueKey('deploy_build_all')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('deploy_build_all')));
     await tester.pump();
     exit = 1;

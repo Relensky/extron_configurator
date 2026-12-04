@@ -282,6 +282,11 @@ void main() {
       f = rootFilesFor(room, template);
       expect(f.whereUsed, [path.join(up, 'MainTLP_WhereUsedReportSheet.csv')]);
       expect(rootFilesFor(path.join(tmp.path, 'none'), template).config, isNull);
+      // A sheet chosen for all rooms, or for this one, replaces the found one.
+      expect(withWhereUsed(f, null).whereUsed, f.whereUsed);
+      final chosen = withWhereUsed(f, 'C:/x/Other_WhereUsed.csv');
+      expect(chosen.whereUsed, ['C:/x/Other_WhereUsed.csv']);
+      expect(chosen.config, f.config);
     });
 
     test('nothing is sent without a config.json', () async {

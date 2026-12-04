@@ -4731,6 +4731,52 @@ class AppSettingsView extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
+        // Build for Deployment folders, ready as soon as the app opens
+        SettingsPathField(
+          provider: provider,
+          settingKey: 'deployTemplatePath',
+          value: provider.deployTemplatePath,
+          decoration: InputDecoration(
+            labelText: 'Deployment Template Folder',
+            helperText: 'The ControlScript template (with local_build.py). Remembered from the open room too.',
+            helperMaxLines: 2,
+            border: const OutlineInputBorder(),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.folder),
+              tooltip: 'Select Directory',
+              onPressed: () async {
+                final dir = await getDirectoryPathCompat();
+                if (dir != null) {
+                  provider.updateSetting('deployTemplatePath', dir);
+                }
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        SettingsPathField(
+          provider: provider,
+          settingKey: 'deployOutputPath',
+          value: provider.deployOutputPath,
+          decoration: InputDecoration(
+            labelText: 'Deployment Distribution Folder',
+            helperText: 'Where built rooms and deployment logs go. '
+                'Blank = the dist folder in the template.',
+            helperMaxLines: 2,
+            border: const OutlineInputBorder(),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.folder),
+              tooltip: 'Select Directory',
+              onPressed: () async {
+                final dir = await getDirectoryPathCompat();
+                if (dir != null) {
+                  provider.updateSetting('deployOutputPath', dir);
+                }
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
         // Documentation Path (per-module PDF manuals)
         SettingsPathField(
           provider: provider,
