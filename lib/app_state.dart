@@ -735,6 +735,16 @@ class AppStateProvider extends ChangeNotifier {
   String deployTemplatePath = '';
   String deployOutputPath = '';
 
+  /// Build for Deployment fills the window (its title-bar button), kept
+  /// between sessions.
+  bool deployBuildFullScreen = false;
+
+  Future<void> setDeployBuildFullScreen(bool value) async {
+    deployBuildFullScreen = value;
+    notifyListeners();
+    await _persistSettings();
+  }
+
   /// The shared folder product spec sheets live in - one folder the whole
   /// department points at, so a spec sheet attached to a catalog entry on one
   /// machine opens on every other. Blank = `<root>/spec_sheets`. See
@@ -2103,6 +2113,7 @@ class AppStateProvider extends ChangeNotifier {
       'teamFolderPath': teamFolderPath,
       'deployTemplatePath': deployTemplatePath,
       'deployOutputPath': deployOutputPath,
+      'deployBuildFullScreen': deployBuildFullScreen,
       'sharedRoomsFolder': sharedRoomsFolder,
       'copyRoomsToShare': copyRoomsToShare,
       'classSchedulePath': classSchedulePath,
@@ -11274,6 +11285,7 @@ class AppStateProvider extends ChangeNotifier {
       teamFolderPath = str('teamFolderPath', '');
       deployTemplatePath = str('deployTemplatePath', '');
       deployOutputPath = str('deployOutputPath', '');
+      deployBuildFullScreen = saved['deployBuildFullScreen'] == true;
       sharedRoomsFolder = str('sharedRoomsFolder', '');
       copyRoomsToShare = saved['copyRoomsToShare'] != false;
       classSchedulePath = str('classSchedulePath', '');

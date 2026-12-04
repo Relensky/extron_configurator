@@ -159,11 +159,42 @@ void main() {
           find.byKey(const ValueKey('deploy_build_room_ARTS107'))).selected,
       isTrue,
     );
+    // Rooms sit under their building; one with nothing picked starts folded.
+    expect(find.byKey(const ValueKey('deploy_build_room_BSS108')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('deploy_build_expand_BSS')));
+    await tester.pump();
     expect(
       tester.widget<FilterChip>(
           find.byKey(const ValueKey('deploy_build_room_BSS108'))).selected,
       isFalse,
     );
+    // The building's box picks every room in it, and clears them again.
+    await tester.tap(find.byKey(const ValueKey('deploy_build_building_BSS')));
+    await tester.pump();
+    expect(
+      tester.widget<FilterChip>(
+          find.byKey(const ValueKey('deploy_build_room_BSS108'))).selected,
+      isTrue,
+    );
+    await tester.tap(find.byKey(const ValueKey('deploy_build_building_BSS')));
+    await tester.pump();
+    expect(
+      tester.widget<FilterChip>(
+          find.byKey(const ValueKey('deploy_build_room_BSS108'))).selected,
+      isFalse,
+    );
+    expect(buildingOf('bss 108'), 'BSS');
+    expect(buildingsOf(['BSS108', 'ARTS107', 'BSS104', '123']), ['ARTS', 'BSS']);
+
+    // Full screen, kept in the settings.
+    expect(p.deployBuildFullScreen, isFalse);
+    await tester.tap(find.byKey(const ValueKey('deploy_build_full_screen')));
+    await tester.pump();
+    expect(p.deployBuildFullScreen, isTrue);
+    expect(p.settingsAsJson()['deployBuildFullScreen'], isTrue);
+    await tester.tap(find.byKey(const ValueKey('deploy_build_full_screen')));
+    await tester.pump();
+    expect(p.deployBuildFullScreen, isFalse);
 
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('deploy_build_go')));

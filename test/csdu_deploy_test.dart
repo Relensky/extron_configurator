@@ -248,6 +248,37 @@ void main() {
       expect(lines.single, contains('config.json'));
     });
 
+    test('config.json and the WhereUsed sheet can each be left out', () async {
+      const t = ProcessorTarget('BSS 108', '10.0.0.8', 'pw');
+      const files = RootFiles('c/config.json', ['c/Main_WhereUsed.csv']);
+      Future<List<String>> send({bool config = true, bool whereUsed = true}) async {
+        final sftp = _FakeProcessor();
+        expect(
+          await pushRootFiles(sftp, t, files,
+              onLine: (_) {}, config: config, whereUsed: whereUsed),
+          isTrue,
+        );
+        return [for (final u in sftp.uploads) u.$3];
+      }
+
+      expect(await send(), ['/config.json', '/Main_WhereUsed.csv']);
+      expect(await send(whereUsed: false), ['/config.json']);
+      expect(await send(config: false), ['/Main_WhereUsed.csv']);
+      expect(await send(config: false, whereUsed: false), isEmpty);
+      // Left out, a missing file is no failure; asked for, it is.
+      final sftp = _FakeProcessor();
+      expect(
+        await pushRootFiles(sftp, t, const RootFiles('c/config.json', []),
+            onLine: (_) {}, whereUsed: false),
+        isTrue,
+      );
+      expect(
+        await pushRootFiles(sftp, t, const RootFiles('c/config.json', []),
+            onLine: (_) {}),
+        isFalse,
+      );
+    });
+
     test('log scan: errors and warnings, once each, since the deploy', () {
       const csv =
           "2026-12-04 09:00:00.1,Logger,error,'Old error before the deploy'\n"
@@ -518,6 +549,43 @@ void main() {
     expect(find.textContaining('Display did not answer'), findsWidgets);
     expect(notes, contains(startsWith('ARTS107 deployed - check its logs')));
     expect(notes.last, startsWith('Deployment finished with problems'));
+
+    // The deployment is kept in a folder by date: the run's log and summary,
+    // and per room its deploy.log beside the logs pulled from its processor.
+    final runs = Directory(path.join(dest, 'deployments')).listSync();
+    expect(runs, hasLength(1));
+    final run = runs.single.path;
+    expect(path.basename(run), matches(RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2}$')));
+    expect(File(path.join(run, 'deployment.log')).existsSync(), isTrue);
+    final summaryText = File(path.join(run, 'summary.txt')).readAsStringSync();
+    expect(summaryText, contains('ARTS107 (10.0.0.7): Deployed'));
+    expect(summaryText, contains('Display did not answer'));
+    for (final r in ['ARTS107', 'CRSC101']) {
+      expect(
+        File(path.join(run, r, 'deploy.log')).readAsStringSync(),
+        contains('[$r] Sending config.json and the WhereUsed sheet'),
+      );
+      expect(File(path.join(run, r, 'DebugLog-1.csv')).existsSync(), isTrue);
+    }
+    expect(Directory(path.join(run, 'BSS108')).existsSync(), isFalse);
+
+    // Each room's logs open in the dialog, deploy.log first.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('csdu_view_logs_ARTS107')),
+    );
+    await tester.tap(find.byKey(const ValueKey('csdu_view_logs_ARTS107')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('csdu_room_logs_ARTS107')), findsOneWidget);
+    expect(find.text('deploy.log'), findsOneWidget);
+    await tester.tap(find.text('DebugLog-1.csv'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Display did not answer', findRichText: true),
+        findsWidgets);
+    await tester.tap(find.descendant(
+      of: find.byKey(const ValueKey('csdu_room_logs_ARTS107')),
+      matching: find.text('Close'),
+    ));
+    await tester.pumpAndSettle();
 
     // The dry run loads every room built into the distribution folder (not
     // BSS108, which was never copied out) and asks nothing.

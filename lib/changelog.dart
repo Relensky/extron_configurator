@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.278+290';
+const String kAppVersion = '0.5.279+291';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,19 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.279',
+    date: 'December 4, 2026',
+    title: 'Build for Deployment: rooms by building, full screen, saved deployment logs',
+    changes: [
+      'Rooms are listed under their buildings, each by its code and full name from buildings.json, and each building folds open and shut. Its checkbox picks every room in it, so a whole building can be built and deployed in one go.',
+      'A full screen button by the title fills the window, and Build for Deployment opens that way again next time.',
+      'Send config.json first and Send the WhereUsed sheet first are now separate switches, both on unless turned off. Whichever is on still goes before CSDU starts.',
+      'Every deployment is kept in its own folder by date, under the distribution folder\'s deployments folder: the whole run\'s log and a summary, and a folder per room with its deploy log beside the program and debug logs pulled from its processor. A rebuild of the room no longer wipes them.',
+      'Each deployed room has a Logs button that shows its deploy log and processor logs, errors in red and warnings in orange.',
+      'The scroll bar no longer sits on top of the dialog\'s content.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.278',
     date: 'December 4, 2026',

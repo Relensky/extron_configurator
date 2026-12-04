@@ -235,6 +235,17 @@ Future<int> runLocalBuild(
   return code;
 }
 
+/// The building a room is in: the letters its name starts with, in capitals
+/// (`BSS108` and `bss 108` are both `BSS`); '' for a name with none.
+String buildingOf(String room) =>
+    RegExp(r'^[A-Za-z]+').firstMatch(room.trim())?.group(0)?.toUpperCase() ??
+    '';
+
+/// The buildings among [rooms], sorted, each once.
+List<String> buildingsOf(Iterable<String> rooms) =>
+    {for (final r in rooms) buildingOf(r)}.where((b) => b.isNotEmpty).toList()
+      ..sort();
+
 /// Opens Build for Deployment. [runner] stands in for Python and
 /// [csduRunner] / [csduAvailable] for the ControlScript Deployment Utility in
 /// tests.
@@ -322,6 +333,102 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   // Silent deployment and the processor side.
   bool _csduBackground = true;
   bool _csduCheckLogs = true;
+
+  /// What goes to each processor's root before CSDU runs.
+  bool _csduSendConfig = true;
+  bool _csduSendWhereUsed = true;
+
+  /// Buildings folded open, or shut, by hand. Otherwise a building is open
+  /// while one of its rooms is picked, or while the room filter has text.
+  final Set<String> _openedBuildings = {};
+  final Set<String> _closedBuildings = {};
+
+  bool _buildingOpen(String b, List<String> rooms) {
+    if (_filter.isNotEmpty || _openedBuildings.contains(b)) return true;
+    if (_closedBuildings.contains(b)) return false;
+    return rooms.any(_picked.contains);
+  }
+
+  /// One building in the room list: a header (fold, pick all, full name,
+  /// how many picked) and, while open, its rooms.
+  List<Widget> _buildingGroup(
+    ThemeData theme,
+    AppStateProvider p,
+    String b,
+    List<String> rooms,
+  ) {
+    final small = theme.textTheme.bodySmall;
+    final open = _buildingOpen(b, rooms);
+    final picked = rooms.where(_picked.contains).length;
+    final name = p.fullBuildingNameForCode(b);
+    final label = b.isEmpty ? 'Other rooms' : name.isEmpty ? b : '$b - $name';
+    return [
+      InkWell(
+        key: ValueKey('deploy_build_expand_$b'),
+        onTap: () => setState(() {
+          if (open) {
+            _openedBuildings.remove(b);
+            _closedBuildings.add(b);
+          } else {
+            _closedBuildings.remove(b);
+            _openedBuildings.add(b);
+          }
+        }),
+        child: Row(
+          children: [
+            Icon(open ? Icons.expand_more : Icons.chevron_right, size: 20),
+            Checkbox(
+              key: ValueKey('deploy_build_building_$b'),
+              tristate: true,
+              value: picked == 0 ? false : picked == rooms.length ? true : null,
+              onChanged: _busy
+                  ? null
+                  : (_) => setState(() => picked == rooms.length
+                        ? _picked.removeAll(rooms)
+                        : _picked.addAll(rooms)),
+            ),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text('$picked of ${rooms.length}', style: small),
+            const SizedBox(width: 4),
+          ],
+        ),
+      ),
+      if (open)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(44, 0, 0, 6),
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final r in rooms)
+                FilterChip(
+                  key: ValueKey('deploy_build_room_$r'),
+                  label: Text(r == _openRoom ? '$r (open)' : r),
+                  selected: _picked.contains(r),
+                  onSelected: _busy
+                      ? null
+                      : (v) => setState(
+                          () => v ? _picked.add(r) : _picked.remove(r),
+                        ),
+                ),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  /// The files sent first, as words ('' when neither).
+  String get _rootFilesWhat => [
+    if (_csduSendConfig) 'config.json',
+    if (_csduSendWhereUsed) 'the WhereUsed sheet',
+  ].join(' and ');
   final Map<String, LogFindings> _logFindings = {};
 
   /// CSDU's processes before a background queue, so the ones it started can
@@ -331,6 +438,174 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   /// A background CSDU was left running (a room was stopped or timed out
   /// while CSDU may still be deploying it).
   bool _hiddenCsduLeft = false;
+
+  /// This deployment's folder (`<dist>/deployments/<date time>`), once a
+  /// real deployment has started; null for a dry run.
+  String? _runDir;
+
+  /// Writes [room]'s lines of the output to its deploy.log in this
+  /// deployment's folder. Never throws.
+  void _saveRoomLog(String room) {
+    final dir = _runDir;
+    if (dir == null) return;
+    try {
+      final f = File(path.join(dir, room, 'deploy.log'));
+      f.parent.createSync(recursive: true);
+      f.writeAsStringSync(
+        '${_log.where((l) => l.startsWith('[$room]')).join('\n')}\n',
+      );
+    } catch (e) {
+      AppLogger.logInfo('Could not save the deploy log of $room: $e');
+    }
+  }
+
+  /// Writes the whole run's deployment.log and summary.txt. Never throws.
+  void _saveRun(
+    AppStateProvider p,
+    Map<String, CsduDeployStatus> results,
+    DateTime started, {
+    required bool codeOnly,
+    required bool background,
+  }) {
+    final dir = _runDir;
+    if (dir == null) return;
+    try {
+      File(path.join(dir, 'deployment.log'))
+          .writeAsStringSync('${_log.join('\n')}\n');
+      final b = StringBuffer()
+        ..writeln('Deployment started ${deploymentStamp(started)}, ended '
+            '${deploymentStamp(DateTime.now())}')
+        ..writeln('${codeOnly ? 'Code only' : 'Whole project'}; '
+            '${background ? 'in the background' : 'CSDU on screen'}; '
+            'sent first: ${_rootFilesWhat.isEmpty ? 'nothing' : _rootFilesWhat}; '
+            'logs ${_csduCheckLogs ? 'checked' : 'not checked'}')
+        ..writeln();
+      for (final MapEntry(key: room, value: s) in results.entries) {
+        final ip = processorForRoom(p.processors, room)?.ip ?? '';
+        b.writeln('$room${ip.isEmpty ? '' : ' ($ip)'}: ${s.label}');
+        if (_logFindings[room] case final f?) {
+          b.writeln('  ${f.summary}');
+          for (final e in f.errors) {
+            b.writeln('    $e');
+          }
+        }
+      }
+      File(path.join(dir, 'summary.txt')).writeAsStringSync(b.toString());
+      _line('Saved this deployment in $dir');
+    } catch (e) {
+      _line('Could not save this deployment in $dir: $e');
+    }
+  }
+
+  /// [room]'s saved logs in this deployment's folder: its deploy.log first,
+  /// then what was pulled from its processor.
+  List<File> _roomLogFiles(String room) {
+    final dir = _runDir;
+    if (dir == null) return const [];
+    final d = Directory(path.join(dir, room));
+    if (!d.existsSync()) return const [];
+    final files = d.listSync().whereType<File>().toList()
+      ..sort((a, b) {
+        final ad = path.basename(a.path) == 'deploy.log';
+        final bd = path.basename(b.path) == 'deploy.log';
+        if (ad != bd) return ad ? -1 : 1;
+        return a.path.compareTo(b.path);
+      });
+    return files;
+  }
+
+  /// Shows [room]'s saved logs, one at a time, errors in red and warnings
+  /// in orange.
+  Future<void> _viewRoomLogs(String room) async {
+    final files = _roomLogFiles(room);
+    if (files.isEmpty) return;
+    var at = 0;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) {
+          final theme = Theme.of(ctx);
+          String text;
+          try {
+            text = utf8.decode(files[at].readAsBytesSync(), allowMalformed: true);
+          } catch (e) {
+            text = 'Could not read ${files[at].path}: $e';
+          }
+          final mono = theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace');
+          final screen = MediaQuery.sizeOf(ctx);
+          return AlertDialog(
+            key: ValueKey('csdu_room_logs_$room'),
+            title: Text('$room logs'),
+            content: SizedBox(
+              width: screen.width * 0.8,
+              height: screen.height * 0.7,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      for (var i = 0; i < files.length; i++)
+                        ChoiceChip(
+                          label: Text(path.basename(files[i].path)),
+                          selected: i == at,
+                          onSelected: (_) => set(() => at = i),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(8),
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(right: 12),
+                        child: SelectableText.rich(
+                          TextSpan(
+                            style: mono,
+                            children: [
+                              for (final l in const LineSplitter().convert(text))
+                                TextSpan(
+                                  text: '$l\n',
+                                  style: switch (logLineKind(l)) {
+                                    LogLineKind.error => TextStyle(
+                                      color: theme.colorScheme.error,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    LogLineKind.warning => TextStyle(
+                                      color: Colors.orange.shade800,
+                                    ),
+                                    LogLineKind.other => null,
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton.icon(
+                icon: const Icon(Icons.folder_open, size: 16),
+                label: const Text('Open folder'),
+                onPressed: () => context
+                    .read<AppStateProvider>()
+                    .openInDesktop(path.join(_runDir!, room)),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
   bool get _busy => _running || _deploying;
 
@@ -503,7 +778,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           '${_csduCodeOnly ? 'the code' : 'the whole project'} of each '
           'room to its processors, one room after another, and restart '
           'their programs:\n\n$listed\n\n'
-          'config.json and the WhereUsed sheet go to each processor first. '
+          '${_rootFilesWhat.isEmpty ? '' : '${_rootFilesWhat[0].toUpperCase()}${_rootFilesWhat.substring(1)} go${_csduSendConfig && _csduSendWhereUsed ? '' : 'es'} to each processor first. '}'
           '${_csduCheckLogs ? 'Afterwards each processor\'s program and debug '
                     'logs are read for errors. ' : ''}'
           '${_csduBackground ? 'CSDU runs out of sight, so you can keep using '
@@ -584,6 +859,20 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final sftp = widget.processorFiles ??
         SftpProcessorFiles(username: p.sftpUsername, port: p.effectiveSftpPort);
     final startedAt = <String, DateTime>{};
+    // Each real deployment gets a folder of its own, by date: the whole
+    // run's log and summary, and a folder per room with its deploy.log and
+    // the logs pulled from its processor.
+    final runStarted = DateTime.now();
+    _runDir = null;
+    if (!dryRun) {
+      final dir = path.join(_dest(p), 'deployments', deploymentStamp(runStarted));
+      try {
+        await Directory(dir).create(recursive: true);
+        _runDir = dir;
+      } catch (e) {
+        _line('Could not make the deployment folder $dir: $e');
+      }
+    }
     AppLogger.logInfo(
       '${dryRun ? 'CSDU dry run' : 'CSDU deploy'}'
       '${_csduCodeOnly ? ' (code only)' : ''}: ${projects.keys.join(', ')}',
@@ -602,6 +891,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       },
       onRoom: (room, s) {
         if (mounted) setState(() => _deployResults[room] = s);
+        _saveRoomLog(room);
         if (!s.ok &&
             s != CsduDeployStatus.skipped &&
             s != CsduDeployStatus.stopped) {
@@ -612,19 +902,22 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       shouldStop: () => _stopDeploy || !mounted,
       before: (room, project) async {
         startedAt[room] = DateTime.now();
+        final what = _rootFilesWhat;
+        if (what.isEmpty) return true;
         final target = processorForRoom(p.processors, room);
         if (target == null || target.ip.isEmpty) {
           _line('[$room] Not in processors.json (or no IP there): cannot send '
-              'config.json and the WhereUsed sheet');
+              '$what');
           return false;
         }
-        _line('[$room] Sending config.json and the WhereUsed sheet to '
-            '${target.ip}');
+        _line('[$room] Sending $what to ${target.ip}');
         return pushRootFiles(
           sftp,
           target,
           rootFilesFor(path.dirname(project), _root),
           onLine: (l) => _line('[$room] $l'),
+          config: _csduSendConfig,
+          whereUsed: _csduSendWhereUsed,
         );
       },
       after: (room, project) async {
@@ -646,6 +939,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     );
     _csduProcess = null;
     if (background) await _closeBackgroundCsdu(results);
+    _saveRun(p, results, runStarted, codeOnly: _csduCodeOnly, background: background);
     if (!dryRun) {
       final ok = results.values.where((s) => s.ok).length;
       final logIssues = _logFindings.values.where((f) => !f.clean).length;
@@ -708,15 +1002,15 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             : const Duration(milliseconds: 250),
       );
     }
-    final stamp = (since ?? DateTime.now())
-        .toIso8601String()
-        .substring(0, 19)
-        .replaceAll(':', '-');
+    // Beside the room's deploy.log in this deployment's folder.
+    final dir = _runDir == null
+        ? path.join(path.dirname(project), 'logs', deploymentStamp(since ?? DateTime.now()))
+        : path.join(_runDir!, room);
     return checkProcessorLogs(
       sftp,
       target,
       since ?? DateTime.now().subtract(widget.logWait),
-      path.join(path.dirname(project), 'logs', stamp),
+      dir,
       onLine: (l) => _line('[$room] $l'),
     );
   }
@@ -780,12 +1074,31 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           ],
         );
 
+    // Full screen fills the window, as Settings does; the choice is kept.
+    final full = p.deployBuildFullScreen;
+    final screen = MediaQuery.sizeOf(context);
     return AlertDialog(
       key: const ValueKey('deploy_build_dialog'),
-      title: const Text('Build for deployment'),
+      insetPadding: full
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+      title: Row(
+        children: [
+          const Expanded(child: Text('Build for deployment')),
+          IconButton(
+            key: const ValueKey('deploy_build_full_screen'),
+            tooltip: full ? 'Restore' : 'Full screen',
+            icon: Icon(full ? Icons.fullscreen_exit : Icons.fullscreen),
+            onPressed: () => p.setDeployBuildFullScreen(!full),
+          ),
+        ],
+      ),
       content: SizedBox(
-        width: 760,
+        width: full ? screen.width - 72 : 760,
+        height: full ? screen.height - 200 : null,
         child: SingleChildScrollView(
+          // Room for the scroll bar, so it does not sit on the content.
+          padding: const EdgeInsets.only(right: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -853,23 +1166,27 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                     ),
                   ],
                 ),
+                // Rooms grouped by building, each building under its full
+                // name from buildings.json, folding open and shut. Its
+                // checkbox picks or clears every room in it, so Build and
+                // deploy can send a whole building.
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 150),
+                  constraints: BoxConstraints(
+                    maxHeight: p.deployBuildFullScreen ? 520 : 300,
+                  ),
                   child: SingleChildScrollView(
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final r in shown)
-                          FilterChip(
-                            key: ValueKey('deploy_build_room_$r'),
-                            label: Text(r == _openRoom ? '$r (open)' : r),
-                            selected: _picked.contains(r),
-                            onSelected: _busy
-                                ? null
-                                : (v) => setState(() =>
-                                    v ? _picked.add(r) : _picked.remove(r)),
-                          ),
+                        for (final b in [
+                          ...buildingsOf(shown),
+                          if (shown.any((r) => buildingOf(r).isEmpty)) '',
+                        ])
+                          ..._buildingGroup(theme, p, b, [
+                            for (final r in shown)
+                              if (buildingOf(r) == b) r,
+                          ]),
                       ],
                     ),
                   ),
@@ -1075,19 +1392,34 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           value: _csduBackground,
           onChanged: _busy ? null : (v) => setState(() => _csduBackground = v),
         ),
-        // Always on: a room's program reads these when the deployment
-        // restarts it, so they go first, every time.
-        Padding(
-          key: const ValueKey('csdu_push_root'),
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Text(
-            'Every deployment first sends the room\'s config.json and WhereUsed '
-            'sheet to the processor\'s root over SFTP (from its upload_to_root; '
-            'the WhereUsed sheet falls back to the template\'s '
-            'base/assets/upload_to_root), with the address and password in '
-            'processors.json. CSDU only starts once both arrive.',
-            style: small,
+        // Whichever of these is on goes first: a room's program reads them
+        // when the deployment restarts it, and CSDU only starts once they
+        // arrive.
+        SwitchListTile(
+          key: const ValueKey('csdu_send_config'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Send config.json first'),
+          subtitle: const Text(
+            'From the room\'s upload_to_root to the processor\'s root over '
+            'SFTP, with the address and password in processors.json.',
           ),
+          value: _csduSendConfig,
+          onChanged: _busy ? null : (v) => setState(() => _csduSendConfig = v),
+        ),
+        SwitchListTile(
+          key: const ValueKey('csdu_send_where_used'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Send the WhereUsed sheet first'),
+          subtitle: const Text(
+            'From the room\'s upload_to_root, else the template\'s '
+            'base/assets/upload_to_root.',
+          ),
+          value: _csduSendWhereUsed,
+          onChanged: _busy
+              ? null
+              : (v) => setState(() => _csduSendWhereUsed = v),
         ),
         SwitchListTile(
           key: const ValueKey('csdu_check_logs'),
@@ -1191,7 +1523,24 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                     ],
                   ),
                 ),
+                if (_roomLogFiles(r).isNotEmpty)
+                  TextButton.icon(
+                    key: ValueKey('csdu_view_logs_$r'),
+                    icon: const Icon(Icons.article_outlined, size: 16),
+                    label: const Text('Logs'),
+                    onPressed: () => _viewRoomLogs(r),
+                  ),
               ],
+            ),
+          ),
+        if (_runDir != null && !_busy)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('csdu_open_run'),
+              icon: const Icon(Icons.folder_open, size: 16),
+              label: const Text('Open this deployment\'s folder'),
+              onPressed: () => p.openInDesktop(_runDir!),
             ),
           ),
         if (_hiddenCsduLeft && !_busy)

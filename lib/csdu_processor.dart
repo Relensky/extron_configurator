@@ -131,6 +131,25 @@ final _stamp = RegExp(r'^(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2})');
 final _csvRow = RegExp(r'^\d{4}-\d{2}-\d{2}[ T][\d:.]+,');
 final _timePrefix = RegExp(r'^\d{4}-\d{2}-\d{2}[ T][\d:.]+\s+');
 
+/// What one log line is, for showing it.
+enum LogLineKind { error, warning, other }
+
+/// [line] as [scanLogText] counts it.
+LogLineKind logLineKind(String line) => _errorPattern.hasMatch(line) ||
+        _errorLevel.hasMatch(line)
+    ? LogLineKind.error
+    : _warningPattern.hasMatch(line)
+    ? LogLineKind.warning
+    : LogLineKind.other;
+
+/// A deployment's folder name: when it started, sorting by date
+/// (`2026-12-04 11-38-29`).
+String deploymentStamp(DateTime t) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${t.year}-${two(t.month)}-${two(t.day)} '
+      '${two(t.hour)}-${two(t.minute)}-${two(t.second)}';
+}
+
 /// Scans [text] (a program log or a debug-log CSV) for errors and warnings.
 /// Debug-log rows carry a time; with [since], rows before it are left out —
 /// unless the newest row is far from [now], which means the processor's
@@ -279,19 +298,31 @@ class SftpProcessorFiles implements ProcessorFiles {
       });
 }
 
-/// Sends [files] to the root of [target]'s processor, logging each through
-/// [onLine]. Returns false (after saying why) on the first failure.
+/// Sends [files] to the root of [target]'s processor - the config.json with
+/// [config], the WhereUsed sheet(s) with [whereUsed] - logging each through
+/// [onLine]. A file asked for but missing from the build sends nothing.
+/// Returns false (after saying why) on the first failure.
 Future<bool> pushRootFiles(
   ProcessorFiles sftp,
   ProcessorTarget target,
   RootFiles files, {
   required void Function(String line) onLine,
+  bool config = true,
+  bool whereUsed = true,
 }) async {
-  if (files.config == null) {
+  if (config && files.config == null) {
     onLine('No upload_to_root/config.json in the build; nothing was sent');
     return false;
   }
-  for (final f in files.all) {
+  if (whereUsed && files.whereUsed.isEmpty) {
+    onLine('No WhereUsed sheet in the build\'s upload_to_root or the '
+        'template\'s base/assets/upload_to_root; nothing was sent');
+    return false;
+  }
+  for (final f in [
+    if (config) ?files.config,
+    if (whereUsed) ...files.whereUsed,
+  ]) {
     final remote = '/${path.basename(f)}';
     try {
       await sftp.upload(target, f, remote);
