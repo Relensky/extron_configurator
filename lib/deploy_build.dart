@@ -1019,6 +1019,11 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               child: const Text('Use each room\'s own'),
             ),
           TextButton(
+            key: const ValueKey('csdu_where_used_lookup'),
+            onPressed: _rooms.isEmpty ? null : _whereUsedLookup,
+            child: const Text('Look up...'),
+          ),
+          TextButton(
             key: const ValueKey('csdu_where_used_rooms'),
             onPressed: _busy || _picked.isEmpty ? null : _whereUsedPerRoom,
             child: const Text('Per room...'),
@@ -1026,6 +1031,127 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         ],
       ),
     );
+  }
+
+  /// Where [room]'s python and sheets are read from: its build, else the
+  /// template's base.
+  String _lookupDir(String room) {
+    final built = _copiedTo[room] ??
+        path.join(_dest(context.read<AppStateProvider>()), room);
+    return Directory(path.join(built, 'src', 'ui')).existsSync()
+        ? built
+        : path.join(_root, 'base', 'assets');
+  }
+
+  /// Look up a control by ID or name in a room's python and WhereUsed sheet.
+  Future<void> _whereUsedLookup() async {
+    var room = _rooms.firstWhere(_picked.contains, orElse: () => _rooms.first);
+    String? type;
+    final query = TextEditingController();
+    var result = <String>[];
+    var from = '';
+    void run(void Function(void Function()) refresh) {
+      final dir = _lookupDir(room);
+      final sheets = _sentWhereUsed(room, path.join(dir, '$room.json'));
+      final sheet = whereUsedSheetFor('MainTLP', sheets);
+      refresh(() {
+        from = '${path.basename(dir) == 'assets' ? 'Template base' : 'Build'}: '
+            '$dir${sheet.isEmpty ? ' (no WhereUsed sheet)' : '\nSheet: $sheet'}';
+        result = query.text.trim().isEmpty
+            ? const []
+            : describeControl(
+                query.text,
+                type: type,
+                sheet: sheet.isEmpty ? const [] : readWhereUsed(sheet),
+                sheetName: sheet.isEmpty ? 'no sheet' : path.basename(sheet),
+                ui: readUiNames(dir),
+              );
+      });
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, refresh) {
+          final theme = Theme.of(ctx);
+          return AlertDialog(
+            key: const ValueKey('csdu_where_used_lookup_dialog'),
+            title: Row(
+              children: [
+                const Expanded(child: Text('WhereUsed look-up')),
+                IconButton(
+                  tooltip: 'Close',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: 640,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      DropdownButton<String>(
+                        value: room,
+                        items: [
+                          for (final r in _rooms)
+                            DropdownMenuItem(value: r, child: Text(r)),
+                        ],
+                        onChanged: (v) {
+                          if (v == null) return;
+                          room = v;
+                          run(refresh);
+                        },
+                      ),
+                      const SizedBox(width: 12),
+                      DropdownButton<String?>(
+                        value: type,
+                        items: [
+                          const DropdownMenuItem(value: null, child: Text('Any type')),
+                          for (final t in ['Button', 'Label', 'Level', 'Slider', 'Knob'])
+                            DropdownMenuItem(value: t, child: Text(t)),
+                        ],
+                        onChanged: (v) {
+                          type = v;
+                          run(refresh);
+                        },
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          key: const ValueKey('csdu_where_used_query'),
+                          controller: query,
+                          autofocus: true,
+                          decoration: const InputDecoration(
+                            labelText: 'ID or name',
+                            hintText: '131 or Btn_Main_SwitchCam',
+                          ),
+                          onChanged: (_) => run(refresh),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (from.isNotEmpty)
+                    Text(from, style: theme.textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    result.join('\n'),
+                    key: const ValueKey('csdu_where_used_result'),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(fontFamily: 'monospace'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    query.dispose();
   }
 
   /// The picked rooms, each with the sheet it would send and a way to change it.
@@ -1534,6 +1660,18 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     for (final e in f.errors.take(5)) {
       _line('[$room]   $e');
     }
+    // Each WhereUsed "not found", looked up in the sheet that was sent.
+    final explained = explainWhereUsed(
+      f.errors,
+      _sentWhereUsed(room, project),
+      ui: readUiNames(path.dirname(project)),
+    );
+    if (explained.isNotEmpty) {
+      _line('[$room] WhereUsed check:');
+      for (final x in explained) {
+        _line('[$room]   $x');
+      }
+    }
     _saveRoomLog(room);
     if (!f.clean) {
       unawaited(widget.notify(
@@ -1541,6 +1679,13 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         f.errors.isEmpty ? f.summary : '${f.summary}. ${f.errors.first}',
       ));
     }
+  }
+
+  /// The WhereUsed sheets [room] sent (or would send) to its processor.
+  List<String> _sentWhereUsed(String room, String project) {
+    final chosen = _whereUsedRoom[room] ?? _whereUsedAll;
+    if (chosen != null && File(chosen).existsSync()) return [chosen];
+    return rootFilesFor(path.dirname(project), _root).whereUsed;
   }
 
   /// Waits [DeployBuildDialog.logWait] for [room]'s program to start (Stop

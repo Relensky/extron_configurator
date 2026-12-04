@@ -267,6 +267,59 @@ void main() {
       expect(processorForRoom(list, 'CRSC101'), isNull);
     });
 
+    test('a WhereUsed "not found" is explained from the python and the sheet',
+        () {
+      final room = path.join(tmp.path, 'dist', 'BSS108');
+      final sheet = path.join(
+          room, 'upload_to_root', 'MainTLP_WhereUsedReportSheet.csv');
+      File(sheet)
+        ..createSync(recursive: true)
+        ..writeAsStringSync('"ID","Type","Name","Page","Description"\n'
+            '"131","Label","Lbl_Select_Source","Source_Nav, Huddle",""\n'
+            '"20","Button","Btn_Back","Main",""\n');
+      File(path.join(room, 'src', 'ui', 'tlp.py'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('"""Generated."""\n'
+            'Btn_Main_SwitchCam = 131\n'
+            'Lbl_Select_Source = 673\n'
+            'Btn_Back = 20  # back\n'
+            'STATE_IDLE = 1\n'
+            '    Indented = 5\n');
+      final ui = readUiNames(room);
+      expect(ui.map((u) => '${u.name}=${u.id} ${u.file}'), [
+        'Btn_Main_SwitchCam=131 tlp.py',
+        'Lbl_Select_Source=673 tlp.py',
+        'Btn_Back=20 tlp.py',
+      ]);
+      final out = explainWhereUsed([
+        '2026-12-04 10:55:09 ERROR root __WhereUsed: Button 131 not found for MainTLP',
+        '2026-12-04 10:55:10 ERROR root __WhereUsed: Button 131 not found for MainTLP',
+        '2026-12-04 10:55:09 ERROR root __WhereUsed: Label 673 not found for MainTLP',
+        'Traceback: something else',
+      ], [sheet], ui: ui);
+      const csv = 'MainTLP_WhereUsedReportSheet.csv';
+      expect(out, [
+        'Button 131 on MainTLP',
+        '  python: Btn_Main_SwitchCam = 131 (tlp.py)',
+        '  $csv: ID 131 is Label "Lbl_Select_Source" on page "Source_Nav, Huddle" - not a Button',
+        '  $csv: no control named Btn_Main_SwitchCam',
+        'Label 673 on MainTLP',
+        '  python: Lbl_Select_Source = 673 (tlp.py)',
+        '  $csv: no ID 673',
+        '  $csv: Lbl_Select_Source is ID 131 (Label "Lbl_Select_Source" on page "Source_Nav, Huddle") - the python says 673, so src/ui is out of date with the sheet',
+      ]);
+      // Looked up by name, as the Look up... box does.
+      expect(
+        describeControl('btn_back',
+            sheet: readWhereUsed(sheet), sheetName: csv, ui: ui),
+        [
+          'btn_back',
+          '  python: Btn_Back = 20 (tlp.py)',
+          '  $csv: ID 20 is Button "Btn_Back" on page "Main"',
+        ],
+      );
+    });
+
     test('config.json from the room; WhereUsed from the room, else base', () {
       final template = path.join(tmp.path, 'tpl');
       final base = path.join(template, 'base', 'assets', 'upload_to_root');

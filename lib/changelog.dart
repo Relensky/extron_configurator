@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.282+294';
+const String kAppVersion = '0.5.283+295';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.283',
+    date: 'December 4, 2026',
+    title: 'Deploy with CSDU: WhereUsed "not found" explained',
+    changes: [
+      'When a processor\'s log says a WhereUsed button or label was not found, the deployment log now says what it is: its name in the room\'s python (src/ui/tlp.py and the like), what the WhereUsed sheet that was sent has at that ID (name, type and page), and where the sheet has that name if the ID differs - which means src/ui is out of date with the sheet.',
+      'Look up... (under the WhereUsed option) finds any control by ID or name, in any room: its python name and its type, name and page in the WhereUsed sheet.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.282',
     date: 'December 4, 2026',

@@ -82,6 +82,208 @@ RootFiles rootFilesFor(String builtRoomDir, String templateRoot) {
   return RootFiles(config.existsSync() ? config.path : null, whereUsed);
 }
 
+/// One control in a WhereUsed sheet: "ID","Type","Name","Page",...
+class WhereUsedRow {
+  final String id;
+  final String type;
+  final String name;
+  final String page;
+  const WhereUsedRow(this.id, this.type, this.name, this.page);
+
+  @override
+  String toString() => '$type "$name" on page "$page"';
+}
+
+/// The rows of a WhereUsed sheet; none if it cannot be read.
+List<WhereUsedRow> readWhereUsed(String csvPath) {
+  final List<String> lines;
+  try {
+    lines = File(csvPath).readAsLinesSync();
+  } catch (_) {
+    return const [];
+  }
+  final rows = <WhereUsedRow>[];
+  for (final l in lines.skip(1)) {
+    final c = _csvFields(l);
+    if (c.length >= 4) rows.add(WhereUsedRow(c[0], c[1], c[2], c[3]));
+  }
+  return rows;
+}
+
+/// One CSV line, quoted fields and "" escapes allowed.
+List<String> _csvFields(String line) {
+  final out = <String>[];
+  final b = StringBuffer();
+  var quoted = false;
+  for (var i = 0; i < line.length; i++) {
+    final ch = line[i];
+    if (quoted) {
+      if (ch == '"') {
+        if (i + 1 < line.length && line[i + 1] == '"') {
+          b.write('"');
+          i++;
+        } else {
+          quoted = false;
+        }
+      } else {
+        b.write(ch);
+      }
+    } else if (ch == '"') {
+      quoted = true;
+    } else if (ch == ',') {
+      out.add(b.toString());
+      b.clear();
+    } else {
+      b.write(ch);
+    }
+  }
+  out.add(b.toString());
+  return out.map((f) => f.trim()).toList();
+}
+
+/// A control ID named in the room's python (src/ui/tlp.py and the like).
+class UiName {
+  final String name;
+  final String id;
+
+  /// The file it is in, e.g. tlp.py.
+  final String file;
+  const UiName(this.name, this.id, this.file);
+}
+
+/// Every `Name = 123` at the top of the built room's src/ui files.
+/// ALL-CAPS names (constants such as STATE_IDLE) are left out.
+List<UiName> readUiNames(String builtRoomDir) {
+  final dir = Directory(path.join(builtRoomDir, 'src', 'ui'));
+  if (!dir.existsSync()) return const [];
+  final line = RegExp(r'^([A-Za-z]\w*)\s*=\s*(\d+)\s*(#.*)?$');
+  final out = <UiName>[];
+  final files = dir.listSync().whereType<File>().where((f) =>
+      f.path.endsWith('.py') && path.basename(f.path) != 'ui_setup.py').toList()
+    ..sort((x, y) => x.path.compareTo(y.path));
+  for (final f in files) {
+    List<String> lines;
+    try {
+      lines = f.readAsLinesSync();
+    } catch (_) {
+      continue;
+    }
+    for (final l in lines) {
+      final m = line.firstMatch(l);
+      if (m == null) continue;
+      final name = m.group(1)!;
+      if (name == name.toUpperCase()) continue;
+      out.add(UiName(name, m.group(2)!, path.basename(f.path)));
+    }
+  }
+  return out;
+}
+
+/// The name prefix the python uses for each control type.
+const _typePrefix = {
+  'Button': 'Btn_',
+  'Label': 'Lbl_',
+  'Level': 'Lvl_',
+  'Slider': 'Sld_',
+  'Knob': 'Knb_',
+};
+
+/// Everything known about control [query] (an ID or a name), optionally of
+/// [type]: its python name and where the sheet has it. The first line is a
+/// heading; the rest are indented.
+List<String> describeControl(
+  String query, {
+  String? type,
+  required List<WhereUsedRow> sheet,
+  String sheetName = 'the WhereUsed sheet',
+  required List<UiName> ui,
+}) {
+  final q = query.trim();
+  final byId = RegExp(r'^\d+$').hasMatch(q);
+  final prefix = type == null ? null : _typePrefix[type];
+  var py = ui
+      .where((u) => byId ? u.id == q : u.name.toLowerCase() == q.toLowerCase())
+      .toList();
+  if (prefix != null && py.any((u) => u.name.startsWith(prefix))) {
+    py = py.where((u) => u.name.startsWith(prefix)).toList();
+  }
+  final out = <String>['${type == null ? '' : '$type '}$q'];
+  if (py.isEmpty) {
+    out.add('  python: ${byId ? 'no name has ID $q' : 'no $q'} in src/ui');
+  }
+  for (final u in py) {
+    out.add('  python: ${u.name} = ${u.id} (${u.file})');
+  }
+  // What the sheet has at that ID.
+  final ids = byId ? {q} : py.map((u) => u.id).toSet();
+  for (final id in ids) {
+    final rows = sheet.where((r) => r.id == id).toList();
+    if (rows.isEmpty) {
+      out.add('  $sheetName: no ID $id');
+    }
+    for (final r in rows) {
+      out.add('  $sheetName: ID $id is $r'
+          '${type != null && r.type != type ? ' - not a $type' : ''}');
+    }
+  }
+  // Where the sheet has the python's name, if at another ID.
+  final names = {...py.map((u) => u.name), if (!byId && py.isEmpty) q};
+  for (final n in names) {
+    final want = py.where((u) => u.name == n).map((u) => u.id).toSet();
+    final named =
+        sheet.where((r) => r.name.toLowerCase() == n.toLowerCase()).toList();
+    if (named.isEmpty && sheet.isNotEmpty) {
+      out.add('  $sheetName: no control named $n');
+    }
+    for (final r in named) {
+      if (want.contains(r.id)) continue;
+      out.add('  $sheetName: ${r.name} is ID ${r.id} ($r)'
+          '${want.isEmpty ? '' : ' - the python says ${want.join(', ')}, so '
+              'src/ui is out of date with the sheet'}');
+    }
+  }
+  return out;
+}
+
+/// "__WhereUsed: Button 131 not found for MainTLP".
+final _whereUsedMissing =
+    RegExp(r'__WhereUsed: (\w+) (\S+) not found for ([\w.-]+)');
+
+/// The sheet in [sheets] for [panel] (named after it), else the first.
+String whereUsedSheetFor(String panel, List<String> sheets) => sheets.firstWhere(
+      (s) => path.basename(s).toLowerCase().startsWith(panel.toLowerCase()),
+      orElse: () => sheets.isEmpty ? '' : sheets.first,
+    );
+
+/// Each WhereUsed "not found" in [errors], explained by [describeControl]
+/// from the sheets sent and the room's python names [ui].
+List<String> explainWhereUsed(
+  Iterable<String> errors,
+  List<String> sheets, {
+  List<UiName> ui = const [],
+}) {
+  final seen = <String>{};
+  final out = <String>[];
+  final cache = <String, List<WhereUsedRow>>{};
+  for (final e in errors) {
+    final m = _whereUsedMissing.firstMatch(e);
+    if (m == null) continue;
+    final type = m.group(1)!, id = m.group(2)!, panel = m.group(3)!;
+    if (!seen.add('$panel $type $id')) continue;
+    final sheet = whereUsedSheetFor(panel, sheets);
+    final d = describeControl(
+      id,
+      type: type,
+      sheet: sheet.isEmpty ? const [] : cache[sheet] ??= readWhereUsed(sheet),
+      sheetName: sheet.isEmpty ? 'no sheet sent' : path.basename(sheet),
+      ui: ui,
+    );
+    out.add('${d.first} on $panel');
+    out.addAll(d.skip(1));
+  }
+  return out;
+}
+
 /// [files] with [chosen] as its WhereUsed sheet, when one was chosen.
 RootFiles withWhereUsed(RootFiles files, String? chosen) =>
     chosen == null ? files : RootFiles(files.config, [chosen]);
