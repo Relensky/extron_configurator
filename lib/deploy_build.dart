@@ -9,6 +9,9 @@ import 'package:provider/provider.dart';
 
 import 'app_logger.dart';
 import 'app_state.dart';
+import 'csdu_background.dart';
+import 'csdu_deploy.dart';
+import 'csdu_processor.dart';
 import 'file_dialogs.dart';
 
 /// ============================================================================
@@ -232,19 +235,57 @@ Future<int> runLocalBuild(
   return code;
 }
 
-/// Opens Build for Deployment. [runner] stands in for Python in tests.
+/// Opens Build for Deployment. [runner] stands in for Python and
+/// [csduRunner] / [csduAvailable] for the ControlScript Deployment Utility in
+/// tests.
 Future<void> showDeployBuildDialog(
   BuildContext context, {
   LocalBuildRunner runner = runLocalBuild,
+  CsduRunner csduRunner = runCsduDeploy,
+  bool Function() csduAvailable = csduInstalled,
 }) => showDialog<void>(
   context: context,
   barrierDismissible: false,
-  builder: (_) => DeployBuildDialog(runner: runner),
+  builder: (_) => DeployBuildDialog(
+    runner: runner,
+    csduRunner: csduRunner,
+    csduAvailable: csduAvailable,
+  ),
 );
 
 class DeployBuildDialog extends StatefulWidget {
   final LocalBuildRunner runner;
-  const DeployBuildDialog({super.key, this.runner = runLocalBuild});
+  final CsduRunner csduRunner;
+  final bool Function() csduAvailable;
+
+  /// Runs a room on the hidden desktop (Run in the background).
+  final CsduRunner csduBackgroundRunner;
+
+  /// SFTP to the processors; null builds one from App Config's user and port.
+  final ProcessorFiles? processorFiles;
+
+  /// How long a deployed program gets to start before its logs are read.
+  final Duration logWait;
+
+  /// Shows a desktop notification (title, body).
+  final Future<void> Function(String title, String body) notify;
+
+  /// CSDU's process ids, and closing the ones the background queue started.
+  final Future<Set<int>> Function() csduPids;
+  final Future<int> Function(Set<int> before) closeCsdu;
+
+  const DeployBuildDialog({
+    super.key,
+    this.runner = runLocalBuild,
+    this.csduRunner = runCsduDeploy,
+    this.csduAvailable = csduInstalled,
+    this.csduBackgroundRunner = runCsduDeployInBackground,
+    this.processorFiles,
+    this.logWait = const Duration(seconds: 60),
+    this.notify = notifyDesktop,
+    this.csduPids = csduProcessIds,
+    this.closeCsdu = closeBackgroundCsdu,
+  });
 
   @override
   State<DeployBuildDialog> createState() => _DeployBuildDialogState();
@@ -268,6 +309,31 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   final Map<String, List<String>> _extras = {};
   String _copyError = '';
 
+  // Deploy with CSDU.
+  bool _csduCodeOnly = false;
+  bool _csduStopOnFailure = true;
+  bool _deploying = false;
+  bool _stopDeploy = false;
+  bool _deployWasDryRun = false;
+  Process? _csduProcess;
+  String _deployingRoom = '';
+  final Map<String, CsduDeployStatus> _deployResults = {};
+
+  // Silent deployment and the processor side.
+  bool _csduBackground = true;
+  bool _csduCheckLogs = true;
+  final Map<String, LogFindings> _logFindings = {};
+
+  /// CSDU's processes before a background queue, so the ones it started can
+  /// be closed after.
+  Set<int> _csduBefore = {};
+
+  /// A background CSDU was left running (a room was stopped or timed out
+  /// while CSDU may still be deploying it).
+  bool _hiddenCsduLeft = false;
+
+  bool get _busy => _running || _deploying;
+
   @override
   void initState() {
     super.initState();
@@ -286,6 +352,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   @override
   void dispose() {
     _process?.kill();
+    _csduProcess?.kill();
     _logScroll.dispose();
     super.dispose();
   }
@@ -393,6 +460,297 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     });
   }
 
+  /// The picked rooms' built project descriptors in the distribution folder,
+  /// in room order: what Deploy with CSDU sends. Rooms with no build there
+  /// are left out.
+  Map<String, String> _deployProjects(AppStateProvider p) {
+    final dest = _dest(p);
+    return {
+      for (final r in _rooms.where(_picked.contains))
+        r: ?csduProjectFile(path.join(dest, r)),
+    };
+  }
+
+  /// One output line of [room]'s CSDU run, for the log.
+  String _csduLogLine(String room, String raw) => switch (CsduLine.parse(raw)) {
+    CsduStep(:final text) => '[$room] $text',
+    CsduMessage(:final severity, :final message) =>
+      '[$room] CSDU $severity: $message',
+    CsduResult(:final text) => '[$room] => $text',
+    CsduText(:final text) => '[$room] $text',
+  };
+
+  /// Asks before anything goes to the processors: [rooms] by name, and
+  /// whether they are built first ([build]).
+  Future<bool> _confirmDeploy(
+    List<String> rooms, {
+    bool build = false,
+    Map<String, String> where = const {},
+  }) async {
+    final what = rooms.length == 1 ? rooms.single : '${rooms.length} rooms';
+    final listed = [
+      for (final r in rooms) where[r] == null ? r : '$r (${where[r]})',
+    ].join(', ');
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const ValueKey('csdu_deploy_confirm'),
+        title: Text(build ? 'Build and deploy $what?' : 'Deploy $what?'),
+        content: Text(
+          '${build ? 'Each room is built first; the ones that build and pass '
+                    'their check then go out. ' : ''}'
+          'The ControlScript Deployment Utility will send '
+          '${_csduCodeOnly ? 'the code' : 'the whole project'} of each '
+          'room to its processors, one room after another, and restart '
+          'their programs:\n\n$listed\n\n'
+          'config.json and the WhereUsed sheet go to each processor first. '
+          '${_csduCheckLogs ? 'Afterwards each processor\'s program and debug '
+                    'logs are read for errors. ' : ''}'
+          '${_csduBackground ? 'CSDU runs out of sight, so you can keep using '
+                    'the PC; problems show as Windows notifications.' : 'Leave CSDU alone while it runs.'}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const ValueKey('csdu_deploy_confirm_go'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(build ? 'Build and deploy' : 'Deploy'),
+          ),
+        ],
+      ),
+    );
+    return go == true && mounted;
+  }
+
+  /// The queue in one go: asks once, builds the picked rooms, then deploys
+  /// through CSDU the ones that built and passed (or skipped) their check
+  /// and were copied to the distribution folder.
+  Future<void> _buildAndDeploy(AppStateProvider p) async {
+    final rooms = _rooms.where(_picked.contains).toList();
+    if (rooms.isEmpty ||
+        !await _confirmDeploy(rooms, build: true, where: _where(p, rooms))) {
+      return;
+    }
+    await _build(p);
+    if (!mounted) return;
+    final projects = {
+      for (final r in rooms)
+        if ((_results[r]?.shippable ?? false) && _copiedTo[r] != null)
+          r: ?csduProjectFile(_copiedTo[r]!),
+    };
+    final left = rooms.where((r) => !projects.containsKey(r)).toList();
+    if (left.isNotEmpty) {
+      _line('Not deployed (no shippable build): ${left.join(', ')}');
+    }
+    if (projects.isEmpty) return;
+    await _deploy(p, dryRun: false, projects: projects, keepLog: true);
+  }
+
+  /// Sends [projects] (by default the picked rooms' builds) to their
+  /// processors through CSDU, one room after another. A real deployment asks
+  /// first unless [projects] were already confirmed; [dryRun] only loads each
+  /// project in CSDU.
+  Future<void> _deploy(
+    AppStateProvider p, {
+    required bool dryRun,
+    Map<String, String>? projects,
+    bool keepLog = false,
+  }) async {
+    final confirmed = projects != null;
+    projects ??= _deployProjects(p);
+    if (projects.isEmpty) return;
+    if (!dryRun &&
+        !confirmed &&
+        !await _confirmDeploy(
+          projects.keys.toList(),
+          where: _where(p, projects.keys),
+        )) {
+      return;
+    }
+    setState(() {
+      _deploying = true;
+      _stopDeploy = false;
+      _deployWasDryRun = dryRun;
+      _deployResults.clear();
+      _logFindings.clear();
+      _hiddenCsduLeft = false;
+      if (!keepLog) _log.clear();
+    });
+    final background = _csduBackground;
+    if (background) _csduBefore = await widget.csduPids();
+    final sftp = widget.processorFiles ??
+        SftpProcessorFiles(username: p.sftpUsername, port: p.effectiveSftpPort);
+    final startedAt = <String, DateTime>{};
+    AppLogger.logInfo(
+      '${dryRun ? 'CSDU dry run' : 'CSDU deploy'}'
+      '${_csduCodeOnly ? ' (code only)' : ''}: ${projects.keys.join(', ')}',
+    );
+    final results = await deployRoomsWithCsdu(
+      projects,
+      runner: background ? widget.csduBackgroundRunner : widget.csduRunner,
+      codeOnly: _csduCodeOnly,
+      dryRun: dryRun,
+      stopOnFailure: _csduStopOnFailure,
+      onLine: (room, l) {
+        if (_deployingRoom != room && mounted) {
+          setState(() => _deployingRoom = room);
+        }
+        _line(_csduLogLine(room, l));
+      },
+      onRoom: (room, s) {
+        if (mounted) setState(() => _deployResults[room] = s);
+        if (!s.ok &&
+            s != CsduDeployStatus.skipped &&
+            s != CsduDeployStatus.stopped) {
+          unawaited(widget.notify('$room was not deployed', s.label));
+        }
+      },
+      started: (proc) => _csduProcess = proc,
+      shouldStop: () => _stopDeploy || !mounted,
+      before: (room, project) async {
+        startedAt[room] = DateTime.now();
+        final target = processorForRoom(p.processors, room);
+        if (target == null || target.ip.isEmpty) {
+          _line('[$room] Not in processors.json (or no IP there): cannot send '
+              'config.json and the WhereUsed sheet');
+          return false;
+        }
+        _line('[$room] Sending config.json and the WhereUsed sheet to '
+            '${target.ip}');
+        return pushRootFiles(
+          sftp,
+          target,
+          rootFilesFor(path.dirname(project), _root),
+          onLine: (l) => _line('[$room] $l'),
+        );
+      },
+      after: (room, project) async {
+        if (!_csduCheckLogs) return;
+        final f = await _checkLogs(p, sftp, room, project, startedAt[room]);
+        if (f == null || !mounted) return;
+        setState(() => _logFindings[room] = f);
+        _line('[$room] ${f.summary}');
+        for (final e in f.errors.take(5)) {
+          _line('[$room]   $e');
+        }
+        if (!f.clean) {
+          unawaited(widget.notify(
+            '$room deployed - check its logs',
+            f.errors.isEmpty ? f.summary : '${f.summary}. ${f.errors.first}',
+          ));
+        }
+      },
+    );
+    _csduProcess = null;
+    if (background) await _closeBackgroundCsdu(results);
+    if (!dryRun) {
+      final ok = results.values.where((s) => s.ok).length;
+      final logIssues = _logFindings.values.where((f) => !f.clean).length;
+      final bad = results.length - ok;
+      unawaited(widget.notify(
+        bad == 0 && logIssues == 0
+            ? 'Deployment finished'
+            : 'Deployment finished with problems',
+        '$ok of ${results.length} room${results.length == 1 ? '' : 's'} '
+        'deployed${bad == 0 ? '' : ', $bad not'}'
+        '${logIssues == 0 ? '' : ', $logIssues with log problems'}.',
+      ));
+    }
+    AppLogger.logInfo(
+      'CSDU ${dryRun ? 'dry run' : 'deploy'} done: '
+      '${results.entries.map((e) => '${e.key} ${e.value.name}').join(', ')}',
+    );
+    if (!mounted) return;
+    setState(() {
+      _deploying = false;
+      _deployingRoom = '';
+    });
+  }
+
+  void _stopDeploying() {
+    setState(() => _stopDeploy = true);
+    _csduProcess?.kill();
+    stopCsduBackgroundHelper();
+  }
+
+  /// Where each room deploys, from processors.json, for the confirmation.
+  Map<String, String> _where(AppStateProvider p, Iterable<String> rooms) => {
+    for (final r in rooms)
+      if (processorForRoom(p.processors, r) case final t?)
+        if (t.ip.isNotEmpty) r: t.ip,
+  };
+
+  /// Waits [DeployBuildDialog.logWait] for [room]'s program to start (Stop
+  /// ends the wait), then reads its logs written since [since].
+  Future<LogFindings?> _checkLogs(
+    AppStateProvider p,
+    ProcessorFiles sftp,
+    String room,
+    String project,
+    DateTime? since,
+  ) async {
+    final target = processorForRoom(p.processors, room);
+    if (target == null || target.ip.isEmpty) {
+      return const LogFindings(problem: 'the room is not in processors.json');
+    }
+    _line('[$room] Waiting ${widget.logWait.inSeconds} s for the program to '
+        'start, then reading its logs');
+    final end = DateTime.now().add(widget.logWait);
+    while (DateTime.now().isBefore(end)) {
+      if (_stopDeploy || !mounted) return null;
+      final left = end.difference(DateTime.now());
+      await Future<void>.delayed(
+        left < const Duration(milliseconds: 250)
+            ? left
+            : const Duration(milliseconds: 250),
+      );
+    }
+    final stamp = (since ?? DateTime.now())
+        .toIso8601String()
+        .substring(0, 19)
+        .replaceAll(':', '-');
+    return checkProcessorLogs(
+      sftp,
+      target,
+      since ?? DateTime.now().subtract(widget.logWait),
+      path.join(path.dirname(project), 'logs', stamp),
+      onLine: (l) => _line('[$room] $l'),
+    );
+  }
+
+  /// Closes the CSDU a background queue started - unless a room was stopped
+  /// or timed out, when CSDU may still be deploying it out of sight.
+  Future<void> _closeBackgroundCsdu(
+    Map<String, CsduDeployStatus> results,
+  ) async {
+    final unsure = results.values.any(
+      (s) => s == CsduDeployStatus.stopped || s == CsduDeployStatus.timedOut,
+    );
+    if (unsure) {
+      if (mounted) setState(() => _hiddenCsduLeft = true);
+      _line('CSDU is still open out of sight, in case a deployment is still '
+          'running in it. Use Close background CSDU once it has had time to '
+          'finish.');
+      unawaited(widget.notify(
+        'CSDU left running in the background',
+        'A room was stopped or timed out. Use Close background CSDU in Build '
+        'for deployment once it has had time to finish.',
+      ));
+      return;
+    }
+    final n = await widget.closeCsdu(_csduBefore);
+    if (n > 0) _line('Closed the background CSDU.');
+  }
+
+  Future<void> _closeLeftCsdu() async {
+    final n = await widget.closeCsdu(_csduBefore);
+    _line(n > 0 ? 'Closed the background CSDU.' : 'No background CSDU was open.');
+    if (mounted) setState(() => _hiddenCsduLeft = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.watch<AppStateProvider>();
@@ -416,7 +774,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               ),
             ),
             TextButton(
-              onPressed: _running ? null : onChange,
+              onPressed: _busy ? null : onChange,
               child: const Text('Change...'),
             ),
           ],
@@ -482,13 +840,13 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                     const Spacer(),
                     TextButton(
                       key: const ValueKey('deploy_build_all'),
-                      onPressed: _running
+                      onPressed: _busy
                           ? null
                           : () => setState(() => _picked.addAll(shown)),
                       child: const Text('All'),
                     ),
                     TextButton(
-                      onPressed: _running
+                      onPressed: _busy
                           ? null
                           : () => setState(() => _picked.removeAll(shown)),
                       child: const Text('None'),
@@ -507,7 +865,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                             key: ValueKey('deploy_build_room_$r'),
                             label: Text(r == _openRoom ? '$r (open)' : r),
                             selected: _picked.contains(r),
-                            onSelected: _running
+                            onSelected: _busy
                                 ? null
                                 : (v) => setState(() =>
                                     v ? _picked.add(r) : _picked.remove(r)),
@@ -528,7 +886,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                   ),
                   value: _prune,
                   onChanged:
-                      _running ? null : (v) => setState(() => _prune = v),
+                      _busy ? null : (v) => setState(() => _prune = v),
                 ),
                 SwitchListTile(
                   key: const ValueKey('deploy_build_skip_check'),
@@ -543,7 +901,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                         : null,
                   ),
                   value: _skipCheck,
-                  onChanged: _running
+                  onChanged: _busy
                       ? null
                       : (v) => setState(() => _skipCheck = v),
                 ),
@@ -555,7 +913,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                     style: small?.copyWith(color: theme.colorScheme.error),
                   ),
               ],
-              if (_running) ...[
+              if (_busy) ...[
                 const SizedBox(height: 12),
                 const LinearProgressIndicator(),
               ],
@@ -567,6 +925,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                   Text(_copyError,
                       style: small?.copyWith(color: theme.colorScheme.error)),
               ],
+              if (Platform.isWindows && _rooms.isNotEmpty)
+                _csduSection(theme, p),
               if (_log.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Container(
@@ -592,14 +952,14 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         ),
       ),
       actions: [
-        if (_log.isNotEmpty && !_running)
+        if (_log.isNotEmpty && !_busy)
           TextButton.icon(
             icon: const Icon(Icons.copy, size: 16),
             label: const Text('Copy output'),
             onPressed: () =>
                 Clipboard.setData(ClipboardData(text: _log.join('\n'))),
           ),
-        if (_copiedTo.isNotEmpty && !_running)
+        if (_copiedTo.isNotEmpty && !_busy)
           TextButton.icon(
             key: const ValueKey('deploy_build_open_dest'),
             icon: const Icon(Icons.folder_open, size: 16),
@@ -610,6 +970,12 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           TextButton(
             onPressed: () => _process?.kill(),
             child: const Text('Stop'),
+          )
+        else if (_deploying)
+          TextButton(
+            key: const ValueKey('csdu_deploy_stop'),
+            onPressed: _stopDeploy ? null : _stopDeploying,
+            child: Text(_stopDeploy ? 'Stopping...' : 'Stop'),
           )
         else
           TextButton(
@@ -622,10 +988,222 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           label: Text(_picked.length > 1
               ? 'Build ${_picked.length} rooms'
               : 'Build'),
-          onPressed: _running || _root.isEmpty || _picked.isEmpty
+          onPressed: _busy || _root.isEmpty || _picked.isEmpty
               ? null
               : () => _build(p),
         ),
+      ],
+    );
+  }
+
+  /// Deploy with CSDU: options, the picked rooms' builds, the buttons and
+  /// each room's outcome.
+  Widget _csduSection(ThemeData theme, AppStateProvider p) {
+    final small = theme.textTheme.bodySmall;
+    final installed = widget.csduAvailable();
+    final projects = _deployProjects(p);
+    final unbuilt = _rooms
+        .where((r) => _picked.contains(r) && !projects.containsKey(r))
+        .toList();
+    final canRun = installed && !_busy && projects.isNotEmpty;
+    return Column(
+      key: const ValueKey('csdu_deploy_section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(height: 24),
+        Text('Deploy with CSDU', style: theme.textTheme.titleSmall),
+        const SizedBox(height: 4),
+        Text(
+          'Sends each picked room\'s build in the distribution folder to its '
+          'processors through the ControlScript Deployment Utility, one room '
+          'after another (CSDU runs one at a time). CSDU must be signed in, '
+          'and each project needs its credential and certification files.',
+          style: small,
+        ),
+        if (!installed)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'The ControlScript Deployment Utility is not installed on this '
+              'PC.',
+              key: const ValueKey('csdu_not_installed'),
+              style: small?.copyWith(color: theme.colorScheme.error),
+            ),
+          ),
+        if (installed && unbuilt.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'No build to deploy yet for ${unbuilt.join(', ')}: build '
+              '${unbuilt.length == 1 ? 'it' : 'them'} first.',
+              key: const ValueKey('csdu_unbuilt'),
+              style: small?.copyWith(color: Colors.orange.shade800),
+            ),
+          ),
+        SwitchListTile(
+          key: const ValueKey('csdu_code_only'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Code only'),
+          subtitle: const Text(
+            'CSDU\'s Deploy Code Only: the Python changes, without the whole '
+            'project.',
+          ),
+          value: _csduCodeOnly,
+          onChanged: _busy ? null : (v) => setState(() => _csduCodeOnly = v),
+        ),
+        SwitchListTile(
+          key: const ValueKey('csdu_stop_on_failure'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Stop at the first room that fails'),
+          value: _csduStopOnFailure,
+          onChanged: _busy
+              ? null
+              : (v) => setState(() => _csduStopOnFailure = v),
+        ),
+        SwitchListTile(
+          key: const ValueKey('csdu_background'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Run in the background'),
+          subtitle: const Text(
+            'CSDU works on a hidden desktop, so the PC stays free to use. '
+            'Close CSDU first if it is open. Problems show as Windows '
+            'notifications.',
+          ),
+          value: _csduBackground,
+          onChanged: _busy ? null : (v) => setState(() => _csduBackground = v),
+        ),
+        // Always on: a room's program reads these when the deployment
+        // restarts it, so they go first, every time.
+        Padding(
+          key: const ValueKey('csdu_push_root'),
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            'Every deployment first sends the room\'s config.json and WhereUsed '
+            'sheet to the processor\'s root over SFTP (from its upload_to_root; '
+            'the WhereUsed sheet falls back to the template\'s '
+            'base/assets/upload_to_root), with the address and password in '
+            'processors.json. CSDU only starts once both arrive.',
+            style: small,
+          ),
+        ),
+        SwitchListTile(
+          key: const ValueKey('csdu_check_logs'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Check the program and debug logs afterwards'),
+          subtitle: Text(
+            'Waits ${widget.logWait.inSeconds} s for the program to start, then '
+            'pulls the logs written since the deployment into the room\'s '
+            'build folder (logs) and looks for errors.',
+          ),
+          value: _csduCheckLogs,
+          onChanged: _busy ? null : (v) => setState(() => _csduCheckLogs = v),
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            OutlinedButton.icon(
+              key: const ValueKey('csdu_dry_run'),
+              icon: const Icon(Icons.fact_check_outlined, size: 18),
+              label: const Text('Load in CSDU only'),
+              onPressed: canRun ? () => _deploy(p, dryRun: true) : null,
+            ),
+            FilledButton.icon(
+              key: const ValueKey('csdu_deploy_go'),
+              icon: const Icon(Icons.cloud_upload_outlined, size: 18),
+              label: Text(
+                projects.length > 1
+                    ? 'Deploy ${projects.length} rooms'
+                    : 'Deploy',
+              ),
+              onPressed: canRun ? () => _deploy(p, dryRun: false) : null,
+            ),
+            FilledButton.icon(
+              key: const ValueKey('csdu_build_and_deploy'),
+              icon: const Icon(Icons.playlist_play, size: 18),
+              label: Text(
+                _picked.length > 1
+                    ? 'Build and deploy ${_picked.length} rooms'
+                    : 'Build and deploy',
+              ),
+              onPressed:
+                  installed && !_busy && _root.isNotEmpty && _picked.isNotEmpty
+                  ? () => _buildAndDeploy(p)
+                  : null,
+            ),
+          ],
+        ),
+        if (_deploying && _deployingRoom.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              '${_deployWasDryRun ? 'Loading' : 'Deploying'} '
+              '$_deployingRoom...',
+              key: const ValueKey('csdu_deploy_now'),
+              style: small,
+            ),
+          ),
+        for (final MapEntry(key: r, value: s) in _deployResults.entries)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                Icon(
+                  s.ok ? Icons.check_circle : Icons.cancel,
+                  size: 18,
+                  color: s.ok ? Colors.green : theme.colorScheme.error,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$r: ${s.label}',
+                        key: ValueKey('csdu_deploy_result_$r'),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (_logFindings[r] case final f?) ...[
+                        Text(
+                          f.summary,
+                          key: ValueKey('csdu_logs_$r'),
+                          style: small?.copyWith(
+                            color: f.clean
+                                ? null
+                                : f.errors.isEmpty
+                                ? Colors.orange.shade800
+                                : theme.colorScheme.error,
+                          ),
+                        ),
+                        for (final e in f.errors.take(3))
+                          Text(
+                            e,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: small?.copyWith(fontFamily: 'monospace'),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (_hiddenCsduLeft && !_busy)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: OutlinedButton.icon(
+              key: const ValueKey('csdu_close_hidden'),
+              icon: const Icon(Icons.close, size: 18),
+              label: const Text('Close background CSDU'),
+              onPressed: _closeLeftCsdu,
+            ),
+          ),
       ],
     );
   }

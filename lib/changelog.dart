@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.277+289';
+const String kAppVersion = '0.5.278+290';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,18 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.278',
+    date: 'December 4, 2026',
+    title: 'Deploy rooms through CSDU, in the background, with a log check after',
+    changes: [
+      'Build for Deployment has a Deploy with CSDU section (Windows only; it is not shown on a Mac, iPad or iPhone). Pick rooms, then Deploy sends their builds in the distribution folder to their processors through the ControlScript Deployment Utility one room after another, and Build and deploy builds them first and sends only the ones that pass their check. Load in CSDU only opens each project in CSDU without deploying. A real deployment always asks first and lists each room with its processor\'s address.',
+      'Run in the background (on by default): CSDU works on a hidden Windows desktop, so its window and file dialog never take the screen, keyboard or mouse, and the PC stays free to use. Close CSDU first if it is open on the desktop; the queue says so if it is. Problems show as Windows notifications, and a summary shows when the queue ends.',
+      'Every deployment starts the same way: before CSDU is run for a room, its config.json and WhereUsed sheet go to the processor\'s root over SFTP, from the room\'s upload_to_root (the WhereUsed sheet falls back to the template\'s base/assets/upload_to_root), with the address and password in processors.json. A room that is not in processors.json, or whose files cannot be sent, is not deployed.',
+      'After each room deploys, the program gets 60 seconds to start, then its program logs and debug logs written since the deployment are pulled into the room\'s build folder (logs) and read for errors and warnings, which show under the room and in a notification.',
+      'Safety: the project CSDU has loaded is checked against the room before Deploy is pressed, and the queue stops if CSDU starts deploying a different system, if CSDU wants an answer, or (with Stop at the first room that fails) at any failure.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.277',
     date: 'November 30, 2026',
