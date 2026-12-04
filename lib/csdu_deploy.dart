@@ -217,7 +217,9 @@ Future<int> runCsduDeploy(
 ///
 /// [before] runs ahead of each room's deployment (not on a dry run); a false
 /// answer makes the room [CsduDeployStatus.pushFailed] and CSDU is not run
-/// for it. [after] runs once a room is deployed, before the next one starts.
+/// for it. [after] runs once a room is deployed (its status already given to
+/// [onRoom]), before the next one starts. [between] runs before each room
+/// after the first one CSDU ran, unless the queue is halting or stopping.
 Future<Map<String, CsduDeployStatus>> deployRoomsWithCsdu(
   Map<String, String> projects, {
   required CsduRunner runner,
@@ -230,12 +232,20 @@ Future<Map<String, CsduDeployStatus>> deployRoomsWithCsdu(
   bool Function()? shouldStop,
   Future<bool> Function(String room, String project)? before,
   Future<void> Function(String room, String project)? after,
+  Future<void> Function(String nextRoom)? between,
 }) async {
   final results = <String, CsduDeployStatus>{};
   bool stopping() => shouldStop?.call() ?? false;
   var halt = false;
+  var ranOne = false;
   for (final MapEntry(key: room, value: project) in projects.entries) {
     CsduDeployStatus s;
+    // A pause between rooms, so CSDU and the last processor settle first.
+    if (ranOne && !halt && !stopping() && between != null) {
+      try {
+        await between(room);
+      } catch (_) {}
+    }
     if (stopping()) {
       s = CsduDeployStatus.stopped;
     } else if (halt) {
@@ -244,6 +254,7 @@ Future<Map<String, CsduDeployStatus>> deployRoomsWithCsdu(
       s = stopping() ? CsduDeployStatus.stopped : CsduDeployStatus.pushFailed;
       if (stopOnFailure) halt = true;
     } else {
+      ranOne = true;
       int code;
       try {
         code = await runner(
@@ -268,6 +279,8 @@ Future<Map<String, CsduDeployStatus>> deployRoomsWithCsdu(
               s == CsduDeployStatus.csduOpen)) {
         halt = true;
       }
+      results[room] = s;
+      onRoom?.call(room, s);
       if (s == CsduDeployStatus.deployed && after != null) {
         try {
           await after(room, project);
@@ -275,6 +288,7 @@ Future<Map<String, CsduDeployStatus>> deployRoomsWithCsdu(
           onLine(room, 'After the deployment: $e');
         }
       }
+      continue;
     }
     results[room] = s;
     onRoom?.call(room, s);
@@ -626,19 +640,27 @@ while ((Get-Date) -lt $end) {
     if (-not $seen.Add($m.Key)) { continue }
     Out-Line ("MSG {0}|{1}" -f $m.Severity, $m.Message)
     $t = $m.Message
-    if ($t -match '^(.+?) - Project deployment (started|completed|failed)\.') {
+    # CSDU's own wording (from its app.asar). A whole-project deployment says
+    # started / completed / failed; Deploy Code Only has no started line and
+    # ends "Deploy code only is successfully completed." or "Deploy code only
+    # failed. ..."; a project that fails validation says so instead.
+    $state = $null
+    if ($t -match '^(.+?) - Project deployment started\.') { $state = 'started' }
+    elseif ($t -match '^(.+?) - (Project deployment completed|Deploy code only is successfully completed)\.') { $state = 'completed' }
+    elseif ($t -match '^(.+?) - (Project deployment failed|Deploy code only failed|Project Validation not successfully completed)') { $state = 'failed' }
+    if ($state) {
       $who = Get-NameKey $Matches[1]
       if ($who -ne $SystemKey) {
         Exit-With 7 "CSDU is deploying '$($Matches[1])', not $SystemName. Stop the queue and check CSDU."
       }
-      switch ($Matches[2]) {
+      switch ($state) {
         'started' { $started = $true }
         'completed' { Exit-With 0 "Deployment of $SystemName completed" }
-        'failed' { Exit-With 2 "CSDU reported the deployment of $SystemName failed" }
+        'failed' { Exit-With 2 "CSDU reported the deployment of $SystemName failed: $t" }
       }
     }
   }
   if (Get-PageDialog $win) { Exit-With 3 'CSDU opened a dialog during deployment (credentials or certification?); finish it in CSDU' }
 }
-Exit-With 4 "No result from CSDU after $TimeoutSec seconds$(if (-not $started) {' (it never said the deployment started)'})"
+Exit-With 4 "No result from CSDU after $TimeoutSec seconds$(if (-not $started -and -not $CodeOnly) {' (it never said the deployment started)'})"
 """;

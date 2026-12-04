@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.279+291';
+const String kAppVersion = '0.5.280+292';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,17 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.280',
+    date: 'December 4, 2026',
+    title: 'Deploy with CSDU: code-only queues go on, progress bars, timed log',
+    changes: [
+      'A Code only deployment of several rooms stopped after the first: CSDU ends a code-only deployment with "Deploy code only is successfully completed." rather than "Project deployment completed.", so the room was taken as unanswered, waited out the 20-minute limit and the rest were skipped. Both endings are now read, and so are CSDU\'s code-only and validation failures.',
+      'Rooms now go out with a pause between them (20 s, counted down on screen), and each room\'s program and debug logs are read while the next room deploys rather than before it starts. The queue finishes once the last log check is in.',
+      'A progress bar for the whole queue and one for each room, with what each room is doing: waiting its turn, sending files, opening in CSDU, deploying (with CSDU\'s messages so far), and the countdown to reading its logs.',
+      'Every line of the output during a deployment starts with the time it happened, in the dialog and in the saved deploy logs.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.279',
     date: 'December 4, 2026',

@@ -235,6 +235,19 @@ Future<int> runLocalBuild(
   return code;
 }
 
+/// Where one room of a CSDU queue is.
+enum _RoomStage {
+  queued,
+  sending,
+  loading,
+  deploying,
+  logWait,
+  readingLogs,
+  done,
+  failed,
+  skipped,
+}
+
 /// The building a room is in: the letters its name starts with, in capitals
 /// (`BSS108` and `bss 108` are both `BSS`); '' for a name with none.
 String buildingOf(String room) =>
@@ -278,6 +291,9 @@ class DeployBuildDialog extends StatefulWidget {
   /// How long a deployed program gets to start before its logs are read.
   final Duration logWait;
 
+  /// The pause after a room before the next one goes to CSDU.
+  final Duration roomPause;
+
   /// Shows a desktop notification (title, body).
   final Future<void> Function(String title, String body) notify;
 
@@ -293,6 +309,7 @@ class DeployBuildDialog extends StatefulWidget {
     this.csduBackgroundRunner = runCsduDeployInBackground,
     this.processorFiles,
     this.logWait = const Duration(seconds: 60),
+    this.roomPause = const Duration(seconds: 20),
     this.notify = notifyDesktop,
     this.csduPids = csduProcessIds,
     this.closeCsdu = closeBackgroundCsdu,
@@ -327,7 +344,6 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   bool _stopDeploy = false;
   bool _deployWasDryRun = false;
   Process? _csduProcess;
-  String _deployingRoom = '';
   final Map<String, CsduDeployStatus> _deployResults = {};
 
   // Silent deployment and the processor side.
@@ -443,6 +459,85 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   /// real deployment has started; null for a dry run.
   String? _runDir;
 
+  /// The rooms of the running (or last) queue, in order, and where each is.
+  List<String> _queue = const [];
+  final Map<String, _RoomStage> _stage = {};
+
+  /// CSDU messages seen per room while it deploys, to move its bar along.
+  final Map<String, int> _csduMsgs = {};
+
+  /// Seconds left before a deployed room's logs are read.
+  final Map<String, int> _logLeft = {};
+
+  /// The pause before the next room: which room, and seconds left.
+  String _pauseFor = '';
+  int _pauseLeft = 0;
+
+  /// How far along [room] is, 0 to 1.
+  double _roomProgress(String room) {
+    switch (_stage[room]) {
+      case null || _RoomStage.queued:
+        return 0;
+      case _RoomStage.sending:
+        return 0.1;
+      case _RoomStage.loading:
+        return 0.2;
+      case _RoomStage.deploying:
+        // CSDU tells a whole deployment in about a dozen lines.
+        final n = (_csduMsgs[room] ?? 0).clamp(0, 12);
+        return 0.3 + 0.45 * n / 12;
+      case _RoomStage.logWait:
+        final total = widget.logWait.inSeconds;
+        final left = _logLeft[room] ?? total;
+        return total <= 0 ? 0.95 : 0.8 + 0.15 * (1 - left / total);
+      case _RoomStage.readingLogs:
+        return 0.97;
+      case _RoomStage.done || _RoomStage.failed || _RoomStage.skipped:
+        return 1;
+    }
+  }
+
+  /// What [room] is doing, for its row.
+  String _stageText(String room) {
+    final s = _deployResults[room];
+    return switch (_stage[room]) {
+      null || _RoomStage.queued => 'Waiting its turn',
+      _RoomStage.sending => 'Sending ${_rootFilesWhat.isEmpty ? 'files' : _rootFilesWhat} to the processor',
+      _RoomStage.loading => 'Opening in CSDU',
+      _RoomStage.deploying =>
+        '${_deployWasDryRun ? 'Loading' : 'Deploying'} '
+            '(${_csduMsgs[room] ?? 0} CSDU message${(_csduMsgs[room] ?? 0) == 1 ? '' : 's'})',
+      _RoomStage.logWait =>
+        '${s?.label ?? 'Deployed'} - reading its logs in ${_logLeft[room] ?? widget.logWait.inSeconds} s',
+      _RoomStage.readingLogs => '${s?.label ?? 'Deployed'} - reading its logs',
+      _ => s?.label ?? '',
+    };
+  }
+
+  /// Counts [d] down a second at a time through [tick]; false if Stop was
+  /// pressed (or the dialog closed) first.
+  Future<bool> _countdown(Duration d, void Function(int left) tick) async {
+    final end = DateTime.now().add(d);
+    var shown = -1;
+    while (true) {
+      if (_stopDeploy || !mounted) return false;
+      final left = end.difference(DateTime.now());
+      if (left <= Duration.zero) break;
+      final secs = (left.inMilliseconds / 1000).ceil();
+      if (secs != shown) {
+        shown = secs;
+        tick(secs);
+      }
+      await Future<void>.delayed(
+        left < const Duration(milliseconds: 250)
+            ? left
+            : const Duration(milliseconds: 250),
+      );
+    }
+    tick(0);
+    return true;
+  }
+
   /// Writes [room]'s lines of the output to its deploy.log in this
   /// deployment's folder. Never throws.
   void _saveRoomLog(String room) {
@@ -452,7 +547,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       final f = File(path.join(dir, room, 'deploy.log'));
       f.parent.createSync(recursive: true);
       f.writeAsStringSync(
-        '${_log.where((l) => l.startsWith('[$room]')).join('\n')}\n',
+        '${_log.where((l) => l.contains('[$room]')).join('\n')}\n',
       );
     } catch (e) {
       AppLogger.logInfo('Could not save the deploy log of $room: $e');
@@ -674,6 +769,12 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
 
   void _line(String line) {
     if (!mounted) return;
+    // While deploying, every line says when it happened.
+    if (_deploying) {
+      final t = DateTime.now();
+      String two(int n) => n.toString().padLeft(2, '0');
+      line = '${two(t.hour)}:${two(t.minute)}:${two(t.second)} $line';
+    }
     setState(() => _log.add(line));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_logScroll.hasClients) {
@@ -852,8 +953,19 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       _deployResults.clear();
       _logFindings.clear();
       _hiddenCsduLeft = false;
+      _queue = projects!.keys.toList();
+      _stage
+        ..clear()
+        ..addAll({for (final r in _queue) r: _RoomStage.queued});
+      _csduMsgs.clear();
+      _logLeft.clear();
+      _pauseFor = '';
+      _pauseLeft = 0;
       if (!keepLog) _log.clear();
     });
+    // Log checks run beside the next room; the queue waits for them at the
+    // end.
+    final logChecks = <Future<void>>[];
     final background = _csduBackground;
     if (background) _csduBefore = await widget.csduPids();
     final sftp = widget.processorFiles ??
@@ -884,13 +996,40 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       dryRun: dryRun,
       stopOnFailure: _csduStopOnFailure,
       onLine: (room, l) {
-        if (_deployingRoom != room && mounted) {
-          setState(() => _deployingRoom = room);
+        if (mounted) {
+          setState(() {
+            switch (CsduLine.parse(l)) {
+              case CsduStep(:final text):
+                if (text.startsWith('Deploying')) {
+                  _stage[room] = _RoomStage.deploying;
+                } else if (_stage[room] == _RoomStage.queued ||
+                    _stage[room] == _RoomStage.sending) {
+                  _stage[room] = _RoomStage.loading;
+                }
+              case CsduMessage():
+                if (_stage[room] == _RoomStage.deploying) {
+                  _csduMsgs[room] = (_csduMsgs[room] ?? 0) + 1;
+                }
+              default:
+            }
+          });
         }
         _line(_csduLogLine(room, l));
       },
       onRoom: (room, s) {
-        if (mounted) setState(() => _deployResults[room] = s);
+        if (mounted) {
+          setState(() {
+            _deployResults[room] = s;
+            _stage[room] = switch (s) {
+              CsduDeployStatus.deployed when _csduCheckLogs && !dryRun =>
+                _RoomStage.logWait,
+              CsduDeployStatus.skipped || CsduDeployStatus.stopped =>
+                _RoomStage.skipped,
+              _ when s.ok => _RoomStage.done,
+              _ => _RoomStage.failed,
+            };
+          });
+        }
         _saveRoomLog(room);
         if (!s.ok &&
             s != CsduDeployStatus.skipped &&
@@ -904,6 +1043,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         startedAt[room] = DateTime.now();
         final what = _rootFilesWhat;
         if (what.isEmpty) return true;
+        if (mounted) setState(() => _stage[room] = _RoomStage.sending);
         final target = processorForRoom(p.processors, room);
         if (target == null || target.ip.isEmpty) {
           _line('[$room] Not in processors.json (or no IP there): cannot send '
@@ -920,24 +1060,29 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           whereUsed: _csduSendWhereUsed,
         );
       },
+      // The log check runs on its own, so the next room goes out meanwhile.
       after: (room, project) async {
         if (!_csduCheckLogs) return;
-        final f = await _checkLogs(p, sftp, room, project, startedAt[room]);
-        if (f == null || !mounted) return;
-        setState(() => _logFindings[room] = f);
-        _line('[$room] ${f.summary}');
-        for (final e in f.errors.take(5)) {
-          _line('[$room]   $e');
-        }
-        if (!f.clean) {
-          unawaited(widget.notify(
-            '$room deployed - check its logs',
-            f.errors.isEmpty ? f.summary : '${f.summary}. ${f.errors.first}',
-          ));
-        }
+        logChecks.add(_logCheck(p, sftp, room, project, startedAt[room]));
+      },
+      between: (next) async {
+        if (widget.roomPause <= Duration.zero) return;
+        _line('Waiting ${widget.roomPause.inSeconds} s before $next');
+        await _countdown(widget.roomPause, (left) {
+          if (mounted) {
+            setState(() {
+              _pauseFor = left > 0 ? next : '';
+              _pauseLeft = left;
+            });
+          }
+        });
       },
     );
     _csduProcess = null;
+    if (logChecks.isNotEmpty) {
+      _line('Waiting for the last log check${logChecks.length == 1 ? '' : 's'} to finish');
+      await Future.wait(logChecks);
+    }
     if (background) await _closeBackgroundCsdu(results);
     _saveRun(p, results, runStarted, codeOnly: _csduCodeOnly, background: background);
     if (!dryRun) {
@@ -960,7 +1105,6 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     if (!mounted) return;
     setState(() {
       _deploying = false;
-      _deployingRoom = '';
     });
   }
 
@@ -977,6 +1121,39 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         if (t.ip.isNotEmpty) r: t.ip,
   };
 
+  /// [room]'s log check as one job: waits, reads, shows and notifies.
+  Future<void> _logCheck(
+    AppStateProvider p,
+    ProcessorFiles sftp,
+    String room,
+    String project,
+    DateTime? since,
+  ) async {
+    LogFindings? f;
+    try {
+      f = await _checkLogs(p, sftp, room, project, since);
+    } catch (e) {
+      f = LogFindings(problem: '$e');
+    }
+    if (!mounted) return;
+    setState(() {
+      if (f != null) _logFindings[room] = f;
+      _stage[room] = _RoomStage.done;
+    });
+    if (f == null) return;
+    _line('[$room] ${f.summary}');
+    for (final e in f.errors.take(5)) {
+      _line('[$room]   $e');
+    }
+    _saveRoomLog(room);
+    if (!f.clean) {
+      unawaited(widget.notify(
+        '$room deployed - check its logs',
+        f.errors.isEmpty ? f.summary : '${f.summary}. ${f.errors.first}',
+      ));
+    }
+  }
+
   /// Waits [DeployBuildDialog.logWait] for [room]'s program to start (Stop
   /// ends the wait), then reads its logs written since [since].
   Future<LogFindings?> _checkLogs(
@@ -992,16 +1169,11 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     }
     _line('[$room] Waiting ${widget.logWait.inSeconds} s for the program to '
         'start, then reading its logs');
-    final end = DateTime.now().add(widget.logWait);
-    while (DateTime.now().isBefore(end)) {
-      if (_stopDeploy || !mounted) return null;
-      final left = end.difference(DateTime.now());
-      await Future<void>.delayed(
-        left < const Duration(milliseconds: 250)
-            ? left
-            : const Duration(milliseconds: 250),
-      );
-    }
+    final waited = await _countdown(widget.logWait, (left) {
+      if (mounted) setState(() => _logLeft[room] = left);
+    });
+    if (!waited) return null;
+    if (mounted) setState(() => _stage[room] = _RoomStage.readingLogs);
     // Beside the room's deploy.log in this deployment's folder.
     final dir = _runDir == null
         ? path.join(path.dirname(project), 'logs', deploymentStamp(since ?? DateTime.now()))
@@ -1468,36 +1640,86 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             ),
           ],
         ),
-        if (_deploying && _deployingRoom.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              '${_deployWasDryRun ? 'Loading' : 'Deploying'} '
-              '$_deployingRoom...',
-              key: const ValueKey('csdu_deploy_now'),
-              style: small,
-            ),
+        if (_queue.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          // The whole queue, then each room.
+          Row(
+            children: [
+              Expanded(
+                child: LinearProgressIndicator(
+                  key: const ValueKey('csdu_overall_progress'),
+                  value: _queue.map(_roomProgress).reduce((a, b) => a + b) /
+                      _queue.length,
+                  minHeight: 8,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '${_queue.where((r) => _roomProgress(r) >= 1).length} of '
+                '${_queue.length} room${_queue.length == 1 ? '' : 's'} done',
+                key: const ValueKey('csdu_overall_text'),
+                style: small,
+              ),
+            ],
           ),
-        for (final MapEntry(key: r, value: s) in _deployResults.entries)
+          if (_pauseFor.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'Next room, $_pauseFor, in $_pauseLeft s',
+                key: const ValueKey('csdu_pause'),
+                style: small,
+              ),
+            ),
+        ],
+        for (final r in _queue)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  s.ok ? Icons.check_circle : Icons.cancel,
-                  size: 18,
-                  color: s.ok ? Colors.green : theme.colorScheme.error,
-                ),
+                switch (_stage[r]) {
+                  _RoomStage.done => Icon(
+                    (_deployResults[r]?.ok ?? true)
+                        ? Icons.check_circle
+                        : Icons.cancel,
+                    size: 18,
+                    color: (_deployResults[r]?.ok ?? true)
+                        ? Colors.green
+                        : theme.colorScheme.error,
+                  ),
+                  _RoomStage.failed => Icon(Icons.cancel,
+                      size: 18, color: theme.colorScheme.error),
+                  _RoomStage.skipped => Icon(Icons.remove_circle_outline,
+                      size: 18, color: theme.disabledColor),
+                  null || _RoomStage.queued => Icon(Icons.schedule,
+                      size: 18, color: theme.disabledColor),
+                  _ => const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                },
                 const SizedBox(width: 6),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$r: ${s.label}',
+                        '$r: ${_stageText(r)}',
                         key: ValueKey('csdu_deploy_result_$r'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: LinearProgressIndicator(
+                          key: ValueKey('csdu_progress_$r'),
+                          value: _roomProgress(r),
+                          color: _stage[r] == _RoomStage.failed
+                              ? theme.colorScheme.error
+                              : null,
                         ),
                       ),
                       if (_logFindings[r] case final f?) ...[

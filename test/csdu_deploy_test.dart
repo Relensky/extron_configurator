@@ -70,10 +70,15 @@ void main() {
       ]) {
         expect(kCsduDeployScript, contains(code));
       }
-      expect(
-        kCsduDeployScript,
-        contains('Project deployment (started|completed|failed)'),
-      );
+      // CSDU's own endings, a whole project's and Deploy Code Only's - the
+      // code-only one was missed once, and the queue sat out its timeout.
+      for (final s in [
+        'Project deployment started',
+        'Project deployment completed|Deploy code only is successfully completed',
+        'Project deployment failed|Deploy code only failed|Project Validation not successfully completed',
+      ]) {
+        expect(kCsduDeployScript, contains(s));
+      }
       // The guards against deploying a project CSDU had loaded before.
       expect(kCsduDeployScript, contains('Get-LoadedProject'));
       expect(kCsduDeployScript, contains('Send-Nudge'));
@@ -163,6 +168,51 @@ void main() {
     test('a dry run only loads', () async {
       final (r, _) = await run({'A': 0}, dryRun: true);
       expect(r['A'], CsduDeployStatus.loaded);
+    });
+
+    test('a pause comes before every room after the first one run', () async {
+      final events = <String>[];
+      await deployRoomsWithCsdu(
+        {'A': 'A.json', 'B': 'B.json', 'C': 'C.json'},
+        runner:
+            (
+              project, {
+              required codeOnly,
+              required dryRun,
+              required onLine,
+              required started,
+            }) async {
+              events.add('run $project');
+              return 0;
+            },
+        onLine: (_, _) {},
+        onRoom: (r, s) => events.add('$r ${s.name}'),
+        after: (r, _) async => events.add('after $r'),
+        between: (next) async => events.add('pause $next'),
+      );
+      expect(events, [
+        'run A.json', 'A deployed', 'after A',
+        'pause B',
+        'run B.json', 'B deployed', 'after B',
+        'pause C',
+        'run C.json', 'C deployed', 'after C',
+      ]);
+      // No pause after a failure that ends the queue.
+      final halted = <String>[];
+      await deployRoomsWithCsdu(
+        {'A': 'A.json', 'B': 'B.json'},
+        runner:
+            (
+              project, {
+              required codeOnly,
+              required dryRun,
+              required onLine,
+              required started,
+            }) async => 2,
+        onLine: (_, _) {},
+        between: (next) async => halted.add(next),
+      );
+      expect(halted, isEmpty);
     });
 
     test('CSDU open on the desktop always ends the queue', () async {
@@ -451,6 +501,7 @@ void main() {
               csduBackgroundRunner: csdu,
               processorFiles: processor,
               logWait: Duration.zero,
+              roomPause: Duration.zero,
               notify: (t, b) async => notes.add('$t: $b'),
               csduPids: () async => <int>{},
               closeCsdu: (_) async => 0,
@@ -526,6 +577,14 @@ void main() {
     expect(deployed, ['ARTS107.json', 'CRSC101.json']);
     expect(find.text('ARTS107: Deployed'), findsOneWidget);
     expect(find.text('CRSC101: Deployed'), findsOneWidget);
+    // A bar for each room and one for them all, every one full.
+    expect(find.text('2 of 2 rooms done'), findsOneWidget);
+    for (final k in ['csdu_overall_progress', 'csdu_progress_ARTS107', 'csdu_progress_CRSC101']) {
+      expect(
+        tester.widget<LinearProgressIndicator>(find.byKey(ValueKey(k))).value,
+        1.0,
+      );
+    }
     expect(
       find.byKey(const ValueKey('csdu_deploy_result_BSS108')),
       findsNothing,
@@ -561,10 +620,14 @@ void main() {
     expect(summaryText, contains('ARTS107 (10.0.0.7): Deployed'));
     expect(summaryText, contains('Display did not answer'));
     for (final r in ['ARTS107', 'CRSC101']) {
+      final log = File(path.join(run, r, 'deploy.log')).readAsStringSync();
+      expect(log, contains('[$r] Sending config.json and the WhereUsed sheet'));
+      // Every line says when it happened, and the log check's result is in.
       expect(
-        File(path.join(run, r, 'deploy.log')).readAsStringSync(),
-        contains('[$r] Sending config.json and the WhereUsed sheet'),
+        log.trim().split('\n'),
+        everyElement(matches(RegExp(r'^\d\d:\d\d:\d\d \['))),
       );
+      expect(log, contains('[$r] Logs: '));
       expect(File(path.join(run, r, 'DebugLog-1.csv')).existsSync(), isTrue);
     }
     expect(Directory(path.join(run, 'BSS108')).existsSync(), isFalse);
