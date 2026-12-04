@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.281+293';
+const String kAppVersion = '0.5.282+294';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,17 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.282',
+    date: 'December 4, 2026',
+    title: 'Build for Deployment keeps your folders and WhereUsed choices',
+    changes: [
+      'Build for Deployment opens on the template folder you set, even when the open room comes from another template. The open room\'s template is used only until one is set.',
+      'The WhereUsed sheet chosen for all rooms, and the ones changed per room, are kept between sessions. A chosen sheet that has since gone is skipped and the room sends its own, with a line in the log.',
+      'Build for Deployment closes from an X at the top right, next to full screen; the Close button at the bottom is gone. The X is off while a build, a deployment or a scheduled start is under way.',
+      'The bar under the log drags smoothly: it moves as soon as the mouse does and stays under the pointer, has a larger grip, and lights up when the mouse is over it.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.281',
     date: 'December 4, 2026',

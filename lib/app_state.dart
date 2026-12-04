@@ -755,6 +755,25 @@ class AppStateProvider extends ChangeNotifier {
     await _persistSettings();
   }
 
+  /// The WhereUsed sheet Build for Deployment sends to every room ('' = each
+  /// room's own), and the rooms given a different one. Kept between sessions.
+  String deployWhereUsedAll = '';
+  Map<String, String> deployWhereUsedRooms = {};
+
+  Future<void> setDeployWhereUsedAll(String file) async {
+    deployWhereUsedAll = file;
+    notifyListeners();
+    await _persistSettings();
+  }
+
+  /// [file] null puts [room] back on the sheet for all rooms.
+  Future<void> setDeployWhereUsedRoom(String room, String? file) async {
+    deployWhereUsedRooms = {...deployWhereUsedRooms}..remove(room);
+    if (file != null) deployWhereUsedRooms[room] = file;
+    notifyListeners();
+    await _persistSettings();
+  }
+
   /// Build for Deployment's log height, dragged by its bar and kept.
   double deployLogHeight = 220;
 
@@ -2135,6 +2154,8 @@ class AppStateProvider extends ChangeNotifier {
       'deployBuildFullScreen': deployBuildFullScreen,
       'deployLogHeight': deployLogHeight,
       'deployShowCsduMessages': deployShowCsduMessages,
+      'deployWhereUsedAll': deployWhereUsedAll,
+      'deployWhereUsedRooms': deployWhereUsedRooms,
       'sharedRoomsFolder': sharedRoomsFolder,
       'copyRoomsToShare': copyRoomsToShare,
       'classSchedulePath': classSchedulePath,
@@ -11308,6 +11329,14 @@ class AppStateProvider extends ChangeNotifier {
       deployOutputPath = str('deployOutputPath', '');
       deployBuildFullScreen = saved['deployBuildFullScreen'] == true;
       deployShowCsduMessages = saved['deployShowCsduMessages'] != false;
+      deployWhereUsedAll = str('deployWhereUsedAll', '');
+      final wuRooms = saved['deployWhereUsedRooms'];
+      deployWhereUsedRooms = {
+        if (wuRooms is Map)
+          for (final e in wuRooms.entries)
+            if (e.value is String && (e.value as String).isNotEmpty)
+              '${e.key}': e.value as String,
+      };
       final logHeight = saved['deployLogHeight'];
       deployLogHeight =
           logHeight is num ? logHeight.toDouble().clamp(100, 2000) : 220;

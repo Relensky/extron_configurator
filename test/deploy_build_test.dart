@@ -110,6 +110,52 @@ void main() {
         path.join(root, 'dist', 'ARTS107'));
   });
 
+  test('WhereUsed choices for all rooms and per room are kept', () async {
+    final p = AppStateProvider(autoLoadSettings: false);
+    await p.setDeployWhereUsedAll('C:/wu/All_WhereUsed.csv');
+    await p.setDeployWhereUsedRoom('BSS108', 'C:/wu/BSS_WhereUsed.csv');
+    await p.setDeployWhereUsedRoom('ARTS107', 'C:/wu/ARTS_WhereUsed.csv');
+    await p.setDeployWhereUsedRoom('ARTS107', null);
+    final saved = p.settingsAsJson();
+    expect(saved['deployWhereUsedAll'], 'C:/wu/All_WhereUsed.csv');
+    expect(saved['deployWhereUsedRooms'],
+        {'BSS108': 'C:/wu/BSS_WhereUsed.csv'});
+  });
+
+  testWidgets('the saved template and dist folder win over the open room\'s', (
+    tester,
+  ) async {
+    final other = path.join(tmp.path, 'Other-Template');
+    File(path.join(other, kLocalBuildScript)).createSync(recursive: true);
+    Directory(path.join(other, 'rooms', 'CRSC101')).createSync(recursive: true);
+    final dest = path.join(tmp.path, 'send');
+    final p = AppStateProvider(autoLoadSettings: false)
+      ..currentConfigPath = config('ARTS107')
+      ..deployTemplatePath = other
+      ..deployOutputPath = dest;
+    tester.view.physicalSize = const Size(1400, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppStateProvider>.value(
+        value: p,
+        child: const MaterialApp(home: Scaffold(body: DeployBuildDialog())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SelectableText>(
+          find.byKey(const ValueKey('deploy_build_root'))).data,
+      other,
+    );
+    expect(p.deployTemplatePath, other);
+    expect(p.deployOutputPath, dest);
+    expect(find.textContaining(dest), findsWidgets);
+    // An X at the top right, by full screen; no Close at the bottom.
+    expect(find.byKey(const ValueKey('deploy_build_close')), findsOneWidget);
+    expect(find.text('Close'), findsNothing);
+  });
+
   testWidgets('the open room builds and lands in the distribution folder', (
     tester,
   ) async {
@@ -231,7 +277,8 @@ void main() {
         find.byKey(const ValueKey('deploy_build_log_resize')),
         const Offset(0, 100));
     await tester.pump();
-    expect(logHeight(), closeTo(320, 25));
+    // No drag slop: the bar keeps under the pointer.
+    expect(logHeight(), 320);
     expect(p.deployLogHeight, logHeight());
     expect(p.settingsAsJson()['deployLogHeight'], p.deployLogHeight);
 

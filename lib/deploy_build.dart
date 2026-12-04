@@ -357,8 +357,24 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
 
   /// A WhereUsed sheet chosen for every room, and per-room changes to it.
   /// Neither: each room's own, else the template's base one.
-  String? _whereUsedAll;
-  final Map<String, String> _whereUsedRoom = {};
+  /// Both kept in the settings.
+  String? get _whereUsedAll {
+    final f = context.read<AppStateProvider>().deployWhereUsedAll;
+    return f.isEmpty ? null : f;
+  }
+
+  Map<String, String> get _whereUsedRoom =>
+      context.read<AppStateProvider>().deployWhereUsedRooms;
+
+  /// The sheet chosen for [room], if any and still there.
+  String? _chosenWhereUsed(String room) {
+    final f = _whereUsedRoom[room] ?? _whereUsedAll;
+    if (f == null) return null;
+    if (File(f).existsSync()) return f;
+    _line('[$room] The chosen WhereUsed sheet is gone ($f); sending the '
+        'room\'s own instead');
+    return null;
+  }
 
   /// Buildings folded open, or shut, by hand. Otherwise a building is open
   /// while one of its rooms is picked, or while the room filter has text.
@@ -868,17 +884,16 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   void initState() {
     super.initState();
     final p = context.read<AppStateProvider>();
+    // The saved template wins; the open room's is only a first guess.
+    final saved = isControlScriptRoot(p.deployTemplatePath)
+        ? p.deployTemplatePath
+        : null;
     final fromOpen = controlScriptRootOf(p.currentConfigPath);
-    _setRoot(
-      fromOpen ??
-          (isControlScriptRoot(p.deployTemplatePath)
-              ? p.deployTemplatePath
-              : ''),
-    );
+    _setRoot(saved ?? fromOpen ?? '');
     _openRoom = templateRoomOf(p.currentConfigPath, _root);
     if (_rooms.contains(_openRoom)) _picked.add(_openRoom);
-    // Remember a template found from the open room, for next time.
-    if (fromOpen != null && fromOpen != p.deployTemplatePath) {
+    // Nothing saved yet: remember the open room's, for next time.
+    if (saved == null && fromOpen != null) {
       WidgetsBinding.instance.addPostFrameCallback(
           (_) => p.updateSetting('deployTemplatePath', fromOpen));
     }
@@ -896,38 +911,61 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   /// The log's height while its bar is dragged; saved on release.
   double? _logHeight;
 
-  /// Drag to make the log taller or shorter.
-  Widget _logResizeBar(ThemeData theme, AppStateProvider p) => MouseRegion(
-        cursor: SystemMouseCursors.resizeRow,
-        child: GestureDetector(
-          key: const ValueKey('deploy_build_log_resize'),
-          behavior: HitTestBehavior.opaque,
-          onVerticalDragUpdate: (d) => setState(() => _logHeight =
-              ((_logHeight ?? p.deployLogHeight) + d.delta.dy)
-                  .clamp(100.0, 2000.0)),
-          onVerticalDragEnd: (_) {
-            final h = _logHeight;
-            if (h != null) p.setDeployLogHeight(h);
-          },
-          child: Tooltip(
-            message: 'Drag to resize the log',
-            child: SizedBox(
-              height: 14,
-              width: double.infinity,
-              child: Center(
-                child: Container(
-                  width: 48,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.outline,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+  /// Where a drag of the bar began: the pointer and the log's height then.
+  double? _dragFromY;
+  double _dragFromHeight = 0;
+  bool _barHot = false;
+
+  /// Drag to make the log taller or shorter. A raw pointer, measured from
+  /// where the drag began, so the bar moves at once and keeps under the
+  /// pointer instead of lagging or drifting.
+  Widget _logResizeBar(ThemeData theme, AppStateProvider p) {
+    final active = _barHot || _dragFromY != null;
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeRow,
+      onEnter: (_) => setState(() => _barHot = true),
+      onExit: (_) => setState(() => _barHot = false),
+      child: Listener(
+        key: const ValueKey('deploy_build_log_resize'),
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (e) => setState(() {
+          _dragFromY = e.position.dy;
+          _dragFromHeight = _logHeight ?? p.deployLogHeight;
+        }),
+        onPointerMove: (e) {
+          final from = _dragFromY;
+          if (from == null) return;
+          setState(() => _logHeight =
+              (_dragFromHeight + e.position.dy - from).clamp(100.0, 2000.0));
+        },
+        onPointerUp: (_) => _endLogDrag(p),
+        onPointerCancel: (_) => _endLogDrag(p),
+        child: SizedBox(
+          height: 20,
+          width: double.infinity,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              width: active ? 72 : 48,
+              height: active ? 6 : 4,
+              decoration: BoxDecoration(
+                color: active
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.outline,
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
+
+  void _endLogDrag(AppStateProvider p) {
+    setState(() => _dragFromY = null);
+    final h = _logHeight;
+    if (h != null && h != p.deployLogHeight) p.setDeployLogHeight(h);
+  }
 
   Future<String?> _pickWhereUsed(String title) async {
     final picked = await pickFilesCompat(
@@ -960,13 +998,24 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                 ? null
                 : () async {
                     final f = await _pickWhereUsed('WhereUsed sheet for every room');
-                    if (f != null && mounted) setState(() => _whereUsedAll = f);
+                    if (f == null || !mounted) return;
+                    await context
+                        .read<AppStateProvider>()
+                        .setDeployWhereUsedAll(f);
+                    if (mounted) setState(() {});
                   },
             child: const Text('Choose for all'),
           ),
           if (_whereUsedAll != null)
             TextButton(
-              onPressed: _busy ? null : () => setState(() => _whereUsedAll = null),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      await context
+                          .read<AppStateProvider>()
+                          .setDeployWhereUsedAll('');
+                      if (mounted) setState(() {});
+                    },
               child: const Text('Use each room\'s own'),
             ),
           TextButton(
@@ -1019,7 +1068,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                             onPressed: () async {
                               final f = await _pickWhereUsed('WhereUsed sheet for $r');
                               if (f == null || !mounted) return;
-                              setState(() => _whereUsedRoom[r] = f);
+                              await p.setDeployWhereUsedRoom(r, f);
+                              if (mounted) setState(() {});
                               refresh(() {});
                             },
                             child: const Text('Change'),
@@ -1027,7 +1077,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                           if (_whereUsedRoom.containsKey(r))
                             TextButton(
                               onPressed: () {
-                                setState(() => _whereUsedRoom.remove(r));
+                                p.setDeployWhereUsedRoom(r, null);
+                                setState(() {});
                                 refresh(() {});
                               },
                               child: const Text('Reset'),
@@ -1392,7 +1443,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           sftp,
           target,
           withWhereUsed(rootFilesFor(path.dirname(project), _root),
-              _whereUsedRoom[room] ?? _whereUsedAll),
+              _chosenWhereUsed(room)),
           onLine: (l) => _line('[$room] $l'),
           config: _csduSendConfig,
           whereUsed: _csduSendWhereUsed,
@@ -1600,6 +1651,13 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             tooltip: full ? 'Restore' : 'Full screen',
             icon: Icon(full ? Icons.fullscreen_exit : Icons.fullscreen),
             onPressed: () => p.setDeployBuildFullScreen(!full),
+          ),
+          IconButton(
+            key: const ValueKey('deploy_build_close'),
+            // Not mid-run, nor while a scheduled deployment waits.
+            tooltip: _busy ? 'Stop or cancel first' : 'Close',
+            icon: const Icon(Icons.close),
+            onPressed: _busy ? null : () => Navigator.of(context).pop(),
           ),
         ],
       ),
@@ -1814,11 +1872,6 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             key: const ValueKey('csdu_deploy_stop'),
             onPressed: _stopDeploy ? null : _stopDeploying,
             child: Text(_stopDeploy ? 'Stopping...' : 'Stop'),
-          )
-        else
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
           ),
         FilledButton.icon(
           key: const ValueKey('deploy_build_go'),
