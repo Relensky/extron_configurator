@@ -1,7 +1,7 @@
 name: extron_configurator
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.5.284+296
+version: 0.5.286+298
 
 environment:
   sdk: ^3.11.5
@@ -38,6 +38,9 @@ dependencies:
   # spreadsheet XML itself rather than only writing it.
   xml: ^7.0.1
   material_ui: ^1.5.0
+  # [TEAM KIT]: the team and chat buttons' rounded icons (Material Symbols:
+  # weight 600, and a fill that eases in while what they open is showing).
+  material_symbols_icons: ^4.2960.0
   webview_windows: ^0.4.0
 
 dev_dependencies:

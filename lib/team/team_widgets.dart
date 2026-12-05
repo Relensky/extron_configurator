@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'chat_format.dart';
@@ -327,12 +328,40 @@ class TeamToolbarButtons extends StatelessWidget {
 
   /// False where the team members are reached from inside the chat.
   final bool showTeam;
+
+  /// [TOP BAR ICONS]: the team button's icon and button style, for an app
+  /// whose top bar draws its own (the dashboard's); null keeps the default.
+  final Widget? teamIcon;
+  final ButtonStyle? buttonStyle;
+
+  /// A smaller count tucked into the icon's corner, so it does not run into
+  /// the next button on a tightly spaced bar.
+  final bool compactBadge;
+
+  /// Space after each button (0 = none, the default).
+  final double gap;
+
+  /// [TOP BAR STATES]: while the team page ([showTeamPage], or [teamActive])
+  /// or the chat is showing, its button takes [activeButtonStyle] - null:
+  /// [teamOpenButtonStyle] of [buttonStyle].
+  final bool teamActive;
+  final ButtonStyle? activeButtonStyle;
+
+  /// The colour behind the buttons, for the ring around the chat's count.
+  final Color? badgeBorder;
   const TeamToolbarButtons(
       {super.key,
       required this.onTeam,
       required this.onChat,
       this.showChat = true,
-      this.showTeam = true});
+      this.showTeam = true,
+      this.teamIcon,
+      this.buttonStyle,
+      this.compactBadge = false,
+      this.gap = 0,
+      this.teamActive = false,
+      this.activeButtonStyle,
+      this.badgeBorder});
 
   @override
   Widget build(BuildContext context) {
@@ -343,32 +372,51 @@ class TeamToolbarButtons extends StatelessWidget {
     }
     final scheme = Theme.of(context).colorScheme;
     return ListenableBuilder(
-      listenable: Listenable.merge([presence, chat]),
+      listenable: Listenable.merge(
+          [presence, chat, TeamChatPanel.instance.showing, teamPageShowing]),
       builder: (context, _) {
         // People, not sessions: one person in two apps is one.
         final online = teamPeople(presence.otherPeople).length;
         final mentions = chat.mentionCount;
         final unread = chat.unreadCount;
+        final active =
+            activeButtonStyle ?? teamOpenButtonStyle(context, buttonStyle);
+        final teamOn = teamActive || teamPageShowing.value;
+        final chatOn = TeamChatPanel.instance.isOpen;
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showTeam)
+            if (showTeam) ...[
             IconButton(
               key: const ValueKey('team_button'),
+              style: teamOn ? active : buttonStyle,
               tooltip: online == 0
                   ? 'Team: nobody else is online'
                   : 'Team: $online other${online == 1 ? '' : 's'} online',
               icon: Badge(
-                isLabelVisible: online > 0,
+                isLabelVisible: online > 0 && !teamOn,
                 backgroundColor: Colors.green,
+                offset: compactBadge ? const Offset(5, -5) : null,
+                padding: compactBadge
+                    ? const EdgeInsets.symmetric(horizontal: 4)
+                    : null,
+                textStyle: compactBadge
+                    ? const TextStyle(fontSize: 9, fontWeight: FontWeight.w700)
+                    : null,
                 label: Text('$online'),
-                child: const Icon(Icons.groups_outlined),
+                // [TEAM WAVE 1.71.28]: the people wave as someone comes on.
+                child: WavingSymbol(
+                    waves: online,
+                    child: teamIcon ?? TeamPeopleIcon(open: teamOn)),
               ),
               onPressed: onTeam,
             ),
-            if (showChat)
+            if (gap > 0) SizedBox(width: gap),
+            ],
+            if (showChat) ...[
               IconButton(
                 key: const ValueKey('team_chat_button'),
+                style: chatOn ? active : buttonStyle,
                 tooltip: mentions > 0
                     ? 'Team chat: you were mentioned'
                     : unread > 0
@@ -377,10 +425,15 @@ class TeamToolbarButtons extends StatelessWidget {
                 icon: TeamUnreadIcon(
                   unread: unread,
                   mentions: mentions,
-                  color: mentions > 0 ? scheme.error : null,
+                  active: chatOn,
+                  size: compactBadge ? 22 : 24,
+                  badgeBorder: badgeBorder,
+                  color: mentions > 0 && !chatOn ? scheme.error : null,
                 ),
                 onPressed: onChat,
               ),
+              if (gap > 0) SizedBox(width: gap),
+            ],
           ],
         );
       },
@@ -390,11 +443,61 @@ class TeamToolbarButtons extends StatelessWidget {
 
 // --- the team page ---------------------------------------------------------
 
-Future<void> showTeamPage(BuildContext context) {
-  return showDialog<void>(
-    context: context,
-    builder: (_) => const _TeamPage(),
+/// [TOP BAR STATES]: true while [showTeamPage]'s page is showing - the
+/// Team button shows itself open meanwhile, in every app.
+final ValueNotifier<bool> teamPageShowing = ValueNotifier(false);
+
+Future<void> showTeamPage(BuildContext context) async {
+  teamPageShowing.value = true;
+  try {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => const _TeamPage(),
+    );
+  } finally {
+    teamPageShowing.value = false;
+  }
+}
+
+/// [TOP BAR STATES]: [base] (null: the plain IconButton look) on a soft
+/// accent square in the accent colour - how a top bar button looks while
+/// what it opened is showing.
+ButtonStyle teamOpenButtonStyle(BuildContext context, ButtonStyle? base) {
+  final theme = Theme.of(context);
+  final accent = theme.brightness == Brightness.dark
+      ? Color.lerp(theme.colorScheme.primary, Colors.white, 0.25)!
+      : theme.colorScheme.primary;
+  return (base ?? const ButtonStyle()).copyWith(
+    foregroundColor: WidgetStatePropertyAll(accent),
+    iconColor: WidgetStatePropertyAll(accent),
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.pressed)) {
+        return accent.withValues(alpha: 0.30);
+      }
+      if (states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.focused)) {
+        return accent.withValues(alpha: 0.24);
+      }
+      return accent.withValues(alpha: 0.17);
+    }),
   );
+}
+
+/// [TOP BAR STATES]: the team button's people - Material Symbols Rounded,
+/// filling in while [open].
+class TeamPeopleIcon extends StatelessWidget {
+  final bool open;
+  final double? size;
+  const TeamPeopleIcon({super.key, this.open = false, this.size});
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(end: open ? 1.0 : 0.0),
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        builder: (context, fill, _) =>
+            Icon(Symbols.groups_rounded, size: size, weight: 600, fill: fill),
+      );
 }
 
 class _TeamPage extends StatelessWidget {
@@ -5154,6 +5257,8 @@ class _TeamChatFabState extends State<TeamChatFab> {
             mentions: mentions,
             open: open,
             color: foregroundColor ?? Colors.white,
+            badgeBorder: backgroundColor ??
+                (mentions > 0 ? scheme.error : Colors.green[700]),
             pillColor: pill,
             onPillColor: pill == null ? null : teamInkOn(pill),
           ),

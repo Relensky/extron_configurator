@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.284+296';
+const String kAppVersion = '0.5.286+298';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,17 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.286',
+    date: 'December 4, 2026',
+    title: 'Team and chat buttons show when they are open, and move when something new comes in',
+    changes: [
+      'The Team and team chat buttons fill in, in the accent colour on a soft square, while the team page or the chat is open.',
+      'When someone else on the team comes online, the Team button\'s people give a little wave.',
+      'The chat icon is redrawn in a rounded style with a smaller, tidier count. A new message makes the bubble hop, its lines write themselves in one after another, and the count pops once (it used to pulse three times). A mention shows as an @ count on the bubble.',
+      'The same as the CTS Dashboard and Instructor Contact. On iPad and iPhone the chat\'s floating button gets the new icon and count; the Team button is in your avatar\'s menu there, as before.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.284',
     date: 'December 4, 2026',
