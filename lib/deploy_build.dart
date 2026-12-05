@@ -13,6 +13,8 @@ import 'app_state.dart';
 import 'csdu_background.dart';
 import 'csdu_deploy.dart';
 import 'csdu_processor.dart';
+import 'room_project.dart';
+import 'deploy_schedule.dart';
 import 'dialog_title.dart';
 import 'file_dialogs.dart';
 
@@ -420,6 +422,110 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       if (f != null) return f;
     }
     return path.join(_root, 'rooms', room, 'code', '$room.json');
+  }
+
+  /// What in [room] is out of step, before it is built or deployed: its
+  /// project JSON against its config.json, processors.json and its touch
+  /// panels' layouts, and its GUI python (src/ui) against the WhereUsed
+  /// sheets it sends. Each line starts with the room.
+  List<String> _roomMismatches(AppStateProvider p, String room) {
+    final out = <String>[];
+    final config = path.join(_root, 'rooms', room, 'code', 'upload_to_root',
+        'config.json');
+    final files = roomProjectFilesFor(config);
+    final project = files == null ? null : RoomProject.load(files);
+    if (files != null && project == null) {
+      out.add(files.exists
+          ? '${path.basename(files.projectFile)} could not be read'
+          : 'there is no project JSON (${path.basename(files.projectFile)})');
+    } else if (files != null && project != null) {
+      Map<String, dynamic>? setup;
+      try {
+        var t = File(config).readAsStringSync();
+        if (t.startsWith('\uFEFF')) t = t.substring(1);
+        final c = jsonDecode(t);
+        if (c is Map && c['SYSTEM_SETUP'] is Map) {
+          setup = Map<String, dynamic>.from(c['SYSTEM_SETUP'] as Map);
+        }
+      } catch (_) {}
+      for (final x in projectProblems(
+        project,
+        files,
+        systemSetup: setup,
+        processorIp: processorForRoom(p.processors, room)?.ip,
+        // The sheets are checked against what is chosen to send instead.
+        whereUsed: false,
+      )) {
+        out.add(x.text);
+      }
+    }
+    final proj = _projectOf(room);
+    if (File(proj).existsSync()) {
+      final bad = uiSheetMismatches(readUiNames(path.dirname(proj)), {
+        for (final f in _sentWhereUsed(room, proj)) f: readWhereUsed(f),
+      });
+      out.addAll(bad.take(8));
+      if (bad.length > 8) {
+        out.add('and ${bad.length - 8} more names in src/ui out of step with '
+            'the WhereUsed sheet');
+      }
+    }
+    return [for (final x in out) '$room: $x'];
+  }
+
+  /// [rooms]' mismatches into the log.
+  void _logMismatches(List<String> found) {
+    for (final x in found) {
+      _line('Mismatch: $x');
+    }
+  }
+
+  /// Plain Build: warns of mismatches first. False: not now.
+  Future<bool> _okToBuild(AppStateProvider p) async {
+    final rooms = _rooms.where(_picked.contains).toList();
+    final found = [for (final r in rooms) ..._roomMismatches(p, r)];
+    if (found.isEmpty) return true;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const ValueKey('deploy_build_mismatch'),
+        title: const DialogTitle(Text('Out of step before building'),
+            closeTooltip: 'Cancel'),
+        content: SizedBox(
+          width: 620,
+          child: SingleChildScrollView(child: _mismatchList(ctx, found)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const ValueKey('deploy_build_mismatch_go'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Build anyway'),
+          ),
+        ],
+      ),
+    );
+    return go == true;
+  }
+
+  Widget _mismatchList(BuildContext ctx, List<String> found) {
+    final error = Theme.of(ctx).colorScheme.error;
+    return Column(
+      key: const ValueKey('csdu_confirm_mismatches'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'These do not match the room\'s project JSON, config, '
+          'processors.json, GUI or WhereUsed sheet:',
+          style: TextStyle(fontWeight: FontWeight.bold, color: error),
+        ),
+        for (final x in found) Text(x, style: TextStyle(color: error)),
+      ],
+    );
   }
 
   /// The sheets chosen for [room]'s [panels], by alias.
@@ -848,7 +954,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     );
   }
 
-  bool get _busy => _running || _deploying || _scheduledAt != null;
+  bool get _busy =>
+      _running || _deploying || _scheduledRunning || _scheduled.isNotEmpty;
 
   /// The room CSDU is deploying, when it last said anything and what, and
   /// when you were asked whether it is stuck. Each new CSDU line resets it.
@@ -997,72 +1104,104 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     );
   }
 
-  /// A deployment waiting for its start time: the rooms (built first when
-  /// [_scheduledBuild]) or the built projects, already confirmed.
-  DateTime? _scheduledAt;
-  bool _scheduledBuild = false;
-  List<String> _scheduledRooms = const [];
-  Map<String, String> _scheduledProjects = const {};
+  /// Deployments waiting for their start times, soonest first. Each is
+  /// already confirmed; one that comes due while another runs waits for it.
+  final List<ScheduledRun> _scheduled = [];
   Timer? _scheduleTimer;
 
-  /// Asks when, confirms, then waits in this window for that time.
+  /// Asks when (for all the rooms, each building or each room), confirms,
+  /// then waits in this window for those times.
   Future<void> _schedule(AppStateProvider p, {required bool build}) async {
-    final now = DateTime.now();
-    final day = await showDatePicker(
-      context: context,
-      helpText: 'Deploy on',
-      initialDate: now,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 60)),
-    );
-    if (day == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      helpText: 'Deploy at',
-      initialTime: const TimeOfDay(hour: 3, minute: 0),
-    );
-    if (time == null || !mounted) return;
-    final at = DateTime(day.year, day.month, day.day, time.hour, time.minute);
-    if (!at.isAfter(DateTime.now())) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('That time has already passed.')));
-      return;
-    }
-    final rooms = _rooms.where(_picked.contains).toList();
     final projects = build ? const <String, String>{} : _deployProjects(p);
-    final names = build ? rooms : projects.keys.toList();
-    if (names.isEmpty ||
-        !await _confirmDeploy(names,
-            build: build, where: _where(p, names), at: at)) {
+    final rooms = build
+        ? _rooms.where(_picked.contains).toList()
+        : projects.keys.toList();
+    if (rooms.isEmpty) return;
+    final plan = await showDialog<List<ScheduledRun>>(
+      context: context,
+      builder: (ctx) => ScheduleDialog(rooms: rooms, build: build),
+    );
+    if (plan == null || plan.isEmpty || !mounted) return;
+    plan.sort((x, y) => x.at.compareTo(y.at));
+    if (!await _confirmDeploy(
+      rooms,
+      build: build,
+      where: _where(p, rooms),
+      at: plan.length == 1 ? plan.single.at : null,
+      plan: plan.length == 1
+          ? const []
+          : [for (final s in plan) '${_when(s.at)}: ${s.rooms.join(', ')}'],
+    )) {
       return;
     }
     if (!mounted) return;
     setState(() {
-      _scheduledAt = at;
-      _scheduledBuild = build;
-      _scheduledRooms = rooms;
-      _scheduledProjects = projects;
-    });
-    _line('Scheduled ${build ? 'build and deploy' : 'deploy'} of '
-        '${names.join(', ')} for ${_when(at)}');
-    _scheduleTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || _scheduledAt == null) return;
-      if (DateTime.now().isBefore(_scheduledAt!)) {
-        setState(() {});
-        return;
+      for (final s in plan) {
+        _scheduled.add(ScheduledRun(
+          s.label,
+          s.at,
+          s.rooms,
+          build: build,
+          projects: {
+            for (final r in s.rooms)
+              if (projects[r] != null) r: projects[r]!,
+          },
+        ));
       }
+      _scheduled.sort((x, y) => x.at.compareTo(y.at));
+    });
+    for (final s in plan) {
+      _line('Scheduled ${build ? 'build and deploy' : 'deploy'} of '
+          '${s.rooms.join(', ')} for ${_when(s.at)}');
+    }
+    _scheduleTimer ??=
+        Timer.periodic(const Duration(seconds: 1), (_) => _tickSchedule(p));
+  }
+
+  bool _toldWaiting = false;
+
+  /// A scheduled run is under way, from its start to its end (a deploy
+  /// checks for a CSDU left running before it counts as deploying).
+  bool _scheduledRunning = false;
+
+  /// Starts the first scheduled run that is due, once nothing else runs.
+  void _tickSchedule(AppStateProvider p) {
+    if (!mounted) return;
+    if (_scheduled.isEmpty) {
       _scheduleTimer?.cancel();
       _scheduleTimer = null;
-      setState(() => _scheduledAt = null);
-      _line('Scheduled time reached; starting');
-      if (_scheduledBuild) {
-        _picked
-          ..clear()
-          ..addAll(_scheduledRooms.where(_rooms.contains));
-        _buildAndDeploy(p, confirmed: true);
-      } else {
-        _deploy(p, dryRun: false, projects: _scheduledProjects);
+      return;
+    }
+    final run = _scheduled.first;
+    if (DateTime.now().isBefore(run.at)) {
+      setState(() {});
+      return;
+    }
+    if (_running || _deploying || _scheduledRunning) {
+      if (!_toldWaiting) {
+        _toldWaiting = true;
+        _line('${run.label} is due; waiting for the run before it to finish');
       }
+      setState(() {});
+      return;
+    }
+    _toldWaiting = false;
+    setState(() {
+      _scheduled.removeAt(0);
+      _scheduledRunning = true;
+    });
+    _line('Scheduled time reached for ${run.label}; starting');
+    final Future<void> going;
+    if (run.build) {
+      _picked
+        ..clear()
+        ..addAll(run.rooms.where(_rooms.contains));
+      going = _buildAndDeploy(p, confirmed: true, keepLog: true);
+    } else {
+      going = _deploy(p, dryRun: false, projects: run.projects, keepLog: true);
+    }
+    going.whenComplete(() {
+      if (mounted) setState(() => _scheduledRunning = false);
     });
   }
 
@@ -1072,7 +1211,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final build = await showDialog<bool>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('At the scheduled time'),
+        title: const DialogTitle(Text('At the scheduled time')),
         children: [
           SimpleDialogOption(
             key: const ValueKey('csdu_schedule_build'),
@@ -1092,21 +1231,24 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     await _schedule(p, build: build);
   }
 
-  void _cancelSchedule() {
-    _scheduleTimer?.cancel();
-    _scheduleTimer = null;
-    setState(() => _scheduledAt = null);
-    _line('Scheduled deployment cancelled');
+  void _cancelSchedule([ScheduledRun? run]) {
+    setState(() {
+      if (run == null) {
+        _scheduled.clear();
+      } else {
+        _scheduled.remove(run);
+      }
+    });
+    if (_scheduled.isEmpty) {
+      _scheduleTimer?.cancel();
+      _scheduleTimer = null;
+    }
+    _line(run == null
+        ? 'Scheduled deployments cancelled'
+        : 'Scheduled deployment of ${run.label} cancelled');
   }
 
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-  /// "Sat 12/6 3:00 AM".
-  static String _when(DateTime t) {
-    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
-    return '${_days[t.weekday - 1]} ${t.month}/${t.day} '
-        '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
-  }
+  static String _when(DateTime t) => scheduleWhen(t);
 
   /// "2d 5h 03m", "4h 12m 09s".
   static String _waitLeft(Duration d) {
@@ -1118,32 +1260,52 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   }
 
   Widget _scheduleBanner(ThemeData theme) {
-    final at = _scheduledAt!;
-    final left = at.difference(DateTime.now());
-    final n =
-        _scheduledBuild ? _scheduledRooms.length : _scheduledProjects.length;
+    final now = DateTime.now();
+    String row(ScheduledRun run) {
+      final left = run.at.difference(now);
+      final n = run.rooms.length;
+      return '${run.build ? 'Build and deploy' : 'Deploy'} '
+          '${run.label == run.rooms.join(', ') ? run.label : '${run.label} ($n room${n == 1 ? '' : 's'})'}'
+          ' on ${_when(run.at)}: in '
+          '${_waitLeft(left.isNegative ? Duration.zero : left)}';
+    }
+
     return Card(
       key: const ValueKey('csdu_schedule_banner'),
       color: theme.colorScheme.secondaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(10),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.schedule),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                '${_scheduledBuild ? 'Build and deploy' : 'Deploy'} $n '
-                'room${n == 1 ? '' : 's'} on ${_when(at)}: in '
-                '${_waitLeft(left.isNegative ? Duration.zero : left)}.\n'
-                'Leave the app and this window open and the PC awake '
-                '(not asleep or shut down).',
+            for (final run in _scheduled)
+              Row(
+                children: [
+                  const Icon(Icons.schedule, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(row(run))),
+                  TextButton(
+                    key: ValueKey('csdu_schedule_cancel_${run.label}'),
+                    onPressed: () => _cancelSchedule(run),
+                    child: const Text('Cancel'),
+                  ),
+                ],
               ),
-            ),
-            TextButton(
-              key: const ValueKey('csdu_schedule_cancel'),
-              onPressed: _cancelSchedule,
-              child: const Text('Cancel'),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Leave the app and this window open and the PC awake '
+                    '(not asleep or shut down).',
+                  ),
+                ),
+                if (_scheduled.length > 1)
+                  TextButton(
+                    key: const ValueKey('csdu_schedule_cancel'),
+                    onPressed: _cancelSchedule,
+                    child: const Text('Cancel all'),
+                  ),
+              ],
             ),
           ],
         ),
@@ -1700,18 +1862,19 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     });
   }
 
-  Future<void> _build(AppStateProvider p) async {
+  Future<void> _build(AppStateProvider p, {bool keepLog = false}) async {
     final rooms = _rooms.where(_picked.contains).toList();
     final root = _root;
     final dest = _dest(p);
     setState(() {
       _running = true;
-      _log.clear();
+      if (!keepLog) _log.clear();
       _results = const {};
       _copiedTo.clear();
       _extras.clear();
       _copyError = '';
     });
+    _logMismatches([for (final r in rooms) ..._roomMismatches(p, r)]);
     AppLogger.logInfo('Build for deployment: ${rooms.join(', ')} in $root');
     int code;
     try {
@@ -1790,6 +1953,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     bool build = false,
     Map<String, String> where = const {},
     DateTime? at,
+    List<String> plan = const [],
   }) async {
     final what = rooms.length == 1 ? rooms.single : '${rooms.length} rooms';
     final listed = [
@@ -1798,6 +1962,10 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final problems = _csduSendWhereUsed
         ? [for (final r in rooms) ..._whereUsedProblems(r)]
         : const <String>[];
+    final found = [
+      for (final r in rooms)
+        ..._roomMismatches(context.read<AppStateProvider>(), r),
+    ];
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1809,6 +1977,12 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (plan.isNotEmpty) ...[
+                const Text('Scheduled:',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                for (final x in plan) Text(x),
+                const SizedBox(height: 12),
+              ],
         Text(
           '${build ? 'Each room is built first; the ones that build and pass '
                     'their check then go out. ' : ''}'
@@ -1825,6 +1999,10 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           '${_csduBackground ? 'CSDU runs out of sight, so you can keep using '
                     'the PC; problems show as Windows notifications.' : 'Leave CSDU alone while it runs.'}',
         ),
+              if (found.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _mismatchList(ctx, found),
+              ],
               if (problems.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -1863,14 +2041,14 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   /// through CSDU the ones that built and passed (or skipped) their check
   /// and were copied to the distribution folder.
   Future<void> _buildAndDeploy(AppStateProvider p,
-      {bool confirmed = false}) async {
+      {bool confirmed = false, bool keepLog = false}) async {
     final rooms = _rooms.where(_picked.contains).toList();
     if (rooms.isEmpty ||
         !confirmed &&
             !await _confirmDeploy(rooms, build: true, where: _where(p, rooms))) {
       return;
     }
-    await _build(p);
+    await _build(p, keepLog: keepLog);
     if (!mounted) return;
     final projects = {
       for (final r in rooms)
@@ -1882,7 +2060,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       _line('Not deployed (no shippable build): ${left.join(', ')}');
     }
     if (projects.isEmpty) return;
-    await _deploy(p, dryRun: false, projects: projects, keepLog: true);
+    await _deploy(p,
+        dryRun: false, projects: projects, keepLog: true, checked: true);
   }
 
   /// Sends [projects] (by default the picked rooms' builds) to their
@@ -1894,6 +2073,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     required bool dryRun,
     Map<String, String>? projects,
     bool keepLog = false,
+    bool checked = false,
   }) async {
     final confirmed = projects != null;
     projects ??= _deployProjects(p);
@@ -1924,6 +2104,10 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       _pauseLeft = 0;
       if (!keepLog) _log.clear();
     });
+    // Built just now: the build already said.
+    if (!checked) {
+      _logMismatches([for (final r in projects.keys) ..._roomMismatches(p, r)]);
+    }
     // Log checks run beside the next room; the queue waits for them at the
     // end.
     final logChecks = <Future<void>>[];
@@ -2792,7 +2976,9 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               : 'Build'),
           onPressed: _busy || _root.isEmpty || _picked.isEmpty
               ? null
-              : () => _build(p),
+              : () async {
+                  if (await _okToBuild(p) && mounted) await _build(p);
+                },
         ),
       ],
     );
@@ -2978,7 +3164,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             ),
           ],
         ),
-        if (_scheduledAt != null) ...[
+        if (_scheduled.isNotEmpty) ...[
           const SizedBox(height: 8),
           _scheduleBanner(theme),
         ],

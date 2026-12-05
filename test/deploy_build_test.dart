@@ -254,6 +254,10 @@ void main() {
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('deploy_build_go')));
       await tester.pump();
+      // The rooms have no project JSON: warned first, then built anyway.
+      expect(find.textContaining('there is no project JSON'), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('deploy_build_mismatch_go')));
+      await tester.pump();
       for (var i = 0; i < 50 && find.byType(LinearProgressIndicator)
           .evaluate().isNotEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -297,6 +301,10 @@ void main() {
     summary = 'Built, but NOT safe to upload: BSS108';
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('deploy_build_go')));
+      await tester.pump();
+      // The rooms have no project JSON: warned first, then built anyway.
+      expect(find.textContaining('there is no project JSON'), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('deploy_build_mismatch_go')));
       await tester.pump();
       for (var i = 0; i < 50 && find.byType(LinearProgressIndicator)
           .evaluate().isNotEmpty; i++) {

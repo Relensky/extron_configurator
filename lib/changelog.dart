@@ -44,6 +44,23 @@ const List<ChangelogEntry> kChangelog = [
     ],
   ),
   ChangelogEntry(
+    version: '0.5.285',
+    date: 'December 4, 2026',
+    title: 'Schedule per building or room; mismatches warned before deploying',
+    changes: [
+      'Schedule... sets a date and time for the picked rooms all together, per building (BSS, ARTS, and so on) or per room, all in one window.',
+      'Each time starts at the current hour today, so the time picker opens near now.',
+      'The deploy confirmation lists each scheduled time with its rooms.',
+      'Scheduled runs wait in a list, soonest first, each with its own Cancel, and Cancel all when there is more than one.',
+      'A run that comes due while another is still going waits for it to finish, then starts.',
+      'Each scheduled run adds to the log instead of clearing it, so one window shows the whole night.',
+      'Before a build or deployment, each room\'s project JSON is checked against what else is there, and anything out of step is listed in red in the confirmation (and in a warning before a plain Build, with Build anyway) and written to the log, scheduled runs included.',
+      'What is checked: a missing or unreadable project JSON; a system name that is not the room; processor1 not the primary device; a processor or spdevice the project does not have; a LAN address that is not the one in processors.json; a touch panel with no layout or one not in the layout folders.',
+      'The GUI is checked too: a touch panel whose layout looks made for another model (a TLP Pro 725T with 1025M_NAV.gdl), and names in the room\'s src/ui python whose ID is not the one in the WhereUsed sheet being sent (as with BSS108\'s Lbl_Select_Source, 673 in tlp.py but 131 in the sheet).',
+      'The Room JSON tab lists the same checks.',
+    ],
+  ),
+  ChangelogEntry(
     version: '0.5.284',
     date: 'December 4, 2026',
     title: 'Deploy with CSDU: a WhereUsed sheet for each touch panel, and stuck rooms',
