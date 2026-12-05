@@ -299,6 +299,24 @@ class _RoomProjectViewState extends State<RoomProjectView> {
       systemSetup: setup is Map ? Map<String, dynamic>.from(setup) : null,
       processorIp: processorForRoom(p.processors, files.room)?.ip,
     );
+    // The GUI python against the panels' WhereUsed sheets.
+    final panels = [
+      for (final d in project.devices)
+        if (d['ui'] is Map)
+          TouchPanel(RoomProject.alias(d),
+              '${(d['ui'] as Map)['layout_file'] ?? ''}'),
+    ];
+    final sheets = whereUsedForPanels(
+        panels, files.codeDir, files.templateRoot ?? '');
+    final bad = uiSheetMismatches(readUiNames(files.codeDir), {
+      for (final f in sheets.values.nonNulls.toSet()) f: readWhereUsed(f),
+    });
+    list.addAll([
+      for (final x in bad.take(8)) ProjectProblem('src/ui: $x'),
+      if (bad.length > 8)
+        ProjectProblem('src/ui: ${bad.length - 8} more names out of step '
+            'with the WhereUsed sheet'),
+    ]);
     if (list.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),

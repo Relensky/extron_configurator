@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
+import 'package:extron_configurator/csdu_processor.dart';
 import 'package:extron_configurator/room_project.dart';
 
 void main() {
@@ -120,5 +121,38 @@ void main() {
     // Nothing changed: no new backup.
     expect(await saveRoomProject(again, f, backupDir: path.join(tmp.path, 'bak')),
         isEmpty);
+  });
+
+  test('a panel whose layout is made for another model', () {
+    // 60-1562-02 is a TLP Pro 725T.
+    expect(deviceTypeForPart('60-1562-02')!.title, contains('725'));
+    expect(panelLayoutMismatch('60-1562-02', '725_Template_SWITCH_CAM.gdl'),
+        isNull);
+    expect(panelLayoutMismatch('60-1562-02', '725T_Main.gdl'), isNull);
+    expect(panelLayoutMismatch('60-1562-02', '1025M_NAV.gdl'),
+        contains('looks made for a 1025M'));
+    expect(panelLayoutMismatch('60-1562-02', '725M_Main.gdl'),
+        contains('725M'));
+    // No model in the name, or an unknown part: nothing to say.
+    expect(panelLayoutMismatch('60-1562-02', 'Main.gdl'), isNull);
+    expect(panelLayoutMismatch('99-9999-99', '1025M_NAV.gdl'), isNull);
+  });
+
+  test('src/ui names out of step with the WhereUsed sheet', () {
+    final ui = [
+      const UiName('Lbl_Select_Source', '673', 'tlp.py'),
+      const UiName('Btn_Main_Power', '10', 'tlp.py'),
+      const UiName('Btn_Not_In_Sheet', '99', 'tlp.py'),
+    ];
+    final bad = uiSheetMismatches(ui, {
+      r'C:\x\MainTLP_WhereUsedReportSheet.csv': [
+        const WhereUsedRow('131', 'Label', 'Lbl_Select_Source', 'Main'),
+        const WhereUsedRow('10', 'Button', 'Btn_Main_Power', 'Main'),
+      ],
+    });
+    expect(bad, [
+      'Lbl_Select_Source is 673 in tlp.py but 131 in '
+          'MainTLP_WhereUsedReportSheet.csv (Label on page "Main")',
+    ]);
   });
 }

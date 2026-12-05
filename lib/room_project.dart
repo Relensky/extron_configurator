@@ -462,6 +462,7 @@ List<ProjectProblem> projectProblems(
   RoomProjectFiles files, {
   Map<String, dynamic>? systemSetup,
   String? processorIp,
+  bool whereUsed = true,
 }) {
   final out = <ProjectProblem>[];
   final devs = p.devices;
@@ -542,6 +543,13 @@ List<ProjectProblem> projectProblems(
   ];
   final sheets = whereUsedForPanels(
       panels, files.codeDir, files.templateRoot ?? '');
+  for (final d in devs.where((d) => d['ui'] is Map)) {
+    final layout = '${(d['ui'] as Map)['layout_file'] ?? ''}';
+    if (panelLayoutMismatch('${d['part_number'] ?? ''}', layout)
+        case final why?) {
+      out.add(ProjectProblem('${RoomProject.alias(d)}: $why'));
+    }
+  }
   for (final pn in panels) {
     if (pn.layout.isEmpty) {
       out.add(ProjectProblem('${pn.alias} has no layout file'));
@@ -550,13 +558,32 @@ List<ProjectProblem> projectProblems(
           '${pn.alias}\'s layout ${pn.layout} is not in the room\'s or the '
           'template\'s layout folder'));
     }
-    if (sheets[pn.alias] == null) {
+    if (whereUsed && sheets[pn.alias] == null) {
       out.add(ProjectProblem(
           '${pn.alias} has no ${whereUsedNameFor(pn.alias)} in the room\'s '
           'upload_to_root or the template base'));
     }
   }
   return out;
+}
+
+/// Why [layout] looks made for another panel than [part]: the model in its
+/// name (725, 1025M) is not the panel's. Null when they agree or either
+/// says no model.
+String? panelLayoutMismatch(String part, String layout) {
+  final type = deviceTypeForPart(part);
+  if (type == null || layout.isEmpty) return null;
+  final m = RegExp(r'\b(\d{3,4})([A-Z]?)\b').firstMatch(type.title);
+  final l = RegExp(r'^(\d{3,4})([A-Za-z]?)(?=[_\s.-])')
+      .firstMatch(path.basename(layout));
+  if (m == null || l == null) return null;
+  final pLetter = m.group(2)!, lLetter = l.group(2)!.toUpperCase();
+  if (m.group(1) == l.group(1) &&
+      (pLetter.isEmpty || lLetter.isEmpty || pLetter == lLetter)) {
+    return null;
+  }
+  return 'the panel is a ${type.title} but its layout $layout looks made '
+      'for a ${l.group(1)}$lLetter';
 }
 
 /// The .gdl files the room can use: its own layout folder and the

@@ -378,6 +378,26 @@ List<String> explainWhereUsed(
   return out;
 }
 
+/// Controls whose ID in the room's python ([ui], from src/ui) is not the
+/// one the WhereUsed [sheets] (path -> rows) give that name: src/ui is out
+/// of date with the GUI, and the program will not find them.
+List<String> uiSheetMismatches(
+    List<UiName> ui, Map<String, List<WhereUsedRow>> sheets) {
+  final out = <String>[];
+  for (final u in ui) {
+    final named = [
+      for (final MapEntry(key: f, value: rows) in sheets.entries)
+        for (final r in rows)
+          if (r.name == u.name) (path.basename(f), r),
+    ];
+    if (named.isEmpty || named.any((x) => x.$2.id == u.id)) continue;
+    final (f, r) = named.first;
+    out.add('${u.name} is ${u.id} in ${u.file} but ${r.id} in $f '
+        '(${r.type} on page "${r.page}")');
+  }
+  return out;
+}
+
 /// What a scan of the logs found.
 class LogFindings {
   /// Distinct error lines, oldest first.
