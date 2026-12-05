@@ -23,6 +23,7 @@ import 'av_flow_swap_dialogs.dart' show pickCatalogModel;
 import 'av_port_editor.dart';
 import 'cost_estimate.dart' show trimNumber, formatMoney;
 import 'device_merge.dart';
+import 'dialog_title.dart';
 import 'equipment_lifecycle.dart' show kDefaultEquipmentLifeYears;
 import 'live_text_field.dart';
 import 'mount_spec.dart';
@@ -1010,7 +1011,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
 
           final added = library.addedCategories;
           return AlertDialog(
-            title: const Text('Categories'),
+            title: const DialogTitle(Text('Categories')),
             content: SizedBox(
               width: 420,
               child: Column(
@@ -1081,12 +1082,6 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                 ],
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close'),
-              ),
-            ],
           );
         },
       ),

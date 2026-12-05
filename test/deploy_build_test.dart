@@ -112,14 +112,20 @@ void main() {
 
   test('WhereUsed choices for all rooms and per room are kept', () async {
     final p = AppStateProvider(autoLoadSettings: false);
-    await p.setDeployWhereUsedAll('C:/wu/All_WhereUsed.csv');
-    await p.setDeployWhereUsedRoom('BSS108', 'C:/wu/BSS_WhereUsed.csv');
-    await p.setDeployWhereUsedRoom('ARTS107', 'C:/wu/ARTS_WhereUsed.csv');
-    await p.setDeployWhereUsedRoom('ARTS107', null);
+    const main = 'C:/wu/MainTLP_WhereUsedReportSheet.csv';
+    await p.setDeployWhereUsedAll('MainTLP', main);
+    await p.setDeployWhereUsedAll('PodiumTLP', 'C:/wu/p.csv');
+    await p.setDeployWhereUsedAll('PodiumTLP', null);
+    await p.setDeployWhereUsedRoom('BSS108', 'MainTLP', 'C:/b/MainTLP.csv');
+    await p.setDeployWhereUsedRoom('BSS108', 'PodiumTLP', 'C:/b/Pod.csv');
+    await p.setDeployWhereUsedRoom('ARTS107', 'MainTLP', 'C:/a/x.csv');
+    await p.setDeployWhereUsedRoom('ARTS107', 'MainTLP', null);
     final saved = p.settingsAsJson();
-    expect(saved['deployWhereUsedAll'], 'C:/wu/All_WhereUsed.csv');
-    expect(saved['deployWhereUsedRooms'],
-        {'BSS108': 'C:/wu/BSS_WhereUsed.csv'});
+    expect(saved['deployWhereUsedAll'], {'MainTLP': main});
+    expect(saved['deployWhereUsedRooms'], {
+      'BSS108/MainTLP': 'C:/b/MainTLP.csv',
+      'BSS108/PodiumTLP': 'C:/b/Pod.csv',
+    });
   });
 
   testWidgets('the saved template and dist folder win over the open room\'s', (

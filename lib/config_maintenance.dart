@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_snack.dart';
 import 'app_state.dart';
+import 'dialog_title.dart';
 
 /// ============================================================================
 ///  CONFIG MAINTENANCE DIALOGS
@@ -68,19 +69,14 @@ Future<void> showCheckDefaultsDialog(BuildContext context,
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Row(children: const [
+        title: const DialogTitle(Row(children: [
           Icon(Icons.check_circle, color: Colors.green),
           SizedBox(width: 10),
           Text('Nothing Missing'),
-        ]),
+        ])),
         content: Text(
             '$sectionKey has every property found in the template config and '
             'the schema defaults.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Close')),
-        ],
       ),
     );
     return;
@@ -101,11 +97,11 @@ Future<void> showCheckDefaultsDialog(BuildContext context,
         }
 
         return AlertDialog(
-          title: Row(children: [
+          title: DialogTitle(Row(children: [
             const Icon(Icons.playlist_add_check, color: Colors.orange),
             const SizedBox(width: 10),
             Expanded(child: Text('Missing Defaults - $sectionKey')),
-          ]),
+          ])),
           content: SizedBox(
             width: 560,
             height: 400,
@@ -171,10 +167,6 @@ Future<void> showCheckDefaultsDialog(BuildContext context,
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Close'),
-            ),
             ElevatedButton.icon(
               icon: const Icon(Icons.playlist_add, size: 18),
               label: Text('Add All (${entries.length})'),

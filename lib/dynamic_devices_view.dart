@@ -11,6 +11,7 @@ import 'av_flow_swap_dialogs.dart' show syncDrawnDeviceToModel;
 import 'config_dictionary.dart';
 import 'config_maintenance.dart';
 import 'device_info_editor.dart';
+import 'dialog_title.dart';
 import 'model_defaults_dialog.dart';
 import 'device_manuals_view.dart';
 import 'pdf_viewer_dialog.dart';
@@ -763,9 +764,8 @@ class DeviceConfigurationForm extends StatelessWidget {
               showDialog(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: Text(key),
+                  title: DialogTitle(Text(key)),
                   content: Text(desc),
-                  actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
                 )
               );
             },

@@ -417,15 +417,17 @@ class _TeamPage extends StatelessWidget {
     }
     if (presence == null || !presence.active) {
       return AlertDialog(
-        title: const Text('Team'),
+        title: Row(children: [
+          const Expanded(child: Text('Team')),
+          IconButton(
+              key: const ValueKey('dialog_close'),
+              tooltip: 'Close',
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.of(context).pop()),
+        ]),
         content: const Text(
             'The team folder is not set up. Set the Team Folder in this '
             "app's settings to the shared team folder first."),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close')),
-        ],
       );
     }
     final Widget page = ListenableBuilder(

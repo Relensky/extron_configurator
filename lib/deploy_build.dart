@@ -13,6 +13,7 @@ import 'app_state.dart';
 import 'csdu_background.dart';
 import 'csdu_deploy.dart';
 import 'csdu_processor.dart';
+import 'dialog_title.dart';
 import 'file_dialogs.dart';
 
 /// ============================================================================
@@ -295,12 +296,39 @@ class DeployBuildDialog extends StatefulWidget {
   /// The pause after a room before the next one goes to CSDU.
   final Duration roomPause;
 
+  /// How long CSDU may say nothing during a deployment before the room is
+  /// taken as stuck and you are asked, and how long that question waits for
+  /// an answer before the room is stopped.
+  final Duration stallAfter;
+  final Duration stallAnswer;
+
   /// Shows a desktop notification (title, body).
   final Future<void> Function(String title, String body) notify;
 
   /// CSDU's process ids, and closing the ones the background queue started.
   final Future<Set<int>> Function() csduPids;
   final Future<int> Function(Set<int> before) closeCsdu;
+
+  /// Every running CSDU process, and stopping some of them by id.
+  final Future<List<CsduProc>> Function() csduProcs;
+  final Future<int> Function(Iterable<int> ids) killCsdu;
+
+  /// CSDU's errors in the Windows Application log since a time.
+  final Future<List<String>> Function(DateTime since) windowsErrors;
+
+  /// How long a question about closing CSDU waits before the app closes it
+  /// itself (so a scheduled run carries on), and how long after closing it
+  /// before the rooms go again.
+  final Duration csduAskTimeout;
+  final Duration csduRetryWait;
+
+  /// After [logWait], the logs are read again every [logRecheck] until the
+  /// program is running or has stopped on an error, for up to [logWaitMax]
+  /// in all on a full deployment (a touch panel's GUI takes a while to
+  /// sync) and [logWaitCodeOnly] on a code-only one.
+  final Duration logRecheck;
+  final Duration logWaitMax;
+  final Duration logWaitCodeOnly;
 
   const DeployBuildDialog({
     super.key,
@@ -311,9 +339,19 @@ class DeployBuildDialog extends StatefulWidget {
     this.processorFiles,
     this.logWait = const Duration(seconds: 60),
     this.roomPause = const Duration(seconds: 20),
+    this.stallAfter = const Duration(minutes: 5),
+    this.stallAnswer = const Duration(minutes: 2),
     this.notify = notifyDesktop,
     this.csduPids = csduProcessIds,
     this.closeCsdu = closeBackgroundCsdu,
+    this.csduProcs = csduProcesses,
+    this.killCsdu = killCsduProcesses,
+    this.windowsErrors = windowsCsduErrors,
+    this.csduAskTimeout = const Duration(minutes: 2),
+    this.csduRetryWait = const Duration(seconds: 30),
+    this.logRecheck = const Duration(seconds: 30),
+    this.logWaitMax = const Duration(minutes: 5),
+    this.logWaitCodeOnly = const Duration(minutes: 2),
   });
 
   @override
@@ -351,29 +389,77 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   bool _csduBackground = true;
   bool _csduCheckLogs = true;
 
+  /// A room CSDU stalled on whose program is not running gets one more try,
+  /// with the program's debug logging on.
+  bool _csduRetryStalled = true;
+
+  /// Rooms on that second try, and the stalled rooms found not running.
+  final Set<String> _debugRooms = {};
+  final Set<String> _notRunning = {};
+
   /// What goes to each processor's root before CSDU runs.
   bool _csduSendConfig = true;
   bool _csduSendWhereUsed = true;
 
-  /// A WhereUsed sheet chosen for every room, and per-room changes to it.
-  /// Neither: each room's own, else the template's base one.
-  /// Both kept in the settings.
-  String? get _whereUsedAll {
-    final f = context.read<AppStateProvider>().deployWhereUsedAll;
-    return f.isEmpty ? null : f;
-  }
+  /// WhereUsed sheets chosen per touch panel alias for every room, and per
+  /// room ("BSS108/MainTLP"). Neither: each room's own. Kept in the settings.
+  Map<String, String> get _whereUsedAll =>
+      context.read<AppStateProvider>().deployWhereUsedAll;
 
   Map<String, String> get _whereUsedRoom =>
       context.read<AppStateProvider>().deployWhereUsedRooms;
 
-  /// The sheet chosen for [room], if any and still there.
-  String? _chosenWhereUsed(String room) {
-    final f = _whereUsedRoom[room] ?? _whereUsedAll;
-    if (f == null) return null;
-    if (File(f).existsSync()) return f;
-    _line('[$room] The chosen WhereUsed sheet is gone ($f); sending the '
-        'room\'s own instead');
-    return null;
+  /// [room]'s project JSON: its build, else the template's code folder.
+  String _projectOf(String room) {
+    for (final d in [
+      _copiedTo[room],
+      path.join(_dest(context.read<AppStateProvider>()), room),
+    ]) {
+      if (d == null) continue;
+      final f = csduProjectFile(d);
+      if (f != null) return f;
+    }
+    return path.join(_root, 'rooms', room, 'code', '$room.json');
+  }
+
+  /// The sheets chosen for [room]'s [panels], by alias.
+  Map<String, String> _chosenFor(String room, List<TouchPanel> panels) => {
+        for (final pn in panels)
+          pn.alias: ?(_whereUsedRoom['$room/${pn.alias}'] ??
+              _whereUsedAll[pn.alias]),
+      };
+
+  /// Each touch panel's sheet for [room] (project from its build, else the
+  /// template), by alias; null where there is none.
+  Map<String, String?> _panelSheets(String room, {String? project}) {
+    project ??= _projectOf(room);
+    final panels = touchPanelsOf(project);
+    return whereUsedForPanels(panels, path.dirname(project), _root,
+        chosen: _chosenFor(room, panels));
+  }
+
+  /// What is wrong with [room]'s WhereUsed sheets: a panel with none, one
+  /// not named for its panel, or a chosen sheet that has gone.
+  List<String> _whereUsedProblems(String room, {String? project}) {
+    project ??= _projectOf(room);
+    final panels = touchPanelsOf(project);
+    final chosen = _chosenFor(room, panels);
+    final sheets = whereUsedForPanels(panels, path.dirname(project), _root,
+        chosen: chosen);
+    return [
+      for (final pn in panels) ...[
+        if (chosen[pn.alias] case final c? when !File(c).existsSync())
+          '$room ${pn.alias}: the chosen sheet is gone ($c)',
+        switch (sheets[pn.alias]) {
+          null => '$room ${pn.alias}: no ${whereUsedNameFor(pn.alias)} in '
+              'the room or the template base',
+          final s => switch (whereUsedNameProblem(s, pn.alias)) {
+              null => '',
+              final why => '$room ${pn.alias}: $why',
+            },
+        },
+      ],
+    ].where((x) => x.isNotEmpty).toList();
   }
 
   /// Buildings folded open, or shut, by hand. Otherwise a building is open
@@ -637,6 +723,9 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final files = _roomLogFiles(room);
     if (files.isEmpty) return;
     var at = 0;
+    var full = false;
+    // Dragged size; null until the grip is used.
+    Size? size;
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -650,12 +739,30 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           }
           final mono = theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace');
           final screen = MediaQuery.sizeOf(ctx);
+          final maxW = screen.width - 72;
+          final maxH = screen.height - 180;
+          final w = full ? maxW : (size?.width ?? screen.width * 0.8).clamp(320.0, maxW);
+          final h = full ? maxH : (size?.height ?? screen.height * 0.7).clamp(200.0, maxH);
           return AlertDialog(
             key: ValueKey('csdu_room_logs_$room'),
-            title: Text('$room logs'),
+            // Room for full screen: 12 + 24 padding each side, as in maxW.
+            insetPadding: const EdgeInsets.all(12),
+            title: DialogTitle(
+              Text('$room logs'),
+              closeKey: const ValueKey('csdu_room_logs_close'),
+              actions: [
+                IconButton(
+                  key: const ValueKey('csdu_room_logs_full'),
+                  tooltip: full ? 'Exit full screen' : 'Full screen',
+                  icon: Icon(full ? Icons.fullscreen_exit : Icons.fullscreen),
+                  onPressed: () => set(() => full = !full),
+                ),
+              ],
+            ),
             content: SizedBox(
-              width: screen.width * 0.8,
-              height: screen.height * 0.7,
+              key: const ValueKey('csdu_room_logs_body'),
+              width: w,
+              height: h,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -702,6 +809,27 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                       ),
                     ),
                   ),
+                  // Drag to make the viewer bigger or smaller. The dialog
+                  // stays centered, so it grows on both sides.
+                  if (!full)
+                    Align(
+                      alignment: Alignment.bottomRight,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.resizeDownRight,
+                        child: Listener(
+                          key: const ValueKey('csdu_room_logs_resize'),
+                          onPointerMove: (e) => set(() => size = Size(
+                                (w + e.delta.dx * 2).clamp(320.0, maxW),
+                                (h + e.delta.dy * 2).clamp(200.0, maxH),
+                              )),
+                          child: Tooltip(
+                            message: 'Drag to resize',
+                            child: Icon(Icons.open_in_full,
+                                size: 18, color: theme.colorScheme.outline),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -713,10 +841,6 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                     .read<AppStateProvider>()
                     .openInDesktop(path.join(_runDir!, room)),
               ),
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Close'),
-              ),
             ],
           );
         },
@@ -725,6 +849,153 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   }
 
   bool get _busy => _running || _deploying || _scheduledAt != null;
+
+  /// The room CSDU is deploying, when it last said anything and what, and
+  /// when you were asked whether it is stuck. Each new CSDU line resets it.
+  String? _watchRoom;
+  DateTime _lastNews = DateTime.now();
+  String _lastNewsText = '';
+  DateTime? _stallAskedAt;
+  Duration _stallLimit = Duration.zero;
+  Timer? _stallTimer;
+
+  /// Ends the room's wait for its runner, as a stall (exit 9).
+  Completer<int>? _stallEnd;
+
+  /// When each stalled room's CSDU last said anything.
+  final Map<String, DateTime> _quietSince = {};
+
+  /// CSDU said something for [room].
+  void _heard(String room, String text) {
+    _lastNews = DateTime.now();
+    if (text.isNotEmpty) _lastNewsText = text;
+    if (_stallAskedAt != null && _watchRoom == room) {
+      _stallAskedAt = null;
+      _line('[$room] CSDU is moving again');
+    }
+  }
+
+  void _startStallWatch() {
+    _stallTimer?.cancel();
+    _stallTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      final room = _watchRoom;
+      if (!mounted || room == null || _stage[room] != _RoomStage.deploying) {
+        return;
+      }
+      final now = DateTime.now();
+      final asked = _stallAskedAt;
+      if (asked == null) {
+        if (now.difference(_lastNews) < _stallLimit) return;
+        setState(() => _stallAskedAt = now);
+        _line('[$room] CSDU has said nothing for '
+            '${_clock(now.difference(_lastNews))} (last: $_lastNewsText). '
+            'Stopping this room in ${_clock(widget.stallAnswer)} unless you '
+            'keep waiting.');
+        unawaited(widget.notify(
+          '$room may be stuck in CSDU',
+          'Nothing from CSDU for ${_clock(now.difference(_lastNews))}. Keep '
+              'waiting in Build for deployment within '
+              '${_clock(widget.stallAnswer)}, or the room is stopped.',
+        ));
+        return;
+      }
+      if (now.difference(asked) >= widget.stallAnswer) {
+        _stopStalledRoom(room, byUser: false);
+      } else {
+        setState(() {});
+      }
+    });
+  }
+
+  void _endStallWatch() {
+    _stallTimer?.cancel();
+    _stallTimer = null;
+    _watchRoom = null;
+    _stallAskedAt = null;
+  }
+
+  /// Gives [room] another [DeployBuildDialog.stallAfter].
+  void _keepWaiting(String room) {
+    setState(() {
+      _stallAskedAt = null;
+      _lastNews = DateTime.now();
+      _stallLimit = widget.stallAfter;
+    });
+    _line('[$room] Waiting another ${_clock(widget.stallAfter)} for CSDU');
+  }
+
+  /// Stops the stuck room: ends its helper and, in the background, closes
+  /// the stuck CSDU so the next room starts fresh. The queue goes on.
+  Future<void> _stopStalledRoom(String room, {required bool byUser}) async {
+    final end = _stallEnd;
+    if (end == null || end.isCompleted) return;
+    _quietSince[room] = _lastNews;
+    setState(() => _stallAskedAt = null);
+    _line('[$room] ${byUser ? 'Stopped by you' : 'No answer, so stopped'}: '
+        'CSDU said nothing for ${_clock(DateTime.now().difference(_lastNews))}');
+    _csduProcess?.kill();
+    stopCsduBackgroundHelper();
+    if (_csduBackground) {
+      final n = await widget.closeCsdu(_csduBefore);
+      if (n > 0) {
+        _line('[$room] Closed the stuck background CSDU, so the next room '
+            'starts fresh');
+      }
+    } else {
+      _line('[$room] CSDU is left open on the desktop for you to check');
+    }
+    end.complete(9);
+  }
+
+  /// "4:05", "1:02:09".
+  static String _clock(Duration d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final s = d.inSeconds;
+    return s >= 3600
+        ? '${s ~/ 3600}:${two(s ~/ 60 % 60)}:${two(s % 60)}'
+        : '${s ~/ 60}:${two(s % 60)}';
+  }
+
+  /// The question while a room seems stuck.
+  Widget _stallBanner(ThemeData theme) {
+    final room = _watchRoom!;
+    final now = DateTime.now();
+    final left = widget.stallAnswer - now.difference(_stallAskedAt!);
+    return Card(
+      key: const ValueKey('csdu_stall_banner'),
+      color: theme.colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            Icon(Icons.hourglass_empty, color: theme.colorScheme.error),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '$room may be stuck: CSDU has said nothing for '
+                '${_clock(now.difference(_lastNews))}'
+                '${_lastNewsText.isEmpty ? '' : ' (last: $_lastNewsText)'}.\n'
+                'Stopping this room in '
+                '${_clock(left.isNegative ? Duration.zero : left)} unless you '
+                'keep waiting.',
+                style: TextStyle(color: theme.colorScheme.onErrorContainer),
+              ),
+            ),
+            TextButton(
+              key: const ValueKey('csdu_stall_wait'),
+              onPressed: () => _keepWaiting(room),
+              child: Text('Wait ${_clock(widget.stallAfter)} more'),
+            ),
+            FilledButton(
+              key: const ValueKey('csdu_stall_stop'),
+              onPressed: () => _stopStalledRoom(room, byUser: true),
+              child: const Text('Stop this room'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   /// A deployment waiting for its start time: the rooms (built first when
   /// [_scheduledBuild]) or the built projects, already confirmed.
@@ -904,6 +1175,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     _process?.kill();
     _csduProcess?.kill();
     _scheduleTimer?.cancel();
+    _stallTimer?.cancel();
     _logScroll.dispose();
     super.dispose();
   }
@@ -915,6 +1187,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   double? _dragFromY;
   double _dragFromHeight = 0;
   bool _barHot = false;
+  final _logBarKey = GlobalKey();
 
   /// Drag to make the log taller or shorter. A raw pointer, measured from
   /// where the drag began, so the bar moves at once and keeps under the
@@ -937,10 +1210,20 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           if (from == null) return;
           setState(() => _logHeight =
               (_dragFromHeight + e.position.dy - from).clamp(100.0, 2000.0));
+          // Scroll the window along, so the bar stays in sight.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final c = _logBarKey.currentContext;
+            if (c != null && c.mounted) {
+              Scrollable.ensureVisible(c,
+                  alignmentPolicy:
+                      ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+            }
+          });
         },
         onPointerUp: (_) => _endLogDrag(p),
         onPointerCancel: (_) => _endLogDrag(p),
         child: SizedBox(
+          key: _logBarKey,
           height: 20,
           width: double.infinity,
           child: Center(
@@ -977,57 +1260,148 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     return picked?.files.single.path;
   }
 
-  /// Which WhereUsed sheet goes out: one for all rooms, changed per room.
+  /// A sheet for [alias], warning when its name is not the one the program
+  /// reads for that panel. Null if nothing was picked.
+  Future<String?> _pickWhereUsedFor(String alias, String title) async {
+    while (true) {
+      final f = await _pickWhereUsed(title);
+      if (f == null || !mounted) return null;
+      final why = whereUsedNameProblem(f, alias);
+      if (why == null) return f;
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          key: const ValueKey('csdu_where_used_name_warning'),
+          icon: const Icon(Icons.warning_amber),
+          title: const Text('That sheet will not be read'),
+          content: Text(
+            '$why.\n\nThe program finds each touch panel\'s sheet by its '
+            'name: the panel\'s alias from the room\'s JSON, then '
+            '$kWhereUsedSuffix. Rename the file to '
+            '${whereUsedNameFor(alias)}, or choose another.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop('cancel'),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              key: const ValueKey('csdu_where_used_use_anyway'),
+              onPressed: () => Navigator.of(ctx).pop('use'),
+              child: const Text('Use it anyway'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop('again'),
+              child: const Text('Choose another'),
+            ),
+          ],
+        ),
+      );
+      if (choice == 'use') return f;
+      if (choice != 'again') return null;
+    }
+  }
+
+  /// Every touch panel alias in the template's rooms.
+  List<String> _allAliases() => {
+        for (final r in _rooms)
+          for (final pn in touchPanelsOf(_projectOf(r))) pn.alias,
+      }.toList()
+        ..sort();
+
+  /// Which panel a sheet is for: asked only when there is a choice.
+  Future<String?> _askAlias(List<String> aliases) async {
+    if (aliases.isEmpty) return null;
+    if (aliases.length == 1) return aliases.single;
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Which touch panel is the sheet for?'),
+        children: [
+          for (final a in aliases)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(ctx).pop(a),
+              child: Text(a),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Which WhereUsed sheets go out: one per touch panel for all rooms,
+  /// changed per room.
   Widget _whereUsedRow(ThemeData theme) {
     final small = theme.textTheme.bodySmall;
+    final p = context.read<AppStateProvider>();
+    final all = _whereUsedAll;
+    final changed = _whereUsedRoom.length;
+    final problems = [
+      for (final r in _rooms.where(_picked.contains)) ..._whereUsedProblems(r),
+    ];
     return Padding(
       padding: const EdgeInsets.only(left: 16, bottom: 8),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'All rooms: ${_whereUsedAll == null ? 'each room\'s own' : path.basename(_whereUsedAll!)}'
-            '${_whereUsedRoom.isEmpty ? '' : ' (${_whereUsedRoom.length} room${_whereUsedRoom.length == 1 ? '' : 's'} changed)'}',
-            style: small,
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'One sheet per touch panel, named <alias>$kWhereUsedSuffix. '
+                'All rooms: ${all.isEmpty ? 'each room\'s own' : [
+                    for (final e in all.entries)
+                      '${e.key} ${path.basename(e.value)}',
+                  ].join(', ')}'
+                '${changed == 0 ? '' : ' ($changed changed per room)'}',
+                style: small,
+              ),
+              TextButton(
+                key: const ValueKey('csdu_where_used_all'),
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        final alias = await _askAlias(_allAliases());
+                        if (alias == null || !mounted) return;
+                        final f = await _pickWhereUsedFor(
+                            alias, '$alias WhereUsed sheet for every room');
+                        if (f == null || !mounted) return;
+                        await p.setDeployWhereUsedAll(alias, f);
+                        if (mounted) setState(() {});
+                      },
+                child: const Text('Choose for all'),
+              ),
+              if (all.isNotEmpty)
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () async {
+                          for (final a in all.keys.toList()) {
+                            await p.setDeployWhereUsedAll(a, null);
+                          }
+                          if (mounted) setState(() {});
+                        },
+                  child: const Text('Use each room\'s own'),
+                ),
+              TextButton(
+                key: const ValueKey('csdu_where_used_lookup'),
+                onPressed: _rooms.isEmpty ? null : _whereUsedLookup,
+                child: const Text('Look up...'),
+              ),
+              TextButton(
+                key: const ValueKey('csdu_where_used_rooms'),
+                onPressed: _busy || _picked.isEmpty ? null : _whereUsedPerRoom,
+                child: const Text('Per room...'),
+              ),
+            ],
           ),
-          TextButton(
-            key: const ValueKey('csdu_where_used_all'),
-            onPressed: _busy
-                ? null
-                : () async {
-                    final f = await _pickWhereUsed('WhereUsed sheet for every room');
-                    if (f == null || !mounted) return;
-                    await context
-                        .read<AppStateProvider>()
-                        .setDeployWhereUsedAll(f);
-                    if (mounted) setState(() {});
-                  },
-            child: const Text('Choose for all'),
-          ),
-          if (_whereUsedAll != null)
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      await context
-                          .read<AppStateProvider>()
-                          .setDeployWhereUsedAll('');
-                      if (mounted) setState(() {});
-                    },
-              child: const Text('Use each room\'s own'),
+          for (final x in problems)
+            Text(
+              x,
+              key: ValueKey('csdu_where_used_problem_$x'),
+              style: small?.copyWith(color: theme.colorScheme.error),
             ),
-          TextButton(
-            key: const ValueKey('csdu_where_used_lookup'),
-            onPressed: _rooms.isEmpty ? null : _whereUsedLookup,
-            child: const Text('Look up...'),
-          ),
-          TextButton(
-            key: const ValueKey('csdu_where_used_rooms'),
-            onPressed: _busy || _picked.isEmpty ? null : _whereUsedPerRoom,
-            child: const Text('Per room...'),
-          ),
         ],
       ),
     );
@@ -1043,20 +1417,27 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         : path.join(_root, 'base', 'assets');
   }
 
-  /// Look up a control by ID or name in a room's python and WhereUsed sheet.
+  /// Look up a control by ID or name in a room's python and one of its
+  /// touch panels' WhereUsed sheet.
   Future<void> _whereUsedLookup() async {
     var room = _rooms.firstWhere(_picked.contains, orElse: () => _rooms.first);
+    String? panel;
     String? type;
     final query = TextEditingController();
     var result = <String>[];
     var from = '';
+    var panels = <String>[];
     void run(void Function(void Function()) refresh) {
       final dir = _lookupDir(room);
-      final sheets = _sentWhereUsed(room, path.join(dir, '$room.json'));
-      final sheet = whereUsedSheetFor('MainTLP', sheets);
+      final sheets = _panelSheets(room);
+      panels = sheets.keys.toList();
+      if (!panels.contains(panel)) panel = panels.firstOrNull;
+      final sheet = panel == null
+          ? whereUsedSheetFor('', _sentWhereUsed(room, _projectOf(room)))
+          : sheets[panel] ?? '';
       refresh(() {
         from = '${path.basename(dir) == 'assets' ? 'Template base' : 'Build'}: '
-            '$dir${sheet.isEmpty ? ' (no WhereUsed sheet)' : '\nSheet: $sheet'}';
+            '$dir${sheet.isEmpty ? '\nNo WhereUsed sheet' : '\nSheet: $sheet'}';
         result = query.text.trim().isEmpty
             ? const []
             : describeControl(
@@ -1074,6 +1455,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, refresh) {
           final theme = Theme.of(ctx);
+          if (from.isEmpty) run(refresh);
           return AlertDialog(
             key: const ValueKey('csdu_where_used_lookup_dialog'),
             title: Row(
@@ -1087,12 +1469,14 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               ],
             ),
             content: SizedBox(
-              width: 640,
+              width: 680,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       DropdownButton<String>(
                         value: room,
@@ -1106,12 +1490,27 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                           run(refresh);
                         },
                       ),
-                      const SizedBox(width: 12),
+                      if (panels.length > 1)
+                        DropdownButton<String>(
+                          key: const ValueKey('csdu_where_used_panel'),
+                          value: panel,
+                          items: [
+                            for (final a in panels)
+                              DropdownMenuItem(value: a, child: Text(a)),
+                          ],
+                          onChanged: (v) {
+                            panel = v;
+                            run(refresh);
+                          },
+                        ),
                       DropdownButton<String?>(
                         value: type,
                         items: [
-                          const DropdownMenuItem(value: null, child: Text('Any type')),
-                          for (final t in ['Button', 'Label', 'Level', 'Slider', 'Knob'])
+                          const DropdownMenuItem(
+                              value: null, child: Text('Any type')),
+                          for (final t in [
+                            'Button', 'Label', 'Level', 'Slider', 'Knob',
+                          ])
                             DropdownMenuItem(value: t, child: Text(t)),
                         ],
                         onChanged: (v) {
@@ -1119,20 +1518,17 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                           run(refresh);
                         },
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('csdu_where_used_query'),
-                          controller: query,
-                          autofocus: true,
-                          decoration: const InputDecoration(
-                            labelText: 'ID or name',
-                            hintText: '131 or Btn_Main_SwitchCam',
-                          ),
-                          onChanged: (_) => run(refresh),
-                        ),
-                      ),
                     ],
+                  ),
+                  TextField(
+                    key: const ValueKey('csdu_where_used_query'),
+                    controller: query,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      labelText: 'ID or name',
+                      hintText: '131 or Btn_Main_SwitchCam',
+                    ),
+                    onChanged: (_) => run(refresh),
                   ),
                   const SizedBox(height: 8),
                   if (from.isNotEmpty)
@@ -1154,73 +1550,94 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     query.dispose();
   }
 
-  /// The picked rooms, each with the sheet it would send and a way to change it.
+  /// The picked rooms' touch panels, each with the sheet it would send and a
+  /// way to change it.
   Future<void> _whereUsedPerRoom() async {
     final p = context.read<AppStateProvider>();
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, refresh) {
-          String shown(String room) {
-            final own = _whereUsedRoom[room];
-            if (own != null) return path.basename(own);
-            if (_whereUsedAll != null) {
-              return '${path.basename(_whereUsedAll!)} (all rooms)';
+          final theme = Theme.of(ctx);
+          List<Widget> roomTiles(String r) {
+            final project = _projectOf(r);
+            final panels = touchPanelsOf(project);
+            final sheets = _panelSheets(r, project: project);
+            if (panels.isEmpty) {
+              return [
+                ListTile(
+                  dense: true,
+                  title: Text(r),
+                  subtitle: Text('No touch panel in ${path.basename(project)}'),
+                ),
+              ];
             }
-            final dir = _copiedTo[room] ?? path.join(_dest(p), room);
-            final auto = rootFilesFor(dir, _root).whereUsed;
-            return auto.isEmpty
-                ? 'none found'
-                : '${auto.map(path.basename).join(', ')} (${auto.first.contains('${path.separator}base${path.separator}') ? 'template base' : 'room'})';
+            return [
+              for (final pn in panels)
+                () {
+                  final key = '$r/${pn.alias}';
+                  final own = _whereUsedRoom[key];
+                  final sheet = sheets[pn.alias];
+                  final why =
+                      sheet == null ? null : whereUsedNameProblem(sheet, pn.alias);
+                  final source = sheet == null
+                      ? 'none found'
+                      : '${path.basename(sheet)} (${own != null ? 'this room' : _whereUsedAll[pn.alias] != null ? 'all rooms' : sheet.contains('${path.separator}base${path.separator}') ? 'template base' : 'room'})';
+                  return ListTile(
+                    key: ValueKey('csdu_where_used_$key'),
+                    dense: true,
+                    title: Text('$r  ${pn.alias}'
+                        '${pn.layout.isEmpty ? '' : '  (${pn.layout})'}'),
+                    subtitle: Text(
+                      why == null && sheet != null
+                          ? source
+                          : '$source\n${why ?? 'needs ${whereUsedNameFor(pn.alias)}'}',
+                      style: why == null && sheet != null
+                          ? null
+                          : TextStyle(color: theme.colorScheme.error),
+                    ),
+                    trailing: Wrap(
+                      spacing: 4,
+                      children: [
+                        TextButton(
+                          onPressed: () async {
+                            final f = await _pickWhereUsedFor(
+                                pn.alias, '${pn.alias} WhereUsed sheet for $r');
+                            if (f == null || !mounted) return;
+                            await p.setDeployWhereUsedRoom(r, pn.alias, f);
+                            if (mounted) setState(() {});
+                            refresh(() {});
+                          },
+                          child: const Text('Change'),
+                        ),
+                        if (own != null)
+                          TextButton(
+                            onPressed: () {
+                              p.setDeployWhereUsedRoom(r, pn.alias, null);
+                              setState(() {});
+                              refresh(() {});
+                            },
+                            child: const Text('Reset'),
+                          ),
+                      ],
+                    ),
+                  );
+                }(),
+            ];
           }
 
           return AlertDialog(
-            title: const Text('WhereUsed sheet per room'),
+            title: const DialogTitle(Text('WhereUsed sheet per touch panel')),
             content: SizedBox(
-              width: 560,
+              width: 640,
               child: ListView(
                 shrinkWrap: true,
                 children: [
                   for (final r in _rooms.where(_picked.contains))
-                    ListTile(
-                      key: ValueKey('csdu_where_used_$r'),
-                      dense: true,
-                      title: Text(r),
-                      subtitle: Text(shown(r)),
-                      trailing: Wrap(
-                        spacing: 4,
-                        children: [
-                          TextButton(
-                            onPressed: () async {
-                              final f = await _pickWhereUsed('WhereUsed sheet for $r');
-                              if (f == null || !mounted) return;
-                              await p.setDeployWhereUsedRoom(r, f);
-                              if (mounted) setState(() {});
-                              refresh(() {});
-                            },
-                            child: const Text('Change'),
-                          ),
-                          if (_whereUsedRoom.containsKey(r))
-                            TextButton(
-                              onPressed: () {
-                                p.setDeployWhereUsedRoom(r, null);
-                                setState(() {});
-                                refresh(() {});
-                              },
-                              child: const Text('Reset'),
-                            ),
-                        ],
-                      ),
-                    ),
+                    ...roomTiles(r),
                 ],
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Done'),
-              ),
-            ],
           );
         },
       ),
@@ -1378,13 +1795,21 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final listed = [
       for (final r in rooms) where[r] == null ? r : '$r (${where[r]})',
     ].join(', ');
+    final problems = _csduSendWhereUsed
+        ? [for (final r in rooms) ..._whereUsedProblems(r)]
+        : const <String>[];
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         key: const ValueKey('csdu_deploy_confirm'),
         title: Text('${build ? 'Build and deploy' : 'Deploy'} $what'
             '${at == null ? '' : ' on ${_when(at)}'}?'),
-        content: Text(
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+        Text(
           '${build ? 'Each room is built first; the ones that build and pass '
                     'their check then go out. ' : ''}'
           'The ControlScript Deployment Utility will send '
@@ -1394,8 +1819,29 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           '${_rootFilesWhat.isEmpty ? '' : '${_rootFilesWhat[0].toUpperCase()}${_rootFilesWhat.substring(1)} go${_csduSendConfig && _csduSendWhereUsed ? '' : 'es'} to each processor first. '}'
           '${_csduCheckLogs ? 'Afterwards each processor\'s program and debug '
                     'logs are read for errors. ' : ''}'
+          '${_csduRetryStalled ? 'A room CSDU stalls on is checked and, if its '
+                    'program is not running, tried once more with debug '
+                    'logging on. ' : ''}'
           '${_csduBackground ? 'CSDU runs out of sight, so you can keep using '
                     'the PC; problems show as Windows notifications.' : 'Leave CSDU alone while it runs.'}',
+        ),
+              if (problems.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'WhereUsed sheets the program will not read:',
+                  key: const ValueKey('csdu_confirm_where_used_problems'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(ctx).colorScheme.error,
+                  ),
+                ),
+                for (final x in problems)
+                  Text(x,
+                      style:
+                          TextStyle(color: Theme.of(ctx).colorScheme.error)),
+              ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -1460,6 +1906,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         )) {
       return;
     }
+    if (!await _clearCsduBeforeRun() || !mounted) return;
     setState(() {
       _deploying = true;
       _stopDeploy = false;
@@ -1503,26 +1950,63 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       '${dryRun ? 'CSDU dry run' : 'CSDU deploy'}'
       '${_csduCodeOnly ? ' (code only)' : ''}: ${projects.keys.join(', ')}',
     );
-    final results = await deployRoomsWithCsdu(
-      projects,
-      runner: background ? widget.csduBackgroundRunner : widget.csduRunner,
+    final base = background ? widget.csduBackgroundRunner : widget.csduRunner;
+    // Each room ends with its helper, or as a stall when CSDU goes quiet.
+    Future<int> watched(
+      String project, {
+      required bool codeOnly,
+      required bool dryRun,
+      required void Function(String line) onLine,
+      required void Function(Process process) started,
+    }) {
+      final end = _stallEnd = Completer<int>();
+      _stallLimit = widget.stallAfter;
+      _stallAskedAt = null;
+      _lastNews = DateTime.now();
+      _lastNewsText = '';
+      final run = base(project,
+          codeOnly: codeOnly,
+          dryRun: dryRun,
+          onLine: onLine,
+          started: started);
+      return Future.any([run, end.future]).whenComplete(() {
+        if (!end.isCompleted) end.complete(0);
+      });
+    }
+
+    _startStallWatch();
+    _debugRooms.clear();
+    _notRunning.clear();
+    Future<Map<String, CsduDeployStatus>> runQueue(
+            Map<String, String> queue) =>
+        deployRoomsWithCsdu(
+      queue,
+      runner: watched,
       codeOnly: _csduCodeOnly,
       dryRun: dryRun,
       stopOnFailure: _csduStopOnFailure,
       onLine: (room, l) {
+        final end = _stallEnd;
+        // A stopped room's helper may still be talking; it no longer counts.
+        if (end != null && end.isCompleted && _watchRoom == room) {
+          return;
+        }
         if (mounted) {
           setState(() {
             switch (CsduLine.parse(l)) {
               case CsduStep(:final text):
                 if (text.startsWith('Deploying')) {
                   _stage[room] = _RoomStage.deploying;
+                  _watchRoom = room;
+                  _heard(room, text);
                 } else if (_stage[room] == _RoomStage.queued ||
                     _stage[room] == _RoomStage.sending) {
                   _stage[room] = _RoomStage.loading;
                 }
-              case CsduMessage():
+              case CsduMessage(:final message):
                 if (_stage[room] == _RoomStage.deploying) {
                   _csduMsgs[room] = (_csduMsgs[room] ?? 0) + 1;
+                  _heard(room, message);
                 }
               default:
             }
@@ -1550,12 +2034,34 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             s != CsduDeployStatus.stopped) {
           unawaited(widget.notify('$room was not deployed', s.label));
         }
+        // What Windows logged about CSDU while it ran.
+        if (const {
+          CsduDeployStatus.failed,
+          CsduDeployStatus.needsInput,
+          CsduDeployStatus.timedOut,
+          CsduDeployStatus.stalled,
+          CsduDeployStatus.notRun,
+          CsduDeployStatus.busy,
+        }.contains(s)) {
+          logChecks.add(_windowsLogFor(room, startedAt[room] ?? runStarted));
+        }
+        // CSDU gave up partway: see from the processor's logs whether the
+        // project loaded anyway, while the queue goes on.
+        final project = queue[room];
+        if (s == CsduDeployStatus.stalled && !dryRun && project != null) {
+          logChecks.add(_stateCheck(p, sftp, room, project,
+              _quietSince[room] ?? DateTime.now()));
+        }
       },
       started: (proc) => _csduProcess = proc,
       shouldStop: () => _stopDeploy || !mounted,
       before: (room, project) async {
         startedAt[room] = DateTime.now();
-        final what = _rootFilesWhat;
+        final debug = _debugRooms.contains(room);
+        final what = debug
+            ? 'config.json with debug logging on'
+                '${_csduSendWhereUsed ? ' and the WhereUsed sheet' : ''}'
+            : _rootFilesWhat;
         if (what.isEmpty) return true;
         if (mounted) setState(() => _stage[room] = _RoomStage.sending);
         final target = processorForRoom(p.processors, room);
@@ -1565,13 +2071,27 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           return false;
         }
         _line('[$room] Sending $what to ${target.ip}');
+        if (_csduSendWhereUsed) {
+          for (final x in _whereUsedProblems(room, project: project)) {
+            _line('[$room] WhereUsed warning: $x');
+          }
+        }
+        var config = rootFilesFor(path.dirname(project), _root).config;
+        if (debug && config != null) {
+          config = await debugConfigCopy(
+            config,
+            path.join(_runDir ?? path.dirname(project), room, 'debug_config'),
+          );
+          if (config == null) {
+            _line('[$room] Could not turn on debug logging in config.json');
+          }
+        }
         return pushRootFiles(
           sftp,
           target,
-          withWhereUsed(rootFilesFor(path.dirname(project), _root),
-              _chosenWhereUsed(room)),
+          RootFiles(config, _sentWhereUsed(room, project)),
           onLine: (l) => _line('[$room] $l'),
-          config: _csduSendConfig,
+          config: _csduSendConfig || debug,
           whereUsed: _csduSendWhereUsed,
         );
       },
@@ -1593,6 +2113,82 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         });
       },
     );
+    final results = await runQueue(projects);
+    // CSDU was busy (or open on the desktop) and the queue halted on it:
+    // close CSDU and send those rooms and the ones skipped after them again.
+    final blocked = results.values.any((s) =>
+        s == CsduDeployStatus.busy || s == CsduDeployStatus.csduOpen);
+    if (blocked && !_stopDeploy && mounted) {
+      final again = [
+        for (final e in results.entries)
+          if (e.value == CsduDeployStatus.busy ||
+              e.value == CsduDeployStatus.csduOpen ||
+              e.value == CsduDeployStatus.skipped)
+            e.key,
+      ];
+      final procs = await widget.csduProcs();
+      final close = !mounted
+          ? false
+          : await _askOrDo(
+              key: const ValueKey('csdu_busy_retry'),
+              title: 'CSDU was busy',
+              text: 'CSDU was busy${procs.isEmpty ? '' : ' (${describeCsdu(procs)})'}, '
+                  'so ${again.join(', ')} did not go out. Close CSDU and try '
+                  '${again.length == 1 ? 'it' : 'them'} again '
+                  'in ${widget.csduRetryWait.inSeconds} s?',
+              yes: 'Close CSDU and try again',
+              no: 'Leave it',
+            );
+      if (close == true && mounted && !_stopDeploy) {
+        await _killAllCsdu('it was busy');
+        _line('Trying again in ${widget.csduRetryWait.inSeconds} s: '
+            '${again.join(', ')}');
+        if (await _countdown(widget.csduRetryWait, (left) {
+          if (mounted) {
+            setState(() {
+              _pauseFor = again.first;
+              _pauseLeft = left;
+            });
+          }
+        })) {
+          if (mounted) {
+            setState(() {
+              _pauseFor = '';
+              _pauseLeft = 0;
+              for (final r in again) {
+                _stage[r] = _RoomStage.queued;
+                _deployResults.remove(r);
+              }
+            });
+          }
+          results.addAll(
+              await runQueue({for (final r in again) r: projects[r]!}));
+        }
+      }
+    }
+    // CSDU stalled and the program is not running: one more try each, with
+    // the program's debug logging on, once their room checks are in.
+    final stalled = [
+      for (final e in results.entries)
+        if (e.value == CsduDeployStatus.stalled) e.key,
+    ];
+    if (_csduRetryStalled && !dryRun && stalled.isNotEmpty && !_stopDeploy) {
+      await Future.wait(logChecks);
+      final again = stalled.where(_notRunning.contains).toList();
+      if (again.isNotEmpty && mounted && !_stopDeploy) {
+        _line('Trying again with debug logging on: ${again.join(', ')}');
+        _debugRooms.addAll(again);
+        setState(() {
+          for (final r in again) {
+            _stage[r] = _RoomStage.queued;
+            _deployResults.remove(r);
+          }
+        });
+        results.addAll(await runQueue({for (final r in again) r: projects[r]!}));
+        _debugRooms.clear();
+      }
+    }
+    _endStallWatch();
     _csduProcess = null;
     if (logChecks.isNotEmpty) {
       _line('Waiting for the last log check${logChecks.length == 1 ? '' : 's'} to finish');
@@ -1681,11 +2277,49 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     }
   }
 
-  /// The WhereUsed sheets [room] sent (or would send) to its processor.
+  /// The WhereUsed sheets [room] sends to its processor: one per touch panel
+  /// in its JSON, or with no panels there, every sheet found as before.
   List<String> _sentWhereUsed(String room, String project) {
-    final chosen = _whereUsedRoom[room] ?? _whereUsedAll;
-    if (chosen != null && File(chosen).existsSync()) return [chosen];
-    return rootFilesFor(path.dirname(project), _root).whereUsed;
+    if (touchPanelsOf(project).isEmpty) {
+      return rootFilesFor(path.dirname(project), _root).whereUsed;
+    }
+    return _panelSheets(room, project: project)
+        .values
+        .nonNulls
+        .toSet()
+        .toList();
+  }
+
+  /// After a stall: waits, reads [room]'s logs and says whether its program
+  /// looks to be running (written to since [quietSince]) or not.
+  Future<void> _stateCheck(
+    AppStateProvider p,
+    ProcessorFiles sftp,
+    String room,
+    String project,
+    DateTime quietSince,
+  ) async {
+    if (mounted) setState(() => _stage[room] = _RoomStage.logWait);
+    LogFindings? f;
+    try {
+      f = await _checkLogs(p, sftp, room, project, quietSince);
+    } catch (e) {
+      f = LogFindings(problem: '$e');
+    }
+    if (!mounted) return;
+    setState(() {
+      if (f != null) _logFindings[room] = f;
+      _stage[room] = _RoomStage.failed;
+    });
+    if (f == null) return;
+    final state = roomStateAfterStall(f, quietSince);
+    if (!roomLooksRunning(f, quietSince)) _notRunning.add(room);
+    _line('[$room] Room check: $state');
+    for (final e in f.errors.take(5)) {
+      _line('[$room]   $e');
+    }
+    _saveRoomLog(room);
+    unawaited(widget.notify('$room: room check after CSDU stalled', state));
   }
 
   /// Waits [DeployBuildDialog.logWait] for [room]'s program to start (Stop
@@ -1712,13 +2346,39 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final dir = _runDir == null
         ? path.join(path.dirname(project), 'logs', deploymentStamp(since ?? DateTime.now()))
         : path.join(_runDir!, room);
-    return checkProcessorLogs(
-      sftp,
-      target,
-      since ?? DateTime.now().subtract(widget.logWait),
-      dir,
-      onLine: (l) => _line('[$room] $l'),
-    );
+    final from = since ?? DateTime.now().subtract(widget.logWait);
+    final max = _csduCodeOnly ? widget.logWaitCodeOnly : widget.logWaitMax;
+    var elapsed = widget.logWait;
+    while (true) {
+      final f = await checkProcessorLogs(sftp, target, from, dir,
+          onLine: (l) => _line('[$room] $l'));
+      if (f.problem == null && f.running) {
+        _line('[$room] The program says it is running');
+      } else if (f.crashed) {
+        _line('[$room] The program stopped on an error');
+      }
+      // Not running yet, and no error that ends it: a GUI still syncing.
+      if (f.settled ||
+          elapsed >= max ||
+          widget.logRecheck <= Duration.zero ||
+          !mounted) {
+        if (!f.settled && f.problem == null) {
+          _line('[$room] The program had not said it was running after '
+              '${_clock(elapsed)}');
+        }
+        return f;
+      }
+      _line('[$room] The program is not running yet; reading the logs again '
+          'in ${widget.logRecheck.inSeconds} s');
+      if (mounted) setState(() => _stage[room] = _RoomStage.logWait);
+      if (!await _countdown(widget.logRecheck, (left) {
+        if (mounted) setState(() => _logLeft[room] = left);
+      })) {
+        return f;
+      }
+      elapsed += widget.logRecheck;
+      if (mounted) setState(() => _stage[room] = _RoomStage.readingLogs);
+    }
   }
 
   /// Closes the CSDU a background queue started - unless a room was stopped
@@ -1743,6 +2403,112 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     }
     final n = await widget.closeCsdu(_csduBefore);
     if (n > 0) _line('Closed the background CSDU.');
+  }
+
+  /// Asks a yes-or-no question that answers itself yes after
+  /// [DeployBuildDialog.csduAskTimeout], so a scheduled run with nobody at
+  /// the PC goes on. Null when the X cancels it.
+  Future<bool?> _askOrDo({
+    required Key key,
+    required String title,
+    required String text,
+    required String yes,
+    required String no,
+  }) async {
+    var left = widget.csduAskTimeout.inSeconds;
+    Timer? tick;
+    final answer = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+        tick ??= Timer.periodic(const Duration(seconds: 1), (_) {
+          if (!ctx.mounted) return;
+          if (--left <= 0) {
+            tick?.cancel();
+            Navigator.of(ctx).pop(true);
+          } else {
+            set(() {});
+          }
+        });
+        return AlertDialog(
+          key: key,
+          title: DialogTitle(Text(title),
+              closeTooltip: 'Cancel', closeKey: const ValueKey('csdu_ask_close')),
+          content: SizedBox(
+            width: 480,
+            child: Text('$text\n\nWith no answer, "$yes" happens in '
+                '${_clock(Duration(seconds: left))}.'),
+          ),
+          actions: [
+            TextButton(
+              key: const ValueKey('csdu_ask_no'),
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(no),
+            ),
+            FilledButton(
+              key: const ValueKey('csdu_ask_yes'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(yes),
+            ),
+          ],
+        );
+      }),
+    );
+    tick?.cancel();
+    return answer;
+  }
+
+  /// Stops every CSDU process and waits for them to go.
+  Future<void> _killAllCsdu(String why) async {
+    final procs = await widget.csduProcs();
+    if (procs.isEmpty) return;
+    final n = await widget.killCsdu(procs.map((c) => c.id));
+    _line('Closed CSDU ($why): $n process${n == 1 ? '' : 'es'}');
+    _csduBefore = await widget.csduPids();
+    if (mounted) setState(() => _hiddenCsduLeft = false);
+  }
+
+  /// A CSDU already running blocks the run: a hidden one always (a deployment
+  /// left running, or stuck), one on the desktop when running in the
+  /// background. Asks to close it first. False: the run is cancelled.
+  Future<bool> _clearCsduBeforeRun() async {
+    final procs = await widget.csduProcs();
+    final hidden = procs.any((c) => !c.onDesktop);
+    final desk = procs.any((c) => c.onDesktop);
+    if (!hidden && !(desk && _csduBackground)) return true;
+    if (!mounted) return false;
+    final close = await _askOrDo(
+      key: const ValueKey('csdu_already_running'),
+      title: 'CSDU is already running',
+      text: 'CSDU is running (${describeCsdu(procs)}). It may be left from a '
+          'deployment that stopped or stuck, and CSDU runs one copy at a '
+          'time, so this deployment would find it busy.',
+      yes: 'Close CSDU and deploy',
+      no: 'Deploy anyway',
+    );
+    if (close == null) return false;
+    if (close) {
+      await _killAllCsdu('it was already running');
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    return true;
+  }
+
+  /// The Windows Application log's CSDU errors since [since], into the log.
+  Future<void> _windowsLogFor(String room, DateTime since) async {
+    try {
+      final errs = await widget.windowsErrors(
+          since.subtract(const Duration(minutes: 1)));
+      if (errs.isEmpty) {
+        _line('[$room] Windows log: no CSDU errors');
+      } else {
+        for (final e in errs) {
+          _line('[$room] Windows log: $e');
+        }
+      }
+    } catch (e) {
+      _line('[$room] Could not read the Windows log: $e');
+    }
   }
 
   Future<void> _closeLeftCsdu() async {
@@ -2154,6 +2920,21 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           value: _csduCheckLogs,
           onChanged: _busy ? null : (v) => setState(() => _csduCheckLogs = v),
         ),
+        SwitchListTile(
+          key: const ValueKey('csdu_retry_stalled'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('If CSDU stalls, check the room and try once more'),
+          subtitle: Text(
+            'A room CSDU goes quiet on for ${_clock(widget.stallAfter)} is '
+            'stopped (you are asked first), then its logs show whether the '
+            'program is running. If it is not, the room is deployed once more '
+            'after the queue, with debug logging turned on in the config.json '
+            'sent to it.',
+          ),
+          value: _csduRetryStalled,
+          onChanged: _busy ? null : (v) => setState(() => _csduRetryStalled = v),
+        ),
         Wrap(
           spacing: 8,
           children: [
@@ -2200,6 +2981,10 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         if (_scheduledAt != null) ...[
           const SizedBox(height: 8),
           _scheduleBanner(theme),
+        ],
+        if (_deploying && _watchRoom != null && _stallAskedAt != null) ...[
+          const SizedBox(height: 8),
+          _stallBanner(theme),
         ],
         if (_queue.isNotEmpty) ...[
           const SizedBox(height: 8),

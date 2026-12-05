@@ -49,6 +49,11 @@ enum CsduDeployStatus {
   failed('CSDU reported the deployment failed', false),
   needsInput('CSDU is waiting for input - finish it in CSDU', false),
   timedOut('No result from CSDU in time', false),
+  stalled(
+    'CSDU went quiet partway through the deployment, so the room was '
+    'stopped; it may need deploying again',
+    false,
+  ),
   notRun('Could not drive CSDU', false),
   noProject('No built project to deploy', false),
   wrongSystem(
@@ -59,6 +64,11 @@ enum CsduDeployStatus {
   csduOpen(
     'CSDU is open on your desktop - close it to deploy in the background, '
     'or turn off Run in the background',
+    false,
+  ),
+  busy(
+    'CSDU was busy with another deployment (one left running?) - close it '
+    'and deploy again',
     false,
   ),
   pushFailed(
@@ -81,9 +91,11 @@ enum CsduDeployStatus {
         2 => failed,
         3 => needsInput,
         4 => timedOut,
+        9 => stalled,
         6 => noProject,
         7 => wrongSystem,
         8 => csduOpen,
+        10 => busy,
         _ => notRun,
       };
 }
@@ -276,7 +288,8 @@ Future<Map<String, CsduDeployStatus>> deployRoomsWithCsdu(
       if (!s.ok &&
           (stopOnFailure ||
               s == CsduDeployStatus.wrongSystem ||
-              s == CsduDeployStatus.csduOpen)) {
+              s == CsduDeployStatus.csduOpen ||
+              s == CsduDeployStatus.busy)) {
         halt = true;
       }
       results[room] = s;
@@ -313,7 +326,8 @@ Future<bool> _ask(
 /// The UI Automation helper. Exit codes: 0 deployed (or loaded, with
 /// -NoDeploy), 2 CSDU reported failure, 3 CSDU wants input, 4 timed out,
 /// 5 CSDU or a control not found, 6 project file missing, 7 CSDU named
-/// another system when it started deploying.
+/// another system when it started deploying, 10 CSDU is busy with another
+/// deployment.
 const String kCsduDeployScript = r"""
 # Deploys one ControlScript project through the installed ControlScript
 # Deployment Utility (CSDU) by driving its window with Windows UI Automation.
@@ -326,7 +340,8 @@ const String kCsduDeployScript = r"""
 # Exit codes: 0 deployed (or loaded, with -NoDeploy), 2 CSDU reported failure,
 #   3 CSDU wants input (a dialog opened), 4 timed out, 5 CSDU or a control
 #   not found, 6 project file missing, 7 CSDU named another system when it
-#   started deploying (stop the queue).
+#   started deploying (stop the queue), 10 CSDU is busy with another
+#   deployment.
 param(
   [Parameter(Mandatory = $true)][string]$Project,
   [switch]$CodeOnly,
@@ -541,7 +556,7 @@ $hwnd = [IntPtr]$win.Current.NativeWindowHandle
 
 $browse = Find-ById $win 'deploy-browse-btn'
 if (-not $browse) { Exit-With 5 'Browse button not found' }
-if (-not $browse.Current.IsEnabled) { Exit-With 5 'CSDU is busy (Browse is off): is a deployment still running?' }
+if (-not $browse.Current.IsEnabled) { Exit-With 10 'CSDU is busy (Browse is off): is a deployment still running?' }
 
 # --- open the project through CSDU's Browse dialog ---------------------------
 Out-Line "STEP Opening $Project (system $SystemName)"

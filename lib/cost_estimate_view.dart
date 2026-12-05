@@ -33,6 +33,7 @@ import 'cable_length_field.dart';
 import 'cost_compare_view.dart';
 import 'cost_estimate.dart';
 import 'cost_line_ties.dart';
+import 'dialog_title.dart';
 import 'estimate_pdf.dart';
 import 'pdf_preview_dialog.dart';
 import 'estimate_settings_section.dart' show showEstimateNoticeDialog;
@@ -7267,7 +7268,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
     final action = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Line item'),
+        title: const DialogTitle(Text('Line item')),
         content: SizedBox(
           width: 460,
           child: SelectionArea(
@@ -7323,10 +7324,6 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                 );
               }
             },
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
           ),
         ],
       ),
@@ -9435,7 +9432,7 @@ class _PdfWordingDialogState extends State<_PdfWordingDialog> {
     final theme = Theme.of(context);
     final size = MediaQuery.sizeOf(context);
     return AlertDialog(
-      title: const Text('PDF wording'),
+      title: const DialogTitle(Text('PDF wording')),
       content: SizedBox(
         width: math.min(620, size.width - 120),
         height: math.min(640, size.height - 220),
@@ -9484,10 +9481,6 @@ class _PdfWordingDialogState extends State<_PdfWordingDialog> {
                   setState(() => _revision++);
                 },
           child: const Text('Reset all'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
         ),
       ],
     );

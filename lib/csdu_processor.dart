@@ -82,6 +82,94 @@ RootFiles rootFilesFor(String builtRoomDir, String templateRoot) {
   return RootFiles(config.existsSync() ? config.path : null, whereUsed);
 }
 
+/// The end of every WhereUsed sheet's name. The program takes the panel's
+/// alias from the rest: MainTLP_WhereUsedReportSheet.csv is MainTLP's.
+const kWhereUsedSuffix = '_WhereUsedReportSheet.csv';
+
+/// The only name the program reads as [alias]'s sheet.
+String whereUsedNameFor(String alias) => '$alias$kWhereUsedSuffix';
+
+/// The panel alias [file] is named for, if it is named as a sheet.
+String? whereUsedAliasOf(String file) {
+  final b = path.basename(file);
+  return b.endsWith(kWhereUsedSuffix) && b.length > kWhereUsedSuffix.length
+      ? b.substring(0, b.length - kWhereUsedSuffix.length)
+      : null;
+}
+
+/// Why [file] will not be read as [alias]'s sheet, or null when it will.
+String? whereUsedNameProblem(String file, String alias) {
+  final want = whereUsedNameFor(alias);
+  final got = path.basename(file);
+  if (got == want) return null;
+  if (got.toLowerCase() == want.toLowerCase()) {
+    return '$got must be named exactly $want (capitals count)';
+  }
+  return '$got is not named $want, so the program will not read it for '
+      '$alias';
+}
+
+/// A touch panel in a room's project JSON: a device with a "ui" layout.
+class TouchPanel {
+  final String alias;
+
+  /// Its GUI file, e.g. 725_Template.gdl.
+  final String layout;
+  const TouchPanel(this.alias, this.layout);
+}
+
+/// The touch panels in [projectJson] (the room's `<Room>.json`), in its
+/// order; none if it cannot be read.
+List<TouchPanel> touchPanelsOf(String projectJson) {
+  try {
+    var text = File(projectJson).readAsStringSync();
+    if (text.startsWith('﻿')) text = text.substring(1);
+    final devices = (jsonDecode(text) as Map)['devices'];
+    if (devices is! List) return const [];
+    return [
+      for (final d in devices)
+        if (d is Map &&
+            d['ui'] is Map &&
+            d['alias'] is String &&
+            (d['alias'] as String).isNotEmpty)
+          TouchPanel(d['alias'] as String,
+              '${(d['ui'] as Map)['layout_file'] ?? ''}'),
+    ];
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// Each of [panels]' sheet: [chosen] (alias to file) where still there, else
+/// one named for it in the room's upload_to_root, else in the template base.
+/// Null when there is none.
+Map<String, String?> whereUsedForPanels(
+  List<TouchPanel> panels,
+  String builtRoomDir,
+  String templateRoot, {
+  Map<String, String> chosen = const {},
+}) {
+  String? found(String alias) {
+    for (final dir in [
+      path.join(builtRoomDir, 'upload_to_root'),
+      if (templateRoot.isNotEmpty)
+        path.join(templateRoot, 'base', 'assets', 'upload_to_root'),
+    ]) {
+      final f = File(path.join(dir, whereUsedNameFor(alias)));
+      if (f.existsSync()) return f.path;
+    }
+    return null;
+  }
+
+  return {
+    for (final pn in panels)
+      pn.alias: switch (chosen[pn.alias]) {
+        final c? when File(c).existsSync() => c,
+        _ => found(pn.alias),
+      },
+  };
+}
+
 /// One control in a WhereUsed sheet: "ID","Type","Name","Page",...
 class WhereUsedRow {
   final String id;
@@ -249,11 +337,17 @@ List<String> describeControl(
 final _whereUsedMissing =
     RegExp(r'__WhereUsed: (\w+) (\S+) not found for ([\w.-]+)');
 
-/// The sheet in [sheets] for [panel] (named after it), else the first.
-String whereUsedSheetFor(String panel, List<String> sheets) => sheets.firstWhere(
-      (s) => path.basename(s).toLowerCase().startsWith(panel.toLowerCase()),
-      orElse: () => sheets.isEmpty ? '' : sheets.first,
-    );
+/// The sheet in [sheets] for [panel]: named for it, else starting with its
+/// alias, else the first.
+String whereUsedSheetFor(String panel, List<String> sheets) {
+  for (final s in sheets) {
+    if (path.basename(s) == whereUsedNameFor(panel)) return s;
+  }
+  return sheets.firstWhere(
+    (s) => path.basename(s).toLowerCase().startsWith(panel.toLowerCase()),
+    orElse: () => sheets.isEmpty ? '' : sheets.first,
+  );
+}
 
 /// Each WhereUsed "not found" in [errors], explained by [describeControl]
 /// from the sheets sent and the room's python names [ui].
@@ -284,10 +378,6 @@ List<String> explainWhereUsed(
   return out;
 }
 
-/// [files] with [chosen] as its WhereUsed sheet, when one was chosen.
-RootFiles withWhereUsed(RootFiles files, String? chosen) =>
-    chosen == null ? files : RootFiles(files.config, [chosen]);
-
 /// What a scan of the logs found.
 class LogFindings {
   /// Distinct error lines, oldest first.
@@ -302,12 +392,29 @@ class LogFindings {
   /// Why the logs could not be checked, when they could not.
   final String? problem;
 
+  /// The newest time-stamped line in the logs, and when it was written.
+  final DateTime? newest;
+  final String? newestLine;
+
+  /// The program got to "System is running" (or loaded its script).
+  final bool running;
+
+  /// The program stopped on a traceback or exception.
+  final bool crashed;
+
   const LogFindings({
     this.errors = const [],
     this.warnings = 0,
     this.files = const [],
     this.problem,
+    this.newest,
+    this.newestLine,
+    this.running = false,
+    this.crashed = false,
   });
+
+  /// The program got as far as it will: running, or stopped on an error.
+  bool get settled => running || crashed;
 
   bool get clean => problem == null && errors.isEmpty;
 
@@ -378,10 +485,20 @@ LogFindings scanLogText(String text, {DateTime? since, DateTime? now}) {
   }
   final errors = <String>{};
   final warnings = <String>{};
-  for (final l in lines) {
+  var running = false;
+  var crashed = false;
+  // Without a usable time, only the latest start of the program counts.
+  final lastStart =
+      filter ? 0 : lines.lastIndexWhere(_programStart.hasMatch).clamp(0, lines.length);
+  for (var n = 0; n < lines.length; n++) {
+    final l = lines[n];
     if (filter) {
       final t = at(l);
       if (t != null && t.isBefore(since!)) continue;
+    }
+    if (n >= lastStart) {
+      if (_programRunning.hasMatch(l)) running = true;
+      if (_programCrash.hasMatch(l)) crashed = true;
     }
     // The message without its time - and for a CSV row without its level and
     // source columns too, so a message logged twice (Print and Logger)
@@ -399,7 +516,93 @@ LogFindings scanLogText(String text, {DateTime? since, DateTime? now}) {
       warnings.add(key);
     }
   }
-  return LogFindings(errors: errors.toList(), warnings: warnings.length);
+  DateTime? newest;
+  String? newestLine;
+  for (final l in lines) {
+    final t = at(l);
+    if (t != null && (newest == null || !t.isBefore(newest))) {
+      newest = t;
+      newestLine = l;
+    }
+  }
+  return LogFindings(
+    errors: errors.toList(),
+    warnings: warnings.length,
+    newest: newest,
+    newestLine: newestLine,
+    running: running,
+    crashed: crashed,
+  );
+}
+
+final _programStart = RegExp(r'Start primary API version|loading script:');
+final _programRunning =
+    RegExp(r'System is running|successfully loaded script', caseSensitive: false);
+final _programCrash = RegExp(r'Traceback \(most recent call last\)|'
+    r'failed to load script|Error loading script|\b\w+Error: ');
+
+/// Whether [f] shows the program writing its log after [quietSince] (with
+/// the processor's clock near this PC's).
+bool roomLooksRunning(LogFindings f, DateTime quietSince, {DateTime? now}) {
+  final newest = f.newest;
+  return newest != null &&
+      newest.difference(now ?? DateTime.now()).abs() <=
+          const Duration(minutes: 15) &&
+      newest.isAfter(quietSince);
+}
+
+/// [configJson] with the program's debug logging on
+/// (SYSTEM_SETUP.active_debug_server), written as `config.json` in [dir].
+/// Null if it cannot be read as a config.
+Future<String?> debugConfigCopy(String configJson, String dir) async {
+  try {
+    var text = await File(configJson).readAsString();
+    if (text.startsWith('﻿')) text = text.substring(1);
+    final doc = jsonDecode(text);
+    if (doc is! Map) return null;
+    final setup = doc['SYSTEM_SETUP'];
+    if (setup is Map) {
+      setup['active_debug_server'] = true;
+    } else {
+      doc['SYSTEM_SETUP'] = {'active_debug_server': true};
+    }
+    await Directory(dir).create(recursive: true);
+    final out = File(path.join(dir, 'config.json'));
+    await out.writeAsString(
+        '${const JsonEncoder.withIndent('    ').convert(doc)}\n');
+    return out.path;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Whether a room's program looks to be running after a deployment CSDU
+/// gave up on, from its logs [f]: anything written after CSDU went quiet
+/// ([quietSince]) means it is.
+String roomStateAfterStall(LogFindings f, DateTime quietSince, {DateTime? now}) {
+  // Could not reach the processor or read its logs (not: wrote nothing).
+  if (f.problem != null && f.problem!.startsWith('could not')) {
+    return 'Could not tell whether the program is running: ${f.problem}. '
+        'Check the room, and deploy it again if it is not working.';
+  }
+  final newest = f.newest;
+  if (newest == null) {
+    return 'Nothing in the processor\'s logs since the deployment began: the '
+        'program is probably not running. Deploy this room again.';
+  }
+  if (newest.difference(now ?? DateTime.now()).abs() >
+      const Duration(minutes: 15)) {
+    return 'The processor\'s clock is off from this PC\'s, so its logs cannot '
+        'tell whether the program is running. Check the room.';
+  }
+  if (newest.isAfter(quietSince)) {
+    return 'The program is writing its log again (latest: ${f.newestLine}): '
+        'the project looks to be loaded and running. Check the room, as '
+        'CSDU did not report the deployment finishing.';
+  }
+  return 'Nothing in the processor\'s logs since CSDU went quiet (latest: '
+      '${f.newestLine}): the program is probably not running. Deploy this '
+      'room again.';
 }
 
 /// SFTP to one processor, as the work around a deployment needs it. An
@@ -553,6 +756,10 @@ Future<LogFindings> checkProcessorLogs(
   final files = <String>[];
   final errors = <String>[];
   var warnings = 0;
+  DateTime? newest;
+  String? newestLine;
+  var running = false;
+  var crashed = false;
   // A minute of slack for a processor clock a little behind this PC's.
   final from = since.subtract(const Duration(minutes: 1));
   for (final dir in ['/ProgramLogs/', '/DebugLogs/']) {
@@ -576,6 +783,12 @@ Future<LogFindings> checkProcessorLogs(
         if (!errors.contains(e)) errors.add(e);
       }
       warnings += r.warnings;
+      running = running || r.running;
+      crashed = crashed || r.crashed;
+      if (r.newest != null && (newest == null || r.newest!.isAfter(newest))) {
+        newest = r.newest;
+        newestLine = r.newestLine;
+      }
     }
   }
   if (files.isEmpty) {
@@ -583,5 +796,13 @@ Future<LogFindings> checkProcessorLogs(
       problem: 'the processor wrote no program or debug log since the deployment',
     );
   }
-  return LogFindings(errors: errors, warnings: warnings, files: files);
+  return LogFindings(
+    errors: errors,
+    warnings: warnings,
+    files: files,
+    newest: newest,
+    newestLine: newestLine,
+    running: running,
+    crashed: crashed,
+  );
 }

@@ -65,6 +65,7 @@ bool tabCanExport(AppTab tab) => switch (tab) {
   // document nobody asked for and nobody could use.
   AppTab.project => false,
   AppTab.photos => false,
+  AppTab.roomJson => false,
   _ => true,
 };
 
@@ -87,6 +88,7 @@ String tabExportLabel(AppTab tab) => switch (tab) {
   AppTab.schemaEditor ||
   AppTab.project ||
   AppTab.photos ||
+  AppTab.roomJson ||
   AppTab.flowRules =>
     'This tab',
 };
@@ -110,6 +112,7 @@ String _stem(AppTab tab) => switch (tab) {
   AppTab.schemaEditor ||
   AppTab.project ||
   AppTab.photos ||
+  AppTab.roomJson ||
   AppTab.flowRules =>
     'room',
 };
@@ -196,6 +199,8 @@ List<ReportSection> tabReportSections(
     case AppTab.project:
     // Pictures, not a table.
     case AppTab.photos:
+    // The CSDU project file, edited on its own tab.
+    case AppTab.roomJson:
       return const [];
   }
 }

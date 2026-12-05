@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'app_logger.dart';
 import 'app_state.dart';
 import 'device_info_source.dart';
+import 'dialog_title.dart';
 import 'search_match.dart';
 import 'responsive.dart';
 import 'file_dialogs.dart';
@@ -506,16 +507,24 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
 
     return AlertDialog(
       key: const ValueKey('device_info_editor'),
-      title: Row(
-        children: [
-          const Expanded(child: Text('Edit module default settings')),
-          if (_dirty)
-            Chip(
-              label: const Text('Not written'),
-              backgroundColor: theme.colorScheme.secondaryContainer,
-              visualDensity: VisualDensity.compact,
-            ),
-        ],
+      title: DialogTitle(
+        Row(
+          children: [
+            const Expanded(child: Text('Edit module default settings')),
+            if (_dirty)
+              Chip(
+                label: const Text('Not written'),
+                backgroundColor: theme.colorScheme.secondaryContainer,
+                visualDensity: VisualDensity.compact,
+              ),
+          ],
+        ),
+        // Asks before dropping unwritten edits.
+        onClose: () async {
+          final navigator = Navigator.of(context);
+          if (_dirty && !await _confirmDiscard()) return;
+          navigator.pop();
+        },
       ),
       content: SizedBox(
         width: 1080,
@@ -552,16 +561,6 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () async {
-            final navigator = Navigator.of(context);
-            if (_dirty && !await _confirmDiscard()) return;
-            navigator.pop();
-          },
-          child: const Text('Close'),
-        ),
-      ],
     );
   }
 

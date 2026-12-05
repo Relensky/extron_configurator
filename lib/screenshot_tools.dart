@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 
 import 'file_dialogs.dart';
 import 'contrast.dart';
+import 'dialog_title.dart';
 import 'app_logger.dart';
 import 'app_snack.dart';
 import 'app_state.dart';
@@ -2290,7 +2291,11 @@ class _CapturedPictureDialogState extends State<_CapturedPictureDialog> {
     final media = MediaQuery.of(context);
     return AlertDialog(
       key: const ValueKey('captured_picture_dialog'),
-      title: Text(widget.title),
+      title: DialogTitle(
+        Text(widget.title),
+        canClose: !_busy,
+        onClose: () => Navigator.of(context).pop(false),
+      ),
       content: SizedBox(
         width: media.size.width * 0.9,
         height: media.size.height * 0.72,
@@ -2301,10 +2306,6 @@ class _CapturedPictureDialogState extends State<_CapturedPictureDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Close'),
-        ),
         OutlinedButton.icon(
           key: const ValueKey('captured_picture_annotate'),
           onPressed: _busy ? null : _annotate,

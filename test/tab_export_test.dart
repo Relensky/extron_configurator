@@ -52,6 +52,8 @@ void main() {
       AppTab.project,
       // Pictures, not a table.
       AppTab.photos,
+      // The CSDU project file, saved as its own JSON.
+      AppTab.roomJson,
     };
     for (final tab in noTabExport) {
       expect(tabCanExport(tab), isFalse, reason: '${tab.name} exports');

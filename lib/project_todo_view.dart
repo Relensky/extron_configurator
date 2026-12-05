@@ -10,6 +10,7 @@ import 'app_snack.dart';
 import 'app_state.dart';
 import 'building_project.dart';
 import 'contrast.dart';
+import 'dialog_title.dart';
 import 'file_dialogs.dart';
 import 'live_text_field.dart';
 import 'pdf_viewer_dialog.dart';
@@ -1337,7 +1338,7 @@ class _ImageViewerDialog extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     return AlertDialog(
       key: const ValueKey('todo_image_viewer'),
-      title: Text(p.basename(file)),
+      title: DialogTitle(Text(p.basename(file))),
       content: SizedBox(
         width: size.width * 0.8,
         height: size.height * 0.7,
@@ -1357,10 +1358,6 @@ class _ImageViewerDialog extends StatelessWidget {
           icon: const Icon(Icons.open_in_new, size: 18),
           label: const Text('Open in its program'),
           onPressed: onOpenExternally,
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
         ),
       ],
     );

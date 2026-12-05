@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'conversion_colors.dart';
+import 'dialog_title.dart';
 import 'search_match.dart';
 import 'ui_schema.dart';
 
@@ -716,11 +717,11 @@ class SchemaFieldBuilder {
           showDialog(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: Row(children: [
+              title: DialogTitle(Row(children: [
                 Icon(Icons.warning_amber_rounded, color: Colors.red.shade400),
                 const SizedBox(width: 8),
                 Expanded(child: Text(key)),
-              ]),
+              ])),
               content: Text(
                   'The key "$key" is not defined in ui_schema.json (or the '
                   'built-in dictionary), so it is rendered as a plain field '
@@ -728,11 +729,6 @@ class SchemaFieldBuilder {
                   'To fix: add an entry for "$key" under "fields" in '
                   'ui_schema.json (label, description, type, options...), '
                   'then press Reload Schema in the App Config tab.'),
-              actions: [
-                TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Close'))
-              ],
             ),
           );
         },
@@ -747,13 +743,8 @@ class SchemaFieldBuilder {
             showDialog(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: Text(key),
+                title: DialogTitle(Text(key)),
                 content: Text(desc),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Close'))
-                ],
               ),
             );
           },

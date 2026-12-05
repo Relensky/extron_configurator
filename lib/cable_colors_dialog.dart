@@ -6,6 +6,7 @@ import 'app_state.dart';
 import 'av_flow_model.dart' show kCableSwatches;
 import 'cabling_schematic.dart';
 import 'color_wheel_picker.dart';
+import 'dialog_title.dart';
 import 'movable_dialog.dart';
 
 /// ============================================================================
@@ -81,7 +82,7 @@ Future<void> showCableColorsDialog(
         );
 
         return AlertDialog(
-          title: const Text('Cable colors'),
+          title: const DialogTitle(Text('Cable colors')),
           content: SizedBox(
             width: 520,
             height: types.isEmpty
@@ -186,10 +187,6 @@ Future<void> showCableColorsDialog(
               onPressed: () =>
                   setLocal(() => provider.resetCablingTypeColors()),
               child: const Text('Reset all'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Done'),
             ),
           ],
         );

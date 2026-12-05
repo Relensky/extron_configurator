@@ -10,6 +10,7 @@ import 'app_snack.dart';
 import 'app_state.dart';
 import 'collapsible_bar.dart';
 import 'diagram_capture.dart';
+import 'dialog_title.dart';
 import 'av_device_library.dart';
 import 'export_tools.dart';
 import 'form_factor.dart' show isMobileDevice;
@@ -1256,7 +1257,7 @@ void _showNotation(
 }) => showDialog<void>(
   context: context,
   builder: (context) => AlertDialog(
-    title: const Text('Notation'),
+    title: const DialogTitle(Text('Notation')),
     content: SizedBox(
       width: 460,
       child: SingleChildScrollView(
@@ -1295,10 +1296,6 @@ void _showNotation(
         child: Text(
           onDrawing ? 'Take the key off the drawing' : 'Put the key on the drawing',
         ),
-      ),
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Close'),
       ),
     ],
   ),

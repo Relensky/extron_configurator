@@ -193,7 +193,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Close'));
+      await tester.tap(
+        find.descendant(of: day, matching: find.byKey(const ValueKey('dialog_close'))),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(mark('First order'));

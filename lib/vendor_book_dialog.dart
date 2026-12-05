@@ -7,6 +7,7 @@ import 'app_snack.dart';
 import 'app_state.dart';
 import 'av_port_editor.dart' show avRowIcon;
 import 'contrast.dart';
+import 'dialog_title.dart';
 import 'live_text_field.dart';
 import 'vendor_book.dart';
 
@@ -90,7 +91,7 @@ class _VendorBookDialogState extends State<VendorBookDialog> {
 
     return AlertDialog(
       key: const ValueKey('vendor_book_dialog'),
-      title: Row(
+      title: DialogTitle(Row(
         children: [
           const Text('Default vendors'),
           const SizedBox(width: 12),
@@ -111,7 +112,7 @@ class _VendorBookDialogState extends State<VendorBookDialog> {
               visualDensity: VisualDensity.compact,
             ),
         ],
-      ),
+      )),
       content: SizedBox(
         width: 880,
         height: 480,
@@ -285,10 +286,6 @@ class _VendorBookDialogState extends State<VendorBookDialog> {
           icon: const Icon(Icons.save_as, size: 18),
           label: const Text('Save as...'),
           onPressed: () => _saveAs(provider),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
         ),
         ElevatedButton(
           key: const ValueKey('vendor_book_save'),

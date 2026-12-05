@@ -26,6 +26,7 @@ import 'manual_room_survey_apply.dart';
 import 'project_room_picker.dart' show confirmLeavingRoom;
 import 'building_project.dart';
 import 'diagram_capture.dart';
+import 'dialog_title.dart';
 import 'export_tools.dart';
 import 'project_briefing_dialog.dart';
 import 'project_restore_data.dart' show restoreProjectFromWorkbook;
@@ -1516,10 +1517,13 @@ class _SaveAllSummary extends StatelessWidget {
 
     return AlertDialog(
       key: const ValueKey('save_all_summary'),
-      title: Text(
-        failed.isEmpty
-            ? (done.length == 1 ? 'Room saved' : '${done.length} rooms saved')
-            : '${done.length - failed.length} of ${done.length} rooms saved',
+      title: DialogTitle(
+        Text(
+          failed.isEmpty
+              ? (done.length == 1 ? 'Room saved' : '${done.length} rooms saved')
+              : '${done.length - failed.length} of ${done.length} rooms saved',
+        ),
+        closeKey: const ValueKey('save_all_done'),
       ),
       content: SizedBox(
         width: 620,
@@ -1586,11 +1590,6 @@ class _SaveAllSummary extends StatelessWidget {
             }
           },
           child: const Text('OPEN FOLDER'),
-        ),
-        ElevatedButton(
-          key: const ValueKey('save_all_done'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
         ),
       ],
     );

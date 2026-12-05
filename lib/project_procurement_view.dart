@@ -11,6 +11,7 @@ import 'app_state.dart';
 import 'building_project.dart';
 import 'color_wheel_picker.dart';
 import 'column_drag.dart';
+import 'dialog_title.dart';
 import 'file_dialogs.dart';
 import 'form_factor.dart' show isMobileDevice;
 import 'name_colors.dart' show kNameTintWheel;
@@ -2098,7 +2099,7 @@ Future<void> showProcurementColumnDialog(
         ];
         return AlertDialog(
           key: const ValueKey('procurement_color_dialog'),
-          title: const Text('Column heading'),
+          title: const DialogTitle(Text('Column heading')),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -2240,10 +2241,6 @@ Future<void> showProcurementColumnDialog(
                   Navigator.of(ctx).pop();
                 },
               ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Done'),
-            ),
           ],
         );
       },
@@ -2388,7 +2385,7 @@ class _ColumnsDialogState extends State<_ColumnsDialog> {
     final labels = project.procurementColumnLabels;
     return AlertDialog(
       key: const ValueKey('procurement_columns_dialog'),
-      title: const Text('Columns'),
+      title: const DialogTitle(Text('Columns')),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -2512,10 +2509,6 @@ class _ColumnsDialogState extends State<_ColumnsDialog> {
           icon: const Icon(Icons.delete_sweep_outlined, size: 18),
           label: const Text('Delete all'),
           onPressed: () => _deleteAll(provider),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
         ),
       ],
     );
@@ -2698,7 +2691,7 @@ class _ProcurementImageDialogState extends State<_ProcurementImageDialog> {
     final project = context.watch<AppStateProvider>().project;
     return AlertDialog(
       key: const ValueKey('procurement_image_dialog'),
-      title: const Text('The procurement log as a picture'),
+      title: const DialogTitle(Text('The procurement log as a picture')),
       content: SizedBox(
         width: MediaQuery.of(context).size.width * 0.9,
         height: MediaQuery.of(context).size.height * 0.7,
@@ -2726,10 +2719,6 @@ class _ProcurementImageDialogState extends State<_ProcurementImageDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
         OutlinedButton.icon(
           onPressed: _saving ? null : _annotate,
           icon: const Icon(Icons.draw_outlined, size: 18),

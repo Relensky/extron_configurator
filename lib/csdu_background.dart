@@ -125,6 +125,106 @@ Future<int> closeBackgroundCsdu(Set<int> before) async {
   return ids.length;
 }
 
+/// One running CSDU process.
+class CsduProc {
+  final int id;
+  final DateTime? started;
+
+  /// Has a window on the person's desktop (not the hidden one).
+  final bool onDesktop;
+  const CsduProc(this.id, {this.started, this.onDesktop = false});
+}
+
+/// The running CSDU processes, with when each started and whether it shows
+/// on the desktop (empty off Windows or on error).
+Future<List<CsduProc>> csduProcesses() async {
+  if (!Platform.isWindows) return const [];
+  try {
+    final r = await Process.run('powershell.exe', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      r"Get-Process -Name 'ControlScript Deployment Utility' -ErrorAction "
+          r"SilentlyContinue | ForEach-Object { '{0}|{1}|{2}' -f $_.Id, "
+          r"$_.StartTime.ToString('o'), [int]($_.MainWindowHandle -ne 0) }",
+    ]);
+    return parseCsduProcesses('${r.stdout}');
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// Reads [csduProcesses]' `id|start|window` lines.
+List<CsduProc> parseCsduProcesses(String text) => [
+      for (final l in const LineSplitter().convert(text))
+        if (RegExp(r'^(\d+)\|([^|]*)\|([01])\s*$').firstMatch(l)
+            case final m?)
+          CsduProc(int.parse(m.group(1)!),
+              started: DateTime.tryParse(m.group(2)!),
+              onDesktop: m.group(3) == '1'),
+    ];
+
+/// "hidden since 3:44 PM, on your desktop since 9:02 AM".
+String describeCsdu(List<CsduProc> procs) {
+  String at(DateTime? t) {
+    if (t == null) return '';
+    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    return ' since $h:${t.minute.toString().padLeft(2, '0')} '
+        '${t.hour < 12 ? 'AM' : 'PM'}';
+  }
+
+  // CSDU runs as several processes; the oldest says when it started.
+  String group(bool desk, String name) {
+    final g = procs.where((c) => c.onDesktop == desk).toList();
+    if (g.isEmpty) return '';
+    final first = g
+        .map((c) => c.started)
+        .whereType<DateTime>()
+        .fold<DateTime?>(null, (a, b) => a == null || b.isBefore(a) ? b : a);
+    return '$name${at(first)}';
+  }
+
+  return [group(false, 'hidden'), group(true, 'on your desktop')]
+      .where((x) => x.isNotEmpty)
+      .join(', ');
+}
+
+/// Stops the CSDU processes [ids]; returns how many it asked to stop.
+Future<int> killCsduProcesses(Iterable<int> ids) async {
+  var n = 0;
+  for (final id in ids) {
+    if (Process.killPid(id)) n++;
+  }
+  return n;
+}
+
+/// Errors and warnings about CSDU in the Windows Application log since
+/// [since]: crashes, hangs and .NET errors, one line each. Empty off Windows.
+Future<List<String>> windowsCsduErrors(DateTime since) async {
+  if (!Platform.isWindows) return const [];
+  try {
+    final r = await Process.run('powershell.exe', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      "\$s = [DateTime]::Parse('${since.toIso8601String()}'); "
+          r"Get-WinEvent -FilterHashtable @{LogName='Application'; "
+          r"Level=1,2,3; StartTime=$s} -ErrorAction SilentlyContinue | "
+          r"Where-Object { $_.Message -match 'ControlScript Deployment' } | "
+          r"Select-Object -First 20 | ForEach-Object { '{0:HH:mm:ss} {1} "
+          r"{2}: {3}' -f $_.TimeCreated, $_.ProviderName, $_.Id, "
+          r"(($_.Message -split '\r?\n' | Where-Object { $_.Trim() } | "
+          r"Select-Object -First 3) -join ' | ') }",
+    ]);
+    return const LineSplitter()
+        .convert('${r.stdout}')
+        .where((l) => l.trim().isNotEmpty)
+        .toList();
+  } catch (_) {
+    return const [];
+  }
+}
+
 /// Shows a Windows notification ([title], [body]); does nothing elsewhere
 /// and never throws. Used for problems in a background deployment.
 Future<void> notifyDesktop(String title, String body) async {

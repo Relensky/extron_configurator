@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'device_manuals.dart';
+import 'dialog_title.dart';
 import 'in_app_browser.dart' show openWebLink;
 import 'manuals_catalog.dart';
 import 'pdf_viewer_dialog.dart';
@@ -59,7 +60,8 @@ Future<void> showDeviceManualsDialog(
   return showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(model.isEmpty ? 'Device manuals' : 'Device manuals - $model'),
+      title: DialogTitle(
+          Text(model.isEmpty ? 'Device manuals' : 'Device manuals - $model')),
       content: SizedBox(
         width: 560,
         child: FutureBuilder<ManualsCatalog?>(
@@ -125,9 +127,6 @@ Future<void> showDeviceManualsDialog(
                 provider.openInDesktop(provider.effectiveManualsFolder),
           ),
         ),
-        TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close')),
       ],
     ),
   );

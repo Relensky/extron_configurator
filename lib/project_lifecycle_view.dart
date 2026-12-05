@@ -9,6 +9,7 @@ import 'app_state.dart';
 import 'building_project.dart' show ManualRoom;
 import 'av_flow_model.dart' show formatEquipmentDate;
 import 'campus_lifecycle_view.dart' show showCampusLifecycle;
+import 'dialog_title.dart';
 import 'equipment_lifecycle.dart';
 import 'assumed_cycle_bar.dart';
 import 'lifecycle_export.dart';
@@ -2339,7 +2340,10 @@ class _RefreshWalkthroughState extends State<_RefreshWalkthrough>
 
     return AlertDialog(
       key: const ValueKey('lifecycle_walkthrough'),
-      title: Text('${room.roomName}: when it falls due'),
+      title: DialogTitle(
+        Text('${room.roomName}: when it falls due'),
+        closeKey: const ValueKey('lifecycle_walkthrough_close'),
+      ),
       content: SizedBox(
         width: 760,
         // The boundary is the plan, not the dialog: a picture with Play again
@@ -2411,11 +2415,6 @@ class _RefreshWalkthroughState extends State<_RefreshWalkthrough>
           onPressed: _play,
           icon: const Icon(Icons.replay, size: 18),
           label: const Text('Play again'),
-        ),
-        FilledButton(
-          key: const ValueKey('lifecycle_walkthrough_close'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
         ),
       ],
     );

@@ -11,6 +11,7 @@ import 'app_state.dart';
 import 'color_wheel_picker.dart';
 import 'diagram_capture.dart';
 import 'diagram_grid.dart';
+import 'dialog_title.dart';
 import 'layout_tools.dart';
 import 'processor_prompt.dart';
 import 'report_tools.dart';
@@ -1558,7 +1559,7 @@ class _SchematicViewState extends State<SchematicView> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Line colors'),
+          title: const DialogTitle(Text('Line colors')),
           content: SizedBox(
             width: 520,
             child: Column(
@@ -1636,10 +1637,6 @@ class _SchematicViewState extends State<SchematicView> {
               onPressed: () =>
                   setLocal(() => provider.resetSchematicConnColors()),
               child: const Text('Reset all'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Done'),
             ),
           ],
         ),

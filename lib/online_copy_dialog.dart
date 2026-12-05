@@ -11,6 +11,7 @@ import 'in_app_browser.dart';
 import 'app_state.dart';
 import 'contrast.dart';
 import 'cost_estimate.dart' show formatMoney;
+import 'dialog_title.dart';
 import 'google_sheets_live.dart';
 import 'online_copy.dart';
 import 'online_change_groups.dart';
@@ -492,7 +493,7 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
 
     return AlertDialog(
       key: const ValueKey('online_copy_dialog'),
-      title: const Text('Online copy'),
+      title: DialogTitle(const Text('Online copy'), canClose: !_busy),
       content: SizedBox(
         width: 560,
         child: SingleChildScrollView(
@@ -718,10 +719,6 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
         // PULLING IS AS PROMINENT AS PUBLISHING, because the whole point of a
         // sheet somebody can type in is that what they typed comes back.
         OutlinedButton.icon(

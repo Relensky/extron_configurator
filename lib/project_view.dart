@@ -20,6 +20,7 @@ import 'color_wheel_picker.dart';
 import 'contrast.dart';
 import 'control_gaps.dart' show ControlGap;
 import 'cost_estimate.dart';
+import 'dialog_title.dart';
 import 'live_text_field.dart';
 import 'manual_room_lines.dart';
 import 'project_fold.dart';
@@ -160,7 +161,10 @@ Future<void> showRfqColorDialog(
 
         return AlertDialog(
           key: const ValueKey('rfq_color_dialog'),
-          title: Text('Color for ${current.name}'),
+          title: DialogTitle(
+            Text('Color for ${current.name}'),
+            closeKey: const ValueKey('rfq_color_done'),
+          ),
           content: SizedBox(
             width: 420,
             child: Column(
@@ -236,13 +240,6 @@ Future<void> showRfqColorDialog(
               ],
             ),
           ),
-          actions: [
-            ElevatedButton(
-              key: const ValueKey('rfq_color_done'),
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Done'),
-            ),
-          ],
         );
       },
     ),
@@ -9235,8 +9232,11 @@ class _RfqOrderSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-              child: Text('Package order', style: theme.textTheme.titleMedium),
+              padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
+              child: DialogTitle(
+                Text('Package order', style: theme.textTheme.titleMedium),
+                closeKey: const ValueKey('rfq_order_done'),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -9303,17 +9303,7 @@ class _RfqOrderSheet extends StatelessWidget {
                 },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton(
-                  key: const ValueKey('rfq_order_done'),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Done'),
-                ),
-              ),
-            ),
+            const SizedBox(height: 8),
           ],
         ),
       ),

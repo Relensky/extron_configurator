@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'app_state.dart';
 import 'building_project.dart';
 import 'collab/combine_history_view.dart';
+import 'dialog_title.dart';
 import 'history_sources.dart';
 import 'room_sidecar.dart' show RoomSidecarPart, roomSidecarPath;
 import 'project_estimate.dart';
@@ -960,7 +961,10 @@ class _HistoryDialogState extends State<_HistoryDialog> {
 
     return AlertDialog(
       key: const ValueKey('history_dialog'),
-      title: const Text('What has been changed'),
+      title: const DialogTitle(
+        Text('What has been changed'),
+        closeKey: ValueKey('history_close'),
+      ),
       // THE SCROLLBAR RIDES THE DIALOG'S EDGE, not the text's. With the
       // default content padding the list stops 24px in and the thumb comes
       // down on top of the last words of every long line. So the padding is
@@ -1027,13 +1031,6 @@ class _HistoryDialogState extends State<_HistoryDialog> {
                 ),
               ),
       ),
-      actions: [
-        TextButton(
-          key: const ValueKey('history_close'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
-      ],
     );
   }
 }

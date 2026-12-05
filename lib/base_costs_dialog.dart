@@ -6,6 +6,7 @@ import 'file_dialogs.dart';
 import 'app_snack.dart';
 import 'app_state.dart';
 import 'contrast.dart';
+import 'dialog_title.dart';
 import 'av_port_editor.dart' show avRowIcon;
 import 'base_costs.dart';
 import 'cost_estimate.dart' show trimNumber;
@@ -71,7 +72,7 @@ class _BaseCostsDialogState extends State<_BaseCostsDialog> {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      title: Row(
+      title: DialogTitle(Row(
         children: [
           const Text('Base costs'),
           const SizedBox(width: 12),
@@ -93,7 +94,7 @@ class _BaseCostsDialogState extends State<_BaseCostsDialog> {
               visualDensity: VisualDensity.compact,
             ),
         ],
-      ),
+      )),
       content: SizedBox(
         // Wide enough for both tiers plus a readable note column; the single
         // price card fitted in 760 and two do not.
@@ -298,10 +299,6 @@ class _BaseCostsDialogState extends State<_BaseCostsDialog> {
           icon: const Icon(Icons.save_as, size: 18),
           label: const Text('Save as...'),
           onPressed: () => _saveAs(provider),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
         ),
         ElevatedButton(
           onPressed: () async {

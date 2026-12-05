@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -335,11 +337,81 @@ void main() {
       f = rootFilesFor(room, template);
       expect(f.whereUsed, [path.join(up, 'MainTLP_WhereUsedReportSheet.csv')]);
       expect(rootFilesFor(path.join(tmp.path, 'none'), template).config, isNull);
-      // A sheet chosen for all rooms, or for this one, replaces the found one.
-      expect(withWhereUsed(f, null).whereUsed, f.whereUsed);
-      final chosen = withWhereUsed(f, 'C:/x/Other_WhereUsed.csv');
-      expect(chosen.whereUsed, ['C:/x/Other_WhereUsed.csv']);
-      expect(chosen.config, f.config);
+    });
+
+    test('one WhereUsed sheet per touch panel, named for its alias', () {
+      final template = path.join(tmp.path, 'tpl');
+      final base = path.join(template, 'base', 'assets', 'upload_to_root');
+      final room = path.join(tmp.path, 'dist', 'BSS108');
+      final up = path.join(room, 'upload_to_root');
+      final project = path.join(room, 'BSS108.json');
+      File(project)
+        ..createSync(recursive: true)
+        ..writeAsStringSync('\uFEFF${jsonEncode({
+          'devices': [
+            {'name': 'BSS108 - Controller', 'alias': 'MainProcessor'},
+            {
+              'name': 'BSS108 - TLP',
+              'alias': 'MainTLP',
+              'ui': {'layout_file': '725_Template.gdl'},
+            },
+            {
+              'name': 'BSS108 - Podium',
+              'alias': 'PodiumTLP',
+              'ui': {'layout_file': '525.gdl'},
+            },
+          ],
+        })}');
+      final panels = touchPanelsOf(project);
+      expect(panels.map((p) => '${p.alias} ${p.layout}'),
+          ['MainTLP 725_Template.gdl', 'PodiumTLP 525.gdl']);
+      expect(touchPanelsOf(path.join(tmp.path, 'none.json')), isEmpty);
+
+      // MainTLP's from the base; PodiumTLP has none yet.
+      File(path.join(base, 'MainTLP_WhereUsedReportSheet.csv'))
+          .createSync(recursive: true);
+      expect(whereUsedForPanels(panels, room, template), {
+        'MainTLP': path.join(base, 'MainTLP_WhereUsedReportSheet.csv'),
+        'PodiumTLP': null,
+      });
+      // The room's own wins over the base; a chosen one over both, unless gone.
+      File(path.join(up, 'MainTLP_WhereUsedReportSheet.csv'))
+          .createSync(recursive: true);
+      final chosen = path.join(tmp.path, 'podium.csv');
+      File(chosen).createSync();
+      expect(
+        whereUsedForPanels(panels, room, template, chosen: {
+          'PodiumTLP': chosen,
+          'MainTLP': path.join(tmp.path, 'gone.csv'),
+        }),
+        {
+          'MainTLP': path.join(up, 'MainTLP_WhereUsedReportSheet.csv'),
+          'PodiumTLP': chosen,
+        },
+      );
+
+      // Only <alias>_WhereUsedReportSheet.csv is read for that panel.
+      expect(whereUsedNameFor('PodiumTLP'),
+          'PodiumTLP_WhereUsedReportSheet.csv');
+      expect(whereUsedAliasOf('C:/x/MainTLP_WhereUsedReportSheet.csv'),
+          'MainTLP');
+      expect(whereUsedAliasOf('C:/x/podium.csv'), isNull);
+      expect(whereUsedNameProblem(
+          'C:/x/PodiumTLP_WhereUsedReportSheet.csv', 'PodiumTLP'), isNull);
+      expect(whereUsedNameProblem(chosen, 'PodiumTLP'),
+          'podium.csv is not named PodiumTLP_WhereUsedReportSheet.csv, so '
+          'the program will not read it for PodiumTLP');
+      expect(
+          whereUsedNameProblem(
+              'C:/x/maintlp_WhereUsedReportSheet.csv', 'MainTLP'),
+          contains('capitals count'));
+      // The diagnostic picks the sheet named for the panel.
+      expect(
+          whereUsedSheetFor('PodiumTLP', [
+            'C:/a/MainTLP_WhereUsedReportSheet.csv',
+            'C:/a/PodiumTLP_WhereUsedReportSheet.csv',
+          ]),
+          'C:/a/PodiumTLP_WhereUsedReportSheet.csv');
     });
 
     test('nothing is sent without a config.json', () async {
@@ -562,6 +634,11 @@ void main() {
               roomPause: Duration.zero,
               notify: (t, b) async => notes.add('$t: $b'),
               csduPids: () async => <int>{},
+              csduProcs: () async => const <CsduProc>[],
+              windowsErrors: (_) async => const <String>[],
+              logRecheck: Duration.zero,
+              logWaitMax: Duration.zero,
+              logWaitCodeOnly: Duration.zero,
               closeCsdu: (_) async => 0,
             ),
           ),
@@ -702,11 +779,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Display did not answer', findRichText: true),
         findsWidgets);
-    await tester.tap(find.descendant(
-      of: find.byKey(const ValueKey('csdu_room_logs_ARTS107')),
-      matching: find.text('Close'),
-    ));
+    // Dragged bigger, then full screen, then closed with the X.
+    final box = find.byKey(const ValueKey('csdu_room_logs_body'));
+    final before = tester.getSize(box);
+    await tester.drag(
+        find.byKey(const ValueKey('csdu_room_logs_resize')), const Offset(-40, -40));
     await tester.pumpAndSettle();
+    expect(tester.getSize(box).height, lessThan(before.height));
+    await tester.tap(find.byKey(const ValueKey('csdu_room_logs_full')));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(box).width, 1400 - 72);
+    await tester.tap(find.byKey(const ValueKey('csdu_room_logs_close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('csdu_room_logs_ARTS107')), findsNothing);
 
     // The dry run loads every room built into the distribution folder (not
     // BSS108, which was never copied out) and asks nothing.
@@ -721,6 +806,429 @@ void main() {
     expect(deployed, ['ARTS107.json (dry)', 'CRSC101.json (dry)']);
     // A dry run sends nothing and reads no logs.
     expect(processor.uploads, hasLength(4));
+    expect(tester.takeException(), isNull);
+  }, skip: !Platform.isWindows);
+
+  test('a stalled room is checked from its logs, and debug goes on', () async {
+    final quiet = DateTime(2026, 12, 4, 15, 3, 40);
+    final now = DateTime(2026, 12, 4, 15, 10);
+    final scanned = scanLogText(
+      '2026-12-04 15:01:00 INFO root Program stopped\n'
+      '2026-12-04 15:05:10 INFO root Program started\n'
+      'no time here\n',
+    );
+    expect(scanned.newest, DateTime(2026, 12, 4, 15, 5, 10));
+    expect(scanned.newestLine, contains('Program started'));
+    final running = LogFindings(
+        files: const ['x'],
+        newest: scanned.newest,
+        newestLine: scanned.newestLine);
+    expect(roomLooksRunning(running, quiet, now: now), isTrue);
+    expect(roomStateAfterStall(running, quiet, now: now),
+        startsWith('The program is writing its log again'));
+    final old = LogFindings(
+        files: const ['x'],
+        newest: DateTime(2026, 12, 4, 15, 1),
+        newestLine: 'Program stopped');
+    expect(roomLooksRunning(old, quiet, now: now), isFalse);
+    expect(roomStateAfterStall(old, quiet, now: now),
+        contains('probably not running'));
+    const none = LogFindings(
+        problem: 'the processor wrote no program or debug log since the '
+            'deployment');
+    expect(roomStateAfterStall(none, quiet, now: now),
+        contains('probably not running'));
+    const away = LogFindings(problem: 'could not read /ProgramLogs/: down');
+    expect(roomStateAfterStall(away, quiet, now: now),
+        startsWith('Could not tell'));
+
+    // Debug logging on, in a copy: the room's own config is left alone.
+    final src = File(path.join(tmp.path, 'room', 'config.json'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync(jsonEncode({
+        'SYSTEM_SETUP': {'active_debug_server': false, 'dev_dsps': '1'},
+      }));
+    final copy = await debugConfigCopy(src.path, path.join(tmp.path, 'dbg'));
+    expect(path.basename(copy!), 'config.json');
+    final doc = jsonDecode(File(copy).readAsStringSync());
+    expect(doc['SYSTEM_SETUP'],
+        {'active_debug_server': true, 'dev_dsps': '1'});
+    expect(jsonDecode(src.readAsStringSync())['SYSTEM_SETUP']
+        ['active_debug_server'], isFalse);
+    expect(await debugConfigCopy(path.join(tmp.path, 'none.json'), tmp.path),
+        isNull);
+  });
+
+  testWidgets('a room CSDU goes quiet on: asked, stopped, checked, retried', (
+    tester,
+  ) async {
+    final root = path.join(tmp.path, 'ControlScript-Template');
+    File(path.join(root, kLocalBuildScript)).createSync(recursive: true);
+    final dest = path.join(tmp.path, 'send');
+    for (final r in ['ARTS107', 'CRSC101']) {
+      File(path.join(root, 'rooms', r, 'code', 'upload_to_root', 'config.json'))
+          .createSync(recursive: true);
+      File(path.join(dest, r, '$r.json')).createSync(recursive: true);
+      File(path.join(dest, r, 'upload_to_root', 'config.json'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode({
+          'SYSTEM_SETUP': {'active_debug_server': false},
+        }));
+      File(path.join(dest, r, 'upload_to_root',
+              'MainTLP_WhereUsedReportSheet.csv'))
+          .createSync(recursive: true);
+    }
+    final p = AppStateProvider(autoLoadSettings: false)
+      ..deployTemplatePath = root
+      ..deployOutputPath = dest
+      ..processors = [
+        {'roomName': 'ARTS 107', 'ipAddress': '10.0.0.7', 'password': 'pw'},
+        {'roomName': 'CRSC 101', 'ipAddress': '10.0.0.101', 'password': 'pw'},
+      ];
+    final processor = _FakeProcessor();
+    final notes = <String>[];
+    final closed = <int>[];
+    final deployed = <String>[];
+    Future<int> csdu(
+      String project, {
+      required bool codeOnly,
+      required bool dryRun,
+      required void Function(String) onLine,
+      required void Function(Process) started,
+    }) async {
+      final name = path.basenameWithoutExtension(project);
+      deployed.add(name);
+      onLine('STEP Deploying $name');
+      onLine('MSG Info|$name - Project deployment started.');
+      // ARTS107's first go hangs in CSDU, as BSS108's did.
+      if (name == 'ARTS107' && deployed.where((d) => d == name).length == 1) {
+        onLine('MSG Info|$name - TLP - network.interfaces.address: pairing');
+        await Completer<void>().future;
+      }
+      onLine('MSG Info|$name - Project deployment completed.');
+      return 0;
+    }
+
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppStateProvider>.value(
+        value: p,
+        child: MaterialApp(
+          home: Scaffold(
+            body: DeployBuildDialog(
+              csduRunner: csdu,
+              csduAvailable: () => true,
+              csduBackgroundRunner: csdu,
+              processorFiles: processor,
+              logWait: Duration.zero,
+              roomPause: Duration.zero,
+              stallAfter: const Duration(milliseconds: 400),
+              stallAnswer: const Duration(milliseconds: 600),
+              notify: (t, b) async => notes.add('$t: $b'),
+              csduPids: () async => <int>{},
+              csduProcs: () async => const <CsduProc>[],
+              windowsErrors: (_) async => const <String>[],
+              logRecheck: Duration.zero,
+              logWaitMax: Duration.zero,
+              logWaitCodeOnly: Duration.zero,
+              closeCsdu: (_) async {
+                closed.add(1);
+                return 1;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('deploy_build_all')));
+    await tester.pump();
+    // The queue goes on past a failed room.
+    await tester.ensureVisible(
+        find.byKey(const ValueKey('csdu_stop_on_failure')));
+    await tester.tap(find.byKey(const ValueKey('csdu_stop_on_failure')));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('csdu_deploy_go')));
+    await tester.pumpAndSettle();
+    // On the real clock, so the stall watch's timer runs.
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('csdu_deploy_go')));
+      await tester.pump();
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('csdu_deploy_confirm')),
+        matching: find.textContaining('tried once more with debug'),
+      ),
+      findsOneWidget,
+    );
+
+    Future<bool> waitFor(Finder f, {bool gone = false}) async {
+      var ok = false;
+      await tester.runAsync(() async {
+        for (var i = 0; i < 150; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+          if (f.evaluate().isEmpty == gone) {
+            ok = true;
+            break;
+          }
+        }
+      });
+      return ok;
+    }
+
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('csdu_deploy_confirm_go')));
+      await tester.pump();
+    });
+    // Quiet too long: asked, with a countdown; Wait gives it longer.
+    final banner = find.byKey(const ValueKey('csdu_stall_banner'));
+    expect(await waitFor(banner), isTrue);
+    expect(find.textContaining('ARTS107 may be stuck'), findsOneWidget);
+    expect(notes.any((n) => n.startsWith('ARTS107 may be stuck in CSDU')),
+        isTrue);
+    await tester.ensureVisible(find.byKey(const ValueKey('csdu_stall_wait')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('csdu_stall_wait')));
+    await tester.pump();
+    expect(banner, findsNothing);
+    // Asked again, and unanswered: the room is stopped and the queue goes on.
+    expect(await waitFor(banner), isTrue);
+    expect(await waitFor(find.byKey(const ValueKey('deploy_build_go'))),
+        isTrue);
+    expect(await waitFor(banner, gone: true), isTrue);
+    // Until the retry is done.
+    await tester.runAsync(() async {
+      for (var i = 0; i < 150 && deployed.length < 3; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+      for (var i = 0; i < 50; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(deployed, ['ARTS107', 'CRSC101', 'ARTS107']);
+    expect(closed, isNotEmpty);
+    final log = tester
+        .widget<SelectableText>(find.byKey(const ValueKey('deploy_build_log')))
+        .data!;
+    expect(log, contains('No answer, so stopped'));
+    expect(log, contains('Room check: Nothing in the processor'));
+    expect(log, contains('Trying again with debug logging on: ARTS107'));
+    expect(log, contains('config.json with debug logging on'));
+    expect(find.text('ARTS107: Deployed'), findsOneWidget);
+    expect(find.text('CRSC101: Deployed'), findsOneWidget);
+    // The config sent on the retry had debug logging on.
+    final sent = Directory(path.join(dest, 'deployments'))
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.contains('debug_config'))
+        .single;
+    expect(jsonDecode(sent.readAsStringSync())['SYSTEM_SETUP']
+        ['active_debug_server'], isTrue);
+    expect(tester.takeException(), isNull);
+  }, skip: !Platform.isWindows);
+
+  test('CSDU busy is its own result and ends the queue', () {
+    expect(CsduDeployStatus.fromExitCode(10), CsduDeployStatus.busy);
+    expect(kCsduDeployScript, contains("Exit-With 10 'CSDU is busy"));
+  });
+
+  test('CSDU processes are read and described', () {
+    final procs = parseCsduProcesses(
+      '7368|2026-12-04T15:44:28.1230000-08:00|0\r\n'
+      '53004|2026-12-04T15:44:27.0000000-08:00|0\r\n'
+      'junk\r\n'
+      '900|2026-12-04T09:02:00.0000000-08:00|1\r\n',
+    );
+    expect(procs.map((c) => c.id), [7368, 53004, 900]);
+    expect(procs.where((c) => c.onDesktop).single.id, 900);
+    final hidden = procs.where((c) => !c.onDesktop).toList();
+    final t = hidden.last.started!;
+    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    expect(describeCsdu(hidden),
+        'hidden since $h:${t.minute.toString().padLeft(2, '0')} '
+        '${t.hour < 12 ? 'AM' : 'PM'}');
+    expect(describeCsdu(procs), contains(', on your desktop since'));
+  });
+
+  test('the log scan sees whether the program got running or crashed', () {
+    const start =
+        '2026-12-04 15:46:04 INFO root Start primary API version 1.12.0.10\n'
+        '2026-12-04 15:46:13 WARNING root Device 2-0 not ready to sync\n';
+    const running = '2026-12-04 15:46:22 INFO root --- Main execution block '
+        'reached. System is running. ---\n';
+    final now = DateTime(2026, 12, 4, 15, 47);
+    final since = DateTime(2026, 12, 4, 15, 45);
+    final syncing = scanLogText(start, since: since, now: now);
+    expect(syncing.running, isFalse);
+    expect(syncing.settled, isFalse);
+    expect(scanLogText(start + running, since: since, now: now).running,
+        isTrue);
+    final crash = scanLogText(
+        '${start}2026-12-04 15:46:20 ERROR root Traceback (most recent call '
+        'last):\nNameError: name x is not defined\n',
+        since: since,
+        now: now);
+    expect(crash.crashed, isTrue);
+    expect(crash.settled, isTrue);
+    // An earlier run's "System is running" does not count for this one.
+    expect(
+        scanLogText('2026-12-04 14:05:54 INFO root System is running.\n$start',
+                since: since, now: now)
+            .running,
+        isFalse);
+  });
+
+  testWidgets('CSDU left running: asked first; busy: closed and tried again', (
+    tester,
+  ) async {
+    final root = path.join(tmp.path, 'ControlScript-Template');
+    File(path.join(root, kLocalBuildScript)).createSync(recursive: true);
+    final dest = path.join(tmp.path, 'send');
+    for (final r in ['ARTS107', 'CRSC101']) {
+      File(path.join(root, 'rooms', r, 'code', 'upload_to_root', 'config.json'))
+          .createSync(recursive: true);
+      File(path.join(dest, r, '$r.json')).createSync(recursive: true);
+      File(path.join(dest, r, 'upload_to_root', 'config.json'))
+          .createSync(recursive: true);
+      File(path.join(
+              dest, r, 'upload_to_root', 'MainTLP_WhereUsedReportSheet.csv'))
+          .createSync(recursive: true);
+    }
+    final p = AppStateProvider(autoLoadSettings: false)
+      ..deployTemplatePath = root
+      ..deployOutputPath = dest
+      ..processors = [
+        {'roomName': 'ARTS 107', 'ipAddress': '10.0.0.7', 'password': 'pw'},
+        {'roomName': 'CRSC 101', 'ipAddress': '10.0.0.101', 'password': 'pw'},
+      ];
+    var procs = <CsduProc>[CsduProc(41, started: DateTime(2026, 12, 4, 15))];
+    final killed = <int>[];
+    final asked = <DateTime>[];
+    final deployed = <String>[];
+    Future<int> csdu(
+      String project, {
+      required bool codeOnly,
+      required bool dryRun,
+      required void Function(String) onLine,
+      required void Function(Process) started,
+    }) async {
+      final name = path.basenameWithoutExtension(project);
+      deployed.add(name);
+      // Busy until the stuck CSDU is closed.
+      if (procs.isNotEmpty) {
+        onLine('RESULT 10 CSDU is busy (Browse is off)');
+        return 10;
+      }
+      onLine('MSG Info|$name - Project deployment completed.');
+      return 0;
+    }
+
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppStateProvider>.value(
+        value: p,
+        child: MaterialApp(
+          home: Scaffold(
+            body: DeployBuildDialog(
+              csduRunner: csdu,
+              csduAvailable: () => true,
+              csduBackgroundRunner: csdu,
+              processorFiles: _FakeProcessor(),
+              logWait: Duration.zero,
+              roomPause: Duration.zero,
+              notify: (t, b) async {},
+              csduPids: () async => procs.map((c) => c.id).toSet(),
+              closeCsdu: (_) async => 0,
+              csduProcs: () async => procs,
+              killCsdu: (ids) async {
+                killed.addAll(ids);
+                procs = [];
+                return ids.length;
+              },
+              windowsErrors: (since) async {
+                asked.add(since);
+                return ['15:03:41 Application Hang 1002: CSDU stopped'];
+              },
+              csduAskTimeout: const Duration(seconds: 1),
+              csduRetryWait: Duration.zero,
+              logRecheck: Duration.zero,
+              logWaitMax: Duration.zero,
+              logWaitCodeOnly: Duration.zero,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('deploy_build_all')));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('csdu_deploy_go')));
+    await tester.pumpAndSettle();
+
+    Future<bool> waitFor(Finder f) async {
+      var ok = false;
+      await tester.runAsync(() async {
+        for (var i = 0; i < 200; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump(const Duration(milliseconds: 20));
+          if (f.evaluate().isNotEmpty) {
+            ok = true;
+            break;
+          }
+        }
+      });
+      return ok;
+    }
+
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('csdu_deploy_go')));
+      await tester.pump();
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('csdu_deploy_confirm_go')));
+      await tester.pump();
+    });
+    // CSDU already running: asked, and left this time.
+    expect(await waitFor(find.byKey(const ValueKey('csdu_already_running'))),
+        isTrue);
+    expect(find.textContaining('hidden since 3:00 PM'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('csdu_ask_no')));
+    await tester.pump();
+    // Busy: the queue halts and asks; unanswered, CSDU is closed and the
+    // rooms go again.
+    expect(await waitFor(find.byKey(const ValueKey('csdu_busy_retry'))),
+        isTrue);
+    expect(await waitFor(find.byKey(const ValueKey('deploy_build_go'))),
+        isTrue);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 50; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(killed, [41]);
+    expect(deployed, ['ARTS107', 'ARTS107', 'CRSC101']);
+    expect(asked, isNotEmpty);
+    final log = tester
+        .widget<SelectableText>(find.byKey(const ValueKey('deploy_build_log')))
+        .data!;
+    expect(log, contains('[ARTS107] Windows log: 15:03:41 Application Hang'));
+    expect(log, contains('Closed CSDU (it was busy): 1 process'));
+    expect(log, contains('Trying again in 0 s: ARTS107, CRSC101'));
+    expect(find.text('ARTS107: Deployed'), findsOneWidget);
+    expect(find.text('CRSC101: Deployed'), findsOneWidget);
     expect(tester.takeException(), isNull);
   }, skip: !Platform.isWindows);
 }

@@ -14,6 +14,7 @@ import 'building_project.dart';
 import 'color_wheel_picker.dart';
 import 'column_drag.dart';
 import 'contrast.dart';
+import 'dialog_title.dart';
 import 'name_colors.dart';
 import 'pdf_viewer_dialog.dart';
 import 'pinned_grid.dart';
@@ -540,7 +541,10 @@ Future<void> showPartyColorDialog(BuildContext context, String party) async {
 
         return AlertDialog(
           key: const ValueKey('responsibility_party_color_dialog'),
-          title: Text('Color for $named'),
+          title: DialogTitle(
+            Text('Color for $named'),
+            closeKey: const ValueKey('party_color_done'),
+          ),
           content: SizedBox(
             width: 420,
             child: Column(
@@ -625,13 +629,6 @@ Future<void> showPartyColorDialog(BuildContext context, String party) async {
               ],
             ),
           ),
-          actions: [
-            ElevatedButton(
-              key: const ValueKey('party_color_done'),
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Done'),
-            ),
-          ],
         );
       },
     ),
@@ -3128,7 +3125,7 @@ class _ResponsibilityImageDialogState
 
     return AlertDialog(
       key: const ValueKey('responsibility_image_dialog'),
-      title: const Text('The matrix as a picture'),
+      title: const DialogTitle(Text('The matrix as a picture')),
       content: SizedBox(
         width: MediaQuery.of(context).size.width * 0.9,
         height: MediaQuery.of(context).size.height * 0.7,
@@ -3168,10 +3165,6 @@ class _ResponsibilityImageDialogState
           ],
         ),
         const SizedBox(width: 12),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
         OutlinedButton.icon(
           key: const ValueKey('responsibility_annotate'),
           onPressed: _saving ? null : _annotate,

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'file_dialogs.dart';
 import 'app_state.dart';
 import 'cost_estimate.dart' show kDefaultEstimateNotes;
+import 'dialog_title.dart';
 import 'image_color_picker.dart';
 import 'main.dart' show AccentColorPicker;
 
@@ -324,16 +325,10 @@ class _EstimateNoticeFieldState extends State<EstimateNoticeField> {
 Future<void> showEstimateNoticeDialog(BuildContext context) => showDialog(
   context: context,
   builder: (ctx) => AlertDialog(
-    title: const Text('Estimate notice'),
+    title: const DialogTitle(Text('Estimate notice')),
     content: const SizedBox(
       width: 640,
       child: SingleChildScrollView(child: EstimateNoticeField()),
     ),
-    actions: [
-      FilledButton(
-        onPressed: () => Navigator.of(ctx).pop(),
-        child: const Text('Done'),
-      ),
-    ],
   ),
 );

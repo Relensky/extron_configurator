@@ -34,6 +34,7 @@ import 'cable_colors_dialog.dart';
 import 'cabling_schematic.dart';
 import 'color_wheel_picker.dart';
 import 'diagram_capture.dart';
+import 'dialog_title.dart';
 import 'export_tools.dart';
 import 'layout_tools.dart'
     show pushOutOfRects, rightAngleTurn, snapToRightAngle;
@@ -1902,7 +1903,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
         builder: (ctx, setLocal) {
           final sheet = provider.avFloorPlanById(plan.id) ?? plan;
           return AlertDialog(
-            title: Text('Color for ${sheet.name}'),
+            title: DialogTitle(Text('Color for ${sheet.name}')),
             content: SizedBox(
               width: 420,
               child: Column(
@@ -1978,12 +1979,6 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                 ],
               ),
             ),
-            actions: [
-              ElevatedButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Done'),
-              ),
-            ],
           );
         },
       ),
@@ -3661,7 +3656,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
           }
 
           return AlertDialog(
-            title: const Text('Label colors on this sheet'),
+            title: const DialogTitle(Text('Label colors on this sheet')),
             content: SizedBox(
               width: 470,
               child: Column(
@@ -3756,12 +3751,6 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                 ],
               ),
             ),
-            actions: [
-              ElevatedButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Done'),
-              ),
-            ],
           );
         },
       ),
@@ -5981,7 +5970,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
       barrierColor: Colors.transparent,
       builder: (ctx) => AlertDialog(
         alignment: Alignment.topRight,
-        title: const Text('Throws and angles'),
+        title: const DialogTitle(Text('Throws and angles')),
         content: SizedBox(
           width: 380,
           // Read live, so a switch or a color shows at once.
@@ -6082,12 +6071,6 @@ class _FloorPlanViewState extends State<FloorPlanView> {
             },
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Done'),
-          ),
-        ],
       ),
     );
   }

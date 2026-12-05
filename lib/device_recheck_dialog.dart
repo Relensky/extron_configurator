@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'app_state.dart';
 import 'contrast.dart';
+import 'dialog_title.dart';
 import 'device_recheck.dart';
 
 /// ============================================================================
@@ -77,7 +78,7 @@ class _DeviceRecheckDialogState extends State<_DeviceRecheckDialog> {
     final result = _result;
 
     return AlertDialog(
-      title: Row(
+      title: DialogTitle(Row(
         children: [
           const Text('Recheck devices'),
           const SizedBox(width: 12),
@@ -109,7 +110,7 @@ class _DeviceRecheckDialogState extends State<_DeviceRecheckDialog> {
               visualDensity: VisualDensity.compact,
             ),
         ],
-      ),
+      )),
       content: SizedBox(
         width: 820,
         height: 520,
@@ -200,10 +201,6 @@ class _DeviceRecheckDialogState extends State<_DeviceRecheckDialog> {
             _result = _run();
             _done.clear();
           }),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
         ),
       ],
     );

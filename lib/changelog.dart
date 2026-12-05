@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.283+295';
+const String kAppVersion = '0.5.284+296';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,34 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.284',
+    date: 'December 4, 2026',
+    title: 'Deploy with CSDU: a WhereUsed sheet for each touch panel, and stuck rooms',
+    changes: [
+      'A room with more than one touch panel sends a WhereUsed sheet for each. The panels come from the room\'s JSON (rooms/<Room>/code/<Room>.json): every device with a layout, by its alias. Each panel\'s sheet is the one named <alias>_WhereUsedReportSheet.csv, such as MainTLP_WhereUsedReportSheet.csv - the only name the program reads for that panel - from the room\'s upload_to_root, else the template base.',
+      'Choose for all and Per room... now set a sheet per touch panel. Choosing a sheet not named for its panel warns at once, with Choose another or Use it anyway; capitals count.',
+      'Before a deployment, a panel with no sheet, a sheet not named for its panel, or a chosen sheet that has gone is listed under the WhereUsed option, in the deploy confirmation, and in the log.',
+      'Look up... picks the touch panel when a room has more than one.',
+      'Sheets chosen in 0.5.282 and 0.5.283 carry over, filed under the panel their name is for (MainTLP if the name does not say).',
+      'Dragging the log taller scrolls the window along, so the bar stays in sight.',
+      'A room stuck in CSDU no longer holds the queue for 20 minutes. When CSDU says nothing for 5 minutes mid-deployment, Build for Deployment asks (with a notification) whether to keep waiting: Wait 5 more minutes, or Stop this room. With no answer in 2 minutes the room is stopped, the stuck background CSDU is closed so the next room starts fresh, and the queue goes on (unless Stop on failure is on).',
+      'After a room is stopped that way, its processor\'s logs are read to see whether the project loaded anyway: a log written after CSDU went quiet means the program is running; nothing new means it probably is not.',
+      'If CSDU stalls, check the room and try once more (on by default): a stopped room whose program is not running is deployed once more after the queue, with debug logging turned on (active_debug_server in the config.json sent to it; the room\'s own config.json is left as it is).',
+      'A CSDU left running from an earlier deployment no longer makes the next one fail with "CSDU is busy". Before a deployment, a CSDU already running (hidden, or on your desktop when deploying in the background) is shown with when it started, with Close CSDU and deploy or Deploy anyway.',
+      'CSDU busy partway through the queue is its own result now. The queue stops and asks to close CSDU and try that room and the ones after it again in 30 seconds.',
+      'Both questions answer themselves after 2 minutes: CSDU is closed and the deployment goes on, so a scheduled run with nobody at the PC still finishes.',
+      'When a room fails, stalls, times out or finds CSDU busy, the log lists any CSDU crash, hang or error Windows recorded in its Application log while the room was deploying.',
+      'Closing Room Config Builder while CSDU is running asks whether to close CSDU too (Close CSDU, Leave it running, or the X to keep the app open).',
+      'After a deployment the processor\'s logs are read again every 30 seconds until the program says "System is running" or stops on an error, for up to 5 minutes on a full deployment (a touch panel\'s GUI takes a while to sync) and 2 minutes for code only.',
+      'Each room\'s log viewer has a full screen button and a grip in its corner to drag it bigger or smaller.',
+      'Pop-up windows close with an X in the top right corner instead of a Close or Done button at the bottom.',
+      'New Room JSON tab (after Raw JSON) to make and edit the room\'s ControlScript project JSON (rooms/<Room>/code/<Room>.json) and its RoomConfig.json addresses. Start one from another room\'s project (names and addresses renamed for this room, its LAN addresses left to fill) or from a processor and touch panel. Add devices from the ControlScript extension\'s 213 Extron models; a second touch panel becomes MainTLP2, and so on.',
+      'Renaming an alias on the Room JSON tab carries it everywhere: the primary device, RoomConfig.json, every address that points to it, and the room config\'s processor and spdevice entries. A touch panel says which WhereUsed sheet name it needs.',
+      'The Room JSON tab lists what is out of step: a system name that is not the room, processor1 not the primary device, a processor or spdevice the project does not have, a LAN address that is not the one in processors.json, a panel with no layout or no WhereUsed sheet. Where there is one fix, a button applies it.',
+      'Saving on the Room JSON tab backs up the old files to the room\'s room_json_backups folder first.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.283',
     date: 'December 4, 2026',

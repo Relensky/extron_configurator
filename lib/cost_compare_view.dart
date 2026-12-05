@@ -9,6 +9,7 @@ import 'av_device_library.dart' show AvDeviceTemplate;
 import 'building_project.dart';
 import 'cost_compare.dart';
 import 'cost_estimate.dart';
+import 'dialog_title.dart';
 import 'file_dialogs.dart';
 import 'history_sources.dart' show roomNameForConfig;
 import 'project_estimate.dart';
@@ -1018,7 +1019,11 @@ class _CostCompareDialogState extends State<CostCompareDialog> {
     ];
 
     return AlertDialog(
-      title: Text('${widget.hereName} vs ${widget.thereName}'),
+      title: DialogTitle(
+        Text('${widget.hereName} vs ${widget.thereName}'),
+        canClose: !_busy,
+        closeKey: const ValueKey('compare_close'),
+      ),
       content: SizedBox(
         width: 980,
         height: 640,
@@ -1197,11 +1202,6 @@ class _CostCompareDialogState extends State<CostCompareDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          key: const ValueKey('compare_close'),
-          onPressed: _busy ? null : () => Navigator.pop(context),
-          child: Text(_done.isEmpty ? 'Close' : 'Done'),
-        ),
         FilledButton.icon(
           key: const ValueKey('compare_copy'),
           icon: _busy

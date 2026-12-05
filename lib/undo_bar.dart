@@ -62,7 +62,7 @@ ToolbarUndoTarget? toolbarUndoTarget(AppTab tab) => switch (tab) {
       AppTab.schemaEditor => ToolbarUndoTarget.schema,
       AppTab.flowRules => ToolbarUndoTarget.flowRules,
       // App Config is settings rather than a document; photos are files.
-      AppTab.appConfig || AppTab.photos => null,
+      AppTab.appConfig || AppTab.photos || AppTab.roomJson => null,
     };
 
 /// The document the title bar's Undo would act on.

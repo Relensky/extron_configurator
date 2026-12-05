@@ -11,6 +11,7 @@ import 'app_state.dart';
 import 'building_project.dart';
 import 'contrast.dart';
 import 'cost_estimate.dart' show formatMoney, trimNumber;
+import 'dialog_title.dart';
 import 'hover_chart.dart';
 import 'install_window_finder.dart' show InstallWindowsCard;
 import 'name_colors.dart' show projectRfqColor;
@@ -3619,7 +3620,7 @@ class _DayDialog extends StatelessWidget {
 
     return AlertDialog(
       key: const ValueKey('timeline_day_dialog'),
-      title: Text(formatScheduleDate(day)),
+      title: DialogTitle(Text(formatScheduleDate(day))),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -3648,12 +3649,6 @@ class _DayDialog extends StatelessWidget {
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
-      ],
     );
   }
 }

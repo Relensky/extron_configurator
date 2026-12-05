@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(named(p, 'Projector').calc['throwMin'], '1.7');
 
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.byKey(const ValueKey('projection_close')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('plan_device_calculator')));
     await tester.pumpAndSettle();
@@ -145,7 +145,7 @@ void main() {
     await tester.pump();
     expect(tester.widget<TextField>(box).controller!.text, '1.7');
 
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.byKey(const ValueKey('projection_close')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('plan_device_approved')), findsOneWidget);
     expect(find.byKey(const ValueKey('plan_device_auto_throw')), findsNothing);

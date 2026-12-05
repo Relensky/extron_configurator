@@ -8,6 +8,7 @@ import 'app_state.dart';
 import 'av_port_editor.dart' show avRowIcon;
 import 'contrast.dart';
 import 'delivery_locations.dart';
+import 'dialog_title.dart';
 import 'live_text_field.dart';
 
 /// ============================================================================
@@ -91,7 +92,7 @@ class _DeliveryLocationsDialogState extends State<DeliveryLocationsDialog> {
 
     return AlertDialog(
       key: const ValueKey('delivery_locations_dialog'),
-      title: Row(
+      title: DialogTitle(Row(
         children: [
           const Text('Delivery locations'),
           const SizedBox(width: 12),
@@ -112,7 +113,7 @@ class _DeliveryLocationsDialogState extends State<DeliveryLocationsDialog> {
               visualDensity: VisualDensity.compact,
             ),
         ],
-      ),
+      )),
       content: SizedBox(
         width: 880,
         height: 480,
@@ -328,10 +329,6 @@ class _DeliveryLocationsDialogState extends State<DeliveryLocationsDialog> {
           icon: const Icon(Icons.save_as, size: 18),
           label: const Text('Save as...'),
           onPressed: () => _saveAs(provider),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
         ),
         ElevatedButton(
           key: const ValueKey('delivery_locations_save'),

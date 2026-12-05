@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'file_dialogs.dart';
 import 'app_snack.dart';
 import 'app_state.dart';
+import 'dialog_title.dart';
 import 'screenshot_tools.dart';
 
 /// ============================================================================
@@ -438,7 +439,7 @@ class _LifecyclePictureDialogState extends State<_LifecyclePictureDialog> {
     final media = MediaQuery.of(context);
     return AlertDialog(
       key: const ValueKey('lifecycle_picture_dialog'),
-      title: Text(widget.dialogTitle),
+      title: DialogTitle(Text(widget.dialogTitle)),
       // Fitted, the box is a CEILING rather than a size: the sheet keeps its
       // proportions on the way down, so a plan seventy years across and eight
       // rooms deep comes out as a wide strip - and the dialog closes up to it
@@ -501,10 +502,6 @@ class _LifecyclePictureDialogState extends State<_LifecyclePictureDialog> {
           ],
         ),
         const SizedBox(width: 12),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
         OutlinedButton.icon(
           key: const ValueKey('lifecycle_picture_annotate'),
           onPressed: _saving ? null : _annotate,

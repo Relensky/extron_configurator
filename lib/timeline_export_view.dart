@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'app_snack.dart';
 import 'app_state.dart';
+import 'dialog_title.dart';
 import 'file_dialogs.dart';
 import 'project_estimate.dart';
 import 'project_schedule.dart';
@@ -251,7 +252,7 @@ class _TimelinePictureDialogState extends State<_TimelinePictureDialog> {
     final provider = context.watch<AppStateProvider>();
     return AlertDialog(
       key: const ValueKey('timeline_image_dialog'),
-      title: const Text('The timeline as a picture'),
+      title: const DialogTitle(Text('The timeline as a picture')),
       content: SizedBox(
         width: MediaQuery.of(context).size.width * 0.9,
         height: MediaQuery.of(context).size.height * 0.7,
@@ -270,10 +271,6 @@ class _TimelinePictureDialogState extends State<_TimelinePictureDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
         OutlinedButton.icon(
           onPressed: _saving ? null : _annotate,
           icon: const Icon(Icons.draw_outlined, size: 18),

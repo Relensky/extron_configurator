@@ -8,6 +8,7 @@ import 'collab/collab_controller.dart' show CollabDocKind;
 import 'collab/collab_widgets.dart'
     show showMergeConflictDialog, showMergeReviewDialog;
 import 'collab/json_merge.dart';
+import 'dialog_title.dart';
 import 'mobile_sign_in.dart';
 import 'services/ios_share.dart';
 import 'services/share_sync.dart';
@@ -436,7 +437,7 @@ class _SharePanelState extends State<_SharePanel> {
                   'Working offline from the copy on this device.'
             : 'Connected to ${IosShare.uncRoot}.';
         return AlertDialog(
-          title: const Text('CTS share'),
+          title: const DialogTitle(Text('CTS share')),
           content: SizedBox(
             width: 460,
             child: SingleChildScrollView(
@@ -684,10 +685,6 @@ class _SharePanelState extends State<_SharePanel> {
                 label: const Text('Sync now'),
                 onPressed: status.running || _busy ? null : _sync,
               ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
           ],
         );
       },

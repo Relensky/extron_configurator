@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dialog_title.dart';
 import 'movable_dialog.dart';
 import 'number_dial.dart';
 import 'projection_calc.dart';
@@ -748,7 +749,8 @@ class _ProjectionCalculatorDialogState
     final distance = _distanceFt;
     final canApply = image != null && distance > 0;
     return AlertDialog(
-      title: Row(
+      title: DialogTitle(
+        Row(
         children: [
           const Icon(Icons.videocam_outlined),
           const SizedBox(width: 10),
@@ -787,6 +789,9 @@ class _ProjectionCalculatorDialogState
             onPressed: _pickUnits,
           ),
         ],
+        ),
+        onClose: _close,
+        closeKey: const ValueKey('projection_close'),
       ),
       content: SizedBox(
         width: 760,
@@ -865,11 +870,6 @@ class _ProjectionCalculatorDialogState
             ),
           ],
         ],
-        TextButton(
-          key: const ValueKey('projection_close'),
-          onPressed: _close,
-          child: const Text('Close'),
-        ),
         if (widget.applyLabel != null)
           ElevatedButton(
             key: const ValueKey('projection_apply'),

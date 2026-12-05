@@ -134,6 +134,9 @@ enum AppTab {
   // form and the file it writes. Somebody checking what a field did to the
   // config should not have to cross nine drawing tabs to look.
   rawJson('raw_json'),
+  // The room's Extron project JSON (what CSDU deploys), beside the config
+  // it has to agree with.
+  roomJson('room_json'),
   schematic('schematic'),
   avFlow('av_flow'),
   floorPlan('floor_plan'),
@@ -229,6 +232,7 @@ const Set<AppTab> kEstimateHiddenTabs = {
   AppTab.devices,
   AppTab.system,
   AppTab.rawJson,
+  AppTab.roomJson,
 };
 
 /// The config's live device blocks, in device-family order: for each dev_
@@ -755,23 +759,37 @@ class AppStateProvider extends ChangeNotifier {
     await _persistSettings();
   }
 
-  /// The WhereUsed sheet Build for Deployment sends to every room ('' = each
-  /// room's own), and the rooms given a different one. Kept between sessions.
-  String deployWhereUsedAll = '';
+  /// The WhereUsed sheets Build for Deployment sends, by touch panel alias:
+  /// one per alias for every room, and per room ("BSS108/MainTLP") where a
+  /// room differs. Neither: each room's own. Kept between sessions.
+  Map<String, String> deployWhereUsedAll = {};
   Map<String, String> deployWhereUsedRooms = {};
 
-  Future<void> setDeployWhereUsedAll(String file) async {
-    deployWhereUsedAll = file;
+  /// [file] null: each room sends its own sheet for [alias].
+  Future<void> setDeployWhereUsedAll(String alias, String? file) async {
+    deployWhereUsedAll = {...deployWhereUsedAll}..remove(alias);
+    if (file != null) deployWhereUsedAll[alias] = file;
     notifyListeners();
     await _persistSettings();
   }
 
-  /// [file] null puts [room] back on the sheet for all rooms.
-  Future<void> setDeployWhereUsedRoom(String room, String? file) async {
-    deployWhereUsedRooms = {...deployWhereUsedRooms}..remove(room);
-    if (file != null) deployWhereUsedRooms[room] = file;
+  /// [file] null puts [room]'s [alias] back on the sheet for all rooms.
+  Future<void> setDeployWhereUsedRoom(
+      String room, String alias, String? file) async {
+    final key = '$room/$alias';
+    deployWhereUsedRooms = {...deployWhereUsedRooms}..remove(key);
+    if (file != null) deployWhereUsedRooms[key] = file;
     notifyListeners();
     await _persistSettings();
+  }
+
+  /// The alias a saved sheet was for, from 0.5.282 (one sheet per room).
+  static String _whereUsedAliasFromName(String file) {
+    final b = file.split(RegExp(r'[\\/]')).last;
+    const suffix = '_WhereUsedReportSheet.csv';
+    return b.endsWith(suffix) && b.length > suffix.length
+        ? b.substring(0, b.length - suffix.length)
+        : 'MainTLP';
   }
 
   /// Build for Deployment's log height, dragged by its bar and kept.
@@ -11329,13 +11347,25 @@ class AppStateProvider extends ChangeNotifier {
       deployOutputPath = str('deployOutputPath', '');
       deployBuildFullScreen = saved['deployBuildFullScreen'] == true;
       deployShowCsduMessages = saved['deployShowCsduMessages'] != false;
-      deployWhereUsedAll = str('deployWhereUsedAll', '');
+      // 0.5.282 kept one sheet for all rooms and one per room, no alias.
+      final wuAll = saved['deployWhereUsedAll'];
+      deployWhereUsedAll = {
+        if (wuAll is String && wuAll.isNotEmpty)
+          _whereUsedAliasFromName(wuAll): wuAll,
+        if (wuAll is Map)
+          for (final e in wuAll.entries)
+            if (e.value is String && (e.value as String).isNotEmpty)
+              '${e.key}': e.value as String,
+      };
       final wuRooms = saved['deployWhereUsedRooms'];
       deployWhereUsedRooms = {
         if (wuRooms is Map)
           for (final e in wuRooms.entries)
             if (e.value is String && (e.value as String).isNotEmpty)
-              '${e.key}': e.value as String,
+              '${e.key}'.contains('/')
+                  ? '${e.key}'
+                  : '${e.key}/${_whereUsedAliasFromName(e.value as String)}':
+                  e.value as String,
       };
       final logHeight = saved['deployLogHeight'];
       deployLogHeight =

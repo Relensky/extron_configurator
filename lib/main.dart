@@ -102,6 +102,9 @@ import 'project_view.dart';
 import 'new_room_dialog.dart';
 import 'rack_tab_view.dart';
 import 'room_photos_view.dart';
+import 'room_project_view.dart';
+import 'csdu_background.dart' show csduProcesses, describeCsdu, killCsduProcesses;
+import 'dialog_title.dart';
 import 'settings_path_field.dart';
 import 'device_manuals.dart' show kDashboardManualsFolder;
 import 'recovery_dialog.dart';
@@ -835,19 +838,59 @@ class _MainDashboardState extends State<MainDashboard> {
 
   Future<ui.AppExitResponse> _exitResponse() async {
     if (!mounted) return ui.AppExitResponse.exit;
-    final provider = context.read<AppStateProvider>();
-    if (!provider.hasUnsavedWork) return ui.AppExitResponse.exit;
     // A second X while the first prompt is still up must not stack another
     // dialog on top of it.
     if (_exitPromptOpen) return ui.AppExitResponse.cancel;
 
     _exitPromptOpen = true;
     try {
-      final mayClose = await confirmCloseWithUnsavedWork(context, provider);
-      return mayClose ? ui.AppExitResponse.exit : ui.AppExitResponse.cancel;
+      final provider = context.read<AppStateProvider>();
+      if (provider.hasUnsavedWork &&
+          !await confirmCloseWithUnsavedWork(context, provider)) {
+        return ui.AppExitResponse.cancel;
+      }
+      return await _askAboutCsdu()
+          ? ui.AppExitResponse.exit
+          : ui.AppExitResponse.cancel;
     } finally {
       _exitPromptOpen = false;
     }
+  }
+
+  /// CSDU still running (a deployment's hidden copy, say): asks whether to
+  /// close it with the app. False: the X cancels closing.
+  Future<bool> _askAboutCsdu() async {
+    final procs = await csduProcesses();
+    if (procs.isEmpty || !mounted) return true;
+    final close = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const ValueKey('exit_csdu_running'),
+        title: DialogTitle(const Text('CSDU is still running'),
+            closeTooltip: 'Keep the app open'),
+        content: Text('The ControlScript Deployment Utility is running '
+            '(${describeCsdu(procs)}). If a deployment is still going, '
+            'closing it stops that deployment. Close it as well?'),
+        actions: [
+          TextButton(
+            key: const ValueKey('exit_csdu_leave'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Leave it running'),
+          ),
+          FilledButton(
+            key: const ValueKey('exit_csdu_close'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Close CSDU'),
+          ),
+        ],
+      ),
+    );
+    if (close == null) return false;
+    if (close) {
+      final n = await killCsduProcesses(procs.map((c) => c.id));
+      await AppLogger.logInfo('Closed CSDU on exit ($n processes).');
+    }
+    return true;
   }
 
   /// Captures the whole window (or, with [pageOnly], the page under the
@@ -2127,6 +2170,8 @@ class _MainDashboardState extends State<MainDashboard> {
         // Unkeyed: the catalog is application data, not room data, so it must
         // not be thrown away and rebuilt when a different room is opened.
         return const DeviceEditorView();
+      case AppTab.roomJson:
+        return RoomProjectView(key: key);
       case AppTab.rawJson:
         // Unkeyed on purpose: the raw editor already re-reads the config in
         // didChangeDependencies, and remounting it mid-Apply would cut off its
@@ -3692,9 +3737,9 @@ class _ProfileDialogState extends State<_ProfileDialog> {
       insetPadding: _max || isPhone(context)
           ? const EdgeInsets.all(12)
           : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
-      title: Row(
-        children: [
-          const Expanded(child: Text('Your profile')),
+      title: DialogTitle(
+        const Text('Your profile'),
+        actions: [
           IconButton(
             key: const ValueKey('profile_maximize'),
             tooltip: _max ? 'Restore' : 'Make it larger',
@@ -3779,10 +3824,6 @@ class _ProfileDialogState extends State<_ProfileDialog> {
             Navigator.of(context).pop();
             if (!provider.settingsOpen) provider.toggleSettings();
           },
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
         ),
       ],
     );
@@ -6651,7 +6692,7 @@ class _DeploymentTargetDialog extends StatelessWidget {
     final provider = context.watch<AppStateProvider>();
     return AlertDialog(
       key: const ValueKey('deployment_target_dialog'),
-      title: const Text('Deployment target'),
+      title: const DialogTitle(Text('Deployment target')),
       content: SizedBox(
         width: 640,
         // The X that clears the target sits inside the field, so it cannot be
@@ -6668,12 +6709,6 @@ class _DeploymentTargetDialog extends StatelessWidget {
           clearTooltip: 'Clear the deployment target',
         ),
       ),
-      actions: [
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
-        ),
-      ],
     );
   }
 }

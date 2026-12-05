@@ -6,6 +6,7 @@ import 'file_dialogs.dart';
 import 'app_snack.dart';
 import 'app_state.dart';
 import 'contrast.dart';
+import 'dialog_title.dart';
 import 'av_port_editor.dart' show avRowIcon;
 import 'cost_estimate.dart' show trimNumber;
 import 'labor_rates.dart';
@@ -83,7 +84,7 @@ class _LaborRatesDialogState extends State<_LaborRatesDialog> {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      title: Row(
+      title: DialogTitle(Row(
         children: [
           const Text('Labor rates'),
           const SizedBox(width: 12),
@@ -104,7 +105,7 @@ class _LaborRatesDialogState extends State<_LaborRatesDialog> {
               visualDensity: VisualDensity.compact,
             ),
         ],
-      ),
+      )),
       content: SizedBox(
         width: 760,
         height: 460,
@@ -307,10 +308,6 @@ class _LaborRatesDialogState extends State<_LaborRatesDialog> {
           icon: const Icon(Icons.save_as, size: 18),
           label: const Text('Save as...'),
           onPressed: () => _saveAs(provider),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
         ),
         ElevatedButton(
           onPressed: () async {

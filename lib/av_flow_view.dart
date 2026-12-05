@@ -47,6 +47,7 @@ import 'report_tools.dart';
 import 'room_locations.dart';
 import 'room_locations_view.dart';
 import 'room_parts_copy.dart';
+import 'dialog_title.dart';
 import 'room_preset_save_dialog.dart';
 import 'screenshot_tools.dart';
 import 'side_pane.dart';
@@ -3704,7 +3705,7 @@ class _AvFlowViewState extends State<AvFlowView>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Signal colors'),
+          title: const DialogTitle(Text('Signal colors')),
           content: SizedBox(
             width: 520,
             height: math.min(560, MediaQuery.of(ctx).size.height - 220),
@@ -3785,10 +3786,6 @@ class _AvFlowViewState extends State<AvFlowView>
             TextButton(
               onPressed: () => setLocal(() => provider.resetAvSignalColors()),
               child: const Text('Reset all'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Done'),
             ),
           ],
         ),
@@ -4829,7 +4826,7 @@ class _AvFlowViewState extends State<AvFlowView>
             ..sort((a, b) => a.index.compareTo(b.index));
 
           return AlertDialog(
-            title: const Text('Cable lengths'),
+            title: const DialogTitle(Text('Cable lengths')),
             content: SizedBox(
               width: 620,
               height: 520,
@@ -4945,12 +4942,6 @@ class _AvFlowViewState extends State<AvFlowView>
                 ],
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Done'),
-              ),
-            ],
           );
         },
       ),

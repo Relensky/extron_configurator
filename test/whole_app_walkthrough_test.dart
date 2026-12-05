@@ -198,7 +198,10 @@ void main() {
       'Walk Through',
     );
     await settle(tester, 'typing a name');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.descendant(
+      of: find.byKey(const ValueKey('profile_dialog')),
+      matching: find.byKey(const ValueKey('dialog_close')),
+    ));
     await settle(tester, 'closing the profile');
 
     await tester.tap(find.byKey(const ValueKey('show_history')));

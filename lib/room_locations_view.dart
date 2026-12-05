@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'app_state.dart';
+import 'dialog_title.dart';
 import 'room_locations.dart';
 
 /// ============================================================================
@@ -197,7 +198,7 @@ class _LocationManagerDialogState extends State<_LocationManagerDialog> {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      title: const Text('Locations in this room'),
+      title: const DialogTitle(Text('Locations in this room')),
       content: SizedBox(
         width: math.min(700, MediaQuery.of(context).size.width - 120),
         height: math.min(520, MediaQuery.of(context).size.height - 220),
@@ -256,10 +257,6 @@ class _LocationManagerDialogState extends State<_LocationManagerDialog> {
             await showLocationEditor(context, provider, null);
             if (mounted) setState(() {});
           },
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
         ),
       ],
     );
