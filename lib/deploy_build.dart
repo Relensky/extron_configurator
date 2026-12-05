@@ -3022,8 +3022,11 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'No build to deploy yet for ${unbuilt.join(', ')}: build '
-              '${unbuilt.length == 1 ? 'it' : 'them'} first.',
+              'No build in the distribution folder yet for '
+              '${unbuilt.join(', ')}. Build and deploy builds '
+              '${unbuilt.length == 1 ? 'it' : 'them'} and sends '
+              '${unbuilt.length == 1 ? 'it' : 'them'} out in one go; Deploy '
+              'only sends builds already made.',
               key: const ValueKey('csdu_unbuilt'),
               style: small?.copyWith(color: Colors.orange.shade800),
             ),
@@ -3130,15 +3133,20 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               label: const Text('Load in CSDU only'),
               onPressed: canRun ? () => _deploy(p, dryRun: true) : null,
             ),
-            FilledButton.icon(
-              key: const ValueKey('csdu_deploy_go'),
-              icon: const Icon(Icons.cloud_upload_outlined, size: 18),
-              label: Text(
-                projects.length > 1
-                    ? 'Deploy ${projects.length} rooms'
-                    : 'Deploy',
+            Tooltip(
+              message: projects.isEmpty
+                  ? 'Nothing built yet: use Build and deploy'
+                  : 'Sends the builds already in the distribution folder',
+              child: FilledButton.icon(
+                key: const ValueKey('csdu_deploy_go'),
+                icon: const Icon(Icons.cloud_upload_outlined, size: 18),
+                label: Text(
+                  projects.length > 1
+                      ? 'Deploy ${projects.length} rooms'
+                      : 'Deploy',
+                ),
+                onPressed: canRun ? () => _deploy(p, dryRun: false) : null,
               ),
-              onPressed: canRun ? () => _deploy(p, dryRun: false) : null,
             ),
             FilledButton.icon(
               key: const ValueKey('csdu_build_and_deploy'),

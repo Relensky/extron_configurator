@@ -162,6 +162,44 @@ void main() {
     expect(find.text('Close'), findsNothing);
   });
 
+  testWidgets('with nothing built yet, only Deploy waits for a build', (
+    tester,
+  ) async {
+    // No distribution folder at all.
+    final dest = path.join(tmp.path, 'not_made_yet');
+    final p = AppStateProvider(autoLoadSettings: false)
+      ..currentConfigPath = config('ARTS107')
+      ..deployOutputPath = dest;
+    tester.view.physicalSize = const Size(1400, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppStateProvider>.value(
+        value: p,
+        child: MaterialApp(
+          home: Scaffold(
+            body: DeployBuildDialog(csduAvailable: () => true),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    bool on(String key) {
+      final w = tester.widget(find.byKey(ValueKey(key)));
+      return switch (w) {
+        ButtonStyleButton(:final onPressed) => onPressed != null,
+        _ => throw StateError('not a button: $key'),
+      };
+    }
+
+    expect(on('deploy_build_go'), isTrue);
+    expect(on('csdu_build_and_deploy'), isTrue);
+    expect(on('csdu_schedule'), isTrue);
+    expect(on('csdu_deploy_go'), isFalse);
+    expect(on('csdu_dry_run'), isFalse);
+    expect(find.byKey(const ValueKey('csdu_unbuilt')), findsOneWidget);
+  });
+
   testWidgets('the open room builds and lands in the distribution folder', (
     tester,
   ) async {

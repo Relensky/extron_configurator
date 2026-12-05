@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.286+298';
+const String kAppVersion = '0.5.287+299';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.287',
+    date: 'December 5, 2026',
+    title: 'Build and deploy without a build made first',
+    changes: [
+      'Build and deploy stays on when the distribution folder has no build for the picked rooms, or no distribution folder exists yet: it builds them and sends them out in one go.',
+      'Only Deploy and Load in CSDU only wait for a build. When Deploy is off, its tooltip says to use Build and deploy.',
+      'The note under Deploy with CSDU now says that Build and deploy builds the rooms with no build yet, instead of "build them first".',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.286',
     date: 'December 4, 2026',
