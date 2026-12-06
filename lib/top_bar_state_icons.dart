@@ -213,6 +213,9 @@ class _RingingSymbolState extends State<RingingSymbol>
     return Badge(
       isLabelVisible: widget.unseen > 0 && !widget.active,
       backgroundColor: const Color(0xFFE8710A),
+      // White, so the count reads in the dark theme too (its default
+      // there is a dark red, lost on the orange).
+      textColor: Colors.white,
       offset: const Offset(5, -5),
       padding: const EdgeInsets.symmetric(horizontal: 4),
       textStyle: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700),
