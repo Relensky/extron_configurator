@@ -2552,12 +2552,16 @@ class TopLevelBar extends StatelessWidget {
           Row(
           children: [
             // Hides this bar for more room; Save keeps the right corner.
-            IconButton(
+            // [PANE TOGGLES 0.5.289]: the Dashboard's sidebar button turned
+            // on its side - a window with its top band filled in.
+            PaneToggleButton(
               key: const ValueKey('top_bar_hide'),
+              shown: true,
+              edge: PaneEdge.top,
+              width: _isMobile ? 44 : 32,
+              height: _isMobile ? 44 : 32,
+              iconSize: _isMobile ? 22 : 20,
               tooltip: 'Hide this bar for more room',
-              visualDensity: VisualDensity.compact,
-              color: actionInk,
-              icon: const Icon(Icons.keyboard_arrow_up),
               onPressed: () => BarFolds.setFolded(topBarFoldId(context), true),
             ),
             // THE WAY UP AND OUT OF THE ROOM — only when there is somewhere to
@@ -2843,12 +2847,15 @@ class _TopBarFolded extends StatelessWidget {
             child: Row(
               children: [
                 const SizedBox(width: 12),
-                Icon(
-                  Icons.keyboard_arrow_down,
+                // [PANE TOGGLES 0.5.289]: the bar's hide icon, its top band
+                // empty while the bar is hidden.
+                PaneToggleIcon(
+                  shown: false,
+                  edge: PaneEdge.top,
                   size: _isMobile ? 22 : 16,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 6),
                 Text(
                   'Project bar',
                   style: (_isMobile

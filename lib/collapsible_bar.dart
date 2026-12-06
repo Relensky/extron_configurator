@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
+import 'title_bar_style.dart' show PaneEdge, PaneToggleButton;
+
 /// ============================================================================
 ///  BARS THAT FOLD AWAY, AND A HEADER THAT SCROLLS
 /// ============================================================================
@@ -122,11 +124,16 @@ class FoldButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final folded = BarFolds.isFolded(id);
-    return IconButton(
+    // [PANE TOGGLES 0.5.289]: the bar's hide button in the Dashboard's
+    // sidebar-button style, turned so its band is along the top.
+    return PaneToggleButton(
       key: ValueKey('fold_$id'),
+      shown: !folded,
+      edge: PaneEdge.top,
+      width: 32,
+      height: 32,
+      iconSize: 20,
       tooltip: folded ? 'Show $name' : 'Hide $name',
-      visualDensity: VisualDensity.compact,
-      icon: Icon(folded ? Icons.unfold_more : Icons.unfold_less),
       onPressed: () {
         BarFolds.toggle(id);
         onChanged?.call();

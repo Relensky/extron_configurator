@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart' as fm;
 import 'package:material_ui/material_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import 'quiet_top_bar_buttons.dart';
 
@@ -77,4 +76,104 @@ fm.ButtonStyle teamBarButtonStyle(BuildContext context, {bool open = false}) {
     visualDensity: fm.VisualDensity.standard,
     tapTargetSize: fm.MaterialTapTargetSize.shrinkWrap,
   );
+}
+
+// ============================================================================
+// [PANE TOGGLES 0.5.289]: the buttons that hide and show a side panel or a
+// bar, in the CTS Dashboard's sidebar-button style: a window with a band
+// down the side the panel is on, filled in while the panel shows and empty
+// when it is hidden, rather than a chevron. A left panel's band is on the
+// left, a right panel's on the right, a bar's along the top.
+// ============================================================================
+
+/// Which side of the window a [PaneToggleIcon]'s band is on.
+enum PaneEdge { left, right, top }
+
+/// The panel icon for a panel on [edge]: filled while [shown]. The fill
+/// eases in and out as it changes.
+class PaneToggleIcon extends StatelessWidget {
+  final bool shown;
+  final PaneEdge edge;
+  final double size;
+  final Color? color;
+  const PaneToggleIcon({
+    super.key,
+    required this.shown,
+    this.edge = PaneEdge.left,
+    this.size = 18,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = TweenAnimationBuilder<double>(
+      tween: Tween(end: shown ? 1 : 0),
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) =>
+          PanelLeftIcon.partly(fill: t, size: size, color: color),
+    );
+    return switch (edge) {
+      PaneEdge.left => icon,
+      PaneEdge.right => Transform.flip(flipX: true, child: icon),
+      PaneEdge.top => RotatedBox(quarterTurns: 1, child: icon),
+    };
+  }
+}
+
+/// A panel's hide / show button: [PaneToggleIcon] on a small rounded square
+/// that only shows on hover or press, with no round splash.
+class PaneToggleButton extends StatelessWidget {
+  final bool shown;
+  final PaneEdge edge;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final double width;
+  final double height;
+  final double iconSize;
+  final Color? color;
+  const PaneToggleButton({
+    super.key,
+    required this.shown,
+    required this.tooltip,
+    required this.onPressed,
+    this.edge = PaneEdge.left,
+    this.width = 26,
+    this.height = 26,
+    this.iconSize = 18,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final on = Theme.of(context).colorScheme.onSurface;
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      padding: EdgeInsets.zero,
+      constraints: BoxConstraints.tightFor(width: width, height: height),
+      style: ButtonStyle(
+        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+        minimumSize: WidgetStatePropertyAll(Size(width, height)),
+        fixedSize: WidgetStatePropertyAll(Size(width, height)),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.pressed)) {
+            return on.withValues(alpha: 0.12);
+          }
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused)) {
+            return on.withValues(alpha: 0.07);
+          }
+          return Colors.transparent;
+        }),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        splashFactory: NoSplash.splashFactory,
+      ),
+      icon: PaneToggleIcon(
+          shown: shown, edge: edge, size: iconSize, color: color),
+    );
+  }
 }

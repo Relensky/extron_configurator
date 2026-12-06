@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.288+300';
+const String kAppVersion = '0.5.289+301';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.289',
+    date: 'December 5, 2026',
+    title: 'Hide and show buttons in the CTS Dashboard\'s sidebar style',
+    changes: [
+      'The buttons that hide and show the side panels are the CTS Dashboard\'s sidebar button now: a small window with a band down the panel\'s side, filled in while the panel shows and empty while it is hidden. A left panel\'s band is on the left and a right panel\'s on the right. They replace the chevrons.',
+      'The project bar\'s hide button, the "Project bar" strip that brings it back, the toolbar fold buttons and the Floor Plan\'s toolbar button use the same icon turned on its side, with the band along the top.',
+      'They sit on a small rounded square that shows when the mouse is over them, with no round ripple, like the title bar\'s buttons.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.288',
     date: 'December 5, 2026',

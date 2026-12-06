@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'form_factor.dart' show isMobileDevice;
+import 'title_bar_style.dart' show PaneEdge, PaneToggleButton;
 
 /// ============================================================================
 ///  THE PANES DOWN EITHER SIDE
@@ -314,17 +315,14 @@ class _SidePaneState extends State<SidePane> {
                 ),
               ),
             ),
-            IconButton(
+            // [PANE TOGGLES 0.5.289]: the Dashboard's sidebar button - a
+            // window with this panel's side filled in - not a chevron.
+            PaneToggleButton(
               key: ValueKey('pane_fold_${widget.storageKey}'),
-              iconSize: 16,
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 26, height: 26),
-              icon: Icon(
-                widget.side == PaneSide.right
-                    ? Icons.chevron_right
-                    : Icons.chevron_left,
-              ),
+              shown: true,
+              edge: widget.side == PaneSide.right
+                  ? PaneEdge.right
+                  : PaneEdge.left,
               tooltip: 'Hide this panel',
               onPressed: _toggle,
             ),
@@ -344,17 +342,14 @@ class _SidePaneState extends State<SidePane> {
         width: touch ? kFoldedPaneWidth + 6 : kFoldedPaneWidth,
         child: Column(
           children: [
-            IconButton(
+            // The same button, its side empty while the panel is hidden.
+            PaneToggleButton(
               key: ValueKey('pane_unfold_${widget.storageKey}'),
-              iconSize: 16,
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 26, height: 30),
-              icon: Icon(
-                widget.side == PaneSide.right
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
-              ),
+              shown: false,
+              edge: widget.side == PaneSide.right
+                  ? PaneEdge.right
+                  : PaneEdge.left,
+              height: 30,
               tooltip: 'Show ${widget.title}',
               onPressed: _toggle,
             ),
