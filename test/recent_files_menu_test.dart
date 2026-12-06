@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:extron_configurator/app_state.dart';
 import 'package:extron_configurator/main.dart' show RoomConfigApp;
 import 'package:extron_configurator/recent_files.dart';
+import 'package:extron_configurator/quiet_top_bar_buttons.dart' show ThinMenuIcon;
 
 /// ============================================================================
 ///  OPEN RECENT, ON SCREEN
@@ -100,12 +101,11 @@ void main() {
         (tester) async {
       await pump(tester, withRecents(midSession: true));
       double progress() => tester
-          .widget<AnimatedIcon>(find.descendant(
+          .widget<ThinMenuIcon>(find.descendant(
             of: find.byKey(const ValueKey('file_menu')),
-            matching: find.byType(AnimatedIcon),
+            matching: find.byType(ThinMenuIcon),
           ))
-          .progress
-          .value;
+          .progress;
       expect(progress(), 0);
       await tester.tap(find.byKey(const ValueKey('file_menu')));
       await tester.pumpAndSettle();

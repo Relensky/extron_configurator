@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.287+299';
+const String kAppVersion = '0.5.288+300';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,18 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.288',
+    date: 'December 5, 2026',
+    title: 'The title bar in the CTS Dashboard\'s new style',
+    changes: [
+      'The title bar\'s buttons (File, Undo, Redo, History, Revert, Screenshot, Search, Open in the CTS Dashboard, Team and the team chat) are redrawn the way the CTS Dashboard\'s are now: rounded icons with bolder lines, on a small rounded square that shows when the mouse is over them, with no round ripple.',
+      'The File button\'s three lines have a shorter bottom line, and still fold into an X while the menu is open.',
+      'Taking a screenshot gives the camera a quick shutter, and the camera shows itself open (filled in, on a soft accent square) while the annotation editor is open.',
+      'The Team and chat buttons show themselves open in this app\'s own accent colour. Before, they could not see the app\'s colours and showed the open look in a default purple.',
+      'On iPad and iPhone the buttons are finger-sized, as before.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.287',
     date: 'December 5, 2026',

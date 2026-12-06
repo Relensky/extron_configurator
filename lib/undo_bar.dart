@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'app_snack.dart';
+import 'title_bar_style.dart';
 import 'app_state.dart';
 import 'nav_rail.dart' show navTabLabel;
 
@@ -212,7 +213,8 @@ class ToolbarUndoButtons extends StatelessWidget {
       children: [
         IconButton(
           key: const ValueKey('toolbar_undo'),
-          icon: const Icon(Icons.undo),
+          style: titleBarButtonStyle(context),
+          icon: titleBarIcon(Symbols.undo_rounded),
           // THE STEP AND THE DOCUMENT, both. "Undo" alone asks somebody to
           // remember what they last did, which is precisely what the person
           // reaching for it has lost track of — and this button sits in a
@@ -241,7 +243,8 @@ class ToolbarUndoButtons extends StatelessWidget {
         ),
         IconButton(
           key: const ValueKey('toolbar_redo'),
-          icon: const Icon(Icons.redo),
+          style: titleBarButtonStyle(context),
+          icon: titleBarIcon(Symbols.redo_rounded),
           tooltip: tip(
             verb: 'Redo',
             enabled: canRedo,

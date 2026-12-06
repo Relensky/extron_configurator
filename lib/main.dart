@@ -87,6 +87,7 @@ import 'settings_kit/settings_kit_platform.dart' as kit_platform;
 import 'services/share_sync.dart';
 import 'project_search.dart';
 import 'google_sheets_export.dart' show kBuiltInGoogleClientId;
+import 'title_bar_style.dart';
 import 'undo_bar.dart'
     show ToolbarUndoButtons, ToolbarUndoTarget, toolbarUndoTarget;
 import 'nav_rail.dart';
@@ -903,8 +904,14 @@ class _MainDashboardState extends State<MainDashboard> {
             ? AppTab.values[selectedIndex].token
             : 'view';
     final dateToken = DateTime.now().toLocal().toIso8601String().split('T').first;
+    // [TITLE BAR STYLE 0.5.288]: the camera gives a shutter, and shows the
+    // editor open while it is. (The picture is taken before the next frame,
+    // so the shutter is not in it.)
+    screenshotShots.value++;
+    screenshotOpen.value = true;
     captureAndAnnotate(context, pageOnly ? _captureKey : _screenKey,
-        defaultFileName: '${tabToken}_screenshot_$dateToken.png');
+            defaultFileName: '${tabToken}_screenshot_$dateToken.png')
+        .whenComplete(() => screenshotOpen.value = false);
   }
 
   /// Creates a new config from the template. Shared by the toolbar button
@@ -1388,7 +1395,8 @@ class _MainDashboardState extends State<MainDashboard> {
                     if (!isMobileDevice)
                     IconButton(
                       key: const ValueKey('show_history'),
-                      icon: const Icon(Icons.history),
+                      style: titleBarButtonStyle(context),
+                      icon: titleBarIcon(Symbols.history_rounded),
                       tooltip: 'History - what has been changed on this room '
                           'and this job',
                       onPressed: () => showHistoryDialog(context),
@@ -1400,7 +1408,8 @@ class _MainDashboardState extends State<MainDashboard> {
                     if (!isMobileDevice)
                     IconButton(
                       key: const ValueKey('revert_to_backup'),
-                      icon: const Icon(Icons.settings_backup_restore),
+                      style: titleBarButtonStyle(context),
+                      icon: titleBarIcon(Symbols.settings_backup_restore_rounded),
                       tooltip: provider.canUndoLastSave
                           ? 'Revert to the saved backup - replace this room '
                               'with '
@@ -1484,9 +1493,8 @@ class _MainDashboardState extends State<MainDashboard> {
                 key: const ValueKey('open_room_in_dashboard'),
                 tooltip: 'Open ${provider.teamRoomId} in the CTS Dashboard '
                     'Room Hub',
-                visualDensity: VisualDensity.compact,
-                iconSize: 20,
-                icon: const Icon(Icons.dashboard_outlined),
+                style: titleBarButtonStyle(context),
+                icon: titleBarIcon(Symbols.dashboard_rounded, size: 20),
                 // On an iPhone or iPad this is the dashboard's link
                 // (team_app_launch.dart, kTeamAppLinkSchemes).
                 onPressed: () => teamOpenInApp(context, 'dashboard',
@@ -1513,13 +1521,17 @@ class _MainDashboardState extends State<MainDashboard> {
               onPage: () =>
                   _takeScreenshot(context, selectedIndex, pageOnly: true),
             ),
+          if (!provider.settingsOpen)
+            const SizedBox(width: kQuietButtonGap),
           if (!isMobileDevice)
           IconButton(
             key: const ValueKey('global_search'),
             tooltip: 'Search every chat and project',
-            icon: const Icon(Icons.manage_search),
+            style: titleBarButtonStyle(context),
+            icon: titleBarIcon(Symbols.manage_search_rounded),
             onPressed: () => showProjectSearch(context),
           ),
+          if (!isMobileDevice) const SizedBox(width: kQuietButtonGap),
           // [TEAM KIT]: who is online in any CTS app, and the team chat
           // shared with the CTS Dashboard and Instructor Contact - the ONE
           // chat: each project is a thread in it (Projects in its sidebar,
@@ -1534,6 +1546,12 @@ class _MainDashboardState extends State<MainDashboard> {
             onChat: () => TeamChatPanel.instance.toggle(context),
             showChat: provider.teamChatInTopBar,
             showTeam: !isMobileDevice,
+            buttonStyle: teamBarButtonStyle(context),
+            activeButtonStyle: teamBarButtonStyle(context, open: true),
+            compactBadge: true,
+            gap: kQuietButtonGap,
+            badgeBorder: Theme.of(context).appBarTheme.backgroundColor ??
+                Theme.of(context).colorScheme.surface,
           ),
           // iOS: the CTS share, the offline copy and its sync - see
           // ios_share_button.dart. Nothing on the desktop.
@@ -6596,6 +6614,7 @@ class _FileMenu extends StatelessWidget {
     return MenuAnchor(
       builder: (context, controller, _) => IconButton(
         key: const ValueKey('file_menu'),
+        style: titleBarButtonStyle(context),
         icon: _MenuToggleIcon(open: controller.isOpen),
         tooltip: 'File - new, open, recent files, processor transfers',
         onPressed: () =>
@@ -6759,6 +6778,11 @@ Future<void> _useSharedFolder(
   );
 }
 
+/// [TITLE BAR STYLE 0.5.288]: screenshots taken (each gives the camera a
+/// shutter), and whether the annotation editor is open (the camera shows it).
+final ValueNotifier<int> screenshotShots = ValueNotifier(0);
+final ValueNotifier<bool> screenshotOpen = ValueNotifier(false);
+
 /// The File menu's hamburger, turning into a close mark while the menu is open.
 class _MenuToggleIcon extends StatefulWidget {
   final bool open;
@@ -6791,8 +6815,12 @@ class _MenuToggleIconState extends State<_MenuToggleIcon>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      AnimatedIcon(icon: AnimatedIcons.menu_close, progress: _turn);
+  // [TITLE BAR STYLE 0.5.288]: the Dashboard's hamburger, its bottom line
+  // shorter, folding into an X.
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _turn,
+        builder: (context, _) => ThinMenuIcon(progress: _turn.value),
+      );
 }
 
 /// One line of the File menu, shown in full.
@@ -6891,13 +6919,17 @@ class _ScreenshotButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<String>(
+    return ListenableBuilder(
+      listenable: Listenable.merge([screenshotShots, screenshotOpen]),
+      builder: (context, _) => PopupMenuButton<String>(
       key: const ValueKey('screenshot_menu'),
+      style: quietTopBarActiveStyle(context, screenshotOpen.value),
       tooltip: onCost
           ? 'Screenshot - the screen, or the estimate as a picture'
           : 'Screenshot & annotate',
       position: PopupMenuPosition.under,
-      icon: const Icon(Icons.photo_camera_outlined),
+      icon: ShutterSymbol(Symbols.photo_camera_rounded,
+          shots: screenshotShots.value, active: screenshotOpen.value),
       onSelected: (v) {
         switch (v) {
           case 'screen':
@@ -6955,6 +6987,7 @@ class _ScreenshotButton extends StatelessWidget {
           ),
         ],
       ],
+    ),
     );
   }
 }
