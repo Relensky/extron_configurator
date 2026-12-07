@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'form_factor.dart' show isMobileDevice;
-import 'title_bar_style.dart' show PaneEdge, PaneToggleButton;
+import 'edge_tab.dart';
 
 /// ============================================================================
 ///  THE PANES DOWN EITHER SIDE
@@ -18,9 +18,10 @@ import 'title_bar_style.dart' show PaneEdge, PaneToggleButton;
 ///    * DRAG THE EDGE to resize it. The divider between the pane and the page
 ///      IS the handle — there is no second thing to aim at — and the cursor
 ///      changes over it so it can be found without being told about.
-///    * FOLD IT AWAY with the chevron. A folded pane leaves a thin strip with
-///      the chevron pointing back, because a control that vanishes completely
-///      is a control nobody finds again.
+///    * FOLD IT AWAY with the tab on that edge. A folded pane leaves its
+///      tab, naming it, because
+///      a control that vanishes completely is a control nobody finds again;
+///      click it or pull it out to bring the pane back.
 ///
 ///  The width and the folded state live in this widget's own State: they are
 ///  about the window in front of somebody right now, not about the room, and
@@ -137,7 +138,7 @@ class _BottomPaneState extends State<BottomPane> {
 }
 
 /// How wide the strip left behind when a pane is folded away.
-const double kFoldedPaneWidth = 26;
+double get kFoldedPaneWidth => EdgeTab.room(shown: false);
 
 class SidePane extends StatefulWidget {
   final PaneSide side;
@@ -218,12 +219,17 @@ class _SidePaneState extends State<SidePane> {
     );
   }
 
+  /// How far a folded pane's tab has been pulled out.
+  double _pulled = 0;
+
+  /// [delta] turned into growth: dragging the right pane's edge LEFT makes
+  /// it wider, which is the opposite of the left pane.
+  double _grow(double delta) =>
+      widget.side == PaneSide.right ? -delta : delta;
+
   void _resize(double delta) {
     setState(() {
-      // Dragging the right pane's edge LEFT makes it wider, which is the
-      // opposite of the left pane and the reason this is not one sum.
-      _width = (widget.side == PaneSide.right ? _width - delta : _width + delta)
-          .clamp(widget.minWidth, widget.maxWidth);
+      _width = (_width + _grow(delta)).clamp(widget.minWidth, widget.maxWidth);
     });
     _remember();
   }
@@ -269,33 +275,60 @@ class _SidePaneState extends State<SidePane> {
     );
   }
 
-  /// The divider between the pane and the page, which is also the handle.
-  Widget _grip(ThemeData theme) => MouseRegion(
-        cursor: SystemMouseCursors.resizeLeftRight,
-        child: GestureDetector(
-          key: ValueKey('pane_grip_${widget.storageKey}'),
-          behavior: HitTestBehavior.opaque,
-          onHorizontalDragUpdate: (d) => _resize(d.delta.dx),
-          // Back to the width it opened at. A pane dragged to a silly size
-          // needs a way back that is not "guess where it was".
-          onDoubleTap: () {
-            setState(() => _width = widget.initialWidth);
-            _remember();
-          },
-          child: Tooltip(
-            message: 'Drag to resize · double-click for the default width',
-            child: SizedBox(
-              width: 7,
-              child: Center(
-                child: Container(
-                  width: 1,
-                  color: theme.dividerColor,
+  /// The divider between the pane and the page, which is also the handle,
+  /// with the pane's tab hung on it. [EDGE TABS]: the tab drags too, so a
+  /// click on it folds the pane and a drag resizes it.
+  Widget _grip(ThemeData theme) {
+    final right = widget.side == PaneSide.right;
+    final edge = right ? Alignment.centerRight : Alignment.centerLeft;
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeLeftRight,
+      child: GestureDetector(
+        key: ValueKey('pane_grip_${widget.storageKey}'),
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragUpdate: (d) => _resize(d.delta.dx),
+        child: SizedBox(
+          width: EdgeTab.room(shown: true),
+          child: Stack(
+            children: [
+              // Back to the width it opened at, on the edge but off the tab
+              // (a double-click there would hold up the tab's own click). A
+              // pane dragged to a silly size needs a way back that is not
+              // "guess where it was".
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onDoubleTap: () {
+                    setState(() => _width = widget.initialWidth);
+                    _remember();
+                  },
+                  child: Tooltip(
+                    message:
+                        'Drag to resize · double-click for the default width',
+                    child: Align(
+                      alignment: edge,
+                      child: Container(width: 1, color: theme.dividerColor),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              Align(
+                alignment: edge,
+                child: EdgeTab(
+                  key: ValueKey('pane_fold_${widget.storageKey}'),
+                  shown: true,
+                  hang: right ? TabHang.left : TabHang.right,
+                  label: widget.title,
+                  tooltip: 'Hide ${widget.title} · drag to resize',
+                  onPressed: _toggle,
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _header(ThemeData theme) => SizedBox(
         height: 30,
@@ -315,80 +348,39 @@ class _SidePaneState extends State<SidePane> {
                 ),
               ),
             ),
-            // [PANE TOGGLES 0.5.289]: the Dashboard's sidebar button - a
-            // window with this panel's side filled in - not a chevron.
-            PaneToggleButton(
-              key: ValueKey('pane_fold_${widget.storageKey}'),
-              shown: true,
-              edge: widget.side == PaneSide.right
-                  ? PaneEdge.right
-                  : PaneEdge.left,
-              tooltip: 'Hide this panel',
-              onPressed: _toggle,
-            ),
-            const SizedBox(width: 2),
+            const SizedBox(width: 6),
           ],
         ),
       );
 
-  /// What is left when the pane is folded: a strip the width of a scrollbar,
-  /// with the way back on it.
+  /// What is left when the pane is folded: its tab, naming it, on the
+  /// window's edge. A click or a pull outward brings the pane back.
   Widget _folded(ThemeData theme) {
-    // iPad / iPhone: a strip that reads as a button - tinted, a little wider
-    // and its name in full ink - rather than a hairline at the screen's edge
-    // nobody finds.
-    final touch = isMobileDevice;
-    final strip = SizedBox(
-        width: touch ? kFoldedPaneWidth + 6 : kFoldedPaneWidth,
-        child: Column(
-          children: [
-            // The same button, its side empty while the panel is hidden.
-            PaneToggleButton(
+    final right = widget.side == PaneSide.right;
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeLeftRight,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragStart: (_) => _pulled = 0,
+        onHorizontalDragUpdate: (d) {
+          _pulled += _grow(d.delta.dx);
+          if (_pulled > 24 && !_open) _toggle();
+        },
+        child: SizedBox(
+          width: EdgeTab.room(shown: false),
+          child: Align(
+            alignment: right ? Alignment.centerRight : Alignment.centerLeft,
+            child: EdgeTab(
               key: ValueKey('pane_unfold_${widget.storageKey}'),
               shown: false,
-              edge: widget.side == PaneSide.right
-                  ? PaneEdge.right
-                  : PaneEdge.left,
-              height: 30,
+              hang: right ? TabHang.left : TabHang.right,
+              label: widget.title,
               tooltip: 'Show ${widget.title}',
               onPressed: _toggle,
             ),
-            // The name, read bottom-to-top up the strip, so a folded pane is
-            // still identifiable when three of them are folded.
-            Expanded(
-              child: GestureDetector(
-                onTap: _toggle,
-                child: RotatedBox(
-                  quarterTurns: 3,
-                  child: Center(
-                    child: Text(
-                      widget.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: touch
-                            ? theme.colorScheme.onSurface
-                            : theme.hintColor,
-                        fontWeight: touch ? FontWeight.w600 : null,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      );
-    if (!touch) return strip;
-    // A neutral fill with an outline, so a folded pane reads as a tab to pull
-    // out - not as something selected.
-    return Material(
-      color: theme.colorScheme.surfaceContainerHigh,
-      shape: Border(
-        left: BorderSide(color: theme.colorScheme.outlineVariant),
-        right: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
-      child: strip,
     );
   }
 }

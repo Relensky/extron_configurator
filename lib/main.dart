@@ -9,6 +9,7 @@ import 'team/team_widgets.dart';
 import 'team_setup.dart';
 import 'hover_fade.dart';
 import 'collapsible_bar.dart';
+import 'edge_tab.dart';
 import 'form_factor.dart';
 import 'phone_tab_bar.dart';
 import 'dart:async';
@@ -523,13 +524,12 @@ class RoomConfigApp extends StatelessWidget {
         followSystem: Platform.isMacOS &&
             !Platform.environment.containsKey('FLUTTER_TEST'),
         child: Builder(builder: (scaled) => MediaQuery(
-        // iPad / iPhone: read from INSIDE the scaler and the safe area, so the
-        // pages see the scaled size and no status-bar inset - the outer
-        // context's copy put the inset back, and the top bar grew a blank
-        // band over its buttons. The desktop keeps reading the outer one, as
-        // it always has.
-        data: MediaQuery.of(
-                isMobileDevice ? scaled : context)
+        // Read from INSIDE the scaler (and, on iPad / iPhone, the safe area),
+        // so pages and dialogs see the window's size at this Interface Size,
+        // as the CTS Dashboard's AppScaleFrame hands down. The outer copy gave
+        // the desktop the unscaled size: full-screen dialogs overran or fell
+        // short of the window once Interface Size was off 100%.
+        data: MediaQuery.of(scaled)
             .copyWith(
           textScaler: TextScaler.linear(theme.textScale),
         ),
@@ -2513,7 +2513,7 @@ class TopLevelBar extends StatelessWidget {
       ),
     );
 
-    return Material(
+    final bar = Material(
       color: bannerFill,
       // Tight on purpose. Every pixel this takes is a pixel off the drawing
       // below it, and on a laptop the drawing is what somebody is here for.
@@ -2523,8 +2523,10 @@ class TopLevelBar extends StatelessWidget {
       // left it floating short of the edge.
       child: Padding(
         // iPad: a small gap under the top row's buttons.
+        // No bottom padding on a desktop: the tab strip under the bar
+        // spaces it from the page.
         padding: EdgeInsets.fromLTRB(
-            0, tablet ? 6 : (_isMobile ? 0 : 4), 0, tablet ? 2 : (_isMobile ? 0 : 4)),
+            0, tablet ? 6 : (_isMobile ? 0 : 4), 0, tablet ? 2 : 0),
         child: Theme(
           // Tablet: the strip shrinks to its buttons' compact size.
           data: phoneLandscape(context)
@@ -2551,19 +2553,9 @@ class TopLevelBar extends StatelessWidget {
           children: [
           Row(
           children: [
-            // Hides this bar for more room; Save keeps the right corner.
-            // [PANE TOGGLES 0.5.289]: the Dashboard's sidebar button turned
-            // on its side - a window with its top band filled in.
-            PaneToggleButton(
-              key: const ValueKey('top_bar_hide'),
-              shown: true,
-              edge: PaneEdge.top,
-              width: _isMobile ? 44 : 32,
-              height: _isMobile ? 44 : 32,
-              iconSize: _isMobile ? 22 : 20,
-              tooltip: 'Hide this bar for more room',
-              onPressed: () => BarFolds.setFolded(topBarFoldId(context), true),
-            ),
+            // [EDGE TABS]: the hide button is a tab under the bar's middle -
+            // see the end of this build.
+            const SizedBox(width: 8),
             // THE WAY UP AND OUT OF THE ROOM — only when there is somewhere to
             // go. Pushed out rather than flat: it should read as a different
             // kind of control from the tabs below it.
@@ -2798,6 +2790,26 @@ class TopLevelBar extends StatelessWidget {
         ),
       ),
     );
+    // [EDGE TABS]: hides this bar for more room. The tab stays put when the
+    // bar goes - see [_TopBarFolded].
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        bar,
+        EdgeTabStrip(
+          tab: EdgeTab(
+            key: const ValueKey('top_bar_hide'),
+            shown: true,
+            hang: TabHang.down,
+            label: 'Project bar',
+            tooltip: 'Hide the project bar for more room',
+            fill: bannerFill,
+            onPressed: () => BarFolds.setFolded(topBarFoldId(context), true),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -2824,52 +2836,29 @@ const List<String> kMobileStartFolded = [
   'rack_tools', 'catalog_filters', kTopBarFlatFoldId,
 ];
 
-/// The project bar folded: a thin strip that brings it back.
+/// The project bar folded: its tab, now naming it, hung from the top of
+/// the page where the bar was.
 class _TopBarFolded extends StatelessWidget {
   const _TopBarFolded();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Tooltip(
-        message: 'Show the project bar',
-        child: InkWell(
-          key: const ValueKey('top_bar_show'),
-          onTap: () => BarFolds.setFolded(topBarFoldId(context), false),
-          // Named, so the strip says what it brings back.
-          // iPad: tall enough to hit with a finger (a phone on its side
-          // keeps it thin - its screen has no height to spare).
-          child: SizedBox(
-            width: double.infinity,
-            height: _isMobile && !phoneLandscape(context) ? 34 : null,
-            child: Row(
-              children: [
-                const SizedBox(width: 12),
-                // [PANE TOGGLES 0.5.289]: the bar's hide icon, its top band
-                // empty while the bar is hidden.
-                PaneToggleIcon(
-                  shown: false,
-                  edge: PaneEdge.top,
-                  size: _isMobile ? 22 : 16,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Project bar',
-                  style: (_isMobile
-                          ? theme.textTheme.labelLarge
-                          : theme.textTheme.labelSmall)
-                      ?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 1),
+        EdgeTabStrip(
+          tab: EdgeTab(
+            key: const ValueKey('top_bar_show'),
+            shown: false,
+            hang: TabHang.down,
+            label: 'Project bar',
+            tooltip: 'Show the project bar',
+            onPressed: () => BarFolds.setFolded(topBarFoldId(context), false),
           ),
         ),
-      ),
+      ],
     );
   }
 }

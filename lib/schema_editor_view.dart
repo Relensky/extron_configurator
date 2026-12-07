@@ -336,6 +336,11 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
     // The controls fold, drag taller or shorter, and scroll past their share.
     return ScrollingHeader(
       id: 'schema_editor',
+      tab: foldTab(
+        id: 'schema_toolbar',
+        name: 'Buttons',
+        onChanged: () => setState(() {}),
+      ),
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -347,11 +352,6 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PageTitle('Schema Editor', folded: folded),
-              FoldButton(
-                id: 'schema_toolbar',
-                name: 'the buttons',
-                onChanged: () => setState(() {}),
-              ),
               FoldAllButtons(
                 page: 'schema',
                 ids: const ['schema_toolbar', 'schema_section'],

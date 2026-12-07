@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'app_snack.dart';
 import 'app_state.dart';
 import 'collapsible_bar.dart';
+import 'edge_tab.dart';
 import 'diagram_capture.dart';
 import 'dialog_title.dart';
 import 'av_device_library.dart';
@@ -210,15 +211,19 @@ class _WallElevationViewState extends State<WallElevationView> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PageTitle('Walls', folded: folded),
-              FoldButton(
-                id: 'walls_header',
-                name: 'the wall buttons',
-                onChanged: () => setState(() {}),
-              ),
               if (!folded) ..._toolbar(provider, wall),
             ],
           ),
         );
+    // [EDGE TABS]: the buttons' hide tab, under the header.
+    final tab = EdgeTabStrip(
+      tab: foldTab(
+        id: 'walls_header',
+        name: 'Wall buttons',
+        resizable: false,
+        onChanged: () => setState(() {}),
+      ),
+    );
     final body = wall == null ? _empty(provider) : _body(provider, wall);
     return LayoutBuilder(builder: (context, box) {
       // A PHONE: the buttons can be taller than the page - Mounting adds a
@@ -232,6 +237,7 @@ class _WallElevationViewState extends State<WallElevationView> {
             children: [
               header,
               const Divider(height: 1),
+              tab,
               SizedBox(height: box.maxHeight, child: body),
             ],
           ),
@@ -242,6 +248,7 @@ class _WallElevationViewState extends State<WallElevationView> {
         children: [
           header,
           const Divider(height: 1),
+          tab,
           Expanded(child: body),
         ],
       );

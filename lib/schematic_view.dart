@@ -1188,6 +1188,11 @@ class _SchematicViewState extends State<SchematicView> {
     // The controls fold, drag taller or shorter, and scroll past their share.
     return ScrollingHeader(
       id: 'schematic',
+      tab: foldTab(
+        id: 'schematic_toolbar',
+        name: 'Toolbar',
+        onChanged: () => setState(() {}),
+      ),
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1299,11 +1304,6 @@ class _SchematicViewState extends State<SchematicView> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           PageTitle('Control Schematic', folded: folded),
-          FoldButton(
-            id: 'schematic_toolbar',
-            name: 'the toolbar',
-            onChanged: () => setState(() {}),
-          ),
           if (!folded) ...[
           const SizedBox(width: 12),
           // Always there: the processor in the middle, the devices evenly

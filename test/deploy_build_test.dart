@@ -282,6 +282,9 @@ void main() {
     await tester.pump();
     expect(p.deployBuildFullScreen, isTrue);
     expect(p.settingsAsJson()['deployBuildFullScreen'], isTrue);
+    // Edge to edge: the whole window, not a box sized by arithmetic.
+    expect(tester.getSize(find.byKey(const ValueKey('deploy_build_dialog'))),
+        const Size(1400, 1200));
     await tester.tap(find.byKey(const ValueKey('deploy_build_full_screen')));
     await tester.pump();
     expect(p.deployBuildFullScreen, isFalse);

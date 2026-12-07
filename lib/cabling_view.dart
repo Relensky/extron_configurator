@@ -204,6 +204,11 @@ class _CablingViewState extends State<CablingView> {
     // The controls fold, drag taller or shorter, and scroll past their share.
     return ScrollingHeader(
       id: 'cabling',
+      tab: foldTab(
+        id: 'cabling_toolbar',
+        name: 'Toolbar',
+        onChanged: () => setState(() {}),
+      ),
       header: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -528,11 +533,6 @@ class _CablingViewState extends State<CablingView> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           PageTitle('Cabling', folded: folded),
-          FoldButton(
-            id: 'cabling_toolbar',
-            name: 'the toolbar',
-            onChanged: () => setState(() {}),
-          ),
           FoldAllButtons(
             page: 'cabling',
             ids: const ['cabling_toolbar', 'cabling_selection'],

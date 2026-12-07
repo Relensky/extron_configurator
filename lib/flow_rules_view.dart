@@ -151,6 +151,11 @@ class _FlowRulesViewState extends State<FlowRulesView> {
     // The controls fold, drag taller or shorter, and scroll past their share.
     return ScrollingHeader(
       id: 'flow_rules',
+      tab: foldTab(
+        id: 'flow_rules_toolbar',
+        name: 'Buttons',
+        onChanged: () => setState(() {}),
+      ),
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -243,11 +248,6 @@ class _FlowRulesViewState extends State<FlowRulesView> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           PageTitle('AV Flow Rules', folded: folded),
-          FoldButton(
-            id: 'flow_rules_toolbar',
-            name: 'the buttons',
-            onChanged: () => setState(() {}),
-          ),
           FoldAllButtons(
             page: 'flow_rules',
             ids: const ['flow_rules_toolbar', 'flow_rules_section'],

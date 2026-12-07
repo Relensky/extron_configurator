@@ -1118,6 +1118,11 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
     // wrapped buttons would otherwise push the list off the page.
     return ScrollingHeader(
       id: 'catalog',
+      tab: foldTab(
+        id: 'catalog_buttons',
+        name: 'Catalog buttons',
+        onChanged: () => setState(() {}),
+      ),
       maxFraction: 0.45,
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1566,11 +1571,6 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                        FoldButton(
-                          id: 'catalog_buttons',
-                          name: 'the catalog buttons',
-                          onChanged: () => setState(() {}),
-                        ),
                         FoldAllButtons(
                           page: 'catalog',
                           ids: const ['catalog_buttons', 'catalog_filters'],
@@ -1599,12 +1599,6 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                       padding: EdgeInsets.only(top: folded ? 10 : 4),
                       child: PageTitle('Device Editor', folded: folded),
                     ),
-                  ),
-                  // Folds the buttons away; Save stays.
-                  FoldButton(
-                    id: 'catalog_buttons',
-                    name: 'the catalog buttons',
-                    onChanged: () => setState(() {}),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 6),

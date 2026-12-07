@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.289+301';
+const String kAppVersion = '0.5.290+302';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,17 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.290',
+    date: 'December 7, 2026',
+    title: 'Edge tabs, and full screen at any Interface Size',
+    changes: [
+      'Every hide and show button is now a small tab hung from the edge of what it hides: under the project bar and each page\'s toolbar, and on the inside edge of each side panel. While it shows, the tab is a small arrow; once it is hidden, the tab is outlined and tinted in your accent color and names what it brings back ("Project bar", "Toolbar", a panel\'s name).',
+      'The tabs on a toolbar\'s or panel\'s edge drag as well: click to hide or show, drag to resize. Pulling a folded panel\'s tab out brings the panel back.',
+      'Build for deployment\'s full screen button fills the whole window at every Interface Size, edge to edge over the project bar, panels and tabs, and Restore brings back the usual box.',
+      'At any Interface Size other than 100%, pages and windows are sized to the window as drawn, the way the CTS Dashboard does it. Dialogs and full-screen views no longer run off the window or stop short of it.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.289',
     date: 'December 5, 2026',

@@ -2730,15 +2730,10 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           ],
         );
 
-    // Full screen fills the window, as Settings does; the choice is kept.
+    // Full screen fills the whole window at any Interface Size; the choice
+    // is kept.
     final full = p.deployBuildFullScreen;
-    final screen = MediaQuery.sizeOf(context);
-    return AlertDialog(
-      key: const ValueKey('deploy_build_dialog'),
-      insetPadding: full
-          ? const EdgeInsets.all(12)
-          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
-      title: Row(
+    final title = Row(
         children: [
           const Expanded(child: Text('Build for deployment')),
           IconButton(
@@ -2755,11 +2750,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             onPressed: _busy ? null : () => Navigator.of(context).pop(),
           ),
         ],
-      ),
-      content: SizedBox(
-        width: full ? screen.width - 72 : 760,
-        height: full ? screen.height - 200 : null,
-        child: SingleChildScrollView(
+      );
+    final body = SingleChildScrollView(
           // Room for the scroll bar, so it does not sit on the content.
           padding: const EdgeInsets.only(right: 16),
           child: Column(
@@ -2835,7 +2827,10 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                 // deploy can send a whole building.
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxHeight: p.deployBuildFullScreen ? 520 : 300,
+                    maxHeight: p.deployBuildFullScreen
+                        ? (MediaQuery.sizeOf(context).height * 0.45)
+                            .clamp(300.0, double.infinity)
+                        : 300,
                   ),
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.only(right: 12),
@@ -2940,9 +2935,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               ],
             ],
           ),
-        ),
-      ),
-      actions: [
+        );
+    final actions = <Widget>[
         if (_log.isNotEmpty && !_busy)
           TextButton.icon(
             icon: const Icon(Icons.copy, size: 16),
@@ -2980,7 +2974,45 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                   if (await _okToBuild(p) && mounted) await _build(p);
                 },
         ),
-      ],
+      ];
+    if (full) {
+      // Edge to edge over the whole window, sized by layout rather than by
+      // window-size arithmetic, so it fills at every Interface Size.
+      final dialogTheme = DialogTheme.of(context);
+      return Dialog.fullscreen(
+        key: const ValueKey('deploy_build_dialog'),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DefaultTextStyle(
+                  style: dialogTheme.titleTextStyle ??
+                      theme.textTheme.headlineSmall!,
+                  child: title,
+                ),
+                const SizedBox(height: 12),
+                Expanded(child: body),
+                const SizedBox(height: 12),
+                OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  spacing: 8,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  children: actions,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return AlertDialog(
+      key: const ValueKey('deploy_build_dialog'),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+      title: title,
+      content: SizedBox(width: 760, child: body),
+      actions: actions,
     );
   }
 

@@ -10,7 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
 import 'collapsible_bar.dart';
-import 'title_bar_style.dart' show PaneEdge, PaneToggleButton;
+import 'edge_tab.dart';
 import 'form_factor.dart' show isMobileDevice, isPhone;
 import 'file_dialogs.dart';
 import 'app_paths.dart' show userDataDirOrNull;
@@ -1288,6 +1288,17 @@ class _FloorPlanViewState extends State<FloorPlanView> {
     // large Interface Size never squeezes the sheet out.
     return ScrollingHeader(
       id: 'floor_plan',
+      // [EDGE TABS]: the toolbar's hide tab, on the header's edge.
+      tab: EdgeTab(
+        key: const ValueKey('plan_toolbar_toggle'),
+        shown: !_toolbarCollapsed,
+        hang: TabHang.down,
+        label: 'Toolbar',
+        tooltip: _toolbarCollapsed
+            ? 'Show the toolbar · drag to resize'
+            : 'Hide the toolbar for room to work · drag to resize',
+        onPressed: () => setState(() => BarFolds.toggle('plan_toolbar')),
+      ),
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2477,24 +2488,6 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                 child: Padding(
                   padding: EdgeInsets.only(top: _toolbarCollapsed ? 8 : 4),
                   child: PageTitle('Floor Plan', folded: _toolbarCollapsed),
-                ),
-              ),
-              // [PANE TOGGLES 0.5.289]: the Dashboard's sidebar button,
-              // its band along the top for the toolbar.
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: PaneToggleButton(
-                  key: const ValueKey('plan_toolbar_toggle'),
-                  shown: !_toolbarCollapsed,
-                  edge: PaneEdge.top,
-                  width: 32,
-                  height: 32,
-                  iconSize: 20,
-                  tooltip: _toolbarCollapsed
-                      ? 'Show the toolbar'
-                      : 'Hide the toolbar for room to work',
-                  onPressed: () =>
-                      setState(() => BarFolds.toggle('plan_toolbar')),
                 ),
               ),
               Padding(

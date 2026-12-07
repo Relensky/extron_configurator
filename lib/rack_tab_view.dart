@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'app_snack.dart';
 import 'app_state.dart';
 import 'collapsible_bar.dart';
+import 'edge_tab.dart';
 import 'av_rack_view.dart';
 import 'diagram_capture.dart';
 import 'export_tools.dart';
@@ -76,11 +77,6 @@ class _RackTabViewState extends State<RackTabView> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PageTitle('Rack Elevations', folded: folded),
-              FoldButton(
-                id: 'rack_header',
-                name: 'the rack buttons',
-                onChanged: () => setState(() {}),
-              ),
               FoldAllButtons(
                 page: 'rack',
                 ids: const ['rack_header', 'rack_tools'],
@@ -123,6 +119,15 @@ class _RackTabViewState extends State<RackTabView> {
           ),
         ),
         const Divider(height: 1),
+        // [EDGE TABS]: the buttons' hide tab.
+        EdgeTabStrip(
+          tab: foldTab(
+            id: 'rack_header',
+            name: 'Rack buttons',
+            resizable: false,
+            onChanged: () => setState(() {}),
+          ),
+        ),
         Expanded(
           child: AvRackView(captureKey: _captureKey, editMode: _editMode),
         ),

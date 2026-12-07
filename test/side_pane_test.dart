@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:extron_configurator/edge_tab.dart';
 import 'package:extron_configurator/side_pane.dart';
 
 /// Every page in this app is a drawing with a column of controls beside it, and
@@ -49,6 +50,9 @@ void main() {
   /// The divider between the pane and the page, which is also the handle.
   final grip = find.byKey(const ValueKey('pane_grip_test_pane'));
 
+  /// The handle's width: it carries the pane's hide tab.
+  final gripWidth = EdgeTab.room(shown: true);
+
   testWidgets('opens at its width with the child on it', (tester) async {
     await pump(tester);
     expect(find.text('a device in the list'), findsOneWidget);
@@ -88,7 +92,8 @@ void main() {
 
     addTearDown(tester.view.reset);
     await at(1200);
-    expect(tester.getSize(find.byType(SidePane)).width, lessThan(90));
+    expect(tester.getSize(find.byType(SidePane)).width,
+        lessThan(72 + gripWidth + 1));
     await at(1800);
     expect(tester.getSize(find.byType(SidePane)).width, greaterThan(108));
   });
@@ -209,10 +214,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(paneWidth(tester), greaterThan(before));
 
-    // The way back from a pane dragged to a silly size.
-    await tester.tap(grip);
+    // The way back from a pane dragged to a silly size. Off the hide tab,
+    // which sits in the middle of the handle.
+    final onEdge = tester.getTopLeft(grip) + const Offset(2, 40);
+    await tester.tapAt(onEdge);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(grip);
+    await tester.tapAt(onEdge);
     await tester.pumpAndSettle();
     expect(paneWidth(tester), before);
   });

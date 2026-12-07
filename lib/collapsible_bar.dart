@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
-import 'title_bar_style.dart' show PaneEdge, PaneToggleButton;
+import 'edge_tab.dart';
 
 /// ============================================================================
 ///  BARS THAT FOLD AWAY, AND A HEADER THAT SCROLLS
@@ -107,39 +107,31 @@ class FoldAllButtons extends StatelessWidget {
   }
 }
 
-/// The button that folds or unfolds bar [id], for a page that draws its own
-/// folded state. [name] is what the tooltip calls it.
-class FoldButton extends StatelessWidget {
-  final String id;
-  final String name;
-  final VoidCallback? onChanged;
-
-  const FoldButton({
-    super.key,
-    required this.id,
-    required this.name,
-    this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final folded = BarFolds.isFolded(id);
-    // [PANE TOGGLES 0.5.289]: the bar's hide button in the Dashboard's
-    // sidebar-button style, turned so its band is along the top.
-    return PaneToggleButton(
-      key: ValueKey('fold_$id'),
-      shown: !folded,
-      edge: PaneEdge.top,
-      width: 32,
-      height: 32,
-      iconSize: 20,
-      tooltip: folded ? 'Show $name' : 'Hide $name',
-      onPressed: () {
-        BarFolds.toggle(id);
-        onChanged?.call();
-      },
-    );
-  }
+/// [EDGE TABS]: the tab that folds or unfolds bar [id], hung under a page's
+/// toolbar and naming it ([name]) while folded. [resizable]: it hangs on a
+/// [ScrollingHeader]'s edge, which drags.
+EdgeTab foldTab({
+  required String id,
+  required String name,
+  VoidCallback? onChanged,
+  bool resizable = true,
+}) {
+  final folded = BarFolds.isFolded(id);
+  final what = name.toLowerCase();
+  return EdgeTab(
+    key: ValueKey('fold_$id'),
+    shown: !folded,
+    hang: TabHang.down,
+    label: name,
+    tooltip: [
+      folded ? 'Show the $what' : 'Hide the $what',
+      if (resizable) 'drag to resize',
+    ].join(' · '),
+    onPressed: () {
+      BarFolds.toggle(id);
+      onChanged?.call();
+    },
+  );
 }
 
 /// Buttons that belong together, boxed with their name, so a long toolbar
@@ -259,12 +251,14 @@ class CollapsibleBar extends StatelessWidget {
 ///
 /// The grip under the header drags it taller or shorter, like a side pane;
 /// a double-click puts it back. The height is kept per [id] while the app
-/// runs.
+/// runs. [tab], when given, hangs in the grip's middle and drags with it -
+/// a click on it folds, a drag resizes.
 class ScrollingHeader extends StatefulWidget {
   final String id;
   final Widget header;
   final Widget body;
   final double maxFraction;
+  final EdgeTab? tab;
 
   const ScrollingHeader({
     super.key,
@@ -272,6 +266,7 @@ class ScrollingHeader extends StatefulWidget {
     required this.header,
     required this.body,
     this.maxFraction = 0.5,
+    this.tab,
   });
 
   /// Heights dragged to, by [id]. Absent is the default share.
@@ -307,13 +302,35 @@ class _ScrollingHeaderState extends State<ScrollingHeader> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tab = widget.tab;
+    final gripHeight =
+        tab == null ? ScrollingHeader.grip : EdgeTab.room(shown: tab.shown);
+    void reset() => setState(() => ScrollingHeader._heights.remove(widget.id));
+    final hint = Tooltip(
+      message: 'Drag to resize the controls · double-click for '
+          'the default height',
+      waitDuration: const Duration(milliseconds: 600),
+      child: SizedBox(
+        height: ScrollingHeader.grip,
+        child: Center(
+          child: Container(
+            height: 3,
+            width: 44,
+            decoration: BoxDecoration(
+              color: theme.dividerColor,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ),
+      ),
+    );
     return LayoutBuilder(
       builder: (context, box) {
         final finite = box.maxHeight.isFinite;
         final most = finite
             ? math.max(
                 ScrollingHeader.minHeader,
-                box.maxHeight - ScrollingHeader.minBody - ScrollingHeader.grip,
+                box.maxHeight - ScrollingHeader.minBody - gripHeight,
               )
             : double.infinity;
         final dragged = ScrollingHeader._heights[widget.id];
@@ -355,26 +372,30 @@ class _ScrollingHeaderState extends State<ScrollingHeader> {
                   ScrollingHeader._heights[widget.id] = (now + d.delta.dy)
                       .clamp(ScrollingHeader.minHeader, most);
                 }),
-                onDoubleTap: () =>
-                    setState(() => ScrollingHeader._heights.remove(widget.id)),
-                child: Tooltip(
-                  message: 'Drag to resize the controls · double-click for '
-                      'the default height',
-                  waitDuration: const Duration(milliseconds: 600),
-                  child: SizedBox(
-                    height: ScrollingHeader.grip,
-                    child: Center(
-                      child: Container(
-                        height: 3,
-                        width: 44,
-                        decoration: BoxDecoration(
-                          color: theme.dividerColor,
-                          borderRadius: BorderRadius.circular(2),
+                onDoubleTap: tab == null ? reset : null,
+                child: tab == null
+                    ? hint
+                    // The double-click is off the tab, so the tab's own
+                    // click is not held up waiting for a second one.
+                    : SizedBox(
+                        height: gripHeight,
+                        width: double.infinity,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onDoubleTap: reset,
+                                child: const SizedBox.expand(),
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.topCenter,
+                              child: tab,
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ),
-                ),
               ),
             ),
             Expanded(child: widget.body),

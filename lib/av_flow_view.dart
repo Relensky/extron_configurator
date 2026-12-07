@@ -1301,6 +1301,11 @@ class _AvFlowViewState extends State<AvFlowView>
     // Size never squeezes the drawing out.
     return ScrollingHeader(
       id: 'av_flow',
+      tab: foldTab(
+        id: 'av_toolbar',
+        name: 'Toolbar',
+        onChanged: () => setState(() {}),
+      ),
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1685,12 +1690,6 @@ class _AvFlowViewState extends State<AvFlowView>
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PageTitle('AV Signal Flow', folded: folded),
-              // Folds the search and the buttons away, for room to work.
-              FoldButton(
-                id: 'av_toolbar',
-                name: 'the toolbar',
-                onChanged: () => setState(() {}),
-              ),
               FoldAllButtons(
                 page: 'av',
                 ids: const ['av_toolbar'],
