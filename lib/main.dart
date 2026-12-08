@@ -2854,20 +2854,70 @@ class _TopBarFolded extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(height: 1),
-        if (strip) EdgeTabStrip(tab: _showTopBarTab(context)),
+        if (strip)
+          SizedBox(
+            width: double.infinity,
+            height: EdgeTab.room(shown: false),
+            child: const Align(
+              alignment: Alignment.topCenter,
+              child: _FoldedTopBarTabs(),
+            ),
+          ),
       ],
     );
   }
 }
 
-EdgeTab _showTopBarTab(BuildContext context) => EdgeTab(
-      key: const ValueKey('top_bar_show'),
-      shown: false,
-      hang: TabHang.down,
-      label: 'Project bar',
-      tooltip: 'Show the project bar',
-      onPressed: () => BarFolds.setFolded(topBarFoldId(context), false),
-    );
+/// The hidden project bar, shrunk to one hanging tab: the way to the job
+/// (in a job, off its page), the way to show the bar again in the middle,
+/// and Save on the right, where the bar keeps it.
+class _FoldedTopBarTabs extends StatelessWidget {
+  const _FoldedTopBarTabs();
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<AppStateProvider>();
+    final index = provider.selectedTabIndex;
+    final tab = (index >= 0 && index < AppTab.values.length)
+        ? AppTab.values[index]
+        : AppTab.wizard;
+    final toProject =
+        provider.hasOpenProject && index != AppTab.project.index;
+    // The same save the bar's Save button runs.
+    final scope = saveScopeForTab(tab);
+    final noun = saveScopeNoun(scope);
+    final blocked = saveBlockedReason(provider, scope);
+    return EdgeTabGroup(items: [
+      if (toProject)
+        EdgeTabItem(
+          key: const ValueKey('top_bar_project'),
+          icon: Icons.apartment,
+          label: 'Project',
+          tooltip: 'Open the project',
+          onPressed: () => provider.selectTab(AppTab.project.index),
+        ),
+      EdgeTabItem(
+        key: const ValueKey('top_bar_show'),
+        icon: Icons.expand_more,
+        label: 'Project bar',
+        tooltip: 'Show the project bar',
+        onPressed: () => BarFolds.setFolded(topBarFoldId(context), false),
+      ),
+      EdgeTabItem(
+        key: const ValueKey('top_bar_save'),
+        icon: Icons.save_outlined,
+        label: 'Save',
+        tooltip: blocked.isNotEmpty
+            ? 'Save $noun - $blocked'
+            : 'Save $noun (${shortcutText('Ctrl+S')})',
+        dot: saveScopeIsDirty(provider, scope),
+        onPressed: blocked.isNotEmpty
+            ? null
+            : () => runSave(context, provider, scope),
+      ),
+    ]);
+  }
+}
 
 /// The hidden project bar's tab, top center over the page. Nothing while the
 /// bar shows.
@@ -2882,9 +2932,9 @@ class _TopBarFoldedTab extends StatelessWidget {
           left: 0,
           right: 0,
           child: BarFolds.isFolded(topBarFoldId(context))
-              ? Align(
+              ? const Align(
                   alignment: Alignment.topCenter,
-                  child: _showTopBarTab(context),
+                  child: _FoldedTopBarTabs(),
                 )
               : const SizedBox.shrink(),
         ),

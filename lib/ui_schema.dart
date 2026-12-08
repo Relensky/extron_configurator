@@ -699,6 +699,18 @@ class UiSchema {
           'output_station_*',
           'share_station_*',
         ]),
+    // Stream encoders (SME) and decoders (SMD). Not switchers: a decoder is
+    // tied to an encoder by loading its stream_url, which only room code does.
+    DeviceTypeSpec(
+        countKey: 'dev_encoders',
+        prefix: 'ENCODERDEVICE_',
+        label: 'Stream Encoders',
+        maxCount: 4),
+    DeviceTypeSpec(
+        countKey: 'dev_decoders',
+        prefix: 'DECODERDEVICE_',
+        label: 'Stream Decoders',
+        maxCount: 4),
     // The one family with no connection at all: a button panel is a UI device
     // on the AV LAN, addressed by its GC alias, and DeviceHandler skips it by
     // name rather than looking for a module.

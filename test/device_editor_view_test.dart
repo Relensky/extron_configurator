@@ -170,7 +170,7 @@ void main() {
       );
     });
 
-    testWidgets('Save stays top right when the window narrows', (
+    testWidgets('Save stays beside the title when the window narrows', (
       tester,
     ) async {
       final provider = withCatalog();
@@ -181,7 +181,10 @@ void main() {
       final save = tester.getRect(find.byKey(const ValueKey('catalog_save')));
       final title = tester.getRect(find.text('Device Editor'));
       final reload = tester.getRect(find.text('Reload'));
-      expect(save.right, greaterThan(900 - 40));
+      // By the title, clear of the page's middle where the hidden project
+      // bar's tab hangs.
+      expect(save.left, greaterThan(title.right));
+      expect(save.left, lessThan(title.right + 120));
       expect(save.top, lessThan(title.bottom));
       expect(reload.top, greaterThan(save.bottom),
           reason: 'the other buttons wrap below the top row');

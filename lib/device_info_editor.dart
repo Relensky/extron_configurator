@@ -824,9 +824,15 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
   /// 'doccam' are real device_type values that no schema family spells.
   List<String> _familySuggestions(AppStateProvider provider) {
     final out = <String>{};
+    // The folder's spelling of a family wins, so WIRELESSDEVICE_ (normalized
+    // to 'wireles') is not offered beside 'wireless'.
+    final known = {
+      for (final key in kDeviceInfoFamilyLabels.keys)
+        AppStateProvider.normalizeDeviceTypeToken(key): key,
+    };
     for (final spec in provider.uiSchema.deviceTypes) {
       final token = AppStateProvider.normalizeDeviceTypeToken(spec.prefix);
-      if (token.isNotEmpty) out.add(token);
+      if (token.isNotEmpty) out.add(known[token] ?? token);
     }
     out.addAll(kDeviceInfoFamilyLabels.keys);
     out.addAll(_deviceTypes); // whatever this file already says, even if odd

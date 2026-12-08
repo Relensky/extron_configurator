@@ -229,6 +229,45 @@
         "serial_port": "COM1"
       }
     },
+    "dev_encoders": {
+      "prefix": "ENCODERDEVICE_",
+      "label": "Stream Encoders",
+      "max": 4,
+      "keepAlivePreference": [ "ExecutiveMode", "Power" ],
+      "__comment": "Streaming media encoders (SME). Not part of dev_switchers: SwitcherManager would send them ties they cannot take. Each one publishes a stream at its stream_url, which a DECODERDEVICE loads to show it. Only a room's own code ties them.",
+      "template": {
+        "com_type": "Network",
+        "gve_id": "Encoder{n}",
+        "keep_alive_command": "ExecutiveMode",
+        "keep_alive_interval": 30,
+        "manual_disconnect": false,
+        "model": "SME 211",
+        "module": "modules.device.extr_sm_SME211_v1_0_2_0",
+        "name": "Encoder - SME 211",
+        "net_port": 23,
+        "protocol": "TCP",
+        "stream_url": ""
+      }
+    },
+    "dev_decoders": {
+      "prefix": "DECODERDEVICE_",
+      "label": "Stream Decoders",
+      "max": 4,
+      "keepAlivePreference": [ "Temperature", "Power" ],
+      "__comment": "Streaming media decoders (SMD). Picking a source for one is a tie: it loads the chosen encoder's stream_url and plays it. Not part of dev_switchers for the same reason as the encoders.",
+      "template": {
+        "com_type": "Network",
+        "gve_id": "Decoder{n}",
+        "keep_alive_command": "Temperature",
+        "keep_alive_interval": 30,
+        "manual_disconnect": false,
+        "model": "SMD 101",
+        "module": "modules.device.extr_sm_SMD101_SMD202_v1_11_10_0",
+        "name": "Decoder - SMD 101",
+        "net_port": 22023,
+        "protocol": "SSH"
+      }
+    },
     "dev_nbps": {
       "prefix": "NBPDEVICE_",
       "label": "Button Panels (NBP)",
@@ -423,6 +462,9 @@
       "camera_pages": null,
       "ptz_speeds": null,
       "ptz_default_speed": null
+    },
+    "ENCODERDEVICE_*": {
+      "stream_url": ""
     },
     "NBPDEVICE_*": {
       "volume_default": 30,
@@ -1334,6 +1376,15 @@
     },
     "dev_share_stations": {
       "description": "How many student stations a NAV share room has. Sets how many STATIONDEVICE_n blocks exist and how many station buttons the share page draws. Dropping it to 0 also clears the per-station input_station_*, output_station_* and share_station_* keys. Needs active_share_room on and share_room_type \"nav\" to mean anything."
+    },
+    "dev_encoders": {
+      "description": "How many streaming media encoders (SME) the room drives. Sets how many ENCODERDEVICE_n blocks exist. Kept out of dev_switchers: an encoder takes no ties. Its stream_url is what a decoder plays to show it."
+    },
+    "dev_decoders": {
+      "description": "How many streaming media decoders (SMD) the room drives. Sets how many DECODERDEVICE_n blocks exist. A decoder is tied to an encoder by loading that encoder's stream_url, which only a room's own code does."
+    },
+    "stream_url": {
+      "description": "The address a decoder loads to play this encoder, e.g. rtsp://10.0.0.5/extron1. Copy it from the encoder's web page (Stream Setup). Blank leaves the encoder off every decoder's source list."
     },
     "dev_nbps": {
       "description": "How many Extron network button panels the room has. Sets how many NBPDEVICE_n blocks exist. A button panel is a wall plate in a space the touch panel does not cover - an annex, a divisible half, an overflow room - and it owns one display outright: power, source and volume, with no involvement from the room's switcher. Unlike every other family here the panels have no module and no connection to open; they are built as UI devices on the AV LAN alongside the touch panels."

@@ -56,7 +56,6 @@ class EdgeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final accent = edgeTabAccent(theme);
     final touch = isMobileDevice;
     final depth = thickness(shown: shown);
@@ -118,53 +117,78 @@ class EdgeTab extends StatelessWidget {
               ),
             ),
           );
-    final line = theme.dividerColor;
+    return Tooltip(
+      message: tooltip,
+      child: frame(
+        context,
+        shown: shown,
+        hang: hang,
+        fill: fill,
+        child: InkWell(
+          borderRadius: radius,
+          mouseCursor: SystemMouseCursors.click,
+          hoverColor: accent.withValues(alpha: 0.10),
+          onTap: onPressed,
+          child: content,
+        ),
+      ),
+    );
+  }
+
+  /// The tab's body: its fill, shadow and outline, open on the side that
+  /// meets its line. Shared with [EdgeTabGroup].
+  static Widget frame(
+    BuildContext context, {
+    required bool shown,
+    required TabHang hang,
+    required Widget child,
+    Color? fill,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final accent = edgeTabAccent(theme);
+    const r = Radius.circular(8);
+    final radius = switch (hang) {
+      TabHang.down => const BorderRadius.vertical(bottom: r),
+      TabHang.right => const BorderRadius.horizontal(right: r),
+      TabHang.left => const BorderRadius.horizontal(left: r),
+    };
     // Hidden: a faint wash that deepens toward the tab's tip, so the tab
     // grows out of its line instead of sitting on it as a box.
     final wash = Color.alphaBlend(
         accent.withValues(alpha: 0.10), scheme.surface);
-    final Gradient? washFade = shown
-        ? null
-        : LinearGradient(
-            begin: _from(hang),
-            end: _to(hang),
-            colors: [scheme.surface, wash],
-          );
-    return Tooltip(
-      message: tooltip,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: shown ? (fill ?? scheme.surface) : null,
-          gradient: washFade,
-          borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: theme.shadowColor.withValues(alpha: shown ? 0.12 : 0.18),
-              blurRadius: shown ? 3 : 4,
-              offset: Offset(0, shown ? 1 : 1.5),
-            ),
-          ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: shown ? (fill ?? scheme.surface) : null,
+        gradient: shown
+            ? null
+            : LinearGradient(
+                begin: _from(hang),
+                end: _to(hang),
+                colors: [scheme.surface, wash],
+              ),
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadowColor.withValues(alpha: shown ? 0.12 : 0.18),
+            blurRadius: shown ? 3 : 4,
+            offset: Offset(0, shown ? 1 : 1.5),
+          ),
+        ],
+      ),
+      child: CustomPaint(
+        foregroundPainter: _TabOutline(
+          hang: hang,
+          radius: r.x,
+          // Starts as the line it hangs from, ends in a soft accent.
+          from: theme.dividerColor,
+          to: shown
+              ? scheme.outline.withValues(alpha: 0.5)
+              : accent.withValues(alpha: 0.55),
         ),
-        child: CustomPaint(
-          foregroundPainter: _TabOutline(
-            hang: hang,
-            radius: r.x,
-            // Starts as the line it hangs from, ends in a soft accent.
-            from: line,
-            to: shown
-                ? scheme.outline.withValues(alpha: 0.5)
-                : accent.withValues(alpha: 0.55),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: radius,
-              mouseCursor: SystemMouseCursors.click,
-              hoverColor: accent.withValues(alpha: 0.10),
-              onTap: onPressed,
-              child: content,
-            ),
-          ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Material(type: MaterialType.transparency, child: child),
         ),
       ),
     );
@@ -253,6 +277,106 @@ class _TabOutline extends CustomPainter {
   bool shouldRepaint(_TabOutline old) =>
       old.hang != hang || old.from != from || old.to != to ||
       old.radius != radius;
+}
+
+/// One part of an [EdgeTabGroup].
+class EdgeTabItem {
+  final Key? key;
+  final IconData icon;
+  final String label;
+  final String tooltip;
+
+  /// Null: shown, but grayed and not pressable.
+  final VoidCallback? onPressed;
+
+  /// A small dot on the icon, as on the Save button: behind its file.
+  final bool dot;
+
+  const EdgeTabItem({
+    this.key,
+    required this.icon,
+    required this.label,
+    required this.tooltip,
+    required this.onPressed,
+    this.dot = false,
+  });
+}
+
+/// Several hidden-state tabs as one, split by short dividers: what a folded
+/// bar still offers without being shown. Hangs down.
+class EdgeTabGroup extends StatelessWidget {
+  final List<EdgeTabItem> items;
+  const EdgeTabGroup({super.key, required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = edgeTabAccent(theme);
+    final touch = isMobileDevice;
+    final depth = EdgeTab.thickness(shown: false);
+    final divider = SizedBox(
+      width: 1,
+      height: depth * 0.5,
+      child: ColoredBox(color: accent.withValues(alpha: 0.3)),
+    );
+    Widget part(EdgeTabItem item) {
+      final ink = item.onPressed == null
+          ? accent.withValues(alpha: 0.4)
+          : accent;
+      return Tooltip(
+        message: item.tooltip,
+        child: InkWell(
+          key: item.key,
+          mouseCursor: item.onPressed == null
+              ? SystemMouseCursors.basic
+              : SystemMouseCursors.click,
+          hoverColor: accent.withValues(alpha: 0.10),
+          onTap: item.onPressed,
+          child: SizedBox(
+            height: depth,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Badge(
+                    isLabelVisible: item.dot,
+                    smallSize: 6,
+                    child: Icon(item.icon, size: touch ? 20 : 16, color: ink),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: ink,
+                      fontSize: touch ? 15 : 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return EdgeTab.frame(
+      context,
+      shown: false,
+      hang: TabHang.down,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) divider,
+            part(items[i]),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// A full-width strip under a bar with [tab] hung in its middle, for a bar

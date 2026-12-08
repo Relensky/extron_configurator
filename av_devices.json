@@ -74275,7 +74275,7 @@
       "rackUnits": 0,
       "price": 2140.0,
       "educationPrice": 1241.2,
-      "notes": "H.264 Streaming Media Decoder - H.264 Decoder",
+      "notes": "H.264 Streaming Media Decoder - H.264 Decoder. Driven by extr_sm_SMD101_SMD202_v1_11_10_0.py",
       "ports": [
         {
           "id": "lan",
@@ -74331,7 +74331,7 @@
       "price": 3210.0,
       "educationPrice": 1861.8,
       "url": "https://www.extron.com/product/smd202",
-      "notes": "H.264 Streaming Media Player and Decoder - H.264 Player and Decoder",
+      "notes": "H.264 Streaming Media Player and Decoder - H.264 Player and Decoder. Driven by extr_sm_SMD101_SMD202_v1_11_10_0.py",
       "ports": [
         {
           "id": "hdmi",
@@ -74407,7 +74407,7 @@
       "price": 3210.0,
       "educationPrice": 1861.8,
       "url": "https://www.extron.com/product/sme211",
-      "notes": "Streaming Media Encoder",
+      "notes": "Streaming Media Encoder. Driven by extr_sm_SME211_v1_0_2_0.py",
       "ports": [
         {
           "id": "hdmi",

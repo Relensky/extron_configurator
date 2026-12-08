@@ -107,6 +107,8 @@ const Map<String, String> kDeviceInfoFamilyLabels = {
   'screen': 'Screen',
   'wireless': 'Wireless',
   'usb': 'USB',
+  'encoder': 'Encoder',
+  'decoder': 'Decoder',
 };
 
 /// THE DEVICE FOLDER'S OWN HABITS, WRITTEN DOWN.
@@ -222,6 +224,21 @@ const Map<String, Map<String, dynamic>> kDeviceInfoFamilyDefaults = {
     'lbl_name': 'Lbl_Wireless_Model',
     'gve_id': 'Wireless1',
     'keep_alive_command': 'RoomCode',
+    'keep_alive_interval': 30,
+    'user': 'admin',
+    'password': 'ATEC2007',
+  },
+  // No panel status button exists for either; room code shows their state.
+  'encoder': {
+    'gve_id': 'Encoder1',
+    'keep_alive_command': 'ExecutiveMode',
+    'keep_alive_interval': 30,
+    'user': 'admin',
+    'password': 'ATEC2007',
+  },
+  'decoder': {
+    'gve_id': 'Decoder1',
+    'keep_alive_command': 'Temperature',
     'keep_alive_interval': 30,
     'user': 'admin',
     'password': 'ATEC2007',

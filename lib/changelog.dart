@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.291+303';
+const String kAppVersion = '0.5.292+304';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,18 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.292',
+    date: 'December 8, 2026',
+    title: 'A compact hidden project bar, and stream encoders and decoders',
+    changes: [
+      'The hidden project bar keeps what you reach for most: its tab is one small hanging bar with Project on the left (in a room of a job, straight back to the job), Project bar in the middle to show it again, and Save on the right (the same save as the bar\'s, with its dot when there are unsaved changes).',
+      'Catalog: Save catalog sits right beside the Device Editor title instead of at the far right, where the hidden project bar\'s tab could cover it.',
+      'The collapse all and expand all buttons beside a page\'s title are one small outlined pair, and a section\'s arrow turns as it opens rather than swapping for a different arrow.',
+      'Two new device families, Stream Encoders (SME 211) and Stream Decoders (SMD 101 and SMD 202), each with its own tab and driver. They are kept apart from Switchers because the switcher pages would send them ties they cannot take. An encoder carries a Stream URL, which is what a decoder plays to show it.',
+      'Device info editor: Wireless shows once in the Device family choices instead of twice.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.291',
     date: 'December 7, 2026',

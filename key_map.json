@@ -74,7 +74,9 @@
     "dev_power_controllers": "POWERDEVICE_",
     "dev_nav_switchers": "NAVDEVICE_",
     "dev_share_stations": "STATIONDEVICE_",
-    "dev_nbps": "NBPDEVICE_"
+    "dev_nbps": "NBPDEVICE_",
+    "dev_encoders": "ENCODERDEVICE_",
+    "dev_decoders": "DECODERDEVICE_"
   },
   "escape_carriage_returns": true,
   "connection_fields": {
@@ -165,7 +167,9 @@
     "SCREENDEVICE_": "Screen",
     "NAVDEVICE_": "NAVigator",
     "STATIONDEVICE_": "Station Display",
-    "NBPDEVICE_": "Button Panel"
+    "NBPDEVICE_": "Button Panel",
+    "ENCODERDEVICE_": "Stream Encoder",
+    "DECODERDEVICE_": "Stream Decoder"
   },
   "model_renames": {
     "__comment": "Legacy model names the conversion brings up to date, per device family. Applied BEFORE the generated name and BEFORE module/keep_alive_trigger carry over from device_templates, so the renamed model matches its template block and picks up the right driver. Matching ignores case and spacing; a model already carrying a module is left alone, because a room that names its own driver has already been decided.",

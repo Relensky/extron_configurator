@@ -398,6 +398,18 @@ $driver
             .evaluate()
             .isNotEmpty,
       );
+      // The form is a lazy list; scrolled to, so the block's last row is built
+      // however many family chips sit above it.
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('device_info_row_connection_2')),
+        200,
+        scrollable: find
+            .ancestor(
+              of: find.text('Device family'),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
 
       // Every row of the connection block: the key box and the value box on
       // one line, and the same height as each other.
@@ -663,12 +675,14 @@ ${withTimers(driver)}
         });
         // The Defaults block is below the fold of a fixed-height dialog, and
         // the form is a lazy list: scrolled to, or it is never built at all.
-        final form = find
+        // Pinned to the widget found now: once the family title scrolls out
+        // of the lazy list, a finder hung off it finds nothing.
+        final form = find.byWidget(tester.widget(find
             .ancestor(
               of: find.text('Device family'),
               matching: find.byType(Scrollable),
             )
-            .first;
+            .first));
         await tester.scrollUntilVisible(
           find.byKey(const ValueKey('device_info_row_defaults_0')),
           200,

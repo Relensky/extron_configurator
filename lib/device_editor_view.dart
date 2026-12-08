@@ -1546,9 +1546,9 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Save stays at the top right. The title and the unsaved notice
-          // hold the left; the other buttons wrap between them, and drop to
-          // their own row when that gap gets too narrow to hold them.
+          // The title, Save and the unsaved notice hold the left; the other
+          // buttons wrap to their right, and drop to their own row when that
+          // gap gets too narrow to hold them.
           LayoutBuilder(
             builder: (context, box) {
               final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -1608,7 +1608,16 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
+                  // Save sits by the title, clear of the page's center where
+                  // the hidden project bar's tab hangs.
+                  ElevatedButton.icon(
+                    key: const ValueKey('catalog_save'),
+                    icon: const Icon(Icons.save, size: 18),
+                    label: const Text('Save catalog'),
+                    onPressed: _save,
+                  ),
+                  const SizedBox(width: 12),
                   // Cleared by an automatic save too, not only by Save.
                   if (_dirty && library.differsFromBaseline) ...[
                     unsaved,
@@ -1618,13 +1627,6 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                     Expanded(child: buttons)
                   else
                     const Spacer(),
-                  const SizedBox(width: 12),
-                  ElevatedButton.icon(
-                    key: const ValueKey('catalog_save'),
-                    icon: const Icon(Icons.save, size: 18),
-                    label: const Text('Save catalog'),
-                    onPressed: _save,
-                  ),
                 ],
               );
               if (inline || folded) return top;

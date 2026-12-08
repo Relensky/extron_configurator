@@ -85,24 +85,47 @@ class FoldAllButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).hintColor;
-    Widget button(bool fold) => IconButton(
-          key: ValueKey('${page}_${fold ? 'collapse' : 'expand'}_all'),
-          tooltip: fold ? 'Collapse all' : 'Expand all',
-          iconSize: 16,
-          color: color,
-          visualDensity: VisualDensity.compact,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
-          icon: Icon(fold ? Icons.unfold_less : Icons.unfold_more),
-          onPressed: () {
-            BarFolds.setAll(ids, fold);
-            onChanged?.call(fold);
-          },
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final line = scheme.outlineVariant;
+    // One small outlined pair, split down the middle, rather than two loose
+    // glyphs beside the title.
+    Widget half(bool fold) => Tooltip(
+          message: fold ? 'Collapse all' : 'Expand all',
+          child: InkWell(
+            key: ValueKey('${page}_${fold ? 'collapse' : 'expand'}_all'),
+            mouseCursor: SystemMouseCursors.click,
+            hoverColor: edgeTabAccent(theme).withValues(alpha: 0.12),
+            onTap: () {
+              BarFolds.setAll(ids, fold);
+              onChanged?.call(fold);
+            },
+            child: SizedBox(
+              width: 28,
+              height: 24,
+              child: Icon(
+                fold ? Icons.unfold_less : Icons.unfold_more,
+                size: 16,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [button(true), button(false)],
+    return Material(
+      type: MaterialType.transparency,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: BorderSide(color: line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          half(true),
+          SizedBox(width: 1, height: 24, child: ColoredBox(color: line)),
+          half(false),
+        ],
+      ),
     );
   }
 }
@@ -214,10 +237,15 @@ class CollapsibleBar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    folded ? Icons.chevron_right : Icons.expand_more,
-                    size: 18,
-                    color: theme.hintColor,
+                  // One chevron that turns, not two glyphs swapped.
+                  AnimatedRotation(
+                    turns: folded ? 0 : 0.25,
+                    duration: const Duration(milliseconds: 150),
+                    child: Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: theme.hintColor,
+                    ),
                   ),
                   if (folded)
                     Text(
