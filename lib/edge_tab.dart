@@ -9,7 +9,8 @@ import 'form_factor.dart' show isMobileDevice;
 // quiet arrow while the bar shows, an outlined, tinted tab naming the bar
 // while it is hidden. Where the edge also drags (a toolbar's height, a
 // panel's width) the tab is part of the handle: click to fold, drag to
-// resize.
+// resize. The outline is open where the tab meets its line and fades in from
+// the line's color, so the tab reads as part of the line.
 // ============================================================================
 
 /// Which way an [EdgeTab] hangs from the edge it sits on.
@@ -46,11 +47,11 @@ class EdgeTab extends StatelessWidget {
   /// The tab's depth out from its edge. Touch screens get a finger's worth.
   static double thickness({required bool shown}) => isMobileDevice
       ? (shown ? 26 : 32)
-      : (shown ? 16 : 24);
+      : (shown ? 16 : 22);
 
   /// Room a strip holding the tab needs across its edge: the tab and its
   /// shadow.
-  static double room({required bool shown}) => thickness(shown: shown) + 3;
+  static double room({required bool shown}) => thickness(shown: shown) + 2;
 
   @override
   Widget build(BuildContext context) {
@@ -117,40 +118,141 @@ class EdgeTab extends StatelessWidget {
               ),
             ),
           );
+    final line = theme.dividerColor;
+    // Hidden: a faint wash that deepens toward the tab's tip, so the tab
+    // grows out of its line instead of sitting on it as a box.
+    final wash = Color.alphaBlend(
+        accent.withValues(alpha: 0.10), scheme.surface);
+    final Gradient? washFade = shown
+        ? null
+        : LinearGradient(
+            begin: _from(hang),
+            end: _to(hang),
+            colors: [scheme.surface, wash],
+          );
     return Tooltip(
       message: tooltip,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: shown
-              ? (fill ?? scheme.surface)
-              : Color.alphaBlend(
-                  accent.withValues(alpha: 0.14), scheme.surface),
+          color: shown ? (fill ?? scheme.surface) : null,
+          gradient: washFade,
           borderRadius: radius,
-          border: Border.all(
-            color: shown ? scheme.outline.withValues(alpha: 0.5) : accent,
-            width: shown ? 1 : 1.5,
-          ),
           boxShadow: [
             BoxShadow(
-              color: theme.shadowColor.withValues(alpha: shown ? 0.14 : 0.28),
-              blurRadius: shown ? 3 : 6,
-              offset: Offset(0, shown ? 1 : 2),
+              color: theme.shadowColor.withValues(alpha: shown ? 0.12 : 0.18),
+              blurRadius: shown ? 3 : 4,
+              offset: Offset(0, shown ? 1 : 1.5),
             ),
           ],
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: radius,
-            mouseCursor: SystemMouseCursors.click,
-            hoverColor: accent.withValues(alpha: 0.10),
-            onTap: onPressed,
-            child: content,
+        child: CustomPaint(
+          foregroundPainter: _TabOutline(
+            hang: hang,
+            radius: r.x,
+            // Starts as the line it hangs from, ends in a soft accent.
+            from: line,
+            to: shown
+                ? scheme.outline.withValues(alpha: 0.5)
+                : accent.withValues(alpha: 0.55),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: radius,
+              mouseCursor: SystemMouseCursors.click,
+              hoverColor: accent.withValues(alpha: 0.10),
+              onTap: onPressed,
+              child: content,
+            ),
           ),
         ),
       ),
     );
   }
+
+  static Alignment _from(TabHang hang) => switch (hang) {
+        TabHang.down => Alignment.topCenter,
+        TabHang.right => Alignment.centerLeft,
+        TabHang.left => Alignment.centerRight,
+      };
+
+  static Alignment _to(TabHang hang) => switch (hang) {
+        TabHang.down => Alignment.bottomCenter,
+        TabHang.right => Alignment.centerRight,
+        TabHang.left => Alignment.centerLeft,
+      };
+}
+
+/// The tab's outline on its free sides only, open where it meets its line
+/// and fading from the line's color to [to] at the tip.
+class _TabOutline extends CustomPainter {
+  final TabHang hang;
+  final double radius;
+  final Color from;
+  final Color to;
+  const _TabOutline({
+    required this.hang,
+    required this.radius,
+    required this.from,
+    required this.to,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const inset = 0.5;
+    final w = size.width - inset, h = size.height - inset;
+    final r = radius;
+    // Drawn as if hanging down, then turned to fit.
+    final Path path;
+    switch (hang) {
+      case TabHang.down:
+        path = Path()
+          ..moveTo(inset, 0)
+          ..lineTo(inset, h - r)
+          ..arcToPoint(Offset(inset + r, h), radius: Radius.circular(r),
+              clockwise: false)
+          ..lineTo(w - r, h)
+          ..arcToPoint(Offset(w, h - r), radius: Radius.circular(r),
+              clockwise: false)
+          ..lineTo(w, 0);
+      case TabHang.right:
+        path = Path()
+          ..moveTo(0, inset)
+          ..lineTo(w - r, inset)
+          ..arcToPoint(Offset(w, inset + r), radius: Radius.circular(r))
+          ..lineTo(w, h - r)
+          ..arcToPoint(Offset(w - r, h), radius: Radius.circular(r))
+          ..lineTo(0, h);
+      case TabHang.left:
+        path = Path()
+          ..moveTo(size.width, inset)
+          ..lineTo(inset + r, inset)
+          ..arcToPoint(Offset(inset, inset + r), radius: Radius.circular(r),
+              clockwise: false)
+          ..lineTo(inset, h - r)
+          ..arcToPoint(Offset(inset + r, h), radius: Radius.circular(r),
+              clockwise: false)
+          ..lineTo(size.width, h);
+    }
+    final shader = LinearGradient(
+      begin: EdgeTab._from(hang),
+      end: EdgeTab._to(hang),
+      colors: [from, to],
+      stops: const [0, 0.7],
+    ).createShader(Offset.zero & size);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = shader,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TabOutline old) =>
+      old.hang != hang || old.from != from || old.to != to ||
+      old.radius != radius;
 }
 
 /// A full-width strip under a bar with [tab] hung in its middle, for a bar

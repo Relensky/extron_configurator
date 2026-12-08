@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.290+302';
+const String kAppVersion = '0.5.291+303';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.291',
+    date: 'December 7, 2026',
+    title: 'Quieter hide and show tabs',
+    changes: [
+      'A hidden bar\'s tab is quieter: its outline is open where it meets its line and fades in from the line\'s color to a soft accent, so it reads as part of the line rather than a bright box on it.',
+      'With the project bar hidden, its tab hangs over the top of the page instead of taking a strip of its own, so the page starts right under the title bar. On an iPhone it keeps its strip, above the room picker.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.290',
     date: 'December 7, 2026',

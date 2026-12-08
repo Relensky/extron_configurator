@@ -1594,7 +1594,7 @@ class _MainDashboardState extends State<MainDashboard> {
           ValueListenableBuilder<int>(
             valueListenable: BarFolds.changes,
             builder: (context, _, _) => BarFolds.isFolded(topBarFoldId(context))
-                ? const _TopBarFolded()
+                ? _TopBarFolded(strip: phone)
                 : TopLevelBar(
                     selectedIndex: selectedIndex,
                     onSelect: provider.selectTab,
@@ -1685,6 +1685,9 @@ class _MainDashboardState extends State<MainDashboard> {
                     ),
                   ),
                 ),
+                // The hidden project bar's tab, hung over the page's top
+                // margin rather than taking a strip of its own.
+                if (!phone) const _TopBarFoldedTab(),
                 // [TEAM KIT]: the team chat, hovering bottom-right as in the
                 // CTS Dashboard.
                 const TeamChatHoverButton(),
@@ -2839,7 +2842,10 @@ const List<String> kMobileStartFolded = [
 /// The project bar folded: its tab, now naming it, hung from the top of
 /// the page where the bar was.
 class _TopBarFolded extends StatelessWidget {
-  const _TopBarFolded();
+  /// The tab gets a strip of its own (iPhone, where the room picker sits
+  /// right under it); otherwise [_TopBarFoldedTab] hangs it over the page.
+  final bool strip;
+  const _TopBarFolded({required this.strip});
 
   @override
   Widget build(BuildContext context) {
@@ -2848,19 +2854,41 @@ class _TopBarFolded extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(height: 1),
-        EdgeTabStrip(
-          tab: EdgeTab(
-            key: const ValueKey('top_bar_show'),
-            shown: false,
-            hang: TabHang.down,
-            label: 'Project bar',
-            tooltip: 'Show the project bar',
-            onPressed: () => BarFolds.setFolded(topBarFoldId(context), false),
-          ),
-        ),
+        if (strip) EdgeTabStrip(tab: _showTopBarTab(context)),
       ],
     );
   }
+}
+
+EdgeTab _showTopBarTab(BuildContext context) => EdgeTab(
+      key: const ValueKey('top_bar_show'),
+      shown: false,
+      hang: TabHang.down,
+      label: 'Project bar',
+      tooltip: 'Show the project bar',
+      onPressed: () => BarFolds.setFolded(topBarFoldId(context), false),
+    );
+
+/// The hidden project bar's tab, top center over the page. Nothing while the
+/// bar shows.
+class _TopBarFoldedTab extends StatelessWidget {
+  const _TopBarFoldedTab();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: BarFolds.changes,
+        builder: (context, _, _) => Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: BarFolds.isFolded(topBarFoldId(context))
+              ? Align(
+                  alignment: Alignment.topCenter,
+                  child: _showTopBarTab(context),
+                )
+              : const SizedBox.shrink(),
+        ),
+      );
 }
 
 /// One of the banner's close buttons, measured against the strip it sits on.
