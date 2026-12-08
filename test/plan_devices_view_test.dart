@@ -62,15 +62,26 @@ void main() {
     expect(find.byKey(const ValueKey('plan_set_scale')), findsOneWidget);
     expect(find.text('Location report'), findsOneWidget);
 
-    // Collapse all folds the toolbar and every bar, the Locations strip with
-    // them; Expand all brings them back.
-    await tester.tap(find.byKey(const ValueKey('plan_collapse_all')));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an iPad in portrait keeps each toolbar group on a line', (
+    tester,
+  ) async {
+    await pump(tester);
+    tester.view.physicalSize = const Size(750, 1100);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('plan_set_scale')), findsNothing);
-    expect(find.text('Locations'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('plan_expand_all')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('plan_set_scale')), findsOneWidget);
+    final title = tester.getRect(find.text('Floor Plan'));
+    final settings = tester.getRect(find.byKey(const ValueKey('plan_settings')));
+    final replace = tester.getRect(find.text('Replace the image'));
+    final export = tester.getRect(find.text('Export PNG'));
+    // Sheet goes under the title, full width, its buttons side by side -
+    // squeezed beside the title they piled up one per line.
+    expect(settings.top, greaterThan(title.bottom));
+    expect((replace.center.dy - settings.center.dy).abs(), lessThan(4));
+    // The exports stay up on the title's line.
+    expect(export.top, lessThan(title.bottom));
+    expect(find.byKey(const ValueKey('plan_collapse_all')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

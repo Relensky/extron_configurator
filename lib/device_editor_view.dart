@@ -1568,16 +1568,6 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                        FoldAllButtons(
-                          page: 'catalog',
-                          ids: const ['catalog_buttons', 'catalog_filters'],
-                          onChanged: (_) => setState(() {}),
-                        ),
-                          ],
-                        ),
                         ElevatedButton.icon(
                           key: const ValueKey('catalog_save'),
                           icon: const Icon(Icons.save, size: 18),
@@ -1598,14 +1588,6 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                     child: Padding(
                       padding: EdgeInsets.only(top: folded ? 10 : 4),
                       child: PageTitle('Device Editor', folded: folded),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: FoldAllButtons(
-                      page: 'catalog',
-                      ids: const ['catalog_buttons', 'catalog_filters'],
-                      onChanged: (_) => setState(() {}),
                     ),
                   ),
                   const SizedBox(width: 12),

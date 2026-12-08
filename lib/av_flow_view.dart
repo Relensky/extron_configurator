@@ -1690,13 +1690,6 @@ class _AvFlowViewState extends State<AvFlowView>
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PageTitle('AV Signal Flow', folded: folded),
-              FoldAllButtons(
-                page: 'av',
-                ids: const ['av_toolbar'],
-                onChanged: (folded) => setState(() {
-                  if (!folded) _collapsedGroups.clear();
-                }),
-              ),
               if (model.nodes.isNotEmpty && !folded)
                 _buildDeviceSearch(provider, model),
             ],

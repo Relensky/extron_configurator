@@ -4,7 +4,6 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
 import 'edge_tab.dart';
-import 'form_factor.dart' show isMobileDevice, isPhone;
 
 /// ============================================================================
 ///  BARS THAT FOLD AWAY, AND A HEADER THAT SCROLLS
@@ -66,91 +65,6 @@ class PageTitle extends StatelessWidget {
       style: folded ? theme.titleSmall : theme.titleLarge,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-    );
-  }
-}
-
-/// Collapse all and Expand all, as one outlined pair: fold or unfold every
-/// bar on a page. [onChanged]
-/// runs after either, for pages that keep folds of their own.
-class FoldAllButtons extends StatelessWidget {
-  final String page;
-  final List<String> ids;
-  final void Function(bool folded)? onChanged;
-
-  const FoldAllButtons({
-    super.key,
-    required this.page,
-    required this.ids,
-    this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final line = scheme.outlineVariant;
-    // One outlined pair, split down the middle and labeled. A phone keeps
-    // the icons only, finger-sized, so the title keeps its line.
-    final phone = isPhone(context);
-    final touch = isMobileDevice;
-    final height = touch ? 34.0 : 26.0;
-    Widget half(bool fold) => Tooltip(
-          message: fold ? 'Collapse all' : 'Expand all',
-          child: InkWell(
-            key: ValueKey('${page}_${fold ? 'collapse' : 'expand'}_all'),
-            mouseCursor: SystemMouseCursors.click,
-            hoverColor: edgeTabAccent(theme).withValues(alpha: 0.12),
-            onTap: () {
-              BarFolds.setAll(ids, fold);
-              onChanged?.call(fold);
-            },
-            child: SizedBox(
-              height: height,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: phone ? 10 : 7),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      fold ? Icons.unfold_less : Icons.unfold_more,
-                      size: touch ? 20 : 16,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    if (!phone) ...[
-                      const SizedBox(width: 4),
-                      Text(
-                        fold ? 'Collapse' : 'Expand',
-                        maxLines: 1,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-    return Material(
-      type: MaterialType.transparency,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: BorderSide(color: line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          half(true),
-          SizedBox(
-              width: 1,
-              height: height * 0.6,
-              child: ColoredBox(color: line)),
-          half(false),
-        ],
-      ),
     );
   }
 }

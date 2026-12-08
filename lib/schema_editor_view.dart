@@ -352,11 +352,6 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PageTitle('Schema Editor', folded: folded),
-              FoldAllButtons(
-                page: 'schema',
-                ids: const ['schema_toolbar', 'schema_section'],
-                onChanged: (_) => setState(() {}),
-              ),
               // Save stays when the rest folds.
               ElevatedButton.icon(
                 key: const ValueKey('schema_editor_save'),

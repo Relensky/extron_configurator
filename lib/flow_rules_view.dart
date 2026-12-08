@@ -248,11 +248,6 @@ class _FlowRulesViewState extends State<FlowRulesView> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           PageTitle('AV Flow Rules', folded: folded),
-          FoldAllButtons(
-            page: 'flow_rules',
-            ids: const ['flow_rules_toolbar', 'flow_rules_section'],
-            onChanged: (_) => setState(() {}),
-          ),
           // Save stays when the rest folds.
           ElevatedButton.icon(
             key: const ValueKey('flow_rules_save'),

@@ -77,11 +77,6 @@ class _RackTabViewState extends State<RackTabView> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PageTitle('Rack Elevations', folded: folded),
-              FoldAllButtons(
-                page: 'rack',
-                ids: const ['rack_header', 'rack_tools'],
-                onChanged: (_) => setState(() {}),
-              ),
               if (!folded) ...[
               FilterChip(
                 avatar: Icon(

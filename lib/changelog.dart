@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.295+307';
+const String kAppVersion = '0.5.296+308';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.296',
+    date: 'December 8, 2026',
+    title: 'Floor Plan toolbar fits an iPad',
+    changes: [
+      'Floor Plan on an iPad in portrait, or any narrow window: the Sheet and Look groups go under the title at full width, each on one line, instead of being squeezed beside the title and piling up a button per line. Export PNG and Location report stay up on the title\'s line.',
+      'The Collapse and Expand buttons beside a page\'s title are gone from Floor Plan, AV Flow, Cabling, Catalog, Flow Rules, Schema Editor and Racks: the Toolbar tab under each page\'s controls hides and shows them, and every bar keeps its own fold arrow.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.295',
     date: 'December 8, 2026',

@@ -219,12 +219,6 @@ class _FloorPlanViewState extends State<FloorPlanView> {
   /// The whole toolbar, exports included, folded away.
   static bool get _toolbarCollapsed => BarFolds.isFolded('plan_toolbar');
 
-  /// Every bar on the page, for Collapse all and Expand all.
-  static const _foldIds = [
-    'plan_toolbar', 'plan_sheets', 'plan_off_sheet', 'plan_cable_runs',
-    'plan_run', 'plan_device', 'plan_notation', 'plan_locations',
-  ];
-
   /// The Viewing angles switch: cones and angles off on screen. An export
   /// still draws them or not as its menu says.
   bool _conesOff = false;
@@ -2475,15 +2469,20 @@ class _FloorPlanViewState extends State<FloorPlanView> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(
+      child: LayoutBuilder(builder: (context, box) {
+      // Beside the title, Sheet and Look need room for each group on one
+      // line; an iPad in portrait left them a sliver between the title and
+      // the exports, and they piled up a button per line. Narrower than
+      // that, they get the full width under the title, and the exports stay
+      // up on the title's line - on an iPhone, under it.
+      final stacked = phone || box.maxWidth < _toolbarSideBySideWidth;
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // The sheet on the left, the exports pushed to the right.
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // On a phone the title gives way to the fold buttons rather
-              // than pushing them off the right edge at a larger text size.
               Flexible(
                 flex: phone ? 1 : 0,
                 fit: FlexFit.loose,
@@ -2492,34 +2491,31 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                   child: PageTitle('Floor Plan', folded: _toolbarCollapsed),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: FoldAllButtons(
-                  page: 'plan',
-                  ids: _foldIds,
-                  onChanged: (folded) => setState(() {
-                    if (!folded) _collapsedGroups.clear();
-                  }),
+              const SizedBox(width: 12),
+              if (!stacked) ...[
+                Expanded(
+                  child: _toolbarCollapsed
+                      ? const SizedBox.shrink()
+                      : groups([('Sheet', sheet), ('Look', look)]),
                 ),
-              ),
-              const SizedBox(width: 4),
-              // iPhone: the groups go UNDER the title, full width - beside it
-              // they were squeezed to a few pixels and drew as bare lines.
-              if (!phone)
-              Expanded(
-                child: _toolbarCollapsed
-                    ? const SizedBox.shrink()
-                    : groups([('Sheet', sheet), ('Look', look)]),
-              ),
-              if (!_toolbarCollapsed && !phone) ...[
-                const SizedBox(width: 16),
-                line(output),
-              ],
+                if (!_toolbarCollapsed) ...[
+                  const SizedBox(width: 16),
+                  line(output),
+                ],
+              ] else if (!phone && !_toolbarCollapsed)
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: line(output),
+                  ),
+                ),
             ],
           ),
-          if (!_toolbarCollapsed && phone) ...[
-            const SizedBox(height: 4),
+          if (!_toolbarCollapsed && stacked) ...[
+            const SizedBox(height: 8),
             groups([('Sheet', sheet), ('Look', look)]),
+          ],
+          if (!_toolbarCollapsed && phone) ...[
             const SizedBox(height: 8),
             line(output),
           ],
@@ -2532,9 +2528,13 @@ class _FloorPlanViewState extends State<FloorPlanView> {
             ]),
           ],
         ],
-      ),
+      );
+      }),
     );
   }
+
+  /// Least toolbar width at which Sheet and Look sit beside the title.
+  static const double _toolbarSideBySideWidth = 1100;
 
   // Scrolls when a large text or interface size makes it taller than the page.
   Widget _emptyState(AppStateProvider provider) => Center(

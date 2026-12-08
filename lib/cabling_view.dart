@@ -533,11 +533,6 @@ class _CablingViewState extends State<CablingView> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           PageTitle('Cabling', folded: folded),
-          FoldAllButtons(
-            page: 'cabling',
-            ids: const ['cabling_toolbar', 'cabling_selection'],
-            onChanged: (_) => setState(() {}),
-          ),
           if (!folded) ...[
           const SizedBox(width: 4),
           for (final kind in const [
