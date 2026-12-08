@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.294+306';
+const String kAppVersion = '0.5.295+307';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,14 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.295',
+    date: 'December 8, 2026',
+    title: 'Hidden project bar out of the way',
+    changes: [
+      'The hidden project bar\'s tab has a row of its own above the page instead of hanging over it, so it no longer covers buttons like Recreate from config on Control Schematic.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.294',
     date: 'December 8, 2026',

@@ -1658,15 +1658,17 @@ class _MainDashboardState extends State<MainDashboard> {
             child: Stack(
               children: [
                 Positioned.fill(
-                  // Room for the project bar's hide tab while the bar shows.
+                  // A row of its own for the project bar's tab, shown or
+                  // folded, so it never covers the page.
                   child: ValueListenableBuilder<int>(
                   valueListenable: BarFolds.changes,
                   builder: (context, _, page) => Padding(
                     padding: EdgeInsets.only(
-                        top: phone ||
-                                BarFolds.isFolded(topBarFoldId(context))
+                        top: phone
                             ? 0
-                            : EdgeTab.room(shown: true)),
+                            : EdgeTab.room(
+                                shown: !BarFolds.isFolded(
+                                    topBarFoldId(context)))),
                     child: page,
                   ),
                   // A new tab fades in briefly; outside the capture
@@ -2862,7 +2864,7 @@ const List<String> kMobileStartFolded = [
 /// the page where the bar was.
 class _TopBarFolded extends StatelessWidget {
   /// The tab gets a strip of its own (iPhone, where the room picker sits
-  /// right under it); otherwise [_TopBarFoldedTab] hangs it over the page.
+  /// right under it); otherwise [_TopBarTab] sets it above the page.
   final bool strip;
   const _TopBarFolded({required this.strip});
 
@@ -2940,7 +2942,7 @@ class _FoldedTopBarTabs extends StatelessWidget {
 
 /// The project bar's tab, top center over the page so it lines up with each
 /// page's own tabs: the hide arrow in a gap of its own while the bar shows,
-/// the shrunk bar hung over the page while it is hidden.
+/// the shrunk bar in a row above the page while it is hidden.
 class _TopBarTab extends StatelessWidget {
   const _TopBarTab();
 
