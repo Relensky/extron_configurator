@@ -3383,8 +3383,22 @@ class AppStateProvider extends ChangeNotifier {
       _tabBeforeSettings = selectedTabIndex;
     }
     recordUndoPoint();
+    final changed = selectedTabIndex != index;
     selectedTabIndex = index;
+    final drawn = Stopwatch()..start();
     notifyListeners();
+    // A slow switch goes in the log with its page, so "tabs feel slow" can
+    // be read rather than guessed at.
+    if (changed && !runningUnderTest) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ms = drawn.elapsedMilliseconds;
+        if (ms >= 250 && index >= 0 && index < AppTab.values.length) {
+          AppLogger.logAction(
+              'Tab ${AppTab.values[index].name} took $ms ms to draw',
+              category: 'PERF');
+        }
+      });
+    }
   }
 
   /// SETTINGS IS A WINDOW YOU OPEN AND CLOSE, not a place you move to. The

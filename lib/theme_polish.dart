@@ -126,8 +126,12 @@ ThemeData polishAuris(ThemeData theme) {
   );
 }
 
-/// Fades and zooms its child in once, when it is first built. Keyed by the
-/// caller so a new page plays it and a rebuild of the same page does not.
+/// Fades its child in once, when it is first built. Keyed by the caller so a
+/// new page plays it and a rebuild of the same page does not.
+///
+/// Short and fade-only: while it plays the whole page is drawn as a
+/// see-through layer every frame, and on a page as big as Cost a longer
+/// fade with a zoom on top made switching tabs feel slow.
 class FadeInPage extends StatefulWidget {
   final Widget child;
 
@@ -139,12 +143,11 @@ class FadeInPage extends StatefulWidget {
 
 class _FadeInPageState extends State<FadeInPage>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: kMotionMedium);
-  late final Animation<double> _fade =
-      CurvedAnimation(parent: _c, curve: kMotionCurve);
-  late final Animation<double> _zoom =
-      Tween<double>(begin: 0.97, end: 1).animate(_fade);
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 90));
+  // Starts part way in, so the page is readable on its first frame.
+  late final Animation<double> _fade = Tween<double>(begin: 0.4, end: 1)
+      .animate(CurvedAnimation(parent: _c, curve: kMotionCurve));
 
   @override
   void didChangeDependencies() {
@@ -166,8 +169,6 @@ class _FadeInPageState extends State<FadeInPage>
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
-        opacity: _fade,
-        child: ScaleTransition(scale: _zoom, child: widget.child),
-      );
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _fade, child: widget.child);
 }

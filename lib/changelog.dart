@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.293+305';
+const String kAppVersion = '0.5.294+306';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.294',
+    date: 'December 8, 2026',
+    title: 'Quicker tab switching',
+    changes: [
+      'Switching tabs is quicker: the new page fades in over a tenth of a second instead of fading and zooming in over a quarter, which on a big page like Cost meant redrawing the whole page as a see-through layer frame after frame.',
+      'A tab that takes a quarter of a second or more to draw notes which page and how long in the app\'s log, so a slow page can be found rather than guessed at.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.293',
     date: 'December 8, 2026',

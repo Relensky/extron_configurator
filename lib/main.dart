@@ -1669,7 +1669,7 @@ class _MainDashboardState extends State<MainDashboard> {
                             : EdgeTab.room(shown: true)),
                     child: page,
                   ),
-                  // A new tab zooms and fades in; outside the capture
+                  // A new tab fades in briefly; outside the capture
                   // boundary so a screenshot never catches it half drawn.
                   child: FadeInPage(
                     key: ValueKey('page_${selectedIndex}_$hasConfig'),
