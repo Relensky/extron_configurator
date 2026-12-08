@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
 import 'edge_tab.dart';
+import 'form_factor.dart' show isMobileDevice, isPhone;
 
 /// ============================================================================
 ///  BARS THAT FOLD AWAY, AND A HEADER THAT SCROLLS
@@ -69,7 +70,8 @@ class PageTitle extends StatelessWidget {
   }
 }
 
-/// Two small icons that fold or unfold every bar on a page. [onChanged]
+/// Collapse all and Expand all, as one outlined pair: fold or unfold every
+/// bar on a page. [onChanged]
 /// runs after either, for pages that keep folds of their own.
 class FoldAllButtons extends StatelessWidget {
   final String page;
@@ -88,8 +90,11 @@ class FoldAllButtons extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final line = scheme.outlineVariant;
-    // One small outlined pair, split down the middle, rather than two loose
-    // glyphs beside the title.
+    // One outlined pair, split down the middle and labeled. A phone keeps
+    // the icons only, finger-sized, so the title keeps its line.
+    final phone = isPhone(context);
+    final touch = isMobileDevice;
+    final height = touch ? 34.0 : 26.0;
     Widget half(bool fold) => Tooltip(
           message: fold ? 'Collapse all' : 'Expand all',
           child: InkWell(
@@ -101,12 +106,29 @@ class FoldAllButtons extends StatelessWidget {
               onChanged?.call(fold);
             },
             child: SizedBox(
-              width: 28,
-              height: 24,
-              child: Icon(
-                fold ? Icons.unfold_less : Icons.unfold_more,
-                size: 16,
-                color: scheme.onSurfaceVariant,
+              height: height,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: phone ? 10 : 7),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      fold ? Icons.unfold_less : Icons.unfold_more,
+                      size: touch ? 20 : 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    if (!phone) ...[
+                      const SizedBox(width: 4),
+                      Text(
+                        fold ? 'Collapse' : 'Expand',
+                        maxLines: 1,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -122,7 +144,10 @@ class FoldAllButtons extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           half(true),
-          SizedBox(width: 1, height: 24, child: ColoredBox(color: line)),
+          SizedBox(
+              width: 1,
+              height: height * 0.6,
+              child: ColoredBox(color: line)),
           half(false),
         ],
       ),

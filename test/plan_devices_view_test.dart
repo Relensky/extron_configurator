@@ -62,12 +62,12 @@ void main() {
     expect(find.byKey(const ValueKey('plan_set_scale')), findsOneWidget);
     expect(find.text('Location report'), findsOneWidget);
 
-    // Collapse all folds the toolbar and every bar; Expand all brings them
-    // back.
+    // Collapse all folds the toolbar and every bar, the Locations strip with
+    // them; Expand all brings them back.
     await tester.tap(find.byKey(const ValueKey('plan_collapse_all')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('plan_set_scale')), findsNothing);
-    expect(find.text('Locations'), findsOneWidget);
+    expect(find.text('Locations'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('plan_expand_all')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('plan_set_scale')), findsOneWidget);

@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.292+304';
+const String kAppVersion = '0.5.293+305';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.293',
+    date: 'December 8, 2026',
+    title: 'Tabs that line up, and labeled collapse buttons',
+    changes: [
+      'The project bar\'s tab is centered on the page, the same as each page\'s own tabs, rather than on the whole window, so the arrows line up down the screen.',
+      'Floor Plan: hiding the toolbar hides the Locations strip and the other bars under it too. Each keeps its own open or shut for when the toolbar comes back.',
+      'The buttons beside a page\'s title are labeled Collapse and Expand (every bar on the page). On an iPhone they stay icon-only and finger-sized, so the title keeps its line.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.292',
     date: 'December 8, 2026',

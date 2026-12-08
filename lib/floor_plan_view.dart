@@ -1304,7 +1304,9 @@ class _FloorPlanViewState extends State<FloorPlanView> {
         children: [
         _toolbar(provider, plan),
         // iPad / iPhone: folded bars share one row of chips - see
-        // [CollapsibleBarGroup].
+        // [CollapsibleBarGroup]. Folding the toolbar folds these with it;
+        // each keeps its own open or shut for when it comes back.
+        if (!_toolbarCollapsed)
         CollapsibleBarGroup(
           compact: isMobileDevice,
           bars: [

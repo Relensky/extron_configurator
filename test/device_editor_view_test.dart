@@ -7,6 +7,7 @@ import 'package:extron_configurator/av_device_library.dart';
 import 'package:extron_configurator/av_flow_model.dart';
 import 'package:extron_configurator/av_flow_view.dart';
 import 'package:extron_configurator/cost_estimate_view.dart';
+import 'package:extron_configurator/collapsible_bar.dart' show FoldAllButtons;
 import 'package:extron_configurator/device_editor_view.dart';
 
 /// The two new screens, driven the way a user drives them: the catalog editor
@@ -184,7 +185,9 @@ void main() {
       // By the title, clear of the page's middle where the hidden project
       // bar's tab hangs.
       expect(save.left, greaterThan(title.right));
-      expect(save.left, lessThan(title.right + 120));
+      // Right after the collapse and expand pair, not across the page.
+      final pair = tester.getRect(find.byType(FoldAllButtons));
+      expect(save.left, lessThan(pair.right + 24));
       expect(save.top, lessThan(title.bottom));
       expect(reload.top, greaterThan(save.bottom),
           reason: 'the other buttons wrap below the top row');

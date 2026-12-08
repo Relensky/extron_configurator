@@ -1658,6 +1658,17 @@ class _MainDashboardState extends State<MainDashboard> {
             child: Stack(
               children: [
                 Positioned.fill(
+                  // Room for the project bar's hide tab while the bar shows.
+                  child: ValueListenableBuilder<int>(
+                  valueListenable: BarFolds.changes,
+                  builder: (context, _, page) => Padding(
+                    padding: EdgeInsets.only(
+                        top: phone ||
+                                BarFolds.isFolded(topBarFoldId(context))
+                            ? 0
+                            : EdgeTab.room(shown: true)),
+                    child: page,
+                  ),
                   // A new tab zooms and fades in; outside the capture
                   // boundary so a screenshot never catches it half drawn.
                   child: FadeInPage(
@@ -1684,10 +1695,11 @@ class _MainDashboardState extends State<MainDashboard> {
               ),
                     ),
                   ),
+                  ),
                 ),
-                // The hidden project bar's tab, hung over the page's top
-                // margin rather than taking a strip of its own.
-                if (!phone) const _TopBarFoldedTab(),
+                // The project bar's tab, over the page's top edge and
+                // centered on it rather than on the whole window.
+                if (!phone) const _TopBarTab(),
                 // [TEAM KIT]: the team chat, hovering bottom-right as in the
                 // CTS Dashboard.
                 const TeamChatHoverButton(),
@@ -2793,27 +2805,34 @@ class TopLevelBar extends StatelessWidget {
         ),
       ),
     );
-    // [EDGE TABS]: hides this bar for more room. The tab stays put when the
-    // bar goes - see [_TopBarFolded].
+    // [EDGE TABS]: hides this bar for more room. Off a phone the tab hangs
+    // over the page, centered on it like every page's own tabs - see
+    // [_TopBarTab].
+    if (!phone) return bar;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        bar,
-        EdgeTabStrip(
-          tab: EdgeTab(
-            key: const ValueKey('top_bar_hide'),
-            shown: true,
-            hang: TabHang.down,
-            label: 'Project bar',
-            tooltip: 'Hide the project bar for more room',
-            fill: bannerFill,
-            onPressed: () => BarFolds.setFolded(topBarFoldId(context), true),
-          ),
-        ),
-      ],
+      children: [bar, EdgeTabStrip(tab: _topBarHideTab(context))],
     );
   }
+}
+
+/// The tab that hides the project bar, filled to match it.
+EdgeTab _topBarHideTab(BuildContext context) {
+  final theme = Theme.of(context);
+  final hasProject =
+      context.select((AppStateProvider p) => p.hasOpenProject);
+  return EdgeTab(
+    key: const ValueKey('top_bar_hide'),
+    shown: true,
+    hang: TabHang.down,
+    label: 'Project bar',
+    tooltip: 'Hide the project bar for more room',
+    fill: hasProject
+        ? theme.colorScheme.surfaceContainerHighest
+        : roomModeBannerFill(theme),
+    onPressed: () => BarFolds.setFolded(topBarFoldId(context), true),
+  );
 }
 
 /// iPad or iPhone.
@@ -2919,10 +2938,11 @@ class _FoldedTopBarTabs extends StatelessWidget {
   }
 }
 
-/// The hidden project bar's tab, top center over the page. Nothing while the
-/// bar shows.
-class _TopBarFoldedTab extends StatelessWidget {
-  const _TopBarFoldedTab();
+/// The project bar's tab, top center over the page so it lines up with each
+/// page's own tabs: the hide arrow in a gap of its own while the bar shows,
+/// the shrunk bar hung over the page while it is hidden.
+class _TopBarTab extends StatelessWidget {
+  const _TopBarTab();
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
@@ -2931,12 +2951,12 @@ class _TopBarFoldedTab extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          child: BarFolds.isFolded(topBarFoldId(context))
-              ? const Align(
-                  alignment: Alignment.topCenter,
-                  child: _FoldedTopBarTabs(),
-                )
-              : const SizedBox.shrink(),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: BarFolds.isFolded(topBarFoldId(context))
+                ? const _FoldedTopBarTabs()
+                : _topBarHideTab(context),
+          ),
         ),
       );
 }

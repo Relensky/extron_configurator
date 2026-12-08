@@ -238,7 +238,13 @@ class _AppNavRailState extends State<AppNavRail> {
   @override
   void didUpdateWidget(AppNavRail old) {
     super.didUpdateWidget(old);
-    if (old.selectedIndex != widget.selectedIndex) _revealSelected();
+    // After the frame: scrolling mid-build tells the app bar to rebuild
+    // while the tree is still being built.
+    if (old.selectedIndex != widget.selectedIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _revealSelected();
+      });
+    }
   }
 
   /// Tabs change from places other than the rail — the wizard hands over to
