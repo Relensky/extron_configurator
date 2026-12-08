@@ -76,3 +76,7 @@ app_config.json.invalid
 # Build-time values compiled in with --dart-define-from-file (the built-in
 # Google sign-in client). secrets.example.json is the tracked template.
 secrets.json
+
+# GDL experiment scratch (large binaries)
+/samples/
+/work/
