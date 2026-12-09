@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.296+308';
+const String kAppVersion = '0.5.297+309';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,14 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.297',
+    date: 'December 8, 2026',
+    title: 'One toolbar on Racks',
+    changes: [
+      'Racks has one toolbar: Edit, Save AV Setup and Export PNG by the title, with Add rack, Add plate / shelf, Add other device, Fit to view, Recheck devices and the devices still to place under them. One Toolbar tab under it folds the lot, instead of a Rack buttons tab for half of it and a separate arrow for the rest.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.296',
     date: 'December 8, 2026',

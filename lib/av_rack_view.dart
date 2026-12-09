@@ -9,6 +9,7 @@ import 'form_factor.dart' show isMobileDevice;
 
 import 'app_state.dart';
 import 'collapsible_bar.dart';
+import 'edge_tab.dart';
 import 'contrast.dart';
 import 'av_device_library.dart';
 import 'av_flow_model.dart';
@@ -57,10 +58,24 @@ class AvRackView extends StatefulWidget {
   final GlobalKey captureKey;
   final bool editMode;
 
+  /// The page's title row, put over the rack buttons so the two are one
+  /// toolbar that [tab] folds as a whole. Without it the buttons fold on
+  /// their own chevron.
+  final Widget? title;
+
+  /// The toolbar's hide tab, on the edge under the buttons.
+  final EdgeTab? tab;
+
+  /// The toolbar is folded to its title: no rack buttons.
+  final bool toolsHidden;
+
   const AvRackView({
     super.key,
     required this.captureKey,
     required this.editMode,
+    this.title,
+    this.tab,
+    this.toolsHidden = false,
   });
 
   @override
@@ -272,15 +287,24 @@ class _AvRackViewState extends State<AvRackView> {
 
     // The tools scroll once they pass half the page, so a large Interface
     // Size never squeezes the racks out.
+    final title = widget.title;
     return ScrollingHeader(
       id: 'racks',
+      tab: widget.tab,
       header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CollapsibleBar(
-            id: 'rack_tools',
-            title: 'Rack tools',
-            child: _buildRackToolbar(provider, unracked, looseHardware, theme),
-          ),
+          if (title == null)
+            CollapsibleBar(
+              id: 'rack_tools',
+              title: 'Rack tools',
+              child: _buildRackToolbar(provider, unracked, looseHardware, theme),
+            )
+          else ...[
+            title,
+            if (!widget.toolsHidden)
+              _buildRackToolbar(provider, unracked, looseHardware, theme),
+          ],
           const Divider(height: 1),
         ],
       ),

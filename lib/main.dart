@@ -2857,7 +2857,7 @@ const List<String> kMobileStartFolded = [
   'plan_toolbar', 'plan_sheets', 'plan_off_sheet', 'plan_cable_runs',
   'plan_locations', 'cabling_toolbar', 'schematic_toolbar', 'rack_header',
   'walls_header', 'av_toolbar', 'flow_rules_toolbar', 'schema_toolbar',
-  'rack_tools', 'catalog_filters', kTopBarFlatFoldId,
+  'catalog_filters', kTopBarFlatFoldId,
 ];
 
 /// The project bar folded: its tab, now naming it, hung from the top of

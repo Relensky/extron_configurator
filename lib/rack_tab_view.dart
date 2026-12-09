@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'app_snack.dart';
 import 'app_state.dart';
 import 'collapsible_bar.dart';
-import 'edge_tab.dart';
 import 'av_rack_view.dart';
 import 'diagram_capture.dart';
 import 'export_tools.dart';
@@ -66,10 +65,9 @@ class _RackTabViewState extends State<RackTabView> {
     }
 
     final folded = BarFolds.isFolded('rack_header');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
+    // One toolbar: the title row and the rack buttons under it, folded
+    // together by the tab on their edge.
+    final title = Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Wrap(
             spacing: 8,
@@ -112,21 +110,18 @@ class _RackTabViewState extends State<RackTabView> {
               ],
             ],
           ),
-        ),
-        const Divider(height: 1),
-        // [EDGE TABS]: the buttons' hide tab.
-        EdgeTabStrip(
-          tab: foldTab(
-            id: 'rack_header',
-            name: 'Rack buttons',
-            resizable: false,
-            onChanged: () => setState(() {}),
-          ),
-        ),
-        Expanded(
-          child: AvRackView(captureKey: _captureKey, editMode: _editMode),
-        ),
-      ],
+        );
+    return AvRackView(
+      captureKey: _captureKey,
+      editMode: _editMode,
+      title: title,
+      toolsHidden: folded,
+      // [EDGE TABS]: the toolbar's hide tab.
+      tab: foldTab(
+        id: 'rack_header',
+        name: 'Toolbar',
+        onChanged: () => setState(() {}),
+      ),
     );
   }
 
