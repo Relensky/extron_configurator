@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.300+312';
+const String kAppVersion = '0.5.301+313';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.301',
+    date: 'December 10, 2026',
+    title: 'Delivered parts leave the quotes',
+    changes: [
+      'Deliveries: once all of a part has arrived and it was never sent out for quotes, it comes off its vendor package and stays out of every package, so it is not quoted after it was already bought. It stays on the project, the Equipment list and AV procurement, and shows as Ordered, no quote. A part in a package that has already gone out to vendors keeps its place, and a one-off purchase changes nothing.',
+      'Add equipment, cable, hardware and other items: at a large interface size the whole catalog list and its scrollbar show without scrolling the dialog. The notes at the top move into the (i) next to the title when the dialog is short.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.300',
     date: 'December 9, 2026',

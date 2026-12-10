@@ -3068,33 +3068,18 @@ class _CostEstimateViewState extends State<CostEstimateView> {
           final pickedEntry = library.templateForModel(selectedModel ?? '');
           final into =
               pickedEntry == null ? kind : _partKindFor(pickedEntry);
-          return AlertDialog(
-            title: Text(switch (kind) {
-              _ExtraPart.equipment => 'Add equipment',
-              _ExtraPart.cable => 'Add cable',
-              _ExtraPart.hardware => 'Add rack hardware',
-              _ExtraPart.misc => 'Add other items',
-            }),
-            content: SizedBox(
-              width: 560,
-              // Never taller than the window, title and buttons included.
-              height: math.max(
-                320.0,
-                math.min(
-                  into == _ExtraPart.equipment ? 800.0 : 640.0,
-                  MediaQuery.sizeOf(ctx).height - 200,
-                ),
-              ),
-              // SCROLLS AS A WHOLE, the list a height of its own. A fixed
-              // column gave the list whatever the notes and boxes left, and at
-              // a large interface size that was nothing: no items showed.
-              child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    switch (kind) {
+          // Never taller than the window, title and buttons included.
+          final boxHeight = math.max(
+            320.0,
+            math.min(
+              into == _ExtraPart.equipment ? 800.0 : 640.0,
+              MediaQuery.sizeOf(ctx).height - 200,
+            ),
+          );
+          // A short dialog (a large Interface Size): the notes go in a
+          // tooltip, so the list and its scrollbar fit without scrolling.
+          final tight = boxHeight < 480;
+          final about = switch (kind) {
                       _ExtraPart.equipment =>
                         'A box on the quote that is not on the diagram - '
                             'something somebody else is installing, a spare, '
@@ -3117,19 +3102,52 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                             'catalog price, so a revision reaches every '
                             'estimate that uses it. Add them on the Device '
                             'Editor with "New cost item".',
-                    },
-                    style: Theme.of(ctx).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Pick it from the catalog, or type a name below and fill '
-                    'in the maker, part number and price on the line later.',
-                    key: const ValueKey('add_part_note'),
-                    style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+          };
+          const howTo = 'Pick it from the catalog, or type a name below and '
+              'fill in the maker, part number and price on the line later.';
+          final title = switch (kind) {
+            _ExtraPart.equipment => 'Add equipment',
+            _ExtraPart.cable => 'Add cable',
+            _ExtraPart.hardware => 'Add rack hardware',
+            _ExtraPart.misc => 'Add other items',
+          };
+          return AlertDialog(
+            title: tight
+                ? Row(
+                    children: [
+                      Flexible(child: Text(title)),
+                      const SizedBox(width: 8),
+                      Tooltip(
+                        key: const ValueKey('add_part_about'),
+                        message: '$about\n\n$howTo',
+                        child: const Icon(Icons.info_outline, size: 20),
+                      ),
+                    ],
+                  )
+                : Text(title),
+            content: SizedBox(
+              width: 560,
+              height: boxHeight,
+              // SCROLLS AS A WHOLE, the list a height of its own. A fixed
+              // column gave the list whatever the notes and boxes left, and at
+              // a large interface size that was nothing: no items showed.
+              child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!tight) ...[
+                    Text(about, style: Theme.of(ctx).textTheme.bodySmall),
+                    const SizedBox(height: 6),
+                    Text(
+                      howTo,
+                      key: const ValueKey('add_part_note'),
+                      style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
+                    const SizedBox(height: 10),
+                  ],
                   TextField(
                     controller: searchController,
                     autofocus: true,
@@ -3163,10 +3181,13 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   ),
                   SizedBox(
                     key: const ValueKey('add_part_list'),
-                    height: math.max(
-                      240.0,
-                      (MediaQuery.sizeOf(ctx).height - 200) * 0.45,
-                    ),
+                    // Tight: what the search and the switch leave.
+                    height: tight
+                        ? math.max(160.0, boxHeight - 120)
+                        : math.max(
+                            240.0,
+                            (MediaQuery.sizeOf(ctx).height - 200) * 0.45,
+                          ),
                     child: matches.isEmpty
                         ? Center(
                             child: Text(

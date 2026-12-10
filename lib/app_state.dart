@@ -22569,8 +22569,9 @@ class AppStateProvider extends ChangeNotifier {
         '- ${row.state.phrase}',
       ].join(' '),
     );
-    _followDeliveryOnOrder(row);
-    _projectChanged(repricing: false);
+    final repin = _followDeliveryOnOrder(row);
+    // A part taken off a package moves the vendor totals.
+    _projectChanged(repricing: repin);
     return row;
   }
 
@@ -22578,10 +22579,11 @@ class AppStateProvider extends ChangeNotifier {
   /// the PO it came on (when the order names none), an order date (an
   /// arrival means it was bought), and arrived once what has been logged is
   /// the whole quantity on the job. A returned lot counts for nothing.
-  void _followDeliveryOnOrder(ProjectDelivery row) {
+  /// True when the part was taken out of its package.
+  bool _followDeliveryOnOrder(ProjectDelivery row) {
     final key = row.partKey;
     if (key.isEmpty || row.oneOff || row.state == DeliveryState.returned) {
-      return;
+      return false;
     }
     final before = project.orderForPart(key) ?? const PartOrder();
     final day = row.deliveredOn ?? today();
@@ -22592,11 +22594,11 @@ class AppStateProvider extends ChangeNotifier {
     }
     if (next.orderedOn == null) next = next.copyWith(orderedOn: day);
 
+    final line = priceProject().master.where((l) => l.key == key).firstOrNull;
+
     // Arrived when the deliveries add up to the job's quantity. A delivery
     // with no quantity on it is taken as the lot.
     if (next.receivedOn == null) {
-      final line =
-          priceProject().master.where((l) => l.key == key).firstOrNull;
       final wanted = next.qty > 0 ? next.qty : (line?.qty ?? 0);
       var landed = 0.0;
       var whole = false;
@@ -22609,10 +22611,24 @@ class AppStateProvider extends ChangeNotifier {
         next = next.copyWith(receivedOn: day);
       }
     }
+
+    // All here and never quoted: bought outside the quotes, so it leaves
+    // every package instead of going out for bids.
+    // The package is read off the project: the priced line can be stale.
+    final rfq = line?.rfq == null ? null : project.rfqById(line!.rfq!.id);
+    var repriced = false;
+    if (next.receivedOn != null &&
+        line != null &&
+        (rfq == null || rfq.stage == RfqStage.draft)) {
+      repriced = _clearDeliveredFromQuotes(line);
+      if (!next.withoutQuote) next = next.copyWith(withoutQuote: true);
+    }
+
     if (next.poNumber == before.poNumber &&
         next.orderedOn == before.orderedOn &&
-        next.receivedOn == before.receivedOn) {
-      return;
+        next.receivedOn == before.receivedOn &&
+        next.withoutQuote == before.withoutQuote) {
+      return repriced;
     }
     project.setPartOrder(key, next);
     _logProjectEdit(
@@ -22626,6 +22642,24 @@ class AppStateProvider extends ChangeNotifier {
           : 'on ${next.poNumber.trim().isEmpty ? 'order' : next.poNumber.trim()}'
               ' - from the delivery log',
     );
+    return repriced;
+  }
+
+  /// Pins a delivered, never-quoted part out of every package, so a draft
+  /// package or a rule written later does not send it out for bids. True
+  /// when it was not pinned out already.
+  bool _clearDeliveredFromQuotes(MasterPartLine line) {
+    if (project.partRfqs[line.key] == kRfqUntaggedPin) return false;
+    project.pinPart(line.key, kRfqUntaggedPin);
+    _logProjectEdit(
+      itemKey: projectPartItemKey(line.key),
+      itemName: line.description,
+      field: 'Package',
+      summary: line.rfq == null
+          ? 'kept out of every package - delivered without a quote'
+          : 'taken off ${line.rfq!.name} - delivered without a quote',
+    );
+    return true;
   }
 
   /// Replaces a delivery row. [summary] says what changed; nothing is logged
