@@ -1,7 +1,7 @@
 name: extron_configurator
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.5.298+310
+version: 0.5.299+311
 
 environment:
   sdk: ^3.11.5
@@ -49,3 +49,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 flutter:
   uses-material-design: true
+  assets:
+    # extron-driver-convert and driver_manual.py, for the Convert driver
+    # button (lib/driver_convert.dart).
+    - assets/driver_convert/

@@ -82,9 +82,10 @@ void main() {
     // A tally rather than a "greater than": the point is to notice a driver
     // arriving without its gateway block, and only an exact number does that.
     // Bump it when one is added — the Newline TT panels and the Sony Bravia
-    // professional displays made it 64, and the Epson BrightLink / BrightLink
-    // Pro interactive series made it 65.
-    expect(counted, 65);
+    // professional displays made it 64, the Epson BrightLink / BrightLink
+    // Pro interactive series made it 65, and the SME 211 encoder and SMD
+    // 101/202 decoders made it 67.
+    expect(counted, 67);
   }, skip: !available);
 
   test('the SoE password wins over the device password when switched to', () {

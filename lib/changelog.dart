@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.297+309';
+const String kAppVersion = '0.5.299+311';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,19 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.299',
+    date: 'December 8 - 9, 2026',
+    title: 'Convert Extron drivers, and build your own',
+    changes: [
+      'Devices: a Convert driver button beside Pick .py File turns an Extron .pkp driver into a ControlScript Python module. Windows and Mac, with Python 3.9 or later installed.',
+      'Converting a .pkp makes a command sheet PDF laid out like the ones Extron ships with its modules: device specifications, the connection classes with examples, then every Set and status command with its values, qualifier keys and qualifier values, and an example call. It is named after the new module in the Documentation folder, so the Module manual button opens it, and the comm sheet the driver carries is saved beside it as <module>_comm_sheet.pdf.',
+      'The conversion asks before replacing a module or PDF, and keeps a copy of the old file in your own app data. A module saved into the Python Modules folder shows up in the module list straight away, with a Use for this device button.',
+      'Driver script to .pkp builds a new Extron driver. A .pkp runs Global Configurator\'s own kind of script, not a ControlScript module, so pick the original .pkp, then Save its script to edit... gives you its own script to change.',
+      'Each new driver gets its own identity, so it never replaces or is mistaken for one already installed: a driver number not used beside it or in Global Configurator\'s driver library (for example extr_17_90001_v1_0_0.pkp), each model name ending with a word you choose (Custom unless you change it), and model version 1.0. Building again takes the next number. Drivers made this way have run on a live processor over TCP and SSH.',
+      'The new driver is checked before it is saved: a script that is not Global Configurator\'s kind, or that lacks the class a model runs, is refused with the reason. It is never saved into the driver library itself; the log says how to install it with Global Configurator closed.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.297',
     date: 'December 8, 2026',

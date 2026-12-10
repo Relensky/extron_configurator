@@ -457,6 +457,53 @@ const List<HelpTopic> kHelpTopics = [
         'about a thing that can never be fixed.',
   ),
   HelpTopic(
+    title: 'Converting an Extron driver to a python module, and back',
+    section: 'The room',
+    where: 'Devices tab → Convert driver... (beside Pick .py File); Windows '
+        'and Mac',
+    plain:
+        'Turns an Extron driver file (.pkp) into a python module this app '
+        'can use, with its manual as a PDF, or makes a new driver from a '
+        '.pkp with your edited copy of its own script.',
+    keywords: [
+      'pkp', 'convert', 'driver', 'global configurator', 'gc', 'controlscript',
+      'module', 'comm sheet', 'command sheet', 'pdf', 'qualifier',
+    ],
+    body:
+        'Needs Python 3.9 or later on the computer (python.org; on Windows '
+        'tick "Add python.exe to PATH").\n\n'
+        '.PKP TO PYTHON MODULE: pick the .pkp. The module goes to the Python '
+        'Modules folder, and its command sheet PDF goes to the Documentation '
+        'folder under the module\'s name, so the Module manual button opens '
+        'it. The sheet is laid out like the ones Extron ships with its '
+        'modules: the connection classes with examples, then each Set and '
+        'status command with its values, qualifier keys and qualifier '
+        'values, and an example call. The comm sheet the driver carries, with '
+        'its wiring and notes, is saved beside it as '
+        '<module>_comm_sheet.pdf. Either folder can be changed first. Use for '
+        'this device then puts the new module on the device. The log lists '
+        'what the conversion could not carry over; read it before the module '
+        'goes on a processor.\n\n'
+        'DRIVER SCRIPT TO .PKP: a .pkp runs Global Configurator\'s own kind '
+        'of script (a BaseDriver class for each model), not a ControlScript '
+        'module, so a module cannot go back in. Pick the original .pkp, then '
+        'Save its script to edit... saves that script; edit it, and pick it '
+        'as the edited driver script. The new driver is a copy of the '
+        'original with your script in it; the original is not changed. It '
+        'gets a driver number not used in its folder or in Global '
+        'Configurator\'s library (for example extr_17_90001_v1_0_0.pkp), '
+        'every model name ends with the word you give (Custom unless you '
+        'change it) and is set to version 1.0, so it never replaces or is '
+        'mistaken for an installed driver. Each build takes the next number. '
+        'It goes beside the original, or in Documents when the original is '
+        'in the driver library; Change... picks another folder. The result '
+        'is checked, and its manual PDF is saved beside it. To try it, close '
+        'Global Configurator, back up DataFile.dat and DriverLookup.dat in '
+        'its driver library, copy the driver in, and start it again.\n\n'
+        'Nothing is replaced without asking, and a copy of each replaced file '
+        'is kept in driver_backups in the app\'s own folder.',
+  ),
+  HelpTopic(
     title: 'Manuals, and finding the missing ones',
     section: 'The room',
     where: 'Devices tab → Manuals (beside the device tabs); one device: '

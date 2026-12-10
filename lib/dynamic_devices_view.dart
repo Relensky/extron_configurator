@@ -12,6 +12,8 @@ import 'config_dictionary.dart';
 import 'config_maintenance.dart';
 import 'device_info_editor.dart';
 import 'dialog_title.dart';
+import 'driver_convert.dart' show kCanConvertDrivers;
+import 'driver_convert_dialog.dart';
 import 'model_defaults_dialog.dart';
 import 'device_manuals_view.dart';
 import 'pdf_viewer_dialog.dart';
@@ -1325,6 +1327,29 @@ class DeviceConfigurationForm extends StatelessWidget {
               },
             ),
             const SizedBox(width: 8),
+            // An Extron .pkp to a module (with its PDF), or back. Runs the
+            // machine's Python, so Windows and Mac only.
+            if (kCanConvertDrivers) ...[
+              OutlinedButton.icon(
+                key: const ValueKey('driver_convert_button'),
+                icon: const Icon(Icons.swap_horiz),
+                label: const Text('Convert driver...'),
+                onPressed: () => showDriverConvertDialog(
+                  context,
+                  provider,
+                  currentModule: moduleName,
+                  onUseModule: (module) {
+                    _dropTypingPause(deviceKey, 'module');
+                    provider.updateDeviceValue(deviceKey, 'module', module);
+                    moduleFieldController?.text =
+                        provider.roomConfig[deviceKey]?['module']
+                                ?.toString() ??
+                            module;
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
             // WHAT THIS DRIVER SAYS ABOUT ITSELF, editable. A model typed in
             // by hand on a device whose driver declares no models is the
             // symptom this answers: open the driver, give it a DEVICE_INFO,
