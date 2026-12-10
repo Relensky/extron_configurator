@@ -102,6 +102,19 @@ void main() {
     expect(p.project.orderForPart(key)!.withoutQuote, isFalse);
   });
 
+  test('a part off the list is named, never shown as its key', () {
+    final job = BuildingProject(name: 'Bessey');
+    expect(job.partNameOffList('equipment|model:pt-req15lbug'), 'pt-req15lbug');
+    expect(job.partNameOffList('equipment|pn:ab-12'), 'AB-12');
+    expect(job.partNameOffList('misc|desc:acme~wall plate'), 'acme wall plate');
+    job.addDelivery(
+      partKey: 'equipment|model:pt-req15lbug',
+      itemName: 'PT-REQ15LBUG',
+      qty: 1,
+    );
+    expect(job.partNameOffList('equipment|model:pt-req15lbug'), 'PT-REQ15LBUG');
+  });
+
   test('a one-off purchase leaves the package alone', () {
     final (:p, :rfqId, :key) = job();
     p.addProjectDelivery(partKey: key, qty: 1, oneOff: true);

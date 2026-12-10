@@ -401,16 +401,28 @@ void main() {
       final list = await tools.run('pkp_build.py', [newPkp, '--hashes']);
       expect(list.output, contains('extr_17_3288.py'));
       expect(list.output, isNot(contains('MISMATCH')));
+      // No vendor given: the donor's.
+      expect(info.manufacturer, 'Extron');
 
-      // A second build takes the next number.
+      // A second build takes the next number, under a vendor of its own.
       final again = await convertPythonToPkp(tools,
           py: py,
           donor: pkp,
           script: 'extr_17_3288.py',
           outDir: drivers.path,
-          tag: 'Test');
+          tag: 'Test',
+          manufacturer: 'Chico State AV');
+      expect(again.ok, isTrue, reason: again.log.join('\n'));
       expect(again.log, contains('wrote extr_17_90003_v1_0_0.pkp'));
+      expect(again.log, contains('manufacturer Chico State AV'));
+      expect(again.log, contains(startsWith('Valid')));
+      await installConverted(again.files,
+          backupDir: path.join(tmp.path, 'backups'));
       await again.discard();
+      final (vendored, _) = await tools
+          .describe(path.join(drivers.path, 'extr_17_90003_v1_0_0.pkp'));
+      expect(vendored!.manufacturer, 'Chico State AV');
+      expect(vendored.models, contains('IN1608 xi Test'));
     }, timeout: const Timeout(Duration(minutes: 3)));
 
     test('a ControlScript module is refused', () async {

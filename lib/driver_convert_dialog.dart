@@ -73,6 +73,8 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
   List<String> _donorScripts = const [];
   String? _script;
   final TextEditingController _tag = TextEditingController(text: 'Custom');
+  // Blank keeps the original driver's.
+  final TextEditingController _vendor = TextEditingController();
 
   AppStateProvider get _provider => widget.provider;
 
@@ -87,6 +89,7 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
   void dispose() {
     _logScroll.dispose();
     _tag.dispose();
+    _vendor.dispose();
     super.dispose();
   }
 
@@ -254,6 +257,7 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
               script: _script!,
               outDir: _outDir,
               tag: _tag.text.trim(),
+              manufacturer: _vendor.text.trim(),
               avoid: [?gcDriverLibrary()]);
       _say(result.log);
       if (!result.ok) return;
@@ -446,6 +450,21 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
               labelText: 'Added to each model name',
               helperText: 'IN1608 xi becomes "IN1608 xi Custom", so it is '
                   'never mistaken for the original.',
+              border: OutlineInputBorder(),
+              isDense: true,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: TextField(
+            key: const ValueKey('driver_convert_vendor'),
+            controller: _vendor,
+            enabled: !_busy,
+            decoration: const InputDecoration(
+              labelText: 'Vendor (manufacturer)',
+              helperText: 'The maker Global Configurator lists it under. '
+                  'Leave blank to keep the original driver\'s.',
               border: OutlineInputBorder(),
               isDense: true,
             ),

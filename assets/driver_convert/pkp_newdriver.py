@@ -5,7 +5,7 @@ version 1.0, so it never replaces a driver already installed.
 
     pkp_newdriver.py extract DONOR [--key KEY] -o OUT.py
     pkp_newdriver.py build DONOR --script PY [--key KEY] [--tag TAG]
-                     --out-dir DIR [--avoid DIR ...]
+                     [--manufacturer NAME] --out-dir DIR [--avoid DIR ...]
 
 The script must be Global Configurator's kind (a BaseDriver class for each
 model), not a ControlScript module. Written for the Room Configurator, on
@@ -109,6 +109,23 @@ def set_version(b, ver_id, major, minor):
     b._edits.append("version %d: %d.%d" % (ver_id, major, minor))
 
 
+FILE_CLASS = "Extron.Configuration.Drivers.DriverFileAsset"
+MAKER = "DriverDescriptorAsset+_manufacturerName"
+
+
+def set_manufacturer(b, name):
+    """The driver's manufacturer (vendor), as Global Configurator lists it."""
+    files = [v for v in b.objects.values()
+             if isinstance(v, dict) and v.get("class") == FILE_CLASS]
+    if len(files) != 1:
+        raise SystemExit("The driver has %d descriptors, not one." % len(files))
+    ref = (files[0].get("members") or {}).get(MAKER)
+    oid = pb.ref_id(ref)
+    if oid is None or oid not in b.strings():
+        raise SystemExit("The driver's manufacturer cannot be changed here.")
+    return b.replace_string(oid, name)
+
+
 def sha(p):
     with open(p, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
@@ -167,11 +184,22 @@ def build(args):
                 renamed[default_id] = "%s %s" % (dtext, tag)
                 b.replace_string(default_id, renamed[default_id])
         set_version(b, ver_id, 1, 0)
+    maker = (args.manufacturer or "").strip()
+    if maker:
+        set_manufacturer(b, maker)
     b.replace_script(key, source)
     b.write(out)
     print("wrote %s" % name)
 
     back = pb.PackageBuilder(out)
+    if maker:
+        f = next(v for v in back.objects.values()
+                 if isinstance(v, dict) and v.get("class") == FILE_CLASS)
+        got = pb.deref(back.objects, f["members"][MAKER])
+        if got != maker:
+            raise SystemExit("The manufacturer read back is %r, not %r."
+                             % (got, maker))
+        print("manufacturer %s" % got)
     for _, text, _, ver_id, _ in models(back):
         v = back.objects[ver_id]["members"]
         print("model %s, version %d.%d" % (text, v["_Major"], v["_Minor"]))
@@ -200,6 +228,8 @@ def main():
     bd.add_argument("--script", required=True, help="the edited script (.py)")
     bd.add_argument("--key", help="which script it replaces")
     bd.add_argument("--tag", default="Custom", help="added to each model name")
+    bd.add_argument("--manufacturer",
+                    help="the vendor it is listed under (default: the donor's)")
     bd.add_argument("--out-dir", required=True)
     bd.add_argument("--avoid", action="append",
                     help="a folder whose driver numbers are taken")

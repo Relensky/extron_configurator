@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.302+314';
+const String kAppVersion = '0.5.303+315';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.303',
+    date: 'December 10, 2026',
+    title: 'Driver vendor, and parts that left the job',
+    changes: [
+      'Convert Extron drivers, building a new driver: a Vendor box sets the manufacturer Global Configurator lists it under. Left blank, it keeps the original driver\'s.',
+      'Deliveries: a part bought on a PO that has since been taken off every room shows by name with a warning and "not on the job", instead of a code like equipment|model:..., and the purchasing workbook says "(no longer on the job)" beside it.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.302',
     date: 'December 10, 2026',

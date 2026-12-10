@@ -1933,10 +1933,12 @@ List<ReportSection> projectPurchasingSections(ProjectEstimate estimate) {
       vendorNames[po.vendorId] ?? po.vendor.trim();
 
   /// What a part is called, as the job calls it now. A key that has dropped
-  /// off the master list still prints — as the key — rather than vanishing:
-  /// the PO bought it, and a purchase that no longer matches the equipment
-  /// list is the single most useful thing this sheet can say.
-  String partName(String key) => lines[key]?.description ?? key;
+  /// off the master list still prints, flagged, rather than vanishing: the
+  /// PO bought it, and a purchase that no longer matches the equipment list
+  /// is the single most useful thing this sheet can say.
+  String partName(String key) =>
+      lines[key]?.description ??
+      '${project.partNameOffList(key)} (no longer on the job)';
 
   // The part's name on the list today, else the one stored when logged.
   String deliveryName(ProjectDelivery d) {

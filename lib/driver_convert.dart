@@ -715,6 +715,8 @@ String? pickScriptKey(List<String> keys, String py) {
 /// there nor in [avoid] (Global Configurator's library), its models named
 /// "name [tag]" at version 1.0, with its manual PDF beside it. [py] must be
 /// Global Configurator's kind of script, a BaseDriver class per model.
+/// [manufacturer], when given, is the vendor it is listed under; blank keeps
+/// the donor's.
 Future<Conversion> convertPythonToPkp(
   DriverTools tools, {
   required String py,
@@ -722,6 +724,7 @@ Future<Conversion> convertPythonToPkp(
   required String script,
   required String outDir,
   String tag = 'Custom',
+  String manufacturer = '',
   List<String> avoid = const [],
 }) async {
   final log = <String>[
@@ -739,6 +742,9 @@ Future<Conversion> convertPythonToPkp(
     '--script', py,
     '--key', script,
     '--tag', tag,
+    if (manufacturer.trim().isNotEmpty) ...[
+      '--manufacturer', manufacturer.trim(),
+    ],
     '--out-dir', scratch,
     '--avoid', outDir,
     for (final a in avoid) ...['--avoid', a],

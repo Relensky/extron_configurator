@@ -929,15 +929,31 @@ class _PoCard extends StatelessWidget {
                 runSpacing: 4,
                 children: [
                   for (final key in parts.take(8))
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      materialTapTargetSize:
-                          MaterialTapTargetSize.shrinkWrap,
-                      label: Text(
-                        names[key] ?? key,
-                        style: theme.textTheme.bodySmall,
+                    if (names[key] case final name?)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                        label: Text(name, style: theme.textTheme.bodySmall),
+                      )
+                    else
+                      // Bought on the PO, since taken off every room.
+                      Tooltip(
+                        message: 'Bought on this PO, but no longer on the '
+                            'job\'s equipment list',
+                        child: Chip(
+                          key: ValueKey('po_part_gone_$key'),
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          avatar: Icon(Icons.warning_amber_rounded,
+                              size: 16, color: theme.colorScheme.error),
+                          label: Text(
+                            '${project.partNameOffList(key)} - not on the job',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
                       ),
-                    ),
                   if (parts.length > 8)
                     Text(
                       '+${parts.length - 8} more',

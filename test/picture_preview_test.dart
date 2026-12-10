@@ -321,11 +321,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     // The picture comes off the REAL image codec, which needs real time to
     // run - under fake async it never completes and the canvas stays a
-    // spinner, with no zoom bar and nothing to draw on.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
+    // spinner, with no zoom bar and nothing to draw on. Waited for rather
+    // than timed: under a loaded full-suite run 100 ms was sometimes short.
+    final canvas = find.byKey(const ValueKey('annotation_canvas'));
+    for (var i = 0; i < 100 && canvas.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    expect(canvas, findsOneWidget, reason: 'the picture decoded');
   }
 
   /// The drawing surface, whose size IS the current zoom.

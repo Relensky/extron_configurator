@@ -4500,6 +4500,28 @@ class BuildingProject {
     ];
   }
 
+  /// A name for a part that is no longer on the master list: what a
+  /// delivery of it was called, else the model, part number or description
+  /// read out of its key. Never the bare key.
+  String partNameOffList(String partKey) {
+    for (final d in deliveries) {
+      if (d.partKey == partKey && d.itemName.trim().isNotEmpty) {
+        return d.itemName.trim();
+      }
+    }
+    final bar = partKey.indexOf('|');
+    final rest = bar < 0 ? partKey : partKey.substring(bar + 1);
+    final colon = rest.indexOf(':');
+    if (colon < 0) return rest;
+    final kind = rest.substring(0, colon);
+    final value = rest.substring(colon + 1);
+    if (kind == 'pn') return value.toUpperCase();
+    if (kind == 'desc') {
+      return value.split('~').where((s) => s.trim().isNotEmpty).join(' ');
+    }
+    return value;
+  }
+
   /// Puts equipment on a PO, and takes equipment off it, in one call.
   ///
   /// ONE DECISION, NOT NINETEEN. "Everything Extron quoted went out on
