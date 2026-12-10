@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.301+313';
+const String kAppVersion = '0.5.302+314';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,14 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.302',
+    date: 'December 10, 2026',
+    title: 'Message bars close cleanly',
+    changes: [
+      'A message at the bottom of the window no longer raises an error when it times out after the app has redrawn itself, such as after switching between the Classic and Auris styles.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.301',
     date: 'December 10, 2026',

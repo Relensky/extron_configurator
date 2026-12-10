@@ -90,8 +90,10 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showTimedSnackBar(
 
   // A moment past the bar's own duration, so the normal path gets to run first
   // and this only steps in when it didn't.
+  // Not once the messenger is gone (a theme remount, a closed window): its
+  // controllers are disposed and closing throws.
   Timer(snackBar.duration + const Duration(milliseconds: 400), () {
-    if (!closed) controller.close();
+    if (!closed && messenger.mounted) controller.close();
   });
   return controller;
 }
