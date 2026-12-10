@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.299+311';
+const String kAppVersion = '0.5.300+312';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.300',
+    date: 'December 9, 2026',
+    title: 'Astra bookings in the room schedule',
+    changes: [
+      'Maintenance windows: the finder adds Astra\'s bookings for the job\'s rooms over the dates shown, so events, make-ups, finals and moves the class schedule does not have count as the room being in use. A class both have shows once. Astra bookings show the term Astra, and a line under the toolbar says how many were added, or why none were.',
+      'The project workbook\'s Class Schedule tab has the same Astra bookings for the rooms with maintenance windows.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.299',
     date: 'December 8 - 9, 2026',

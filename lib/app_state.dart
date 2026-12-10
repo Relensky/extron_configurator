@@ -53,6 +53,7 @@ import 'procurement_log.dart';
 import 'procurement_sync.dart' show liveProcurement, swapProcurementModel;
 import 'project_estimate.dart';
 import 'project_budget.dart';
+import 'astra_schedule.dart';
 import 'class_schedule.dart';
 import 'install_windows.dart';
 import 'project_schedule.dart' show formatScheduleDate;
@@ -17870,12 +17871,33 @@ class AppStateProvider extends ChangeNotifier {
     }
   }
 
-  /// Puts a free stretch on the job's timeline.
+  /// Astra's room bookings; pulls nothing in a build without the account.
+  final AstraBookings astraBookings =
+      AstraBookings(log: (m) => AppLogger.logInfo(m));
+
+  /// Adds Astra's bookings for [roomCodes] from [from] to [to] to
+  /// [classSchedule]. Returns the line to show.
+  Future<String> addAstraBookings(
+      List<String> roomCodes, DateTime from, DateTime to) async {
+    final r = await addAstraTo(
+        classSchedule, astraBookings, roomCodes, from, to);
+    if (r.added.isNotEmpty) {
+      // Onto the schedule as it is now: it may have been read again.
+      classSchedule = classSchedule.withAstra(r.added);
+      notifyListeners();
+    }
+    return r.status;
+  }
+
   /// The class schedule for a workbook's Class Schedule tab: read now if it
-  /// has not been, and null when the job has no install windows to show.
+  /// has not been, with Astra's bookings for the windows' rooms, and null
+  /// when the job has no install windows to show.
   Future<ClassScheduleIndex?> classScheduleForExport() async {
-    if (project.installWindows.isEmpty) return null;
+    final windows = project.installWindows;
+    if (windows.isEmpty) return null;
     if (classSchedule.isEmpty) await loadClassSchedule();
+    await addAstraBookings([for (final w in windows) w.roomCode],
+        windows.first.day, windows.last.day);
     return classSchedule;
   }
 

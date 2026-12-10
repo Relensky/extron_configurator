@@ -117,6 +117,10 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
   final Set<String> _selected = {};
   String _error = '';
 
+  /// What the last Astra pull added, or why it did not.
+  String _astra = '';
+  bool _astraBusy = false;
+
   /// Each room's days, worked out once per set of choices rather than on
   /// every rebuild - adding a window rebuilds the whole finder.
   Object? _daysKey;
@@ -133,6 +137,28 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
     for (final r in projectInstallRooms(provider)) {
       if (provider.classSchedule.hasRoom(r.code)) _selected.add(r.id);
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _pullAstra());
+  }
+
+  /// Merges Astra's bookings for the job's rooms over the dates shown.
+  Future<void> _pullAstra() async {
+    if (!mounted) return;
+    final provider = context.read<AppStateProvider>();
+    if (!provider.astraBookings.configured) {
+      setState(() => _astra = 'Astra: not set up in this build.');
+      return;
+    }
+    setState(() => _astraBusy = true);
+    final status = await provider.addAstraBookings(
+        [for (final r in projectInstallRooms(provider)) r.code], _from, _to);
+    if (!mounted) return;
+    setState(() {
+      _astraBusy = false;
+      _astra = status;
+      for (final r in projectInstallRooms(provider)) {
+        if (provider.classSchedule.hasRoom(r.code)) _selected.add(r.id);
+      }
+    });
   }
 
   void _selectAll(List<InstallRoom> rooms, bool on) => setState(() {
@@ -234,6 +260,7 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
         _to = picked.isBefore(_from) ? _from : picked;
       }
     });
+    await _pullAstra();
   }
 
   /// Any clock time for the day's start or end, to the minute.
@@ -312,6 +339,7 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
         if (provider.classSchedule.hasRoom(r.code)) _selected.add(r.id);
       }
     });
+    await _pullAstra();
   }
 
   static String _slotKey(String roomId, DateTime d, int s, int e) =>
@@ -571,6 +599,15 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
                         '(FacilitiesLinkClassScheduleDaily.csv) to see when '
                         'each room is free.',
                 style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ),
+          if (_astraBusy || _astra.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                _astraBusy ? 'Astra: pulling room bookings...' : _astra,
+                key: const ValueKey('install_finder_astra'),
+                style: theme.textTheme.bodySmall,
               ),
             ),
           Padding(
@@ -1370,7 +1407,8 @@ class _ClassBlock extends StatelessWidget {
         ? Colors.white
         : Colors.black87;
     return Tooltip(
-      message: '${cls.courseLabel}${cls.title.isEmpty ? '' : ' - ${cls.title}'}\n'
+      message: '${cls.label}'
+          '${cls.title.isEmpty || cls.title == cls.label ? '' : ' - ${cls.title}'}\n'
           '${formatScheduleMinutes(cls.startMinutes)} - '
           '${formatScheduleMinutes(cls.endMinutes)} · ${cls.days} · ${cls.term}',
       child: Container(
@@ -1381,7 +1419,7 @@ class _ClassBlock extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         alignment: Alignment.centerLeft,
         child: Text(
-          cls.courseLabel,
+          cls.label,
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.clip,

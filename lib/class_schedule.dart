@@ -56,6 +56,9 @@ class ScheduledClass {
   String get courseLabel =>
       [subject, number].where((s) => s.isNotEmpty).join(' ');
 
+  /// The course, or the title for an Astra event with no course.
+  String get label => courseLabel.isEmpty ? title : courseLabel;
+
   /// Whether it meets on [day].
   bool meetsOn(DateTime day) {
     final d = DateTime(day.year, day.month, day.day);
@@ -182,19 +185,46 @@ class ClassScheduleIndex {
   /// Terms in the file, newest last.
   final List<String> terms;
 
-  ClassScheduleIndex._(this._byRoom, this.source, this.terms);
+  /// Astra's bookings the CSV lacks, by room key (astra_schedule.dart).
+  final Map<String, List<ScheduledClass>> _astra;
+
+  ClassScheduleIndex._(this._byRoom, this.source, this.terms,
+      [this._astra = const {}]);
 
   static final empty = ClassScheduleIndex._(const {}, '', const []);
 
-  bool get isEmpty => _byRoom.isEmpty;
+  bool get isEmpty =>
+      _byRoom.isEmpty && _astra.values.every((l) => l.isEmpty);
 
   int get roomCount => _byRoom.length;
 
-  /// The classes that meet in [room] (`BSS 103`, any spelling).
-  List<ScheduledClass> classesIn(String room) =>
+  /// How many Astra bookings are merged in.
+  int get astraCount => _astra.values.fold(0, (n, l) => n + l.length);
+
+  /// The classes that meet in [room] (`BSS 103`, any spelling), Astra's
+  /// bookings included.
+  List<ScheduledClass> classesIn(String room) {
+    final key = scheduleRoomKey(room);
+    final csv = _byRoom[key] ?? const <ScheduledClass>[];
+    final astra = _astra[key];
+    return astra == null || astra.isEmpty ? csv : [...csv, ...astra];
+  }
+
+  /// Only the CSV's classes in [room].
+  List<ScheduledClass> csvClassesIn(String room) =>
       _byRoom[scheduleRoomKey(room)] ?? const [];
 
-  bool hasRoom(String room) => _byRoom.containsKey(scheduleRoomKey(room));
+  bool hasRoom(String room) {
+    final key = scheduleRoomKey(room);
+    return _byRoom.containsKey(key) || (_astra[key]?.isNotEmpty ?? false);
+  }
+
+  /// This schedule with [added]'s rooms' Astra bookings put in (replacing
+  /// what those rooms had).
+  ClassScheduleIndex withAstra(Map<String, List<ScheduledClass>> added) =>
+      added.isEmpty
+          ? this
+          : ClassScheduleIndex._(_byRoom, source, terms, {..._astra, ...added});
 
   static Future<ClassScheduleIndex> load(String file) async =>
       parse(await File(file).readAsString(), source: file);

@@ -203,7 +203,7 @@ List<ReportSection> classScheduleSections(
                   if (!c.days.contains(letter)) continue;
                   if (m + 30 <= c.startMinutes || m >= c.endMinutes) continue;
                   final starts = m <= c.startMinutes;
-                  return _class(starts ? c.courseLabel : '');
+                  return _class(starts ? c.label : '');
                 }
                 for (final w in timed) {
                   if (scheduleDayLetter(w.day) != letter) continue;

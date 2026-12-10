@@ -1,7 +1,7 @@
 name: extron_configurator
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.5.299+311
+version: 0.5.300+312
 
 environment:
   sdk: ^3.11.5

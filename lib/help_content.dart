@@ -1738,7 +1738,8 @@ const List<HelpTopic> kHelpTopics = [
         'schedule, drawn as a timeline of classes and free time. Click a '
         'free window to put it on the timeline.',
     keywords: ['maintenance window', 'class schedule', 'free time', 'gap',
-      'calendar', 'when is the room free', 'facilities', 'cts dashboard'],
+      'calendar', 'when is the room free', 'facilities', 'cts dashboard',
+      'astra', 'events', 'bookings'],
     body:
         'Reads the Facilities class schedule export '
         '(FacilitiesLinkClassScheduleDaily.csv, the same file the CTS-Dashboard '
@@ -1746,6 +1747,11 @@ const List<HelpTopic> kHelpTopics = [
         'it lists the stretches between classes and the whole days with nothing '
         'booked, between the dates you choose and no shorter than the length '
         'you pick. Online and TBA sections are ignored.\n\n'
+        'Astra\'s bookings for the job\'s rooms are added over the same '
+        'dates: events, make-ups, finals and moves the class schedule does '
+        'not have. A class both have shows once. Astra bookings show the '
+        'term "Astra"; a line under the toolbar says how many were added, '
+        'or why none were.\n\n'
         'The Timeline view draws each day as a row: classes are colored '
         'blocks (hover for the course and times) and free stretches are '
         'green. Several free days in a row share one row. The List view '
