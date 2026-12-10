@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.304+316';
+const String kAppVersion = '0.5.305+317';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,14 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.305',
+    date: 'December 10, 2026',
+    title: 'Driver tags that start with a dash',
+    changes: [
+      'Convert Extron drivers: a model-name tag that starts with a dash, such as -CSU, no longer stops the build with "argument --tag: expected one argument".',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.304',
     date: 'December 10, 2026',

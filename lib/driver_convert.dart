@@ -737,14 +737,13 @@ Future<Conversion> convertPythonToPkp(
     return Conversion(ok: false, log: log);
   }
   final scratch = (await Directory.systemTemp.createTemp('rcb_driver_')).path;
+  // Typed values go as --name=value: "--tag -CSU" reads -CSU as an option.
   final run = await tools.run('pkp_newdriver.py', [
     'build', donor,
     '--script', py,
-    '--key', script,
-    '--tag', tag,
-    if (manufacturer.trim().isNotEmpty) ...[
-      '--manufacturer', manufacturer.trim(),
-    ],
+    '--key=$script',
+    '--tag=$tag',
+    if (manufacturer.trim().isNotEmpty) '--manufacturer=${manufacturer.trim()}',
     '--out-dir', scratch,
     '--avoid', outDir,
     for (final a in avoid) ...['--avoid', a],

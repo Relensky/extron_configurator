@@ -405,12 +405,13 @@ void main() {
       expect(info.manufacturer, 'Extron');
 
       // A second build takes the next number, under a vendor of its own.
+      // A tag starting with a dash is a value, not an option.
       final again = await convertPythonToPkp(tools,
           py: py,
           donor: pkp,
           script: 'extr_17_3288.py',
           outDir: drivers.path,
-          tag: 'Test',
+          tag: '-CSU',
           manufacturer: 'Chico State AV');
       expect(again.ok, isTrue, reason: again.log.join('\n'));
       expect(again.log, contains('wrote extr_17_90003_v1_0_0.pkp'));
@@ -422,7 +423,7 @@ void main() {
       final (vendored, _) = await tools
           .describe(path.join(drivers.path, 'extr_17_90003_v1_0_0.pkp'));
       expect(vendored!.manufacturer, 'Chico State AV');
-      expect(vendored.models, contains('IN1608 xi Test'));
+      expect(vendored.models, contains('IN1608 xi -CSU'));
     }, timeout: const Timeout(Duration(minutes: 3)));
 
     test('a ControlScript module is refused', () async {
