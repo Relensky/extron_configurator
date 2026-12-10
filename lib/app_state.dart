@@ -1889,12 +1889,26 @@ class AppStateProvider extends ChangeNotifier {
   /// not carry: the modules, manuals, template and buildings list.
   String _inRootOrApp(String name) {
     final inRoot = path.join(effectiveRootFolder, name);
+    // Asked for on every rebuild (each device's module path goes through
+    // here), and each answer is a check on the share. Kept for a few
+    // seconds, so a page draws off one check instead of hundreds.
+    final now = DateTime.now();
+    final kept = _inRootOrAppSeen[inRoot];
+    if (kept != null &&
+        !runningUnderTest &&
+        now.difference(kept.$2) < _inRootOrAppFor) {
+      return kept.$1;
+    }
     bool there(String p) =>
         File(p).existsSync() || Directory(p).existsSync();
-    if (there(inRoot)) return inRoot;
     final inApp = path.join(_appBaseDir(), name);
-    return there(inApp) ? inApp : inRoot;
+    final found = there(inRoot) ? inRoot : (there(inApp) ? inApp : inRoot);
+    _inRootOrAppSeen[inRoot] = (found, now);
+    return found;
   }
+
+  final Map<String, (String, DateTime)> _inRootOrAppSeen = {};
+  static const _inRootOrAppFor = Duration(seconds: 10);
 
   /// Python modules folder: explicit choice, else `<root>/devices`.
   /// Out of the box this is the Root Folder's (the app's own) - the file
@@ -17853,7 +17867,8 @@ class AppStateProvider extends ChangeNotifier {
   /// Reads the schedule (again). Returns the error to show, or ''.
   Future<String> loadClassSchedule() async {
     final file = effectiveClassSchedulePath;
-    if (!File(file).existsSync()) {
+    // Not existsSync: a slow share would hold the UI thread.
+    if (!await File(file).exists()) {
       classSchedule = ClassScheduleIndex.empty;
       notifyListeners();
       return 'No class schedule at $file';

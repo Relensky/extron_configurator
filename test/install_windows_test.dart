@@ -54,6 +54,26 @@ void main() {
       expect(c.startDate, DateTime(2027, 1, 25));
     });
 
+    test('a file is read off the UI thread, the same as parsed in place',
+        () async {
+      final dir = Directory.systemTemp.createTempSync('class_sched_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = path.join(dir.path, 'schedule.csv');
+      File(file).writeAsStringSync(csv);
+      final idx = await ClassScheduleIndex.load(file);
+      expect(idx.source, file);
+      expect(idx.roomCount, 2);
+      expect(idx.classesIn('BSS 103').last.title, 'Theory "Classic"');
+    });
+
+    test('a missing file says so rather than hanging', () async {
+      final p = AppStateProvider(autoLoadSettings: false)
+        ..classSchedulePath = path.join(
+            Directory.systemTemp.path, 'no_such_schedule_$pid.csv');
+      expect(await p.loadClassSchedule(), startsWith('No class schedule at'));
+      expect(p.classSchedule.isEmpty, isTrue);
+    });
+
     test('CSU term codes and dates read like the dashboard reads them', () {
       expect(formatCsuTerm('2248'), 'Fall 2024');
       expect(formatCsuTerm('2226'), 'Summer 2022');

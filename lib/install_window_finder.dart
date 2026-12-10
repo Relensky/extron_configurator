@@ -61,8 +61,15 @@ List<InstallRoom> projectInstallRooms(AppStateProvider provider) {
   return out..sort((a, b) => compareRoomNames(a.label, b.label));
 }
 
-/// Timeline or List, kept for the session.
-bool _sessionTimeline = true;
+enum _FinderView { timeline, list, freeDays }
+
+/// The view, kept for the session.
+_FinderView _sessionView = _FinderView.timeline;
+
+bool get _sessionTimeline => _sessionView == _FinderView.timeline;
+
+/// Weeks shown under a free stretch before "+N more dates".
+const int _kRunWeeksShown = 4;
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -89,7 +96,31 @@ String _clock(int mins) {
 Future<void> showInstallWindowFinder(BuildContext context,
     {DateTime? from}) async {
   final provider = context.read<AppStateProvider>();
-  if (provider.classSchedule.isEmpty) await provider.loadClassSchedule();
+  if (provider.classSchedule.isEmpty) {
+    // A few seconds off the share: say so rather than look stuck.
+    final nav = Navigator.of(context, rootNavigator: true);
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        key: ValueKey('class_schedule_loading'),
+        content: Row(
+          children: [
+            SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 3)),
+            SizedBox(width: 16),
+            Flexible(child: Text('Reading the class schedule...')),
+          ],
+        ),
+      ),
+    );
+    try {
+      await provider.loadClassSchedule();
+    } finally {
+      nav.pop();
+    }
+  }
   if (!context.mounted) return;
   await showDialog<void>(
     context: context,
@@ -527,27 +558,33 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                SegmentedButton<bool>(
+                SegmentedButton<_FinderView>(
                   showSelectedIcon: false,
                   style: const ButtonStyle(
                       visualDensity: VisualDensity.compact),
                   segments: const [
                     ButtonSegment(
-                      value: true,
+                      value: _FinderView.timeline,
                       icon: Icon(Icons.view_timeline_outlined, size: 18),
                       label: Text('Timeline',
                           key: ValueKey('install_view_timeline')),
                     ),
                     ButtonSegment(
-                      value: false,
+                      value: _FinderView.list,
                       icon: Icon(Icons.view_list_outlined, size: 18),
                       label:
                           Text('List', key: ValueKey('install_view_list')),
                     ),
+                    ButtonSegment(
+                      value: _FinderView.freeDays,
+                      icon: Icon(Icons.calendar_month_outlined, size: 18),
+                      label: Text('Free days',
+                          key: ValueKey('install_view_free_days')),
+                    ),
                   ],
-                  selected: {_sessionTimeline},
+                  selected: {_sessionView},
                   onSelectionChanged: (v) =>
-                      setState(() => _sessionTimeline = v.first),
+                      setState(() => _sessionView = v.first),
                 ),
                 Text(
                   schedule.isEmpty
@@ -676,6 +713,7 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
   /// The rows of the list, flattened across rooms so only what is on screen
   /// is built - three months of days for several rooms runs to hundreds.
   List<_Item> _items(List<InstallRoom> rooms, ClassScheduleIndex schedule) {
+    if (_sessionView == _FinderView.freeDays) return _freeDayItems(rooms, schedule);
     final out = <_Item>[];
     for (final r in rooms) {
       if (!_selected.contains(r.id)) continue;
@@ -731,6 +769,76 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
     return out;
   }
 
+  /// Free days view: the recommendations, then each room's free stretches
+  /// as small calendars.
+  List<_Item> _freeDayItems(
+      List<InstallRoom> rooms, ClassScheduleIndex schedule) {
+    final shown = [for (final r in rooms) if (_selected.contains(r.id)) r];
+    final runsByRoom = <String, List<List<DateTime>>>{
+      for (final r in shown)
+        r.id: freeDayRuns(_roomDays(r, schedule), skipWeekends: !_weekends),
+    };
+    final searched = <DateTime>[
+      for (var d = _from;
+          !d.isAfter(_to);
+          d = DateTime(d.year, d.month, d.day + 1))
+        if (_weekends || d.weekday < DateTime.saturday) d,
+    ];
+    final picks = recommendFreeDays(runsByRoom,
+        searched: searched, today: DateTime.now());
+    final out = <_Item>[if (picks.isNotEmpty) _PicksItem(picks)];
+    for (final r in shown) {
+      final runs = runsByRoom[r.id]!;
+      final days = _roomDays(r, schedule);
+      final sections = {for (final d in days) ...d.classes}.length;
+      out.add(_RoomHeader(r, sections, runs.fold(0, (n, x) => n + x.length),
+          freeDays: true));
+      if (runs.isEmpty) {
+        out.add(const _Note('No whole free days in this range.'));
+      }
+      for (final run in runs) {
+        out.add(_RunCalendar(r, run));
+      }
+    }
+    return out;
+  }
+
+  /// Free stretches opened past their first weeks.
+  final Set<String> _openRuns = {};
+
+  /// The day's whole-day window for [r], or null when [day] is not free.
+  InstallGap? _wholeDayGap(InstallRoom r, DateTime day) {
+    final schedule = context.read<AppStateProvider>().classSchedule;
+    for (final d in _roomDays(r, schedule)) {
+      if (d.day == day) return d.free && d.gaps.isNotEmpty ? d.gaps.first : null;
+    }
+    return null;
+  }
+
+  /// Puts every free day of [pick] on the project's timeline - or takes
+  /// them all off when they are all there already.
+  void _planPick(FreeDayPick pick, List<InstallRoom> rooms,
+      InstallWindow? Function(InstallRoom, InstallGap) addedFor) {
+    final provider = context.read<AppStateProvider>();
+    final targets = pick.roomId.isEmpty
+        ? [for (final r in rooms) if (_selected.contains(r.id)) r]
+        : [for (final r in rooms) if (r.id == pick.roomId) r];
+    final slots = <(InstallRoom, InstallGap)>[
+      for (final r in targets)
+        for (final d in pick.days)
+          if (_wholeDayGap(r, d) case final g?) (r, g),
+    ];
+    final allIn = slots.every((s) => addedFor(s.$1, s.$2) != null);
+    for (final (r, g) in slots) {
+      final existing = addedFor(r, g);
+      if (allIn) {
+        provider.removeInstallWindow(existing!.id);
+      } else if (existing == null) {
+        _toggle(provider, r, g, null);
+      }
+    }
+  }
+
   static const double _labelW = 124, _laneH = 26, _rowPad = 5, _axisH = 22;
 
   Widget _buildItem(
@@ -742,7 +850,13 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
   }) {
     final theme = Theme.of(context);
     switch (item) {
-      case _RoomHeader(:final room, :final sections, :final windows):
+      case _RoomHeader(
+          :final room,
+          :final sections,
+          :final windows,
+          :final freeDays
+        ):
+        final what = freeDays ? 'free day' : 'window';
         return Padding(
           key: ValueKey('install_section_${room.id}'),
           padding: const EdgeInsets.only(top: 16, bottom: 4),
@@ -752,15 +866,19 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
               Text(room.label, style: theme.textTheme.titleMedium),
               Text(
                 '$sections class section${sections == 1 ? '' : 's'} meet '
-                'here in this range · $windows window'
+                'here in this range · $windows $what'
                 '${windows == 1 ? '' : 's'}'
                 // The picture is read outside the app.
-                '${picture ? '' : '. Click a window to put it on the timeline'}.',
+                '${picture ? '' : '. Click a $what to put it on the timeline'}.',
                 style: theme.textTheme.bodySmall,
               ),
             ],
           ),
         );
+      case _PicksItem(:final picks):
+        return _picksRow(picks, addedFor, provider, picture: picture);
+      case _RunCalendar(:final room, :final days):
+        return _runCalendar(room, days, addedFor, provider, picture: picture);
       case _Note(:final text):
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1326,7 +1444,317 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
       ),
     );
   }
+
+  String _span(DateTime from, DateTime to) => from == to
+      ? _dayLabel(from)
+      : '${_dayLabel(from)} - ${_dayLabel(to)}';
+
+  /// The recommended stretches as cards; each puts its days on the timeline.
+  Widget _picksRow(
+    List<FreeDayPick> picks,
+    InstallWindow? Function(InstallRoom, InstallGap) addedFor,
+    AppStateProvider provider, {
+    bool picture = false,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final green = _freeInk(theme.brightness == Brightness.dark);
+    final rooms = projectInstallRooms(provider);
+    final labels = {for (final r in rooms) r.id: r.label};
+    IconData icon(String title) => switch (title) {
+          'Longest stretch' => Icons.star_rounded,
+          'First full week' => Icons.view_week,
+          'Soonest' => Icons.bolt,
+          _ => Icons.groups,
+        };
+    bool planned(FreeDayPick p) {
+      final targets = p.roomId.isEmpty
+          ? [for (final r in rooms) if (_selected.contains(r.id)) r]
+          : [for (final r in rooms) if (r.id == p.roomId) r];
+      var any = false;
+      for (final r in targets) {
+        for (final d in p.days) {
+          final g = _wholeDayGap(r, d);
+          if (g == null) continue;
+          any = true;
+          if (addedFor(r, g) == null) return false;
+        }
+      }
+      return any;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.recommend_outlined, size: 18, color: scheme.primary),
+            const SizedBox(width: 6),
+            Text('Recommended',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, color: scheme.primary)),
+          ]),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final p in picks)
+              Container(
+                key: ValueKey('install_pick_${p.title}'),
+                width: 260,
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
+                decoration: BoxDecoration(
+                  color: green.withValues(alpha: 0.07),
+                  border: Border.all(color: green.withValues(alpha: 0.5)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(icon(p.title), size: 20, color: green),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(p.title,
+                              style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: green)),
+                          Text(_span(p.from, p.to),
+                              style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.bold)),
+                          Text(
+                            '${p.roomId.isEmpty ? 'All ${_selected.length} rooms' : labels[p.roomId] ?? p.roomId}'
+                            ' · ${p.why}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 11.5,
+                                color: scheme.onSurfaceVariant),
+                          ),
+                          if (!picture)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                key: ValueKey('install_pick_plan_${p.title}'),
+                                style: TextButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                    minimumSize: const Size(0, 28)),
+                                icon: Icon(
+                                    planned(p)
+                                        ? Icons.event_busy
+                                        : Icons.event_available,
+                                    size: 16),
+                                label: Text(planned(p)
+                                    ? 'Take off the timeline'
+                                    : 'Put on the timeline'),
+                                onPressed: () =>
+                                    _planPick(p, rooms, addedFor),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  /// [days] of [r] as its weeks, Monday to Sunday: the free days green
+  /// (each puts that day on the timeline), the days not searched grey.
+  Widget _runCalendar(
+    InstallRoom r,
+    List<DateTime> days,
+    InstallWindow? Function(InstallRoom, InstallGap) addedFor,
+    AppStateProvider provider, {
+    bool picture = false,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final green = _freeInk(isDark);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final grid = isDark ? Colors.white12 : Colors.black12;
+    final from = days.first, to = days.last;
+    final free = days.toSet();
+    final runKey = '${r.id}|$from';
+    final open = _openRuns.contains(runKey);
+    final first = DateTime(from.year, from.month, from.day - (from.weekday - 1));
+    final weeks = <DateTime>[
+      for (var m = first;
+          !m.isAfter(to);
+          m = DateTime(m.year, m.month, m.day + 7))
+        m,
+    ];
+    final shownWeeks = open ? weeks : weeks.take(_kRunWeeksShown).toList();
+    final hidden = weeks.length > shownWeeks.length
+        ? free.where((d) => !d.isBefore(weeks[shownWeeks.length])).length
+        : 0;
+    final span = DateTime.utc(to.year, to.month, to.day)
+            .difference(DateTime.utc(from.year, from.month, from.day))
+            .inDays +
+        1;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    const cellW = 50.0, cellH = 34.0;
+    bool searched(DateTime d) => _weekends || d.weekday < DateTime.saturday;
+
+    Widget cell(DateTime d) {
+      final gap = free.contains(d) ? _wholeDayGap(r, d) : null;
+      final isFree = gap != null;
+      final added = isFree ? addedFor(r, gap) : null;
+      final inRun = !d.isBefore(from) && !d.isAfter(to);
+      final firstOfMonth = d.day == 1 || d == first;
+      final ink = added != null
+          ? (isDark ? Colors.black : Colors.white)
+          : isFree
+              ? green
+              : muted.withValues(alpha: inRun ? 0.9 : 0.45);
+      final box = Container(
+        width: cellW - 4,
+        height: cellH - 4,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: added != null
+              ? green
+              : isFree
+                  ? green.withValues(alpha: 0.13)
+                  : inRun && !searched(d)
+                      ? muted.withValues(alpha: 0.08)
+                      : null,
+          border: Border.all(
+              color: d == today
+                  ? theme.colorScheme.primary
+                  : isFree
+                      ? green.withValues(alpha: 0.55)
+                      : muted.withValues(alpha: inRun ? 0.25 : 0.1),
+              width: d == today ? 1.5 : 1),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (firstOfMonth)
+            Text(_kMonthShort[d.month - 1],
+                style: TextStyle(fontSize: 9, height: 1, color: ink)),
+          Text('${d.day}',
+              style: TextStyle(
+                  fontSize: 13,
+                  height: 1.1,
+                  fontWeight: isFree ? FontWeight.bold : null,
+                  color: ink)),
+        ]),
+      );
+      Widget child = box;
+      if (!picture) {
+        child = isFree
+            ? Tooltip(
+                message: added != null
+                    ? '${_dayLabel(d)}: on the timeline - click to take it off'
+                    : '${_dayLabel(d)}: free all day - click to put it on '
+                        'the timeline',
+                child: InkWell(
+                  key: ValueKey('install_free_day_${r.id}_'
+                      '${d.year}-${d.month}-${d.day}'),
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => _toggle(provider, r, gap, added),
+                  child: box,
+                ),
+              )
+            : Tooltip(
+                message: inRun && !searched(d)
+                    ? '${_dayLabel(d)}: not searched'
+                    : _dayLabel(d),
+                child: box,
+              );
+      }
+      return SizedBox(
+          width: cellW, height: cellH, child: Center(child: child));
+    }
+
+    return Container(
+      key: ValueKey('install_run_${r.id}_${from.year}-${from.month}-${from.day}'),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: grid))),
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('${_span(from, to)}, ${to.year}',
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600)),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                    color: green.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10)),
+                child: Text(
+                    '${days.length} day${days.length == 1 ? '' : 's'} free'
+                    '${span != days.length ? ' · $span calendar days' : ''}',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: green)),
+              ),
+              Text('starts ${relativeDay(from, today)}',
+                  style: TextStyle(fontSize: 12, color: muted)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < 7; i++)
+              SizedBox(
+                width: cellW,
+                child: Text(_weekdays[i],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: _weekends || i < 5
+                            ? muted
+                            : muted.withValues(alpha: 0.5))),
+              ),
+          ]),
+          for (final m in shownWeeks)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              for (var i = 0; i < 7; i++)
+                cell(DateTime(m.year, m.month, m.day + i)),
+            ]),
+          if (weeks.length > _kRunWeeksShown)
+            picture
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('+$hidden more dates',
+                        style: TextStyle(fontSize: 12, color: muted)),
+                  )
+                : TextButton(
+                    key: ValueKey('install_run_more_$runKey'),
+                    style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: const Size(0, 26)),
+                    onPressed: () => setState(() =>
+                        open ? _openRuns.remove(runKey) : _openRuns.add(runKey)),
+                    child: Text(open ? 'Fewer dates' : '+$hidden more dates'),
+                  ),
+        ],
+      ),
+    );
+  }
 }
+
+const _kMonthShort = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
 
 Color _freeInk(bool isDark) => isDark ? Colors.greenAccent : Colors.green[800]!;
 
@@ -1365,8 +1793,24 @@ sealed class _Item {
 class _RoomHeader extends _Item {
   final InstallRoom room;
   final int sections;
+
+  /// Windows, or whole free days when [freeDays].
   final int windows;
-  const _RoomHeader(this.room, this.sections, this.windows);
+  final bool freeDays;
+  const _RoomHeader(this.room, this.sections, this.windows,
+      {this.freeDays = false});
+}
+
+class _PicksItem extends _Item {
+  final List<FreeDayPick> picks;
+  const _PicksItem(this.picks);
+}
+
+/// A stretch of free days in a room, drawn as its weeks.
+class _RunCalendar extends _Item {
+  final InstallRoom room;
+  final List<DateTime> days;
+  const _RunCalendar(this.room, this.days);
 }
 
 class _Note extends _Item {

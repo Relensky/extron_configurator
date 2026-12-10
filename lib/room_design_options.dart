@@ -132,14 +132,19 @@ String designOptionConfigPath(String configPath, String id) =>
 /// [configPath]'s options, or [RoomDesignOptions.none] when it has none.
 RoomDesignOptions readDesignOptions(String configPath) {
   if (configPath.isEmpty) return RoomDesignOptions.none;
-  try {
-    final file = File(designOptionsIndexPath(configPath));
-    if (!file.existsSync()) return RoomDesignOptions.none;
-    final json = jsonDecode(file.readAsStringSync());
-    if (json is! Map) return RoomDesignOptions.none;
-    return RoomDesignOptions.fromJson(Map<String, dynamic>.from(json));
-  } catch (_) {
-    return RoomDesignOptions.none;
+  final file = File(designOptionsIndexPath(configPath));
+  // A read that lands while the index is being swapped in can fail; a
+  // moment later it reads fine. Reading it as "no options" lost the room.
+  for (var attempt = 0;; attempt++) {
+    try {
+      if (!file.existsSync()) return RoomDesignOptions.none;
+      final json = jsonDecode(file.readAsStringSync());
+      if (json is! Map) return RoomDesignOptions.none;
+      return RoomDesignOptions.fromJson(Map<String, dynamic>.from(json));
+    } catch (_) {
+      if (attempt >= 4) return RoomDesignOptions.none;
+      sleep(const Duration(milliseconds: 25));
+    }
   }
 }
 

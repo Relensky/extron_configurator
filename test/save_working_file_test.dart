@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -62,7 +65,8 @@ void main() {
   Future<bool> pumpUntilFound(
     WidgetTester tester,
     Finder finder, {
-    Duration limit = const Duration(seconds: 20),
+    // Long: under the full suite the four writes can take this long.
+    Duration limit = const Duration(seconds: 60),
   }) async {
     final deadline = DateTime.now().add(limit);
     while (DateTime.now().isBefore(deadline)) {

@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.303+315';
+const String kAppVersion = '0.5.304+316';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,18 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.304',
+    date: 'December 10, 2026',
+    title: 'Free days, recommended, and a quicker app',
+    changes: [
+      'Find maintenance windows: a new Free days view shows each room\'s free stretches as small week calendars, like the Dashboard\'s planner. Free days are green, and clicking one puts the whole day on the timeline. Days not searched are grey.',
+      'Free days: Recommended cards on top suggest the longest stretch, the first full Monday to Friday, the soonest, and, with several rooms, the week the most of them are free together. Put on the timeline adds all of its days at once.',
+      'The app no longer freezes for several seconds after it starts or when you open Find maintenance windows: the class schedule is now read in the background, and "Reading the class schedule..." shows until it is in.',
+      'Settings and the device pages check the shared folder far less often as they redraw, so they draw faster.',
+      'Switching between design options no longer fails now and then with "that option is not on this room".',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.303',
     date: 'December 10, 2026',

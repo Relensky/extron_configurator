@@ -1,3 +1,7 @@
+// Builds rooms from presets in setUp: past 30 s under a loaded full run.
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

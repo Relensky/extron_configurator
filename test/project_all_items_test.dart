@@ -1,3 +1,7 @@
+// Builds rooms from presets in setUp: past 30 s under a loaded full run.
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';

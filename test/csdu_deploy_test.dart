@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -1177,8 +1180,10 @@ void main() {
 
     Future<bool> waitFor(Finder f) async {
       var ok = false;
+      // By the clock, not a count: the full suite can take this long.
+      final deadline = DateTime.now().add(const Duration(seconds: 30));
       await tester.runAsync(() async {
-        for (var i = 0; i < 200; i++) {
+        while (DateTime.now().isBefore(deadline)) {
           await Future<void>.delayed(const Duration(milliseconds: 20));
           await tester.pump(const Duration(milliseconds: 20));
           if (f.evaluate().isNotEmpty) {

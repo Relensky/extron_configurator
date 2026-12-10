@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 /// ============================================================================
 ///  WHEN IS THE ROOM FREE - install windows off the class schedule
@@ -226,8 +227,10 @@ class ClassScheduleIndex {
           ? this
           : ClassScheduleIndex._(_byRoom, source, terms, {..._astra, ...added});
 
-  static Future<ClassScheduleIndex> load(String file) async =>
-      parse(await File(file).readAsString(), source: file);
+  /// Read and parsed in a background isolate: the campus export is several
+  /// MB, and parsing it on the UI thread froze the app for seconds.
+  static Future<ClassScheduleIndex> load(String file) => Isolate.run(
+      () => parse(File(file).readAsStringSync(), source: file));
 
   /// Reads the export. Online, TBA and unscheduled rows are dropped: they
   /// never occupy a room.
@@ -405,6 +408,156 @@ List<RoomDay> findRoomDays(
     out.add(RoomDay(day, meeting, gaps));
   }
   return out;
+}
+
+/// Free days in a row from [findRoomDays]: each run's dates. With
+/// [skipWeekends] a weekend neither counts nor breaks a run, even one with
+/// a class in it.
+List<List<DateTime>> freeDayRuns(List<RoomDay> days,
+    {bool skipWeekends = true}) {
+  final out = <List<DateTime>>[];
+  var run = <DateTime>[];
+  for (final d in days) {
+    if (skipWeekends && d.day.weekday >= DateTime.saturday) continue;
+    if (d.free) {
+      run.add(d.day);
+    } else if (run.isNotEmpty) {
+      out.add(run);
+      run = <DateTime>[];
+    }
+  }
+  if (run.isNotEmpty) out.add(run);
+  return out;
+}
+
+/// A stretch of free days worth planning into.
+class FreeDayPick {
+  /// Longest stretch, First full week, Soonest, Most rooms free together.
+  final String title;
+
+  /// The room, or '' for several rooms together.
+  final String roomId;
+
+  /// The days, in order.
+  final List<DateTime> days;
+
+  /// Why: "5 days free in a row".
+  final String why;
+
+  const FreeDayPick(this.title, this.roomId, this.days, this.why);
+
+  DateTime get from => days.first;
+  DateTime get to => days.last;
+}
+
+/// The stretches to suggest from [runsByRoom] (room id -> its
+/// [freeDayRuns]): the longest, the first whole Monday to Friday, the
+/// soonest, and, with several rooms, the [together] searched days in a row
+/// when the most rooms are free each day. [searched] is every day looked
+/// at, in order.
+List<FreeDayPick> recommendFreeDays(
+  Map<String, List<List<DateTime>>> runsByRoom, {
+  required List<DateTime> searched,
+  required DateTime today,
+  int together = 5,
+}) {
+  final runs = [
+    for (final e in runsByRoom.entries)
+      for (final r in e.value) (room: e.key, days: r),
+  ];
+  if (runs.isEmpty) return const [];
+  final out = <FreeDayPick>[];
+  final seen = <String>{};
+  void add(FreeDayPick p) {
+    if (seen.add('${p.roomId}|${p.from}|${p.to}')) out.add(p);
+  }
+
+  String n(int d) => '$d day${d == 1 ? '' : 's'}';
+  final longest = runs.reduce((a, b) => b.days.length > a.days.length ||
+          (b.days.length == a.days.length &&
+              b.days.first.isBefore(a.days.first))
+      ? b
+      : a);
+  final soonest = runs.reduce((a, b) => b.days.first.isBefore(a.days.first) ||
+          (b.days.first == a.days.first && b.days.length > a.days.length)
+      ? b
+      : a);
+  add(FreeDayPick('Longest stretch', longest.room, longest.days,
+      '${n(longest.days.length)} free in a row'));
+
+  // A whole Monday to Friday with nothing booked.
+  final byStart = [...runs]
+    ..sort((a, b) => a.days.first.compareTo(b.days.first));
+  FreeDayPick? week;
+  for (final r in byStart) {
+    final dates = r.days.toSet();
+    for (final d in r.days) {
+      if (d.weekday != DateTime.monday) continue;
+      final five = [
+        for (var i = 0; i < 5; i++) DateTime(d.year, d.month, d.day + i),
+      ];
+      if (five.every(dates.contains)) {
+        week = FreeDayPick('First full week', r.room, five,
+            'Monday to Friday, nothing booked');
+        break;
+      }
+    }
+    if (week != null) break;
+  }
+  if (week != null) add(week);
+
+  add(FreeDayPick('Soonest', soonest.room, soonest.days,
+      '${n(soonest.days.length)} free, starting '
+      '${relativeDay(soonest.days.first, today)}'));
+
+  final rooms = runsByRoom.length;
+  if (rooms > 1 && searched.isNotEmpty) {
+    final free = <DateTime, int>{};
+    for (final r in runs) {
+      for (final d in r.days) {
+        free[d] = (free[d] ?? 0) + 1;
+      }
+    }
+    final len = together.clamp(1, searched.length);
+    (int, int, int)? best; // worst day, total, start
+    for (var i = 0; i + len <= searched.length; i++) {
+      var worst = 1 << 30, total = 0;
+      for (var j = i; j < i + len; j++) {
+        final c = free[searched[j]] ?? 0;
+        if (c < worst) worst = c;
+        total += c;
+      }
+      if (best == null ||
+          worst > best.$1 ||
+          (worst == best.$1 && total > best.$2)) {
+        best = (worst, total, i);
+      }
+    }
+    if (best != null && best.$1 > 0) {
+      add(FreeDayPick(
+        'Most rooms free together',
+        '',
+        searched.sublist(best.$3, best.$3 + len),
+        best.$1 == rooms
+            ? 'every room free each day'
+            : 'at least ${best.$1} of $rooms rooms free each day',
+      ));
+    }
+  }
+  return out;
+}
+
+/// "today", "tomorrow", "in 5 days", "in 3 weeks".
+String relativeDay(DateTime d, DateTime today) {
+  // UTC, so a clock change between them does not lose a day.
+  final days = DateTime.utc(d.year, d.month, d.day)
+      .difference(DateTime.utc(today.year, today.month, today.day))
+      .inDays;
+  if (days < 0) return '${-days} day${days == -1 ? '' : 's'} ago';
+  if (days == 0) return 'today';
+  if (days == 1) return 'tomorrow';
+  if (days < 14) return 'in $days days';
+  return 'in ${(days / 7).round()} weeks';
 }
 
 /// Just the free stretches of [findRoomDays], in order.
