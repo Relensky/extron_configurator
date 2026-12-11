@@ -76,7 +76,7 @@ void main() {
     for (final name in kDriverConvertFiles) {
       expect(File(path.join(into, name)).readAsBytesSync(),
           File(path.join('assets', 'driver_convert', name)).readAsBytesSync(),
-          reason: name);
+          reason: '$name (run tool/pack_driver_convert.sh)');
     }
     // A second time leaves them be.
     final before = File(path.join(into, 'pkp2cs.py')).lastModifiedSync();

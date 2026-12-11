@@ -1,7 +1,7 @@
 name: extron_configurator
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.5.305+317
+version: 0.5.306+318
 
 environment:
   sdk: ^3.11.5
@@ -51,5 +51,8 @@ flutter:
   uses-material-design: true
   assets:
     # extron-driver-convert and driver_manual.py, for the Convert driver
-    # button (lib/driver_convert.dart).
-    - assets/driver_convert/
+    # button (lib/driver_convert.dart). Only the gzipped copies: App Store
+    # Connect rejects plain .py files in an iOS build
+    # (tool/pack_driver_convert.sh makes them).
+    - assets/driver_convert/packed/
+    - assets/driver_convert/LICENSE

@@ -32,7 +32,11 @@ import 'report_pdf.dart';
 /// Where Python can be started: Windows and Mac.
 bool get kCanConvertDrivers => Platform.isWindows || Platform.isMacOS;
 
-/// The bundled files, in assets/driver_convert.
+/// The bundled files, in assets/driver_convert. The scripts are bundled
+/// gzipped, as packed/name.py.gz ([driverConvertAsset]), and written out as
+/// name.py: App Store Connect rejects an iOS upload carrying plain Python
+/// text ("Code object is not signed at all"), whatever the file is called,
+/// even though iOS never runs it. tool/pack_driver_convert.sh packs them.
 const List<String> kDriverConvertFiles = [
   'pkp_dump.py',
   'pkp2cs.py',
@@ -43,6 +47,11 @@ const List<String> kDriverConvertFiles = [
   'pkp_newdriver.py',
   'LICENSE',
 ];
+
+/// Where [name] (from [kDriverConvertFiles]) is bundled, in
+/// assets/driver_convert.
+String driverConvertAsset(String name) =>
+    name.endsWith('.py') ? 'packed/$name.gz' : name;
 
 /// The oldest Python the converter runs on (it uses ast.unparse).
 const (int, int) kMinPython = (3, 9);
@@ -55,9 +64,11 @@ Future<String> prepareDriverTools({String? into}) async {
           'driver_convert'));
   await dir.create(recursive: true);
   for (final name in kDriverConvertFiles) {
-    final data = await rootBundle.load('assets/driver_convert/$name');
-    final bytes =
+    final data =
+        await rootBundle.load('assets/driver_convert/${driverConvertAsset(name)}');
+    final stored =
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    final bytes = name.endsWith('.py') ? gzip.decode(stored) : stored;
     final file = File(path.join(dir.path, name));
     if (await file.exists() && _sameBytes(await file.readAsBytes(), bytes)) {
       continue;

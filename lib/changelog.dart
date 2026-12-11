@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.305+317';
+const String kAppVersion = '0.5.306+318';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,14 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.306',
+    date: 'December 10, 2026',
+    title: 'Mac and iOS',
+    changes: [
+      'Everything from 0.5.299 to 0.5.305, built for the Mac (notarized DMG) and the iPad and iPhone (TestFlight). Astra bookings in the room schedule work in these builds too.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.305',
     date: 'December 10, 2026',
