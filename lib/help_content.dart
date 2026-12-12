@@ -1410,6 +1410,80 @@ const List<HelpTopic> kHelpTopics = [
         'by side and each quote one press away.',
   ),
   HelpTopic(
+    title: 'Adding quote PDFs and checking them',
+    section: 'The job',
+    where: 'Project tab → Quotes → Add quotes, or a package → Add a quote '
+        'PDF...',
+    plain:
+        'Takes the quote PDFs vendors send back, reads them, files each one '
+        'under the right package and vendor, and checks it against what the '
+        'package asked for.',
+    keywords: [
+      'quote',
+      'pdf',
+      'add quote',
+      'upload',
+      'import',
+      'check',
+      'read',
+      'best bid',
+      'like for like',
+      'missing',
+    ],
+    body:
+        'Pick one PDF or several. Each is read on this computer, line by '
+        'line, and the app says whether the lines add up to the quote\'s own '
+        'subtotal. It then guesses the vendor (from the file name and the '
+        'letterhead) and the package (the one that vendor still owes, or the '
+        'one whose parts the quote matches most). Both can be changed before '
+        'adding. A vendor on the job who was not asked is invited; a company '
+        'not on the job yet can be typed in.\n\n'
+        'Adding fills in the total and the quote number, links the PDF where '
+        'it sits, and opens the check: parts left out, short or extra '
+        'quantities, prices more than 10% off the estimate, and rows whose '
+        'math is wrong. Any line can be matched to a part by hand.\n\n'
+        'On a vendor\'s row, one button adds their PDF when there is none, or '
+        'reads the one already attached. Once quotes are read, the package '
+        'names the best bid like for like.\n\n'
+        'When a quote will not add up, or is a scan with no text, "Read with '
+        'AI" sends it to Azure OpenAI instead. Only when you press it.',
+  ),
+  HelpTopic(
+    title: 'Scanning a quote into lines',
+    section: 'The job',
+    where: 'Project tab → Quotes → Scan quotes, or the menu under your '
+        'picture → '
+        'Scan quote PDFs',
+    plain:
+        'Turns a quote PDF into a list of lines you can copy, or save as '
+        'Excel, CSV or text.',
+    keywords: [
+      'scan',
+      'quote',
+      'pdf',
+      'excel',
+      'xlsx',
+      'csv',
+      'copy',
+      'text',
+      'convert',
+      'extract',
+      'cost file',
+    ],
+    body:
+        'Pick any number of quote PDFs; no project needs to be open. Each '
+        'shows as a table of part number, description, quantity, unit price '
+        'and extended price, with the quote\'s subtotal, tax, freight and '
+        'total under it.\n\n'
+        'Every line has its own copy button, and the text can be selected. '
+        '"Copy all" copies the whole table with tabs between the columns, so '
+        'it pastes into Excel as columns. "Save as..." writes an Excel '
+        'workbook (one sheet per quote, prices as numbers Excel can add), a '
+        'CSV, or plain text.\n\n'
+        'With a project open, "Add to the project..." files the quote showing '
+        'under a package and vendor, as Add quotes does.',
+  ),
+  HelpTopic(
     title: 'Awarding a package',
     section: 'The job',
     where: 'Project tab → Quotes → Award...',

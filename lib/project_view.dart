@@ -63,6 +63,7 @@ import 'vendor_rfq_view.dart';
 import 'quote_ai_reader.dart';
 import 'quote_check.dart';
 import 'quote_check_view.dart';
+import 'quote_scanner_view.dart';
 import 'quote_lines.dart';
 
 /// ============================================================================
@@ -7788,6 +7789,15 @@ class VendorRfqStrip extends StatelessWidget {
                       ? null
                       : () => _invite(context, provider, uninvited),
                 ),
+              // A QUOTE BACK, IN ONE STEP: pick the PDF, and it is read, the
+              // vendor guessed (and invited or made if need be), recorded and
+              // checked.
+              FilledButton.tonalIcon(
+                key: ValueKey('rfq_add_quote_${rfq.id}'),
+                icon: const Icon(Icons.upload_file, size: 18),
+                label: const Text('Add a quote PDF...'),
+                onPressed: () => addQuotesFromPdfs(context, rfqId: rfq.id),
+              ),
               // This package's request alone: edit, preview, save.
               if (package != null && package!.lines.isNotEmpty)
                 OutlinedButton.icon(
@@ -8112,6 +8122,53 @@ class _BidRow extends StatelessWidget {
     this.best = false,
   });
 
+  /// Reads the PDF already on the bid, stores the reading (and the quote, if
+  /// none was recorded), then opens the check.
+  Future<void> _readAndCheck(
+    BuildContext context,
+    AppStateProvider provider,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final abs = resolveVendorQuoteFile(provider, bid.filePath);
+    final QuoteReading r;
+    try {
+      r = await readQuoteFile(abs);
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Could not read $vendorName\'s quote: $e'),
+          backgroundColor: snackErrorFillOn(messenger),
+        ),
+      );
+      return;
+    }
+    if (bid.quotedOn == null) {
+      provider.setBidQuote(
+        rfq.id,
+        bid.vendorId,
+        quotedOn: today(),
+        amount: bid.amount > 0 ? bid.amount : r.bestTotal,
+        reference: bid.reference.isNotEmpty ? bid.reference : r.quoteNumber,
+        filePath: bid.filePath,
+        expectedOn: bid.expectedOn,
+        notes: bid.notes,
+      );
+    }
+    provider.setBidReading(rfq.id, bid.vendorId, r);
+    if (!context.mounted) return;
+    if (provider.project.rfqById(rfq.id) == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => QuoteCheckDialog(
+        rfqId: rfq.id,
+        vendorId: bid.vendorId,
+        vendorName: vendorName,
+        parts: parts,
+        currency: currency,
+      ),
+    );
+  }
+
   /// The gap, in the direction somebody cares about: over is a problem and
   /// under is not, and an unsigned number makes the two look alike.
   String _delta() {
@@ -8196,6 +8253,29 @@ class _BidRow extends StatelessWidget {
     final reading = bid.reading;
     final bg = theme.cardColor;
     final buttons = <Widget>[
+      // NOT READ YET: one press to read the PDF already attached and check
+      // it, or to add one when there is none.
+      if (reading == null && !bid.declined)
+        IconButton(
+          key: ValueKey('rfq_bid_read_${rfq.id}_${bid.vendorId}'),
+          visualDensity: VisualDensity.compact,
+          tooltip: path.extension(quote).toLowerCase() == '.pdf'
+              ? 'Read $vendorName\'s quote and check it'
+              : 'Add $vendorName\'s quote PDF and check it',
+          icon: Icon(
+            path.extension(quote).toLowerCase() == '.pdf'
+                ? Icons.document_scanner_outlined
+                : Icons.upload_file,
+            size: 18,
+          ),
+          onPressed: () => path.extension(quote).toLowerCase() == '.pdf'
+              ? _readAndCheck(context, provider)
+              : addQuotesFromPdfs(
+                  context,
+                  rfqId: rfq.id,
+                  vendorId: bid.vendorId,
+                ),
+        ),
       // THE CHECK, once the quote has been read: green when there is nothing
       // to raise, amber with the count when there is.
       if (reading != null)
@@ -9251,6 +9331,36 @@ List<Widget> vendorsSlivers(BuildContext context, ProjectEstimate estimate) {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
+            ),
+          ],
+        ),
+      ),
+    ),
+    // WHAT COMES BACK: any number of quote PDFs, each read, put on the
+    // package and vendor it fits, and checked. Or just read into lines.
+    SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            if (rfqs.isNotEmpty)
+              FilledButton.tonalIcon(
+                key: const ValueKey('project_add_quotes'),
+                onPressed: () => addQuotesFromPdfs(context),
+                icon: const Icon(Icons.upload_file, size: 18),
+                label: const Text('Add quotes'),
+              ),
+            OutlinedButton.icon(
+              key: const ValueKey('project_scan_quotes'),
+              onPressed: () => showQuoteScanner(
+                context,
+                currency: estimate.currency,
+                pick: true,
+              ),
+              icon: const Icon(Icons.document_scanner_outlined, size: 18),
+              label: const Text('Scan quotes'),
             ),
           ],
         ),

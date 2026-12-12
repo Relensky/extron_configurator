@@ -169,6 +169,8 @@ package id or name, `vendor` a vendor id or name.
 | Command | Arguments | Does |
 | --- | --- | --- |
 | `quote.list` | | Every package and each vendor's answer: price, file, whether it has been read and adds up. |
+| `quote.scan` | `file`, `ai?`, `format?` | Reads a quote PDF into lines and totals and stores nothing; no project needed. `format` `csv`, `tsv` or `text` also returns it in that form. |
+| `quote.add` | `file`, `rfq?`, `vendor?`, `ai?` | Adds a quote PDF to the project in one step. Without `rfq` it goes on the package the quote matches best; without `vendor` the vendor is guessed from the file name and letterhead. A vendor name not on the job is added, and a vendor not on the package is invited. Returns where it went and its check. |
 | `quote.read` | `rfq`, `vendor`, `file?`, `ai?` | Reads the quote PDF line by line and stores it on the bid. Without `file` it reads the PDF already attached; a new `file` also records the quote. Text reading needs no AI; `ai: true` sends the PDF to Azure OpenAI, for scans or quotes the text reader can't make add up. Returns the reading and its check. |
 | `quote.check` | `rfq`, `vendor` | The read quote against its package: `parts` (needed, quoted, unit prices against the estimate, how each was matched), `extras`, `likeForLike`, `missingAtEstimate`, `clean`, and `issues` as sentences. |
 | `quote.compare` | `rfq` | The priced bids best first. Read quotes rank like for like (the package's quantities at their prices, left-out parts at the estimate, plus freight and fees); typed ones on their total. |

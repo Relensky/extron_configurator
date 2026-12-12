@@ -101,6 +101,7 @@ import 'help_view.dart';
 import 'find_in_page.dart';
 import 'keyboard_shortcuts.dart';
 import 'keyboard_shortcuts_settings.dart';
+import 'quote_scanner_view.dart' show showQuoteScanner;
 import 'project_view.dart';
 import 'new_room_dialog.dart';
 import 'rack_tab_view.dart';
@@ -3659,6 +3660,7 @@ class ProfileButton extends StatelessWidget {
         }
         if (v == 'theme') provider.toggleTheme();
         if (v == 'help') showHelpBook(context);
+        if (v == 'scan_quotes') showQuoteScanner(context, pick: true);
         if (v.startsWith('extra_')) {
           extras[int.parse(v.substring(6))].onTap?.call();
         }
@@ -3717,6 +3719,16 @@ class ProfileButton extends StatelessWidget {
             title: Text(provider.isDarkMode
                 ? 'Switch to light mode'
                 : 'Switch to dark mode'),
+          ),
+        ),
+        const PopupMenuItem<String>(
+          value: 'scan_quotes',
+          child: ListTile(
+            key: ValueKey('profile_menu_scan_quotes'),
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.document_scanner_outlined),
+            title: Text('Scan quote PDFs'),
+            subtitle: Text('Lines to copy, Excel or CSV'),
           ),
         ),
         const PopupMenuDivider(),

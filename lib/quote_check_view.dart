@@ -5,6 +5,7 @@ import 'package:path/path.dart' as path;
 import 'package:provider/provider.dart';
 
 import 'app_state.dart';
+import 'building_project.dart' show ProjectRfq;
 import 'contrast.dart';
 import 'cost_estimate.dart' show formatMoney;
 import 'quote_ai_reader.dart';
@@ -12,18 +13,40 @@ import 'quote_check.dart';
 import 'quote_lines.dart';
 import 'quote_pdf_text.dart';
 import 'quote_reader.dart';
+import 'quote_scanner_view.dart';
+import 'vendor_rfq_view.dart' show resolveVendorQuoteFile;
 
 /// Reads a quote PDF at [absPath]: the text reader, or the AI when [ai] is
 /// set. A scan with no text sends the AI pictures of its pages.
-Future<QuoteReading> readQuoteFile(String absPath, {bool ai = false}) async {
+Future<QuoteReading> readQuoteFile(String absPath, {bool ai = false}) async =>
+    (await readQuoteFileWithText(absPath, ai: ai)).$1;
+
+/// [readQuoteFile], with the PDF's text as well (for guessing the vendor).
+Future<(QuoteReading, String)> readQuoteFileWithText(
+  String absPath, {
+  bool ai = false,
+}) async {
   final name = path.basename(absPath);
   final text = await readQuotePdfText(absPath);
-  if (!ai) return readQuoteText(text, fileName: name);
+  if (!ai) return (readQuoteText(text, fileName: name), text);
   final pages = text.trim().length < 40
       ? await renderQuotePages(absPath)
       : <Uint8List>[];
-  return readQuoteWithAi(text: text, pages: pages, fileName: name);
+  return (
+    await readQuoteWithAi(text: text, pages: pages, fileName: name),
+    text,
+  );
 }
+
+/// What a package asks for, priced over the whole job, for the check.
+List<CheckPart> partsForRfq(AppStateProvider p, ProjectRfq rfq) =>
+    partsForPackage(
+      project: p.project,
+      rfq: rfq,
+      package: p.priceProject().packageFor(rfq.id),
+      library: p.avDeviceLibrary,
+      tier: p.pricingTier,
+    );
 
 /// One line saying what a reading found and whether it adds up.
 class QuoteReadingSummary extends StatelessWidget {
@@ -387,6 +410,21 @@ class QuoteCheckDialog extends StatelessWidget {
         ),
       ),
       actions: [
+        TextButton.icon(
+          key: const ValueKey('quote_check_lines'),
+          icon: const Icon(Icons.table_view_outlined, size: 18),
+          label: const Text('Copy or save the lines'),
+          onPressed: () => showQuoteScanner(
+            context,
+            scanned: [
+              ScannedQuote(
+                path: resolveVendorQuoteFile(provider, bid.filePath),
+                reading: reading,
+              ),
+            ],
+            currency: currency,
+          ),
+        ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Close'),

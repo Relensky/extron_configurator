@@ -7,8 +7,11 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:extron_configurator/av_device_library.dart';
 import 'package:extron_configurator/building_project.dart';
 import 'package:extron_configurator/quote_check.dart';
+import 'package:extron_configurator/quote_export.dart';
+import 'package:extron_configurator/quote_lines.dart';
 import 'package:extron_configurator/quote_pdf_text.dart';
 import 'package:extron_configurator/quote_reader.dart';
+import 'package:extron_configurator/xlsx_writer.dart';
 
 /// Real vendor quotes, read end to end from the PDF.
 ///
@@ -134,5 +137,43 @@ void main() {
     // check says so instead of guessing.
     expect(of('tracking').missing.map((x) => x.part.model),
         contains('TR311HWV2'));
+  }, skip: skip);
+
+  test('all of them scan out to one workbook, and their vendors are guessed',
+      () async {
+    final files = Directory(dir)
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.toLowerCase().endsWith('.pdf'))
+        .toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+    const vendors = [
+      ProjectVendor(id: 'extron', name: 'Extron'),
+      ProjectVendor(id: 'div', name: 'One Diversified'),
+      ProjectVendor(id: 'cdw', name: 'CDW-G'),
+      ProjectVendor(id: 'sehi', name: 'Sehi Computer Products'),
+    ];
+    final readings = <QuoteReading>[];
+    final guessed = <String, String?>{};
+    for (final f in files) {
+      final name = p.basename(f.path);
+      final text = await readQuotePdfText(f.path);
+      final r = readQuoteText(text, fileName: name);
+      readings.add(r);
+      guessed[name] =
+          guessQuoteVendor(fileName: name, text: text, vendors: vendors);
+      // Every line comes back out as one tab-separated row.
+      expect(quoteLinesTsv(r).split('\n'), hasLength(r.lines.length + 1));
+    }
+    final sheets = quoteReadingSheets(readings);
+    expect(sheets.map((s) => s.name).toSet(), hasLength(files.length));
+    expect(buildXlsx(sheets), isNotEmpty);
+    String? of(String start) =>
+        guessed.entries.firstWhere((e) => e.key.startsWith(start)).value;
+    expect(of('Extron'), 'extron');
+    expect(of('Sehi'), 'sehi');
+    expect(of('Lecterns CDW'), 'cdw');
+    expect(of('CDW'), 'cdw');
+    expect(of('BSS One Diversified'), 'div');
   }, skip: skip);
 }

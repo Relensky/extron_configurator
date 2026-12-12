@@ -7,8 +7,11 @@ import '../building_project.dart';
 import '../changelog.dart';
 import '../cost_estimate.dart';
 import '../quote_check.dart';
-import '../quote_check_view.dart' show readQuoteFile;
+import '../quote_check_view.dart'
+    show readQuoteFile, readQuoteFileWithText;
+import '../quote_export.dart';
 import '../quote_lines.dart';
+import '../quote_scanner_view.dart' show guessQuoteRfq;
 import '../vendor_rfq_view.dart' show resolveVendorQuoteFile;
 import '../room_sidecar.dart' show roomConfigDisplayName;
 
@@ -926,6 +929,125 @@ final List<AgentCommand> agentCommands = [
         'reading': stored.reading!.toJson(),
         'balances': reading.balances,
         'check': _quoteCheckJson(p, rfq, stored),
+      };
+    },
+  ),
+  AgentCommand(
+    name: 'quote.scan',
+    summary: 'Reads a quote PDF into lines and totals without storing '
+        'anything. No project needed. "format" also returns it as csv, tsv '
+        'or text.',
+    params: const [
+      AgentParam('file', 'string', 'Absolute path to the PDF.',
+          required: true),
+      AgentParam('ai', 'boolean',
+          'Read with Azure OpenAI instead. Sends the PDF to Azure.'),
+      AgentParam('format', 'string', 'csv, tsv or text.'),
+    ],
+    run: (p, a) async {
+      final file = a.string('file').trim();
+      if (!File(file).existsSync()) {
+        throw AgentApiError('There is no file at $file.', status: 404);
+      }
+      final QuoteReading reading;
+      try {
+        reading = await readQuoteFile(file, ai: a.flag('ai'));
+      } catch (e) {
+        throw AgentApiError('Could not read it: $e', status: 422);
+      }
+      final format = (a.optString('format') ?? '').trim().toLowerCase();
+      return {
+        'reading': reading.toJson(),
+        'balances': reading.balances,
+        'linesTotal': reading.linesTotal,
+        if (format == 'csv') 'csv': quoteLinesCsv(reading),
+        if (format == 'tsv') 'tsv': quoteLinesTsv(reading),
+        if (format == 'text')
+          'text': quoteReadingText(reading, currency: p.currencySymbol),
+      };
+    },
+  ),
+  AgentCommand(
+    name: 'quote.add',
+    summary: 'Adds a quote PDF to the project in one step: reads it, puts it '
+        'on the package and vendor given (or guessed), inviting or making '
+        'the vendor if need be, and returns the check.',
+    writes: true,
+    params: const [
+      AgentParam('file', 'string', 'Absolute path to the PDF.',
+          required: true),
+      AgentParam('rfq', 'string',
+          'Package id or name. Default: the one the quote matches best.'),
+      AgentParam('vendor', 'string',
+          'Vendor id or name. Default: guessed from the file name and '
+          'letterhead. A name not on the job makes a new vendor.'),
+      AgentParam('ai', 'boolean',
+          'Read with Azure OpenAI instead. Sends the PDF to Azure.'),
+    ],
+    run: (p, a) async {
+      _needProject(p);
+      final file = a.string('file').trim();
+      if (!File(file).existsSync()) {
+        throw AgentApiError('There is no file at $file.', status: 404);
+      }
+      final QuoteReading reading;
+      final String text;
+      try {
+        (reading, text) = await readQuoteFileWithText(file, ai: a.flag('ai'));
+      } catch (e) {
+        throw AgentApiError('Could not read it: $e', status: 422);
+      }
+      final wantVendor = a.optString('vendor')?.trim() ?? '';
+      var vendorId = '';
+      var newName = '';
+      if (wantVendor.isNotEmpty) {
+        final w = wantVendor.toLowerCase();
+        for (final v in p.project.vendors) {
+          if (v.id.toLowerCase() == w || v.name.toLowerCase() == w) {
+            vendorId = v.id;
+          }
+        }
+        if (vendorId.isEmpty) newName = wantVendor;
+      } else {
+        vendorId = guessQuoteVendor(
+              fileName: file.split(RegExp(r'[\\/]')).last,
+              text: text,
+              vendors: p.project.vendors,
+            ) ??
+            '';
+        if (vendorId.isEmpty) {
+          throw const AgentApiError(
+              'Could not tell which vendor this is from. Give "vendor".',
+              status: 422);
+        }
+      }
+      final wantRfq = a.optString('rfq')?.trim() ?? '';
+      final rfq = wantRfq.isNotEmpty
+          ? _rfqOf(p, wantRfq)
+          : p.project.rfqById(
+                  guessQuoteRfq(p, reading, vendorId: vendorId) ?? '') ??
+              (throw const AgentApiError(
+                  'Could not tell which package this answers. Give "rfq".',
+                  status: 422));
+      final id = p.addQuoteToRfq(
+        rfq.id,
+        vendorId: vendorId,
+        newVendorName: newName,
+        filePath: file,
+        reading: reading,
+      );
+      if (id.isEmpty) {
+        throw const AgentApiError('The quote could not be added.');
+      }
+      final bid = p.project.rfqById(rfq.id)!.bidFor(id)!;
+      return {
+        'rfq': rfq.id,
+        'package': rfq.name,
+        'vendorId': id,
+        'vendor': p.project.vendorById(id)?.name ?? '',
+        'amount': bid.amount,
+        'balances': reading.balances,
+        'check': _quoteCheckJson(p, rfq, bid),
       };
     },
   ),

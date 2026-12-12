@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.307+319';
+const String kAppVersion = '0.5.308+320';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,18 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.308',
+    date: 'December 11, 2026',
+    title: 'Quotes added in one step, and a quote scanner',
+    changes: [
+      'Quotes: "Add quotes" above the packages, and "Add a quote PDF..." on each package, take one or more quote PDFs at once. Each is read, put on the package and vendor it fits (guessed from the file name, the letterhead and the parts it quotes), and checked. A vendor who was not asked is invited; one not on the job yet can be added by name.',
+      'A vendor with no quote yet has a button on their row to add their PDF and check it. One whose PDF is attached but not read has a button to read it and check it.',
+      'Scan quotes: a new tool, beside Add quotes and in the menu under your picture, reads quote PDFs into their lines and totals. Every line can be selected and has its own copy button. "Copy all" copies a table that pastes straight into Excel, and "Save as..." writes Excel (a sheet per quote), CSV or text. No project is needed.',
+      'The quote check has a "Copy or save the lines" button that opens the same view.',
+      'Agents can scan a quote PDF (quote.scan) and add one to the project in one step (quote.add).',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.307',
     date: 'December 11, 2026',

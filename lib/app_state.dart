@@ -22272,11 +22272,6 @@ class AppStateProvider extends ChangeNotifier {
     _projectChanged(repricing: false);
   }
 
-  /// Records that a vendor was asked and said no, or takes that back.
-  ///
-  /// A CLOSED LINE, not an empty one. Without this a no-bid is indistinguishable
-  /// from silence, the package never reads as fully quoted, and somebody chases
-  /// a vendor who already answered.
   /// Stores what a vendor's quote PDF was read as (lib/quote_reader.dart or
   /// the AI reader), or takes it off with null. Hand matches made on the
   /// earlier reading carry over to lines with the same part, qty and price,
@@ -22322,6 +22317,50 @@ class AppStateProvider extends ChangeNotifier {
     _projectChanged(repricing: false);
   }
 
+  /// Adds a vendor's quote to a package in one go: makes the vendor when
+  /// [vendorId] is blank ([newVendorName]), invites them when they were not
+  /// asked, then records the quote and its reading. Notes and the promised
+  /// date already on the bid stay. Returns the vendor's id, or '' when the
+  /// package is gone.
+  String addQuoteToRfq(
+    String rfqId, {
+    String vendorId = '',
+    String newVendorName = '',
+    required String filePath,
+    QuoteReading? reading,
+    double? amount,
+    String? reference,
+    DateTime? quotedOn,
+  }) {
+    if (project.rfqById(rfqId) == null) return '';
+    var id = vendorId;
+    if (id.isEmpty || project.vendorById(id) == null) {
+      final name = newVendorName.trim();
+      if (name.isEmpty) return '';
+      final same = project.vendors
+          .where((v) => v.name.trim().toLowerCase() == name.toLowerCase());
+      id = same.isNotEmpty ? same.first.id : addProjectVendor(name: name).id;
+    }
+    inviteVendorToRfq(rfqId, id);
+    final bid = project.rfqById(rfqId)?.bidFor(id);
+    if (bid == null) return '';
+    setBidQuote(
+      rfqId,
+      id,
+      quotedOn: quotedOn ?? today(),
+      amount: amount ?? reading?.bestTotal ?? bid.amount,
+      reference: reference ??
+          (reading != null && reading.quoteNumber.isNotEmpty
+              ? reading.quoteNumber
+              : bid.reference),
+      filePath: filePath,
+      expectedOn: bid.expectedOn,
+      notes: bid.notes,
+    );
+    setBidReading(rfqId, id, reading);
+    return id;
+  }
+
   /// Ties one line of a vendor's read quote to a package part by hand.
   /// [partKey] '' hands it back to the automatic match; '-' says it matches
   /// nothing on the job.
@@ -22354,6 +22393,11 @@ class AppStateProvider extends ChangeNotifier {
     _projectChanged(repricing: false);
   }
 
+  /// Records that a vendor was asked and said no, or takes that back.
+  ///
+  /// A CLOSED LINE, not an empty one. Without this a no-bid is indistinguishable
+  /// from silence, the package never reads as fully quoted, and somebody chases
+  /// a vendor who already answered.
   void setBidDeclined(String rfqId, String vendorId, bool declined) {
     final rfq = project.rfqById(rfqId);
     final bid = rfq?.bidFor(vendorId);

@@ -536,3 +536,57 @@ List<BidStanding> rankBids(ProjectRfq rfq, List<CheckPart> parts) {
   out.sort((a, b) => a.figure.compareTo(b.figure));
   return out;
 }
+
+/// Words in a company name that say nothing about which company it is.
+const Set<String> _vendorNoise = {
+  'inc', 'llc', 'ltd', 'corp', 'corporation', 'company', 'the', 'and', 'of',
+  'group', 'solutions', 'technology', 'technologies', 'systems', 'services',
+  'av', 'audio', 'video', 'usa', 'america', 'americas', 'international',
+  'electronics', 'new', 'vendor', 'one', 'all', 'pro',
+};
+
+/// Which of [vendors] a quote is from, going by its file name and text, or
+/// null when none or several fit equally well.
+///
+/// A name word found in the file name counts most (people name quotes after
+/// the vendor), then one near the top of the text, where the letterhead is.
+String? guessQuoteVendor({
+  required String fileName,
+  required String text,
+  required List<ProjectVendor> vendors,
+}) {
+  final file = ' ${fileName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ')} ';
+  final flat = text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ');
+  final top = ' ${flat.length > 1500 ? flat.substring(0, 1500) : flat} ';
+  final all = ' $flat ';
+  String? best;
+  var bestScore = 0;
+  var tied = false;
+  for (final v in vendors) {
+    final words = v.name
+        .toLowerCase()
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((w) => w.length >= 3 && !_vendorNoise.contains(w))
+        .toSet();
+    var score = 0;
+    for (final w in words) {
+      final at = ' $w ';
+      if (file.contains(at)) {
+        score += 3;
+      } else if (top.contains(at)) {
+        score += 2;
+      } else if (all.contains(at)) {
+        score += 1;
+      }
+    }
+    if (score == 0) continue;
+    if (score > bestScore) {
+      best = v.id;
+      bestScore = score;
+      tied = false;
+    } else if (score == bestScore) {
+      tied = true;
+    }
+  }
+  return tied ? null : best;
+}
