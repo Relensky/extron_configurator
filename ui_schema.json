@@ -323,6 +323,7 @@
     "reboot_listener_interface": "LAN",
     "reboot_listener_token": "",
     "reboot_listener_client_password": "",
+    "lookup_benchmark": false,
     "active_share_room": false,
     "share_room_type": "display",
     "share_room_default_mode": "combined",
@@ -1224,6 +1225,12 @@
       "label": "Reboot Listener Debug Password (reboot_listener_client_password)",
       "helperText": "Blank = the stock debug password shipped with the template",
       "description": "Handshake password for the debug-client protocol on the reboot listener's port - the part that makes the debugger's Reboot buttons work by changing only the port. Blank means the processor falls back to the stock DebugServer password, which is a constant in the template source, so set this AND a token for anything reachable off a trusted VLAN."
+    },
+    "lookup_benchmark": {
+      "type": "bool",
+      "label": "Lookup Benchmark (lookup_benchmark)",
+      "helperText": "Diagnostics only - runs once 20s after boot, results in the program log",
+      "description": "One-off startup timing test (modules/project/lookup_benchmark.py). When true, the processor waits 20s after boot, then times attribute lookups (getattr, hasattr, setattr, fast_getattr, attrgetter and a real device handler) and writes the results to the program log as lines starting [LookupBenchmark]. It takes a few seconds and the room keeps running. The log always says whether the flag was on or off. Turn it back off after reading the log. It can also be run on demand, without a reboot, with the reboot listener command 'action lookup-benchmark'. Leave false for normal rooms."
     },
     "active_share_room": {
       "type": "bool",

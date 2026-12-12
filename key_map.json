@@ -603,6 +603,16 @@
       "true": true,
       "false": false
     },
+    "lookup_benchmark": {
+      "Yes": true,
+      "No": false,
+      "yes": true,
+      "no": false,
+      "True": true,
+      "False": false,
+      "true": true,
+      "false": false
+    },
     "dev_dsps": {
       "Yes": "1",
       "No": "0"

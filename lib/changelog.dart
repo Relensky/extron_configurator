@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.308+320';
+const String kAppVersion = '0.5.309+321';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.309',
+    date: 'December 12, 2026',
+    title: 'Lookup Benchmark setting',
+    changes: [
+      'System settings: Lookup Benchmark (lookup_benchmark), a diagnostics switch, off by default. When it is on, the processor times attribute lookups 20 seconds after startup and writes the results to the program log as [LookupBenchmark] lines. Turn it back off after reading the log. The reboot listener command "action lookup-benchmark" runs it without a reboot.',
+      'Opening a config that says "Yes" or "No" for lookup_benchmark turns it into true or false.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.308',
     date: 'December 11, 2026',
