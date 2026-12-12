@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as path;
 
 import 'file_dialogs.dart';
+import 'agent_api/agent_api_server.dart';
 import 'app_logger.dart';
 import 'app_paths.dart';
 import 'form_factor.dart' show deviceSettingSuffix, kDeviceSettingSuffixes;
@@ -52,6 +53,7 @@ import 'av_flow_swap_dialogs.dart' show applyModelSwap, applyControlSwap;
 import 'procurement_log.dart';
 import 'procurement_sync.dart' show liveProcurement, swapProcurementModel;
 import 'project_estimate.dart';
+import 'quote_lines.dart';
 import 'project_budget.dart';
 import 'astra_schedule.dart';
 import 'class_schedule.dart';
@@ -2195,6 +2197,8 @@ class AppStateProvider extends ChangeNotifier {
       'logFolderPath': logFolderPath,
       'collabEnabled': collabEnabled,
       'useBuiltInBrowser': useBuiltInBrowser,
+      'agentApiEnabled': agentApiEnabled,
+      'agentApiPort': agentApiPort,
       'googleClientId': googleClientId,
       'googleClientSecret': googleClientSecret,
       'userDisplayName': userDisplayName,
@@ -11065,6 +11069,53 @@ class AppStateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The agent API (lib/agent_api): lets an agent on this PC read and fill
+  /// in the open room, estimate and project. Off unless turned on.
+  bool agentApiEnabled = false;
+  int agentApiPort = AgentApiServer.defaultPort;
+
+  /// '' or why the agent API could not start, for App Config.
+  String agentApiError = '';
+
+  Future<void> setAgentApiEnabled(bool value) async {
+    agentApiEnabled = value;
+    // ignore: unawaited_futures
+    _persistSettings();
+    await _applyAgentApi();
+  }
+
+  Future<void> setAgentApiPort(int port) async {
+    if (port <= 0 || port >= 65536 || port == agentApiPort) return;
+    agentApiPort = port;
+    // ignore: unawaited_futures
+    _persistSettings();
+    await _applyAgentApi();
+  }
+
+  /// Starts or stops the server to match the setting. Desktop only, and
+  /// never under test or for a test provider.
+  Future<void> _applyAgentApi() async {
+    final server = AgentApiServer.instance;
+    final wanted = agentApiEnabled &&
+        _persistenceEnabled &&
+        !runningUnderTest &&
+        (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+    if (!wanted) {
+      await server.stop();
+      agentApiError = '';
+    } else if (!server.running || server.port != agentApiPort) {
+      agentApiError = await server.start(this, port: agentApiPort);
+    }
+    notifyListeners();
+  }
+
+  /// After a change made from outside the forms (the agent API): rebuilds
+  /// the room's fields from the config, since a field reads its value once.
+  void refreshConfigViews() {
+    _bumpConfigRevision();
+    notifyListeners();
+  }
+
   /// Pop up "where it stands" when a project opens. The button on the
   /// Project tab shows it either way.
   bool briefingOnProjectOpen = true;
@@ -11419,6 +11470,12 @@ class AppStateProvider extends ChangeNotifier {
           ? saved['useBuiltInBrowser'] as bool
           : true;
       InAppBrowser.enabled = useBuiltInBrowser;
+      agentApiEnabled = saved['agentApiEnabled'] == true;
+      final savedPort = saved['agentApiPort'];
+      agentApiPort = savedPort is int && savedPort > 0 && savedPort < 65536
+          ? savedPort
+          : AgentApiServer.defaultPort;
+      unawaited(_applyAgentApi());
       googleClientId = str('googleClientId', '');
       googleClientSecret = str('googleClientSecret', '');
       userDisplayName = str('userDisplayName', '');
@@ -22191,6 +22248,8 @@ class AppStateProvider extends ChangeNotifier {
           // A price and a no-bid are the same field's two answers: typing one
           // in is how somebody takes back the other.
           declined: quotedOn == null ? bid.declined : false,
+          // The reading goes with the quote it was read from.
+          clearReading: quotedOn == null,
         ),
       ),
     );
@@ -22218,6 +22277,83 @@ class AppStateProvider extends ChangeNotifier {
   /// A CLOSED LINE, not an empty one. Without this a no-bid is indistinguishable
   /// from silence, the package never reads as fully quoted, and somebody chases
   /// a vendor who already answered.
+  /// Stores what a vendor's quote PDF was read as (lib/quote_reader.dart or
+  /// the AI reader), or takes it off with null. Hand matches made on the
+  /// earlier reading carry over to lines with the same part, qty and price,
+  /// so reading the same PDF again does not undo them.
+  void setBidReading(String rfqId, String vendorId, QuoteReading? reading) {
+    final rfq = project.rfqById(rfqId);
+    final bid = rfq?.bidFor(vendorId);
+    if (rfq == null || bid == null) return;
+    var next = reading;
+    final was = bid.reading;
+    if (next != null && was != null) {
+      String sig(QuotedLine l) =>
+          '${l.partNumber}|${l.qty}|${l.unitPrice}|${l.extended}';
+      final pins = {
+        for (final l in was.lines)
+          if (l.matchedKey.isNotEmpty) sig(l): l.matchedKey,
+      };
+      if (pins.isNotEmpty) {
+        next = next.copyWith(
+          lines: [
+            for (final l in next.lines)
+              l.matchedKey.isEmpty && pins.containsKey(sig(l))
+                  ? l.copyWith(matchedKey: pins[sig(l)])
+                  : l,
+          ],
+        );
+      }
+    }
+    project.replaceRfq(
+      rfq.withBid(bid.copyWith(reading: next, clearReading: next == null)),
+    );
+    _logProjectEdit(
+      itemKey: projectRfqItemKey(rfqId),
+      itemName: _rfqLogName(rfq),
+      field: 'Quote',
+      summary: next == null
+          ? '${_bidderName(vendorId)}\'s quote reading taken off'
+          : '${_bidderName(vendorId)}\'s quote read: '
+                '${next.lines.length} line${next.lines.length == 1 ? '' : 's'}'
+                '${next.balances ? ', adds up' : ', does not add up'}'
+                ' (${next.readBy.label.toLowerCase()})',
+    );
+    _projectChanged(repricing: false);
+  }
+
+  /// Ties one line of a vendor's read quote to a package part by hand.
+  /// [partKey] '' hands it back to the automatic match; '-' says it matches
+  /// nothing on the job.
+  void setQuotedLineMatch(
+    String rfqId,
+    String vendorId,
+    int lineIndex,
+    String partKey,
+  ) {
+    final rfq = project.rfqById(rfqId);
+    final bid = rfq?.bidFor(vendorId);
+    final reading = bid?.reading;
+    if (rfq == null || bid == null || reading == null) return;
+    if (lineIndex < 0 || lineIndex >= reading.lines.length) return;
+    if (reading.lines[lineIndex].matchedKey == partKey) return;
+    final lines = [...reading.lines];
+    lines[lineIndex] = lines[lineIndex].copyWith(matchedKey: partKey);
+    project.replaceRfq(
+      rfq.withBid(bid.copyWith(reading: reading.copyWith(lines: lines))),
+    );
+    final l = lines[lineIndex];
+    _logProjectEdit(
+      itemKey: projectRfqItemKey(rfqId),
+      itemName: _rfqLogName(rfq),
+      field: 'Quote',
+      summary: '${_bidderName(vendorId)} line '
+          '"${l.partNumber.isEmpty ? l.description : l.partNumber}" '
+          '${partKey.isEmpty ? 'matched automatically' : partKey == '-' ? 'marked as not on the job' : 'matched by hand'}',
+    );
+    _projectChanged(repricing: false);
+  }
+
   void setBidDeclined(String rfqId, String vendorId, bool declined) {
     final rfq = project.rfqById(rfqId);
     final bid = rfq?.bidFor(vendorId);
@@ -22233,6 +22369,7 @@ class AppStateProvider extends ChangeNotifier {
                 amount: 0,
                 reference: '',
                 clearExpectedOn: true,
+                clearReading: true,
               )
             : bid.copyWith(declined: false),
       ),

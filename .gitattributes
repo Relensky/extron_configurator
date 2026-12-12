@@ -1,0 +1,4 @@
+# Kept LF on every checkout: the app bundles gzipped copies made on the Mac
+# (tool/pack_driver_convert.sh), and driver_convert_test compares them
+# byte for byte with these.
+assets/driver_convert/*.py text eol=lf

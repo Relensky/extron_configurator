@@ -8,6 +8,7 @@ import 'room_sidecar.dart' show roomStem;
 
 import 'av_device_library.dart' show AvDeviceLibrary;
 import 'procurement_log.dart';
+import 'quote_lines.dart';
 import 'responsibility_matrix.dart';
 import 'safe_write.dart';
 import 'services/ios_share.dart' show sharePath, uncPath;
@@ -1601,6 +1602,11 @@ class RfqBid {
   /// this afternoon.
   final bool declined;
 
+  /// The quote read line by line: from the PDF's text, by the AI reader, or
+  /// by hand. Null until somebody reads it. What the check against the
+  /// package and the like-for-like ranking work from (lib/quote_check.dart).
+  final QuoteReading? reading;
+
   const RfqBid({
     required this.vendorId,
     this.sentOn,
@@ -1611,6 +1617,7 @@ class RfqBid {
     this.filePath = '',
     this.notes = '',
     this.declined = false,
+    this.reading,
   });
 
   /// True once this vendor has been asked.
@@ -1639,6 +1646,8 @@ class RfqBid {
     String? filePath,
     String? notes,
     bool? declined,
+    QuoteReading? reading,
+    bool clearReading = false,
   }) => RfqBid(
     vendorId: vendorId,
     sentOn: clearSentOn ? null : (sentOn ?? this.sentOn),
@@ -1649,6 +1658,7 @@ class RfqBid {
     filePath: filePath ?? this.filePath,
     notes: notes ?? this.notes,
     declined: declined ?? this.declined,
+    reading: clearReading ? null : (reading ?? this.reading),
   );
 
   Map<String, dynamic> toJson() => {
@@ -1661,6 +1671,7 @@ class RfqBid {
     if (filePath.trim().isNotEmpty) 'filePath': filePath.trim(),
     if (notes.trim().isNotEmpty) 'notes': notes.trim(),
     if (declined) 'declined': true,
+    if (reading != null) 'reading': reading!.toJson(),
   };
 
   factory RfqBid.fromJson(Map<String, dynamic> json) => RfqBid(
@@ -1673,6 +1684,11 @@ class RfqBid {
     filePath: json['filePath']?.toString() ?? '',
     notes: json['notes']?.toString() ?? '',
     declined: json['declined'] == true,
+    reading: json['reading'] is Map
+        ? QuoteReading.fromJson(
+            (json['reading'] as Map).cast<String, dynamic>(),
+          )
+        : null,
   );
 }
 

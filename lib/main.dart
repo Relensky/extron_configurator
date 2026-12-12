@@ -26,6 +26,7 @@ import 'package:path/path.dart' as path;
 
 import 'file_dialogs.dart';
 import 'app_logger.dart';
+import 'agent_api/agent_api_server.dart';
 import 'app_snack.dart';
 import 'app_updates.dart';
 import 'log_viewer/log_viewer.dart';
@@ -243,6 +244,8 @@ Future<void> main(List<String> args) async {
         roomId: args['room'] ?? ''));
   };
   TeamAppLaunch.listen(startupArgs: args);
+  // An agent's edits say so on screen - see lib/agent_api.
+  AgentApiServer.instance.onWrite = _showAgentWrite;
   // [MAC APP LINKS]: on a Mac the same requests arrive as links -
   // roomconfigbuilder://openProject?file=... (services/app_links.dart).
   unawaited(
@@ -5585,6 +5588,10 @@ class AppSettingsView extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
+        // AGENT API - see lib/agent_api.
+        const _AgentApiSettings(),
+        const SizedBox(height: 20),
+
         // GOOGLE SHEETS - see google_sheets_export.dart.
         Text('Google Sheets', style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 4),
@@ -7252,6 +7259,122 @@ class _ExportButton extends StatelessWidget {
           : 'Straight into your Google Drive, as a Sheet';
 }
 
+/// App Config's agent API switch, port and status - see lib/agent_api.
+class _AgentApiSettings extends StatefulWidget {
+  const _AgentApiSettings();
+
+  @override
+  State<_AgentApiSettings> createState() => _AgentApiSettingsState();
+}
+
+class _AgentApiSettingsState extends State<_AgentApiSettings> {
+  late final TextEditingController _port;
+
+  @override
+  void initState() {
+    super.initState();
+    _port = TextEditingController(
+        text: '${context.read<AppStateProvider>().agentApiPort}');
+  }
+
+  @override
+  void dispose() {
+    _port.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<AppStateProvider>();
+    final server = AgentApiServer.instance;
+    final small = Theme.of(context).textTheme.bodySmall;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Agent API', style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 4),
+        Text(
+          'Lets an AI agent or script on this PC read and fill in the open '
+          'room, its estimate and the project, as if typed here. Only this '
+          'PC can connect, and only with the key in agent_api.json in the '
+          'settings folder. Guide: documentation/AGENT_API.md.',
+          style: small,
+        ),
+        SwitchListTile(
+          key: const ValueKey('agent_api_enabled'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Allow agents to use this app'),
+          subtitle: Text(provider.agentApiError.isNotEmpty
+              ? provider.agentApiError
+              : server.running
+                  ? 'Listening on ${server.url}'
+                  : 'Off'),
+          value: provider.agentApiEnabled,
+          onChanged: (v) => provider.setAgentApiEnabled(v),
+        ),
+        Row(
+          children: [
+            SizedBox(
+              width: 120,
+              child: TextField(
+                key: const ValueKey('agent_api_port'),
+                controller: _port,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Port',
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+                onSubmitted: (v) {
+                  final n = int.tryParse(v);
+                  if (n != null) provider.setAgentApiPort(n);
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ValueListenableBuilder<AgentApiActivity?>(
+                valueListenable: server.lastCall,
+                builder: (context, last, _) => Text(
+                  last == null
+                      ? 'No calls yet.'
+                      : 'Last call: ${last.command} at '
+                          '${TimeOfDay.fromDateTime(last.at).format(context)}'
+                          '${last.ok ? '' : ' - refused: ${last.error}'}',
+                  style: small,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Tells the person, at most every few seconds, that an agent changed
+/// something - the change itself is already on screen.
+void _showAgentWrite(AgentApiActivity activity) {
+  final now = DateTime.now();
+  if (now.difference(_lastAgentSnack) < const Duration(seconds: 8)) return;
+  _lastAgentSnack = now;
+  final context = RoomConfigApp.navigatorKey.currentContext;
+  if (context == null || !context.mounted) return;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
+  showTimedSnackBar(
+    messenger,
+    SnackBar(
+      key: const ValueKey('agent_api_write_snack'),
+      duration: const Duration(seconds: 4),
+      content: Text('An agent is editing through the agent API '
+          '(${activity.command}). Undo takes its changes back.'),
+    ),
+  );
+}
+
+DateTime _lastAgentSnack = DateTime.fromMillisecondsSinceEpoch(0);
 
 /// Whether this copy is signed in to Google, and the button to change that.
 class _GoogleSignInRow extends StatefulWidget {

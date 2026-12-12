@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.306+318';
+const String kAppVersion = '0.5.307+319';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,23 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.307',
+    date: 'December 11, 2026',
+    title: 'Quotes read and checked, and an agent API',
+    changes: [
+      'Quotes: attach a vendor\'s quote PDF in "Quote returned" and the app reads it line by line, with no AI. It says how many lines it found and whether they add up to the quote\'s own subtotal, and fills in the total and quote number if they are blank. Read from Extron, CDW, One Diversified, Sehi, Granite, Howard and Perlmutter quotes.',
+      'A Check button on each read quote compares it with the package: parts not quoted, short or extra quantities, lines that are not on the job, unit prices more than 10% off the estimate, and rows whose math is wrong. Any line can be matched to a part by hand, or marked as not on the job.',
+      'Best bid: the Quotes tab now ranks read quotes like for like, using the package quantities at each vendor\'s prices, with parts left out counted at the estimate and freight and fees added. Spares and missing parts no longer decide who is cheapest.',
+      'A job made of survey rooms (such as BSS) is checked against its rooms\' equipment, priced from the catalog.',
+      'Read with AI: when a quote cannot be made to add up, or is a scan with no text, it can be read by Azure OpenAI instead. This runs only when you press it, because it sends the PDF to Azure.',
+      'Reading the same quote number again with a different total says which one it replaces.',
+      'Agent API: an AI agent or script on this PC can now fill in the open room, its estimate and the project while the app is running. Turn it on in App Config with "Allow agents to use this app". It is off unless you turn it on, and only this PC can connect, with a key the app writes to agent_api.json in its settings folder.',
+      'An agent can open and save rooms and projects, set device counts, pick models, fill in settings, add, change and remove estimate lines, set prices and the scope of work, and search the catalog. Every change shows on screen straight away, goes on Undo, and is not saved until it is told to save.',
+      'A note at the bottom of the window says when an agent is editing. The guide for agents is documentation/AGENT_API.md.',
+      'Agents can also read vendor quote PDFs onto the Quotes tab, check them against their package, and rank the bids.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.306',
     date: 'December 10, 2026',

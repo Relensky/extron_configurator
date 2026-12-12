@@ -3,6 +3,13 @@
 Room Config Builder - a Flutter desktop app to edit and build the `config.json`
 files that drive Extron processors, from a library of Python device modules.
 
+## Agent API
+
+An AI agent or script on the same PC can read and fill in the open room, its
+estimate and the project through the running app. Turn it on in App Config;
+see [documentation/AGENT_API.md](documentation/AGENT_API.md). The code is in
+`lib/agent_api/`.
+
 ## Device modules & `DEVICE_INFO`
 
 Each Python device module under `device/` can declare a module-level

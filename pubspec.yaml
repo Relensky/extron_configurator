@@ -1,7 +1,7 @@
 name: extron_configurator
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.5.306+318
+version: 0.5.307+319
 
 environment:
   sdk: ^3.11.5
@@ -56,3 +56,5 @@ flutter:
     # (tool/pack_driver_convert.sh makes them).
     - assets/driver_convert/packed/
     - assets/driver_convert/LICENSE
+    # The agent API's guide, served at GET /api/docs (lib/agent_api).
+    - documentation/AGENT_API.md

@@ -60,6 +60,10 @@ import 'project_timeline_view.dart';
 import 'project_workbook.dart';
 import 'vendor_pick_dialog.dart' show pickVendorsFromBook;
 import 'vendor_rfq_view.dart';
+import 'quote_ai_reader.dart';
+import 'quote_check.dart';
+import 'quote_check_view.dart';
+import 'quote_lines.dart';
 
 /// ============================================================================
 ///  THE PROJECT TAB
@@ -7995,6 +7999,19 @@ class _BidComparison extends StatelessWidget {
         ).toLowerCase().compareTo(vendorName(b.vendorId).toLowerCase());
       });
     final lowest = rfq.lowestBid;
+    // What the quotes are checked against, and their like-for-like order
+    // (lib/quote_check.dart). Only bids whose PDF was read rank that way.
+    final parts = partsForPackage(
+      project: provider.project,
+      rfq: rfq,
+      package: package,
+      library: provider.avDeviceLibrary,
+      tier: provider.pricingTier,
+    );
+    final standings = rankBids(rfq, parts);
+    final standingOf = {for (final s in standings) s.bid.vendorId: s};
+    final read = standings.where((s) => s.likeForLike).toList();
+    final best = read.isEmpty ? null : read.first;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -8022,6 +8039,26 @@ class _BidComparison extends StatelessWidget {
             ),
           ],
         ),
+        // THE BEST BID, like for like: what each read quote would charge
+        // for exactly what the package asks, parts left out at the job's own
+        // price. Only once at least one quote has been read.
+        if (best != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              key: ValueKey('rfq_best_${rfq.id}'),
+              'Best like for like: ${vendorName(best.bid.vendorId)} at '
+              '${formatMoney(best.figure, currency)}'
+              '${best.check!.missing.isEmpty ? '' : ', with '
+                        '${best.check!.missing.length} part'
+                        '${best.check!.missing.length == 1 ? '' : 's'} '
+                        'left out priced at the estimate'}'
+              '${read.length < standings.length ? '. ${standings.length - read.length} '
+                        'more ${standings.length - read.length == 1 ? 'quote is' : 'quotes are'} '
+                        'only a typed total' : ''}.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
         const SizedBox(height: 4),
         for (final bid in ordered)
           _BidRow(
@@ -8033,6 +8070,9 @@ class _BidComparison extends StatelessWidget {
             currency: currency,
             won: rfq.awardedVendorId == bid.vendorId,
             lowest: lowest?.vendorId == bid.vendorId && bid.hasPrice,
+            parts: parts,
+            standing: standingOf[bid.vendorId],
+            best: best != null && best.bid.vendorId == bid.vendorId,
           ),
       ],
     );
@@ -8049,6 +8089,15 @@ class _BidRow extends StatelessWidget {
   final bool won;
   final bool lowest;
 
+  /// What the package asks for, for the check.
+  final List<CheckPart> parts;
+
+  /// Its place in the like-for-like ranking; null with no price.
+  final BidStanding? standing;
+
+  /// Top of the like-for-like ranking.
+  final bool best;
+
   const _BidRow({
     super.key,
     required this.rfq,
@@ -8058,6 +8107,9 @@ class _BidRow extends StatelessWidget {
     required this.currency,
     required this.won,
     required this.lowest,
+    this.parts = const [],
+    this.standing,
+    this.best = false,
   });
 
   /// The gap, in the direction somebody cares about: over is a problem and
@@ -8134,13 +8186,48 @@ class _BidRow extends StatelessWidget {
     // "We did not take the cheapest" is the decision that gets asked about
     // later, and hiding which one it was does not help.
     final lowestTag = Text(
-      'lowest',
+      best ? 'best like for like' : 'lowest',
       style: theme.textTheme.labelSmall?.copyWith(
         color: muted,
         fontStyle: FontStyle.italic,
       ),
     );
+    final check = standing?.check;
+    final reading = bid.reading;
+    final bg = theme.cardColor;
     final buttons = <Widget>[
+      // THE CHECK, once the quote has been read: green when there is nothing
+      // to raise, amber with the count when there is.
+      if (reading != null)
+        IconButton(
+          key: ValueKey('rfq_bid_check_${rfq.id}_${bid.vendorId}'),
+          visualDensity: VisualDensity.compact,
+          tooltip: check == null
+              ? 'Check $vendorName\'s quote'
+              : check.clean
+              ? 'Checked: nothing to raise'
+              : 'Checked: ${check.issues((v) => formatMoney(v, currency)).length} '
+                    'to look at',
+          icon: Icon(
+            check?.clean ?? (reading.balances && reading.badMath.isEmpty)
+                ? Icons.fact_check_outlined
+                : Icons.rule,
+            size: 18,
+            color: check?.clean ?? (reading.balances && reading.badMath.isEmpty)
+                ? successOn(bg)
+                : warningOn(bg),
+          ),
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => QuoteCheckDialog(
+              rfqId: rfq.id,
+              vendorId: bid.vendorId,
+              vendorName: vendorName,
+              parts: parts,
+              currency: currency,
+            ),
+          ),
+        ),
       // THE PAPER, one press from the price it explains.
       if (quote.isNotEmpty)
         IconButton(
@@ -8220,7 +8307,7 @@ class _BidRow extends StatelessWidget {
                     children: [
                       if (bid.hasPrice) price,
                       if (_delta().isNotEmpty) delta,
-                      if (lowest && !won) lowestTag,
+                      if ((lowest || best) && !won) lowestTag,
                     ],
                   ),
                 ),
@@ -8241,7 +8328,7 @@ class _BidRow extends StatelessWidget {
               SizedBox(width: 92, child: delta),
               const SizedBox(width: 10),
               Expanded(flex: 2, child: when(wrap: false)),
-              if (lowest && !won)
+              if ((lowest || best) && !won)
                 Padding(
                   padding: const EdgeInsets.only(left: 6),
                   child: lowestTag,
@@ -8316,6 +8403,18 @@ class _QuoteReturnedDialogState extends State<_QuoteReturnedDialog> {
   /// which and stores accordingly.
   late String _filePath = widget.bid.filePath;
 
+  /// The quote read line by line (lib/quote_reader.dart), kept on save.
+  late QuoteReading? _reading = widget.bid.reading;
+  bool _busy = false;
+  String _readError = '';
+
+  /// Said when this PDF carries the same quote number as the one read
+  /// before but a different total: a revised quote replacing the old one.
+  String _readNote = '';
+
+  bool get _isPdf =>
+      path.extension(_filePath.trim()).toLowerCase() == '.pdf';
+
   @override
   void dispose() {
     _amount.dispose();
@@ -8327,11 +8426,63 @@ class _QuoteReturnedDialogState extends State<_QuoteReturnedDialog> {
   Future<void> _pickFile() async {
     final chosen = await pickVendorQuoteFile(widget.vendorName);
     if (chosen.isEmpty || !mounted) return;
-    setState(() => _filePath = chosen);
+    setState(() {
+      _filePath = chosen;
+      _readError = '';
+      _readNote = '';
+    });
+    // Read it straight away: no AI, nothing leaves the machine.
+    if (_isPdf) await _read();
+  }
+
+  Future<void> _read({bool ai = false}) async {
+    final provider = context.read<AppStateProvider>();
+    final abs = resolveVendorQuoteFile(provider, _filePath);
+    setState(() {
+      _busy = true;
+      _readError = '';
+    });
+    try {
+      final r = await readQuoteFile(abs, ai: ai);
+      if (!mounted) return;
+      final before = widget.bid.reading;
+      final typed = double.tryParse(_amount.text.trim()) ?? 0;
+      final figure = r.total ?? r.subtotal;
+      setState(() {
+        _reading = r;
+        _readNote = before != null &&
+                r.quoteNumber.isNotEmpty &&
+                before.quoteNumber == r.quoteNumber &&
+                before.fileName != r.fileName &&
+                (before.bestTotal - r.bestTotal).abs() > 0.005
+            ? 'Same quote number (${r.quoteNumber}) as ${before.fileName}, '
+                  'which came to '
+                  '${formatMoney(before.bestTotal, widget.currency)}. This '
+                  'one comes to ${formatMoney(r.bestTotal, widget.currency)} '
+                  'and replaces it when saved.'
+            : '';
+        // Fill what nobody has typed, or what the last reading filled.
+        if (figure != null &&
+            (typed <= 0 ||
+                before != null && (typed - before.bestTotal).abs() < 0.005)) {
+          _amount.text = figure.toStringAsFixed(2);
+        }
+        if (_reference.text.trim().isEmpty && r.quoteNumber.isNotEmpty) {
+          _reference.text = r.quoteNumber;
+        }
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _readError = 'Could not read it: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   void _save() {
-    context.read<AppStateProvider>().setBidQuote(
+    final provider = context.read<AppStateProvider>();
+    provider.setBidQuote(
       widget.rfq.id,
       widget.bid.vendorId,
       quotedOn: _on,
@@ -8341,6 +8492,11 @@ class _QuoteReturnedDialogState extends State<_QuoteReturnedDialog> {
       expectedOn: _expected,
       notes: _notes.text,
     );
+    // The reading belongs to the PDF: no PDF, no reading.
+    final keep = _filePath.trim().isEmpty ? null : _reading;
+    if (_on != null && !identical(keep, widget.bid.reading)) {
+      provider.setBidReading(widget.rfq.id, widget.bid.vendorId, keep);
+    }
     Navigator.of(context).pop();
   }
 
@@ -8493,11 +8649,84 @@ class _QuoteReturnedDialogState extends State<_QuoteReturnedDialog> {
                       tooltip:
                           'Take the link off. The file itself is left alone.',
                       icon: const Icon(Icons.link_off, size: 18),
-                      onPressed: () => setState(() => _filePath = ''),
+                      onPressed: () => setState(() {
+                        _filePath = '';
+                        _reading = null;
+                        _readNote = '';
+                        _readError = '';
+                      }),
                     ),
                   ],
                 ],
               ),
+              // READ IT, line by line, so the Quotes tab can check it
+              // against the package and rank it like for like.
+              if (_isPdf) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      key: const ValueKey('vendor_quote_read'),
+                      icon: const Icon(Icons.document_scanner_outlined, size: 18),
+                      label: Text(
+                        _reading == null ? 'Read the quote' : 'Read it again',
+                      ),
+                      onPressed: _busy ? null : () => _read(),
+                    ),
+                    // THE AI IS THE BACKUP: offered only when the text reader
+                    // could not make the lines add up, and only on a press,
+                    // because it sends the vendor's PDF to Azure.
+                    if (_readError.isNotEmpty ||
+                        _reading != null && !_reading!.balances)
+                      Tooltip(
+                        message: quoteAiAvailable
+                            ? 'Sends this PDF to Azure OpenAI to read'
+                            : quoteAiMissing,
+                        child: TextButton.icon(
+                          key: const ValueKey('vendor_quote_read_ai'),
+                          icon: const Icon(Icons.auto_awesome, size: 18),
+                          label: const Text('Read with AI'),
+                          onPressed: quoteAiAvailable && !_busy
+                              ? () => _read(ai: true)
+                              : null,
+                        ),
+                      ),
+                    if (_busy)
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                  ],
+                ),
+                if (_reading != null) ...[
+                  const SizedBox(height: 6),
+                  QuoteReadingSummary(
+                    reading: _reading!,
+                    currency: widget.currency,
+                  ),
+                ],
+                if (_readNote.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    _readNote,
+                    key: const ValueKey('vendor_quote_read_note'),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+                if (_readError.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    _readError,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: errorTextOn(theme.colorScheme, theme.cardColor),
+                    ),
+                  ),
+                ],
+              ],
               const SizedBox(height: 12),
               Text(
                 'Recording a quote changes no price on the job. The estimate '
