@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.311+323';
+const String kAppVersion = '0.5.312+324';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -33,6 +33,15 @@ class ChangelogEntry {
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
   ChangelogEntry(
+    version: '0.5.312',
+    date: 'December 14, 2026',
+    title: 'Room types match the catalog',
+    changes: [
+      'Room types: Hyflex and Active learning no longer run a USB cable to the lectern laptop, matching the catalog, where the HDMI Laptop has no USB input. Copies of these two already in the shared room_presets folder keep the old cable until they are deleted; the app then writes fresh ones on its next start.',
+      'The catalog shipped with the app is up to date with the shared one, including the PT-VMZ62B projector under its new name.',
+    ],
+  ),
+  ChangelogEntry(
     version: '0.5.311',
     date: 'December 13, 2026',
     title: 'A faster app',
@@ -40,7 +49,6 @@ const List<ChangelogEntry> kChangelog = [
       'Every page redraws faster after a change: typing, clicking and switching tabs no longer re-reads the whole device catalog in the background each time. Most pages now redraw several times faster.',
       'The room menu in the title bar no longer prices every room on the project each time anything changes, so large projects stay quick to work in.',
       'Settings opens without a pause: the room and cost presets on the shared folder are read in the background, with a short note while they load.',
-      'Room types: Hyflex and Active learning no longer run a USB cable to the lectern laptop, matching the catalog, where the HDMI Laptop has no USB input.',
     ],
   ),
   ChangelogEntry(
