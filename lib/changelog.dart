@@ -39,7 +39,8 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Every page redraws faster after a change: typing, clicking and switching tabs no longer re-reads the whole device catalog in the background each time. Most pages now redraw several times faster.',
       'The room menu in the title bar no longer prices every room on the project each time anything changes, so large projects stay quick to work in.',
-      'Settings opens without a pause: the room and cost presets on the shared folder are read in the background, with a thin progress bar while they load.',
+      'Settings opens without a pause: the room and cost presets on the shared folder are read in the background, with a short note while they load.',
+      'Room types: Hyflex and Active learning no longer run a USB cable to the lectern laptop, matching the catalog, where the HDMI Laptop has no USB input.',
     ],
   ),
   ChangelogEntry(

@@ -1097,12 +1097,8 @@ RoomPreset _hyflexClassroom() {
       'Laptop at the lectern',
       _lectern.id,
       [
+        // HDMI only: the catalog's HDMI Laptop has no USB input.
         _p('out_1', 'HDMI OUT', SignalType.hdmi, PortDirection.output),
-        // Where the room hands over its camera and microphone: the Toggle's
-        // device port lands here, so a laptop can run the call on the room's
-        // own gear. It was a jack on the lectern plate until the plates came
-        // out; the run itself is the same run.
-        _p('in_usb_1', 'USB', SignalType.usbData, PortDirection.input),
       ],
       pos: const Offset(40, 420),
       model: 'HDMI Laptop',
@@ -1390,15 +1386,13 @@ RoomPreset _hyflexClassroom() {
       _cable('C8', 'SWITCHERDEVICE_1', 'hdmi_002', 'AVNODE_6', 'in_hdmi_1',
           SignalType.hdmi, label: 'AV-08'),
       // The capture path: program video out to the AV Bridge, its USB into the
-      // Toggle, and the Toggle's device port back out to the lectern so a
-      // laptop can take the room's camera and mic for its own call.
+      // Toggle, and the Toggle on to the room PC.
       _cable('C9', 'SWITCHERDEVICE_1', 'hdmi_001', 'RECORDERDEVICE_1',
           'in_hdmi_1', SignalType.hdmi, label: 'AV-09'),
       // What the room hands to whichever machine is driving the call, in the
       // order the Toggle's DEVICE ports are wired in every build: the DSP's
       // microphone mix, the AV Bridge's picture of the room, then the doc
-      // cam. HOST 1 is the room PC, and the Toggle picks which machine has
-      // them.
+      // cam. HOST 1 is the room PC.
       _cable('C10', 'DSPDEVICE_1', _dmpUsbOut, 'USBDEVICE_1', 'in_usb_1',
           SignalType.usbData, label: 'USB-01'),
       _cable('C10B', 'RECORDERDEVICE_1', _avBridgeUsbOut, 'USBDEVICE_1',
@@ -1407,8 +1401,6 @@ RoomPreset _hyflexClassroom() {
           SignalType.usbData, label: 'USB-03'),
       _cable('C11', 'USBDEVICE_1', 'out_usb_1', 'AVNODE_1', _pcUsbIn,
           SignalType.usbData, label: 'USB-04'),
-      _cable('C11B', 'USBDEVICE_1', 'out_usb_2', 'AVNODE_3', 'in_usb_1',
-          SignalType.usbData, label: 'USB-05'),
       // Audio: the ceiling mics land on the DSP, the DSP's program feed goes
       // back to the switcher's amplifier, and the amp drives the ceiling.
       _cable('C12', 'AVNODE_5', 'out_mic_1', 'DSPDEVICE_1', 'mic_line_1',
@@ -1726,11 +1718,8 @@ RoomPreset _activeLearningSpace() {
       'Laptop at the lectern',
       _lectern.id,
       [
+        // HDMI only: the catalog's HDMI Laptop has no USB input.
         _p('out_1', 'HDMI OUT', SignalType.hdmi, PortDirection.output),
-        // Where the room hands over its camera and microphone: the Toggle's
-        // output lands here, so a call on the instructor's own laptop uses
-        // the room rather than the lid camera.
-        _p('in_usb_1', 'USB', SignalType.usbData, PortDirection.input),
       ],
       pos: const Offset(40, 420),
       model: 'HDMI Laptop',
@@ -2136,7 +2125,7 @@ RoomPreset _activeLearningSpace() {
           'in_hdmi_1', SignalType.hdmi, label: 'AV-09'),
       _cable('C10', 'RECORDERDEVICE_1', 'out_hdmi_1', 'AVNODE_7', 'in_hdmi_1',
           SignalType.hdmi, label: 'AV-10'),
-      // --- USB: the room's camera and mic, into the lectern laptop -------
+      // --- USB: the room's camera and mic, into the instructor PC -------
       _cable('C11', 'DSPDEVICE_1', _dmpUsbOut, 'USBDEVICE_1', 'in_usb_1',
           SignalType.usbData, label: 'USB-01'),
       _cable('C11B', 'RECORDERDEVICE_1', _avBridgeUsbOut, 'USBDEVICE_1',
@@ -2145,8 +2134,6 @@ RoomPreset _activeLearningSpace() {
           SignalType.usbData, label: 'USB-03'),
       _cable('C13', 'USBDEVICE_1', 'out_usb_1', 'AVNODE_1', _pcUsbIn,
           SignalType.usbData, label: 'USB-04'),
-      _cable('C13B', 'USBDEVICE_1', 'out_usb_2', 'AVNODE_3', 'in_usb_1',
-          SignalType.usbData, label: 'USB-05'),
       // --- audio ---------------------------------------------------------
       _cable('C14', 'AVNODE_5', 'out_mic_1', 'DSPDEVICE_1', 'mic_line_1',
           SignalType.micLine, label: 'AUD-01'),

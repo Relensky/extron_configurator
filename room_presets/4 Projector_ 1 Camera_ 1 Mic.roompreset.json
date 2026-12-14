@@ -350,7 +350,7 @@
     {
       "id": "N9",
       "label": "Projector + Mount 1",
-      "model": "PT-VMZ62BU8",
+      "model": "PT-VMZ62B",
       "x": 780.0,
       "y": 270.0,
       "fromConfig": false,
@@ -418,7 +418,7 @@
     {
       "id": "N10",
       "label": "Projector + Mount 2",
-      "model": "PT-VMZ62BU8",
+      "model": "PT-VMZ62B",
       "x": 780.0,
       "y": 420.0,
       "fromConfig": false,
@@ -486,7 +486,7 @@
     {
       "id": "N11",
       "label": "Projector + Mount 3",
-      "model": "PT-VMZ62BU8",
+      "model": "PT-VMZ62B",
       "x": 780.0,
       "y": 570.0,
       "fromConfig": false,
@@ -554,7 +554,7 @@
     {
       "id": "N12",
       "label": "Projector + Mount 4",
-      "model": "PT-VMZ62BU8",
+      "model": "PT-VMZ62B",
       "x": 780.0,
       "y": 720.0,
       "fromConfig": false,

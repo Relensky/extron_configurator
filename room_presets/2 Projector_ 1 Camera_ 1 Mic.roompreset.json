@@ -30,7 +30,7 @@
     {
       "id": "N1",
       "label": "Projector 1",
-      "model": "PT-VMZ62BU8",
+      "model": "PT-VMZ62B",
       "x": 780.0,
       "y": 120.0,
       "fromConfig": false,
@@ -98,7 +98,7 @@
     {
       "id": "N2",
       "label": "Projector 2",
-      "model": "PT-VMZ62BU8",
+      "model": "PT-VMZ62B",
       "x": 780.0,
       "y": 270.0,
       "fromConfig": false,

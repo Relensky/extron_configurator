@@ -149,6 +149,7 @@
     },
     {
       "model": "HDMI Laptop",
+      "category": "AV / Misc",
       "rackUnits": 0,
       "powerInput": "none",
       "neverControlled": true,
@@ -159,15 +160,10 @@
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
-        },
-        {
-          "id": "in_usb_1",
-          "label": "USB",
-          "signal": "usbData",
-          "direction": "input",
-          "side": "left"
         }
-      ]
+      ],
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-19T11:16:08.784607"
     },
     {
       "model": "Miscellaneous",
@@ -700,6 +696,51 @@
       "addedAt": "2026-09-30T13:43:23.309758"
     },
     {
+      "model": "CL3700NW 1 RU LCD Console",
+      "addedByUser": true,
+      "manufacturer": "ATEN",
+      "partNumber": "CL3700NW",
+      "category": "KVM",
+      "rackUnits": 1,
+      "price": 1326.39,
+      "url": "https://www.aten.com/global/en/products/kvm/lcd-kvm-switches--consoles/cl3700/",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-18T09:44:40.668716"
+    },
+    {
+      "model": "ADP-USB-AU-2X2 USB-A Dante adapter",
+      "addedByUser": true,
+      "manufacturer": "Audinate",
+      "partNumber": "ADP-USB-AU-2X2",
+      "category": "USB interface",
+      "rackUnits": 0,
+      "price": 179.0,
+      "educationPrice": 159.0,
+      "neverControlled": true,
+      "url": "https://www.bhphotovideo.com/c/product/1417861-REG/audinate_adp_usb_au_2x2_2x2_dante_avio_usb.html?msockid=31e822ff95ec643206df3744946f6526",
+      "notes": "Uses USB-A 2.0 interface",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-30T15:07:22.168197"
+    },
+    {
       "model": "ADP-USBC-AU-2X2",
       "manufacturer": "Audinate",
       "category": "USB interface",
@@ -733,6 +774,21 @@
       ],
       "changedBy": "dstanley",
       "changedAt": "2026-10-15T09:01:57.296328"
+    },
+    {
+      "model": "1U Vented Rack Shelf RS-V-1U",
+      "addedByUser": true,
+      "manufacturer": "Auray",
+      "partNumber": "RS-V-1U",
+      "category": "Shelf",
+      "rackUnits": 1,
+      "powerInput": "none",
+      "price": 17.99,
+      "neverControlled": true,
+      "url": "https://www.bhphotovideo.com/c/product/1261093-REG/auray_rs_v_1u_one_space_vented_rack.html?msockid=31e822ff95ec643206df3744946f6526",
+      "ports": [],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-30T16:25:24.021760"
     },
     {
       "model": "Cam570",
@@ -780,9 +836,9 @@
       "partNumber": "PAPTZ211W",
       "category": "Camera",
       "rackUnits": 0,
-      "price": 1500.0,
+      "price": 1605.0,
       "educationPrice": 1500.0,
-      "notes": "PTZ camera.",
+      "notes": "PTZ model (not tracking)",
       "ports": [
         {
           "id": "in_power",
@@ -793,7 +849,9 @@
         }
       ],
       "addedBy": "dstanley",
-      "addedAt": "2026-09-30T13:43:23.309758"
+      "addedAt": "2026-09-30T13:43:23.309758",
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-24T12:39:41.620382"
     },
     {
       "model": "PATR211V3",
@@ -1354,6 +1412,176 @@
       "changedAt": "2026-10-15T09:00:39.962175"
     },
     {
+      "model": "Camera Station S2224 Mk II Rack Appliance 12TB",
+      "addedByUser": true,
+      "manufacturer": "Axis",
+      "partNumber": "02810-004",
+      "category": "Switcher",
+      "rackUnits": 1,
+      "price": 5549.89,
+      "educationPrice": 4822.45,
+      "neverControlled": true,
+      "leadTimeDays": 4,
+      "lifeYears": 5,
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-12-01T12:40:24.492400",
+      "changedBy": "dstanley",
+      "changedAt": "2026-12-01T12:40:44.762583"
+    },
+    {
+      "model": "HIVE4 Charge Base",
+      "addedByUser": true,
+      "manufacturer": "Bettear",
+      "category": "AV / Misc",
+      "rackUnits": 0,
+      "price": 200.0,
+      "educationPrice": 200.0,
+      "url": "https://bettear.com/products/hive4",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-12-11T12:32:27.554157"
+    },
+    {
+      "model": "RTX GO Compact Auracast Assistive Listening Receiver",
+      "addedByUser": true,
+      "manufacturer": "Bettear",
+      "partNumber": "BTR-RTX-GO-BLK",
+      "category": "Transmitter / receiver",
+      "rackUnits": 0,
+      "price": 248.0,
+      "neverControlled": true,
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-12-01T12:49:44.400680",
+      "changedBy": "dstanley",
+      "changedAt": "2026-12-01T12:50:28.429073"
+    },
+    {
+      "model": "POD Auracast Listening Device",
+      "addedByUser": true,
+      "manufacturer": "Bettear ",
+      "partNumber": "BTR-POD",
+      "category": "AV / Misc",
+      "rackUnits": 0,
+      "price": 2000.0,
+      "educationPrice": 2000.0,
+      "url": "https://bettear.com/products/pod",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-12-11T12:35:40.516930"
+    },
+    {
+      "model": "KVS4-1008KX",
+      "addedByUser": true,
+      "manufacturer": "Black Box",
+      "partNumber": "KVS4-1008KX",
+      "category": "KVM",
+      "rackUnits": 1,
+      "clearanceAboveU": 1,
+      "powerWatts": 24.0,
+      "neverControlled": true,
+      "url": "https://www.blackbox.com/en-us/store/product/detail/Secure-NIAP-4-0-Certified-KM-Switch-CAC/KVS4-KX?item=KVS4-1008KX",
+      "specSheet": "Black_Box/KVS4-1008KX.pdf",
+      "notes": "Not rack-mounted; may need controller; meets NIAP 4.0 cybersecurity protocol",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-17T16:29:24.007682"
+    },
+    {
+      "model": "Catchbox Small Presenter Bundle (2 ch, no Dante, standard style)",
+      "addedByUser": true,
+      "manufacturer": "Catchbox",
+      "partNumber": "Small presenter bundle 2 channel no Dante standard style",
+      "category": "Microphone",
+      "rackUnits": 0,
+      "price": 2237.0,
+      "educationPrice": 2237.0,
+      "neverControlled": true,
+      "url": "https://v3.catchbox.com/designer?plus_bundle=presenter_small",
+      "lifeYears": 5,
+      "notes": "Probalby have to direct-buy",
+      "ports": [
+        {
+          "id": "port_1794935448184878",
+          "label": "IN 1",
+          "signal": "micLine",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "port_1794935461497538",
+          "label": "IN 2",
+          "signal": "micLine",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "port_1794935496974714",
+          "label": "OUT 1",
+          "signal": "micLine",
+          "direction": "output",
+          "side": "right"
+        },
+        {
+          "id": "port_1794935498012482",
+          "label": "OUT 2",
+          "signal": "micLine",
+          "direction": "output",
+          "side": "right"
+        },
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "mefranklin",
+      "addedAt": "2026-11-17T09:12:08.553806"
+    },
+    {
       "model": "CMS0608",
       "addedByUser": true,
       "manufacturer": "Chief",
@@ -1375,6 +1603,26 @@
       ],
       "addedBy": "dstanley",
       "addedAt": "2026-09-30T13:43:23.309758"
+    },
+    {
+      "model": "Component pole shelf mount",
+      "addedByUser": true,
+      "manufacturer": "Chief",
+      "partNumber": "PAC102B",
+      "category": "Mount / bracket",
+      "rackUnits": 0,
+      "price": 142.0,
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-04T16:31:22.964130"
     },
     {
       "model": "CSMP9X12",
@@ -1452,19 +1700,17 @@
       "partNumber": "LVS1U-G",
       "category": "Rack hardware",
       "rackUnits": 0,
+      "powerInput": "none",
+      "price": 1311.0,
+      "educationPrice": 792.89,
       "neverControlled": true,
+      "url": "https://www.legrandav.com/products/mounts/display-tv-mounts/connexsys-video-wall-mounting-system/lvs1u-g",
       "notes": "ConnexSys video wall landscape mounting system with rails, TAA.",
-      "ports": [
-        {
-          "id": "in_power",
-          "label": "POWER",
-          "signal": "power",
-          "direction": "input",
-          "side": "bottom"
-        }
-      ],
+      "ports": [],
       "addedBy": "dstanley",
-      "addedAt": "2026-09-30T13:43:23.309758"
+      "addedAt": "2026-09-30T13:43:23.309758",
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-17T12:02:33.864097"
     },
     {
       "model": "RPMA-UW Elite Universal Ceiling Mount for Projectors (White)",
@@ -1488,6 +1734,30 @@
       "addedAt": "2026-10-15T10:41:01.839464",
       "changedBy": "dstanley",
       "changedAt": "2026-10-15T11:39:56.619581"
+    },
+    {
+      "model": "RPMAU",
+      "addedByUser": true,
+      "manufacturer": "Chief",
+      "partNumber": "RPMAU",
+      "category": "Mount / bracket",
+      "rackUnits": 0,
+      "price": 303.0,
+      "educationPrice": 245.59,
+      "neverControlled": true,
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-10-16T14:01:13.799296",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T14:01:39.938972"
     },
     {
       "model": "XCM1U",
@@ -1734,7 +2004,7 @@
       "addedBy": "csaid",
       "addedAt": "2026-10-15T11:07:57.284683",
       "changedBy": "csaid",
-      "changedAt": "2026-10-15T11:08:31.796140"
+      "changedAt": "2026-10-19T09:17:23.416920"
     },
     {
       "model": "DL16521",
@@ -1757,6 +2027,23 @@
       ],
       "addedBy": "dstanley",
       "addedAt": "2026-09-30T13:43:23.309758"
+    },
+    {
+      "model": "projection screen, fixed, 220\" diagonal",
+      "addedByUser": true,
+      "manufacturer": "Da-Lite",
+      "partNumber": "39092V",
+      "category": "AV / Misc",
+      "rackUnits": 0,
+      "powerInput": "none",
+      "price": 4642.0,
+      "educationPrice": 3713.6,
+      "neverControlled": true,
+      "url": "https://www.legrandav.com/products/screens/fixed-frame-screens/cinema-contour/39092v",
+      "specSheet": "https://res.cloudinary.com/avd/image/upload/v134366004/Resources/Da-Lite/Specifications/Cinema-Contour-Spec-Data.pdf",
+      "ports": [],
+      "addedBy": "zpearse",
+      "addedAt": "2026-10-16T10:42:02.396228"
     },
     {
       "model": "SCB-100",
@@ -8359,8 +8646,12 @@
       "powerInput": "none",
       "price": 1956.0,
       "educationPrice": 1314.0,
+      "throwRatioMin": 1.57,
+      "throwRatioMax": 2.56,
       "notes": "Throw ratio (WUXGA / WXGA): 2.16 to 3.48 / 1.58 to 2.56",
-      "ports": []
+      "ports": [],
+      "changedBy": "zpearse",
+      "changedAt": "2026-10-29T12:44:04.174628"
     },
     {
       "model": "Middle-Throw Lens #3",
@@ -11042,6 +11333,9 @@
       "rackUnits": 0,
       "price": 4661.0,
       "educationPrice": 4278.96,
+      "throwRatioMin": 0.8,
+      "throwRatioMax": 1.36,
+      "lumens": 6200.0,
       "ports": [
         {
           "id": "hdmi_1",
@@ -11080,7 +11374,7 @@
         }
       ],
       "changedBy": "dstanley",
-      "changedAt": "2026-10-15T10:32:41.448930"
+      "changedAt": "2026-10-19T10:11:28.389687"
     },
     {
       "model": "PowerLite L690U",
@@ -11090,6 +11384,9 @@
       "rackUnits": 0,
       "price": 3515.0,
       "educationPrice": 3069.0,
+      "throwRatioMin": 1.35,
+      "throwRatioMax": 2.2,
+      "lumens": 6500.0,
       "ports": [
         {
           "id": "hdmi_1",
@@ -11149,7 +11446,7 @@
         }
       ],
       "changedBy": "dstanley",
-      "changedAt": "2026-10-15T10:35:53.983457"
+      "changedAt": "2026-10-19T10:10:50.313334"
     },
     {
       "model": "PowerLite L695SE",
@@ -34214,6 +34511,7 @@
       "btuPerHour": 10.4,
       "price": 760.0,
       "educationPrice": 440.8,
+      "neverControlled": true,
       "url": "https://www.extron.com/product/dtphdmi230rx",
       "notes": "Long Distance DTP Receiver for HDMI - HDMI Rx - 330 feet (100 m)",
       "ports": [
@@ -34240,7 +34538,7 @@
         }
       ],
       "changedBy": "dstanley",
-      "changedAt": "2026-10-15T09:09:31.140432"
+      "changedAt": "2026-10-16T13:52:29.695461"
     },
     {
       "model": "DTP HDMI 4K 330 Tx",
@@ -71305,6 +71603,37 @@
       ]
     },
     {
+      "model": "PS 1215 C",
+      "addedByUser": true,
+      "manufacturer": "Extron",
+      "partNumber": "70-1174-01",
+      "category": "Power Supply",
+      "rackUnits": 0,
+      "price": 122.0,
+      "educationPrice": 70.76,
+      "neverControlled": true,
+      "ports": [
+        {
+          "id": "port_1792259006279565",
+          "label": "POWER OUT",
+          "signal": "power",
+          "direction": "output",
+          "side": "right"
+        },
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-10-17T10:43:19.522304",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-17T10:43:53.315608"
+    },
+    {
       "model": "PS 1220EB",
       "manufacturer": "Extron",
       "partNumber": "70-988-01",
@@ -71413,6 +71742,7 @@
       "btuPerHour": 44.5,
       "price": 1430.0,
       "educationPrice": 829.4,
+      "neverControlled": true,
       "url": "https://www.extron.com/product/ps128",
       "notes": "12 VDC, 96 W Rack Mountable Power Supply - 12 VDC, 8.0 Amp Power Supply",
       "ports": [
@@ -71423,7 +71753,9 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T21:52:09.845248"
     },
     {
       "model": "Quantum Blank Panel",
@@ -72806,7 +73138,7 @@
       "rackUnits": 0,
       "powerInput": "none",
       "price": 1210.0,
-      "neverControlled": true,
+      "educationPrice": 777.2,
       "notes": "8\" Two-Way SoundField Ceiling Tile Speaker - 8\" Two-Way SoundField Ceiling Tile Speaker, Pair",
       "ports": [
         {
@@ -72817,8 +73149,8 @@
           "side": "left"
         }
       ],
-      "changedBy": "dstanley",
-      "changedAt": "2026-10-15T11:34:52.658484"
+      "changedBy": "bliotta",
+      "changedAt": "2026-11-30T14:45:47.157311"
     },
     {
       "model": "SF 26CT",
@@ -78147,6 +78479,7 @@
       "btuPerHour": 21.6,
       "price": 2400.0,
       "educationPrice": 1392.0,
+      "neverControlled": true,
       "url": "https://www.extron.com/product/tlppro535t",
       "notes": "5.5″ Tabletop TouchLink Pro Touchpanel - Black - Tabletop",
       "ports": [
@@ -78166,7 +78499,9 @@
         }
       ],
       "addedBy": "zpearse",
-      "addedAt": "2026-10-14T15:36:47.112776"
+      "addedAt": "2026-10-14T15:36:47.112776",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T09:28:54.907910"
     },
     {
       "model": "TLP Pro 725",
@@ -81005,6 +81340,7 @@
       "rackUnits": 0,
       "price": 960.0,
       "educationPrice": 556.8,
+      "neverControlled": true,
       "url": "https://www.extron.com/product/xpa2001",
       "notes": "Mono 70 V Amplifier - 200 Watts - 70 V Mono Amp - 200 Watts",
       "ports": [
@@ -81029,7 +81365,9 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-19T10:35:09.558877"
     },
     {
       "model": "XPA 2002-100V",
@@ -81387,6 +81725,7 @@
       "rackUnits": 0,
       "price": 1600.0,
       "educationPrice": 935.01,
+      "neverControlled": true,
       "notes": "Four Channel Bridgeable Output Amplifier 100/200 Watts Per Channel - Four Channel Bridgeable Output Amp, 100/200 Watts",
       "ports": [
         {
@@ -81424,7 +81763,9 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-19T09:25:17.138950"
     },
     {
       "model": "XPA U 1004-100V",
@@ -81620,7 +81961,8 @@
       "partNumber": "60-1758-01",
       "category": "AV / Misc",
       "rackUnits": 0,
-      "price": 1080.0,
+      "price": 1190.0,
+      "educationPrice": 690.2,
       "notes": "Two Channel Bridgeable Output Amplifier 200/400 Watts Per Channel",
       "ports": [
         {
@@ -81637,7 +81979,9 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "mefranklin",
+      "changedAt": "2026-11-19T14:52:02.450809"
     },
     {
       "model": "XPA U 2004 FX",
@@ -86703,6 +87047,48 @@
       "addedAt": "2026-09-30T13:43:23.309758"
     },
     {
+      "model": "Motorized Screen 216\" width",
+      "addedByUser": true,
+      "manufacturer": "Generic",
+      "partNumber": "Generic",
+      "category": "Screen",
+      "rackUnits": 0,
+      "leadTimeDays": 60,
+      "notes": "Old Holt 170 screen",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "zpearse",
+      "addedAt": "2026-10-22T13:51:27.031047"
+    },
+    {
+      "model": "Motorized Screen 240\" width",
+      "addedByUser": true,
+      "manufacturer": "Generic",
+      "partNumber": "Generic",
+      "category": "Screen",
+      "rackUnits": 0,
+      "leadTimeDays": 60,
+      "notes": "Old PAC 144 screen",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "zpearse",
+      "addedAt": "2026-10-22T13:51:27.031047"
+    },
+    {
       "model": "Ultra 8",
       "manufacturer": "HoverCam",
       "category": "Camera",
@@ -87296,6 +87682,27 @@
       "changedAt": "2026-10-15T09:11:26.951880"
     },
     {
+      "model": "Jabra PanaCast 50 Videobar",
+      "addedByUser": true,
+      "manufacturer": "Jabra",
+      "partNumber": "8200-232",
+      "category": "Camera",
+      "rackUnits": 0,
+      "price": 969.19,
+      "url": "https://www.bhphotovideo.com/c/product/1642772-REG/jabra_8200_232_panacast_50_180_panoramic.html/specs",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-30T16:11:04.078507"
+    },
+    {
       "model": "VIA GO",
       "manufacturer": "Kramer",
       "category": "Wireless presentation",
@@ -87422,6 +87829,82 @@
       "addedAt": "2026-09-30T13:43:23.309758"
     },
     {
+      "model": "MK540 Wireless Keyboard and Mouse bundle",
+      "addedByUser": true,
+      "manufacturer": "Logitech",
+      "partNumber": "920-008671",
+      "category": "AV / Misc",
+      "rackUnits": 0,
+      "price": 39.99,
+      "neverControlled": true,
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-30T16:38:55.829768"
+    },
+    {
+      "model": "Verifact E Microphone (Outdoor)",
+      "addedByUser": true,
+      "manufacturer": "Louroe ",
+      "partNumber": "LE-075",
+      "category": "AV / Misc",
+      "rackUnits": 0,
+      "price": 203.53,
+      "educationPrice": 169.5,
+      "url": "https://www.louroe.com/product/verifact-a/",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-12-11T12:30:49.635723"
+    },
+    {
+      "model": "Fine-Floor Swivel Casters for LXR/LVR Racks",
+      "addedByUser": true,
+      "manufacturer": "Lowell",
+      "partNumber": "LXR-C3SFL",
+      "category": "Rack hardware",
+      "rackUnits": 0,
+      "powerInput": "none",
+      "price": 182.69,
+      "neverControlled": true,
+      "url": "https://www.lowellmfg.com/product/lxr-c3s-series-casters-3-swivel/",
+      "specSheet": "https://eadn-wc04-8440053.nxedge.io/wp-content/uploads/2082-C3SF.pdf",
+      "ports": [],
+      "addedBy": "zpearse",
+      "addedAt": "2026-10-15T15:51:59.365510"
+    },
+    {
+      "model": "LXR-1421",
+      "addedByUser": true,
+      "manufacturer": "Lowell",
+      "partNumber": "LXR-1421",
+      "category": "Rack hardware",
+      "rackUnits": 0,
+      "powerInput": "none",
+      "price": 607.8,
+      "neverControlled": true,
+      "url": "https://www.lowellmfg.com/product/lxr-1421-slim-rack-14u-x-21d/",
+      "specSheet": "https://www.lowellmfg.com/product/lxr-1421-slim-rack-14u-x-21d/#content-2",
+      "notes": "fits AYRS 106 cabinet, casters not included",
+      "ports": [],
+      "addedBy": "zpearse",
+      "addedAt": "2026-10-15T15:45:26.682191"
+    },
+    {
       "model": "Clamping shelf 2U",
       "manufacturer": "Middle Atlanic",
       "partNumber": "RC-2",
@@ -87431,6 +87914,23 @@
       "price": 117.0,
       "educationPrice": 90.0,
       "ports": []
+    },
+    {
+      "model": "Caster Kit for Slim 5 Series (Locking Casters)",
+      "addedByUser": true,
+      "manufacturer": "Middle Atlantic",
+      "partNumber": "5WLR",
+      "category": "Rack hardware",
+      "rackUnits": 0,
+      "powerInput": "none",
+      "price": 216.9,
+      "neverControlled": true,
+      "url": "https://www.bhphotovideo.com/c/product/416973-REG/Middle_Atlantic_5WLR_Caster_Set.html",
+      "specSheet": "https://www.legrandav.com/products/racks/bases/casters/5wlr",
+      "notes": "casters for slim 5 series rack",
+      "ports": [],
+      "addedBy": "zpearse",
+      "addedAt": "2026-10-15T15:08:46.788481"
     },
     {
       "model": "Clamping shelf 3U",
@@ -87449,6 +87949,39 @@
           "side": "bottom"
         }
       ]
+    },
+    {
+      "model": "Slim 5 Series Rack Frame (14 RU, 20\" Depth)",
+      "addedByUser": true,
+      "manufacturer": "Middle Atlantic",
+      "partNumber": "5-14",
+      "category": "Rack hardware",
+      "rackUnits": 0,
+      "powerInput": "none",
+      "price": 527.4,
+      "neverControlled": true,
+      "url": "https://www.bhphotovideo.com/c/product/243475-REG/Middle_Atlantic_5_14_Steel_Rack_Frame_System.html",
+      "specSheet": "https://www.legrandav.com/products/racks/floor_standing/slim_5_rack_frame/5-14",
+      "notes": "Fits AYRS 106 cabinet, no casters",
+      "ports": [],
+      "addedBy": "zpearse",
+      "addedAt": "2026-10-15T15:04:35.092220"
+    },
+    {
+      "model": "T20 security screws HTX",
+      "addedByUser": true,
+      "manufacturer": "Middle Atlantic",
+      "partNumber": "HTX",
+      "category": "Rack hardware",
+      "rackUnits": 0,
+      "powerInput": "none",
+      "price": 33.9,
+      "neverControlled": true,
+      "ports": [],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-30T16:26:40.779127",
+      "changedBy": "csaid",
+      "changedAt": "2026-11-30T16:26:50.113900"
     },
     {
       "model": "Blank plate 1U",
@@ -88194,6 +88727,310 @@
       ]
     },
     {
+      "model": "M4250-40G8F-PoE+",
+      "addedByUser": true,
+      "manufacturer": "Netgear ",
+      "partNumber": "GSM4248P-100NAS",
+      "category": "Network switch (no module)",
+      "rackUnits": 1,
+      "price": 3062.05,
+      "educationPrice": 2399.99,
+      "neverControlled": true,
+      "ports": [
+        {
+          "id": "port_1792193726451136",
+          "label": "IN 1",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193736779585",
+          "label": "IN 2",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193740002685",
+          "label": "IN 3",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193740194249",
+          "label": "IN 4",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193740371232",
+          "label": "IN 5",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193740546459",
+          "label": "IN 6",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193740730443",
+          "label": "IN 7",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193741018580",
+          "label": "IN 8",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193741266443",
+          "label": "IN 9",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193741434122",
+          "label": "IN 10",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193741611171",
+          "label": "IN 11",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193741770172",
+          "label": "IN 12",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193741946568",
+          "label": "IN 13",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193742114940",
+          "label": "IN 14",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193742282560",
+          "label": "IN 15",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193742477124",
+          "label": "IN 16",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193742674987",
+          "label": "IN 17",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193742867614",
+          "label": "IN 18",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193743083380",
+          "label": "IN 19",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193743346855",
+          "label": "IN 20",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "port_1792193743958550",
+          "label": "IN 21",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193744194778",
+          "label": "IN 22",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193744362500",
+          "label": "IN 23",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193745069085",
+          "label": "IN 24",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193746003028",
+          "label": "IN 25",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193746599199",
+          "label": "IN 26",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193746710284",
+          "label": "IN 27",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193746877389",
+          "label": "IN 28",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193747082745",
+          "label": "IN 29",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193747266790",
+          "label": "IN 30",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193747443285",
+          "label": "IN 31",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193747602571",
+          "label": "IN 32",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193747915262",
+          "label": "IN 33",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193748099475",
+          "label": "IN 34",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193748275079",
+          "label": "IN 35",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193748451045",
+          "label": "IN 36",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193748627707",
+          "label": "IN 37",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193749618280",
+          "label": "IN 38",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193749907086",
+          "label": "IN 39",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "port_1792193750514421",
+          "label": "IN 40",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "right"
+        },
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-10-16T16:36:43.492535",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T18:42:49.008604"
+    },
+    {
       "model": "TT-6521Q",
       "manufacturer": "Newline",
       "category": "Display",
@@ -88536,7 +89373,7 @@
       "model": "Pro Scene ZK1120 (no lens)",
       "addedByUser": true,
       "manufacturer": "Optoma Technology",
-      "partNumber": "ZK1120",
+      "partNumber": "ZK1120(nolens)",
       "category": "Projector",
       "rackUnits": 0,
       "powerWatts": 655.0,
@@ -88649,14 +89486,14 @@
       ],
       "addedBy": "zpearse",
       "addedAt": "2026-10-14T14:10:29.630464",
-      "changedBy": "zpearse",
-      "changedAt": "2026-10-14T15:26:12.724283"
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T11:01:00.529054"
     },
     {
       "model": "Pro Scene ZK1320",
       "addedByUser": true,
       "manufacturer": "Optoma Technology",
-      "partNumber": "ZK1120",
+      "partNumber": "ZK1320",
       "category": "Projector",
       "rackUnits": 0,
       "powerWatts": 845.0,
@@ -88768,13 +89605,15 @@
         }
       ],
       "addedBy": "zpearse",
-      "addedAt": "2026-10-14T14:10:29.630464"
+      "addedAt": "2026-10-14T14:10:29.630464",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T10:24:56.516716"
     },
     {
       "model": "Pro Scene ZK1320 (no lens)",
       "addedByUser": true,
       "manufacturer": "Optoma Technology",
-      "partNumber": "ZK1120",
+      "partNumber": "ZK1320(nolens)",
       "category": "Projector",
       "rackUnits": 0,
       "powerWatts": 845.0,
@@ -88886,7 +89725,9 @@
         }
       ],
       "addedBy": "zpearse",
-      "addedAt": "2026-10-14T14:10:29.630464"
+      "addedAt": "2026-10-14T14:10:29.630464",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T11:00:53.303408"
     },
     {
       "model": "5-Year Service Support with Advanced Replacement, 1DLP Fixed Lens",
@@ -90935,6 +91776,23 @@
           "side": "bottom"
         }
       ]
+    },
+    {
+      "model": "ET-C1T700",
+      "addedByUser": true,
+      "manufacturer": "Panasonic",
+      "partNumber": " ET-C1T700",
+      "category": "AV / Misc",
+      "rackUnits": 0,
+      "powerInput": "none",
+      "price": 3420.0,
+      "neverControlled": true,
+      "url": "https://connect.na.panasonic.com/ppnda/projectors/lens/et-c1t700-1-chip-dlp-projector-zoom-lens?utm_medium=cpc&utm_source=google&utm_campaign=ProjDisp_G_Projectors_General_Brand_EXT_SRCH_Panasonic&utm_term=panasonic+projectors&gclid=Cj0KCQjw3YvXBhCDARIsAKB-ox-zATomuuGr9gKeY_cB-UVJm4nPS-i--nQa53TnZafkdWccZR0NL8kaAs0GEALw_wcB",
+      "specSheet": "https://connect.na.panasonic.com/ppnda/projectors/lens/et-c1t700-1-chip-dlp-projector-zoom-lens?utm_medium=cpc&utm_source=google&utm_campaign=ProjDisp_G_Projectors_General_Brand_EXT_SRCH_Panasonic&utm_term=panasonic+projectors&gclid=Cj0KCQjw3YvXBhCDARIsAKB-ox-zATomuuGr9gKeY_cB-UVJm4nPS-i--nQa53TnZafkdWccZR0NL8kaAs0GEALw_wcB",
+      "notes": "long throw for PAC 144, Throw ratio\r2.07 - 3.38:1 (16:10 aspect ratio)\r\r2.07 - 3.38:1 (16:9 aspect ratio)\r\r2.49 - 4.06:1 (4:3 aspect ratio)",
+      "ports": [],
+      "addedBy": "zpearse",
+      "addedAt": "2026-10-29T12:44:04.174628"
     },
     {
       "model": "Onsite Display Swap, 1 Technician (Small Display)",
@@ -94271,6 +95129,7 @@
     {
       "model": "PT-MZ682BU8",
       "manufacturer": "Panasonic",
+      "partNumber": "PT-MZ682BU8",
       "category": "Projector",
       "rackUnits": 0,
       "price": 11615.0,
@@ -94336,11 +95195,14 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-24T12:20:36.935442"
     },
     {
       "model": "PT-MZ682WU8",
       "manufacturer": "Panasonic",
+      "partNumber": "PT-MZ682WU8",
       "category": "Projector",
       "rackUnits": 0,
       "price": 11615.0,
@@ -94406,7 +95268,9 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-24T12:20:27.313235"
     },
     {
       "model": "PT-MZ782BU8",
@@ -100388,77 +101252,7 @@
       ]
     },
     {
-      "model": "PT-VMZ62BU8",
-      "manufacturer": "Panasonic",
-      "category": "Projector",
-      "rackUnits": 0,
-      "price": 7999.0,
-      "educationPrice": 3513.0,
-      "throwRatioMin": 1.09,
-      "throwRatioMax": 1.77,
-      "lumens": 6500.0,
-      "notes": "6,500 lm WUXGA Laser LCD Projector / Digital Link / 4K Signal Input, Black Cabinet. Connectors follow this catalog's Panasonic projector family set; the price list does not state them. Eligible for the TOC 5-year warranty extension when the extension SKU is on the same purchase order. Panasonic Top of the Class end-user price list, effective July 1 - September 30, 2026.",
-      "ports": [
-        {
-          "id": "in_hdmi_1",
-          "label": "HDMI 1",
-          "signal": "hdmi",
-          "direction": "input",
-          "side": "left"
-        },
-        {
-          "id": "in_hdmi_2",
-          "label": "HDMI 2",
-          "signal": "hdmi",
-          "direction": "input",
-          "side": "left"
-        },
-        {
-          "id": "in_hdbt_1",
-          "label": "HDBaseT",
-          "signal": "hdbaset",
-          "direction": "input",
-          "side": "left"
-        },
-        {
-          "id": "in_vga_1",
-          "label": "COMPUTER",
-          "signal": "vga",
-          "direction": "input",
-          "side": "left"
-        },
-        {
-          "id": "in_aud_1",
-          "label": "AUDIO IN",
-          "signal": "analogAudio",
-          "direction": "input",
-          "side": "left"
-        },
-        {
-          "id": "lan_1",
-          "label": "LAN",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "in_ctrl_1",
-          "label": "RS-232",
-          "signal": "serial",
-          "direction": "input",
-          "side": "left"
-        },
-        {
-          "id": "in_power",
-          "label": "POWER",
-          "signal": "power",
-          "direction": "input",
-          "side": "bottom"
-        }
-      ]
-    },
-    {
-      "model": "PT-VMZ62U8",
+      "model": "PT-VMZ62",
       "manufacturer": "Panasonic",
       "category": "Projector",
       "rackUnits": 0,
@@ -100525,7 +101319,81 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "addedBy": "mefranklin",
+      "addedAt": "2026-10-19T16:22:11.339744"
+    },
+    {
+      "model": "PT-VMZ62B",
+      "manufacturer": "Panasonic",
+      "category": "Projector",
+      "rackUnits": 0,
+      "price": 7999.0,
+      "educationPrice": 3513.0,
+      "throwRatioMin": 1.09,
+      "throwRatioMax": 1.77,
+      "lumens": 6500.0,
+      "notes": "6,500 lm WUXGA Laser LCD Projector / Digital Link / 4K Signal Input, Black Cabinet. Connectors follow this catalog's Panasonic projector family set; the price list does not state them. Eligible for the TOC 5-year warranty extension when the extension SKU is on the same purchase order. Panasonic Top of the Class end-user price list, effective July 1 - September 30, 2026.",
+      "ports": [
+        {
+          "id": "in_hdmi_1",
+          "label": "HDMI 1",
+          "signal": "hdmi",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "in_hdmi_2",
+          "label": "HDMI 2",
+          "signal": "hdmi",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "in_hdbt_1",
+          "label": "HDBaseT",
+          "signal": "hdbaset",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "in_vga_1",
+          "label": "COMPUTER",
+          "signal": "vga",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "in_aud_1",
+          "label": "AUDIO IN",
+          "signal": "analogAudio",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "lan_1",
+          "label": "LAN",
+          "signal": "network",
+          "direction": "bidirectional",
+          "side": "left"
+        },
+        {
+          "id": "in_ctrl_1",
+          "label": "RS-232",
+          "signal": "serial",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "mefranklin",
+      "addedAt": "2026-10-19T16:22:05.957964"
     },
     {
       "model": "PT-VMZ6STBU8",
@@ -101770,6 +102638,35 @@
       ]
     },
     {
+      "model": "TH-75CQ2U",
+      "addedByUser": true,
+      "manufacturer": "Panasonic",
+      "partNumber": "TH-75CQ2U",
+      "category": "Display",
+      "rackUnits": 0,
+      "price": 2000.0,
+      "ports": [
+        {
+          "id": "port_1795549247912039",
+          "label": "IN 1",
+          "signal": "hdmi",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-11-24T11:40:19.637582",
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-24T11:40:56.788044"
+    },
+    {
       "model": "TH-75CQE2U",
       "manufacturer": "Panasonic",
       "category": "Display",
@@ -102950,6 +103847,41 @@
           "side": "bottom"
         }
       ]
+    },
+    {
+      "model": "24\" Full HD Commercial Monitor",
+      "addedByUser": true,
+      "manufacturer": "Samsung",
+      "partNumber": "QB24C",
+      "category": "Display",
+      "rackUnits": 0,
+      "price": 470.0,
+      "educationPrice": 357.78,
+      "ports": [
+        {
+          "id": "port_1797022863984555",
+          "label": "IN 1",
+          "signal": "hdmi",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "port_1797022866856182",
+          "label": "IN 2",
+          "signal": "hdmi",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-12-11T13:03:06.475306"
     },
     {
       "model": "BE75FX-H",
@@ -105605,6 +106537,28 @@
       "changedAt": "2026-10-15T09:19:37.342832"
     },
     {
+      "model": "Microflex Overhead Cardioid Microphone",
+      "addedByUser": true,
+      "manufacturer": "Shure",
+      "partNumber": "MX202W-A/C",
+      "category": "AV / Misc",
+      "rackUnits": 0,
+      "price": 270.0,
+      "educationPrice": 204.12,
+      "url": "https://www.shure.com/en-US/products/microphones/mx202?variant=MX202W-A%2FC",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-12-11T12:24:09.185298"
+    },
+    {
       "model": "MX410LP/C",
       "addedByUser": true,
       "manufacturer": "Shure",
@@ -105876,6 +106830,28 @@
           "side": "bottom"
         }
       ]
+    },
+    {
+      "model": "MXWAPXD2=-Z10",
+      "addedByUser": true,
+      "manufacturer": "Shure",
+      "partNumber": "SHMXWAPXD2CB",
+      "category": "Microphone",
+      "rackUnits": 0,
+      "price": 2799.95,
+      "url": "https://www.bhphotovideo.com/c/product/1851876-REG/shure_mxw_next_2_wireless.html",
+      "notes": "This is a B&H product SKU for the bundle package",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-10-22T11:08:38.849841"
     },
     {
       "model": "MXWNDX4",
@@ -106381,8 +107357,11 @@
     {
       "model": "FW-65BZ40L",
       "manufacturer": "Sony",
+      "partNumber": "FW65BZ40L",
       "category": "Display",
       "rackUnits": 0,
+      "price": 1890.0,
+      "educationPrice": 1701.0,
       "notes": "65\" Bravia professional display. Driven by sonydisplayFWxxBZ30LxxBZ35LxxBZ40LxxBZ50LSerie.py over RS-232; the four HDMI inputs are the ones the driver's input table names.",
       "ports": [
         {
@@ -106441,7 +107420,9 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-17T11:57:52.435858"
     },
     {
       "model": "FW-65BZ50L",
@@ -106774,7 +107755,7 @@
       "category": "Display",
       "rackUnits": 0,
       "price": 1350.0,
-      "educationPrice": 1350.0,
+      "educationPrice": 1283.04,
       "notes": "75\" Bravia professional display, EZ20L series. Priced on the RYG categories sheet as the standard flat panel.",
       "ports": [
         {
@@ -106819,7 +107800,9 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T16:14:55.716036"
     },
     {
       "model": "FW-85BZ30L",
@@ -107108,6 +108091,8 @@
       "manufacturer": "Sony",
       "category": "Display",
       "rackUnits": 0,
+      "price": 1925.0,
+      "educationPrice": 1751.75,
       "notes": "85\" Bravia professional display, EZ20L series. Priced on the RYG categories sheet as the standard flat panel.",
       "ports": [
         {
@@ -107152,7 +108137,9 @@
           "direction": "input",
           "side": "bottom"
         }
-      ]
+      ],
+      "changedBy": "ngeiger",
+      "changedAt": "2026-10-16T10:25:44.512869"
     },
     {
       "model": "FW-98BZ50L",
@@ -107817,6 +108804,45 @@
       "addedAt": "2026-09-30T13:43:23.309758"
     },
     {
+      "model": "1-Port Gigabit PoE+ Injector",
+      "addedByUser": true,
+      "manufacturer": "StarTech",
+      "partNumber": "AF211C-POE-INJECTOR",
+      "category": "Power Supply",
+      "rackUnits": 0,
+      "price": 45.09,
+      "educationPrice": 35.99,
+      "neverControlled": true,
+      "url": "https://www.cdw.com/product/startech-1-port-gigabit-poe-injector-10m-100m-1g-ethernet-poe-poe-802/7941519?pfm=srh",
+      "ports": [
+        {
+          "id": "port_1792428462031720",
+          "label": "IN 1",
+          "signal": "network",
+          "direction": "input",
+          "side": "left"
+        },
+        {
+          "id": "port_1792428463552194",
+          "label": "OUT 1",
+          "signal": "network",
+          "direction": "output",
+          "side": "right"
+        },
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "dstanley",
+      "addedAt": "2026-10-19T09:48:02.367005",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-19T09:48:39.218336"
+    },
+    {
       "model": "2POSTRACK42",
       "addedByUser": true,
       "manufacturer": "StarTech",
@@ -107843,7 +108869,8 @@
       "model": "4POSTRACK12A",
       "addedByUser": true,
       "manufacturer": "Startech",
-      "partNumber": "4POSTRACK12U",
+      "partNumber": "4POSTRACK12A",
+      "category": "Rack hardware",
       "rackUnits": 12,
       "powerInput": "none",
       "price": 313.64,
@@ -107851,7 +108878,9 @@
       "url": "https://www.startech.com/en-us/server-management/4postrack12u",
       "ports": [],
       "addedBy": "csaid",
-      "addedAt": "2026-10-15T09:10:47.376274"
+      "addedAt": "2026-10-15T09:10:47.376274",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-16T10:24:20.934578"
     },
     {
       "model": "4POSTRACK12U",
@@ -107900,8 +108929,7 @@
       "category": "Power controller",
       "rackUnits": 0,
       "price": 409.0,
-      "educationPrice": 246.0,
-      "neverControlled": true,
+      "educationPrice": 306.75,
       "notes": "DisplayPak+ 2-outlet PDU. Surge and power conditioning behind a display; no network, no driver, nothing to switch remotely.",
       "ports": [
         {
@@ -107926,8 +108954,8 @@
           "side": "bottom"
         }
       ],
-      "changedBy": "dstanley",
-      "changedAt": "2026-10-14T08:48:38.043888"
+      "changedBy": "ngeiger",
+      "changedAt": "2026-10-16T10:27:56.156780"
     },
     {
       "model": "SX-DPP-104",
@@ -107936,7 +108964,7 @@
       "partNumber": "SX-DPP-104",
       "category": "Power controller",
       "rackUnits": 0,
-      "price": 329.25,
+      "price": 459.0,
       "educationPrice": 329.25,
       "neverControlled": true,
       "notes": "DisplayPak+ 4-outlet PDU.",
@@ -107950,15 +108978,17 @@
         }
       ],
       "addedBy": "dstanley",
-      "addedAt": "2026-09-30T13:43:23.309758"
+      "addedAt": "2026-09-30T13:43:23.309758",
+      "changedBy": "dstanley",
+      "changedAt": "2026-10-17T10:25:54.713119"
     },
     {
       "model": "TL-SG108PE",
       "manufacturer": "TP-Link",
       "category": "Network switch (no module)",
       "rackUnits": 0,
-      "price": 60.0,
-      "educationPrice": 60.0,
+      "price": 57.99,
+      "educationPrice": 57.7,
       "neverControlled": true,
       "notes": "8-port easy-smart PoE switch. The small AV-LAN switch the RYG sheet puts in every room.",
       "ports": [
@@ -107999,7 +109029,7 @@
         }
       ],
       "changedBy": "dstanley",
-      "changedAt": "2026-10-14T08:48:30.494173"
+      "changedAt": "2026-10-16T13:53:28.539674"
     },
     {
       "model": "AV Bridge",
@@ -108127,6 +109157,50 @@
       ]
     },
     {
+      "model": "Drop-Down Ceiling Mount (23\" drop)",
+      "addedByUser": true,
+      "manufacturer": "Vaddio",
+      "partNumber": "535-2000-296",
+      "category": "Mount / bracket",
+      "rackUnits": 0,
+      "price": 399.0,
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-04T16:33:44.796551"
+    },
+    {
+      "model": "Vaddio Drop Down Ceiling Mount 12\" pole",
+      "addedByUser": true,
+      "manufacturer": "Vaddio",
+      "partNumber": "535-2000-292",
+      "category": "Mount / bracket",
+      "rackUnits": 0,
+      "price": 349.95,
+      "neverControlled": true,
+      "url": "https://www.legrandav.com/products/mounts/camera_mount/drop-down-mount-for-large-ptz-cameras-short/535-2000-292",
+      "specSheet": "Vaddio/Vaddio_Drop_Down_Ceiling_Mount_12_pole_535-2000-296.pdf",
+      "notes": "12\" pole for the large camera",
+      "ports": [
+        {
+          "id": "in_power",
+          "label": "POWER",
+          "signal": "power",
+          "direction": "input",
+          "side": "bottom"
+        }
+      ],
+      "addedBy": "csaid",
+      "addedAt": "2026-11-18T11:25:09.213235"
+    },
+    {
       "model": "PB12",
       "addedByUser": true,
       "manufacturer": "Whirlwind",
@@ -108242,293 +109316,27 @@
       ]
     },
     {
-      "model": "M4250-40G8F-PoE+",
+      "model": "RoomCast E2",
       "addedByUser": true,
-      "manufacturer": "Netgear ",
-      "partNumber": "GSM4248P-100NAS",
-      "category": "Network switch (no module)",
-      "rackUnits": 1,
-      "price": 3062.05,
-      "educationPrice": 2399.99,
+      "manufacturer": "Yealink",
+      "partNumber": "ROOMCAST E2",
+      "category": "Wireless presentation",
+      "rackUnits": 0,
+      "price": 499.0,
+      "educationPrice": 461.16,
       "ports": [
         {
-          "id": "port_1792193726451136",
-          "label": "IN 1",
+          "id": "port_1794945308114907",
+          "label": "NETWORK",
           "signal": "network",
-          "direction": "bidirectional",
+          "direction": "input",
           "side": "left"
         },
         {
-          "id": "port_1792193736779585",
-          "label": "IN 2",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193740002685",
-          "label": "IN 3",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193740194249",
-          "label": "IN 4",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193740371232",
-          "label": "IN 5",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193740546459",
-          "label": "IN 6",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193740730443",
-          "label": "IN 7",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193741018580",
-          "label": "IN 8",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193741266443",
-          "label": "IN 9",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193741434122",
-          "label": "IN 10",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193741611171",
-          "label": "IN 11",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193741770172",
-          "label": "IN 12",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193741946568",
-          "label": "IN 13",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193742114940",
-          "label": "IN 14",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193742282560",
-          "label": "IN 15",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193742477124",
-          "label": "IN 16",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193742674987",
-          "label": "IN 17",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193742867614",
-          "label": "IN 18",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193743083380",
-          "label": "IN 19",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193743346855",
-          "label": "IN 20",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "left"
-        },
-        {
-          "id": "port_1792193743958550",
-          "label": "IN 21",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193744194778",
-          "label": "IN 22",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193744362500",
-          "label": "IN 23",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193745069085",
-          "label": "IN 24",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193746003028",
-          "label": "IN 25",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193746599199",
-          "label": "IN 26",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193746710284",
-          "label": "IN 27",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193746877389",
-          "label": "IN 28",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193747082745",
-          "label": "IN 29",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193747266790",
-          "label": "IN 30",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193747443285",
-          "label": "IN 31",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193747602571",
-          "label": "IN 32",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193747915262",
-          "label": "IN 33",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193748099475",
-          "label": "IN 34",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193748275079",
-          "label": "IN 35",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193748451045",
-          "label": "IN 36",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193748627707",
-          "label": "IN 37",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193749618280",
-          "label": "IN 38",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193749907086",
-          "label": "IN 39",
-          "signal": "network",
-          "direction": "bidirectional",
-          "side": "right"
-        },
-        {
-          "id": "port_1792193750514421",
-          "label": "IN 40",
-          "signal": "network",
-          "direction": "bidirectional",
+          "id": "port_1794945326036092",
+          "label": "HDMI OUT",
+          "signal": "hdmi",
+          "direction": "output",
           "side": "right"
         },
         {
@@ -108540,7 +109348,12 @@
         }
       ],
       "addedBy": "dstanley",
-      "addedAt": "2026-10-16T16:36:43.492535"
+      "addedAt": "2026-11-17T11:54:49.027087",
+      "changedBy": "dstanley",
+      "changedAt": "2026-11-17T11:55:42.110652"
     }
+  ],
+  "categories": [
+    "Power Supply"
   ]
 }

@@ -118,11 +118,11 @@ void main() {
     });
 
     test('it can name items as well as categories', () {
-      provider.setPriorityBuysOnly(2, ['PT-VMZ62BU8', 'ShareLink Pro 2000']);
+      provider.setPriorityBuysOnly(2, ['PT-VMZ62B', 'ShareLink Pro 2000']);
       final holt = room(price(), 'HOLT 171').estimate!;
       expect(
         holt.equipment.map((l) => l.model).toSet(),
-        {'PT-VMZ62BU8', 'ShareLink Pro 2000'},
+        {'PT-VMZ62B', 'ShareLink Pro 2000'},
       );
     });
 
@@ -215,7 +215,7 @@ void main() {
       );
       expect(await provider.openProjectRoomRef(ref), isEmpty);
       final scoped = provider.projectRoomCost!;
-      expect(scoped.equipment.map((l) => l.model).toSet(), {'PT-VMZ62BU8'});
+      expect(scoped.equipment.map((l) => l.model).toSet(), {'PT-VMZ62B'});
       expect(provider.roomCost.equipment.length, greaterThan(1));
       // The same figure the project's quote has for it.
       expect(
@@ -273,7 +273,7 @@ void main() {
       expect((holtRows.first[1] as XlsxLink).sheet, 'HOLT 171');
       // Only what the priority replaces is on the master list.
       expect(holtRows.every((r) => r[3] == 'Equipment'), isTrue);
-      expect(holtRows.map((r) => r[4]).toSet(), {'PT-VMZ62BU8'});
+      expect(holtRows.map((r) => r[4]).toSet(), {'PT-VMZ62B'});
 
       final totals = sections.last.rows;
       expect(totals.any((r) => '${r.first}'.startsWith('YOLO 999')), isTrue);
@@ -683,7 +683,7 @@ void main() {
     test('a price and a name edited there come back into every room', () async {
       final estimate = price();
       final projector = estimate.master
-          .firstWhere((l) => l.model == 'PT-VMZ62BU8');
+          .firstWhere((l) => l.model == 'PT-VMZ62B');
       final bytes = buildProjectWorkbookBytes(estimate: estimate);
       // Column A is the part, H the unit price - read off the header.
       final changed = edited(bytes, masterRowId(projector.key), {
@@ -711,7 +711,7 @@ void main() {
       expect(provider.avCost.priceOverrides.values, contains(3500));
       expect(
         provider.avNodes
-            .where((n) => n.model == 'PT-VMZ62BU8')
+            .where((n) => n.model == 'PT-VMZ62B')
             .map((n) => n.label)
             .toSet(),
         {'Laser projector'},
@@ -733,7 +733,7 @@ void main() {
         );
         expect(
           (flow['nodes'] as List)
-              .where((n) => n['model'] == 'PT-VMZ62BU8')
+              .where((n) => n['model'] == 'PT-VMZ62B')
               .map((n) => n['label'])
               .toSet(),
           {'Laser projector'},
@@ -741,7 +741,7 @@ void main() {
         );
       }
       // And the job prices from it.
-      final after = price().master.firstWhere((l) => l.model == 'PT-VMZ62BU8');
+      final after = price().master.firstWhere((l) => l.model == 'PT-VMZ62B');
       expect(after.unitPrice, 3500);
       expect(after.description, 'Laser projector');
 
@@ -760,7 +760,7 @@ void main() {
         () {
       final estimate = price();
       final projector = estimate.master
-          .firstWhere((l) => l.model == 'PT-VMZ62BU8');
+          .firstWhere((l) => l.model == 'PT-VMZ62B');
       // The id the part would have had before the catalog changed its key.
       final changed = edited(
         buildProjectWorkbookBytes(estimate: estimate),
@@ -776,7 +776,7 @@ void main() {
     test('a row that matches nothing is reported, not passed over', () {
       final estimate = price();
       final projector = estimate.master
-          .firstWhere((l) => l.model == 'PT-VMZ62BU8');
+          .firstWhere((l) => l.model == 'PT-VMZ62B');
       final changed = edited(
         buildProjectWorkbookBytes(estimate: estimate),
         masterRowId(projector.key),
@@ -798,7 +798,7 @@ void main() {
 
       // Somebody changes a price in the published copy.
       final projector = price().master
-          .firstWhere((l) => l.model == 'PT-VMZ62BU8');
+          .firstWhere((l) => l.model == 'PT-VMZ62B');
       await Future<void>.delayed(const Duration(milliseconds: 1100));
       file.writeAsBytesSync(edited(
         file.readAsBytesSync(),
@@ -819,9 +819,9 @@ void main() {
       final catalogFile = File(path.join(dir.path, 'av_devices.json'));
       provider.avDevicesFilePath = catalogFile.path;
       final projector = price().master
-          .firstWhere((l) => l.model == 'PT-VMZ62BU8');
+          .firstWhere((l) => l.model == 'PT-VMZ62B');
       final was = provider.avDeviceLibrary
-          .templateForModel('PT-VMZ62BU8')!
+          .templateForModel('PT-VMZ62B')!
           .price;
 
       final edits = [
@@ -830,7 +830,7 @@ void main() {
           label: projector.description,
           name: null,
           model: null,
-          partNumber: 'PT-VMZ62BU8-X',
+          partNumber: 'PT-VMZ62B-X',
           unitPrice: 3500.0,
         ),
       ];
@@ -840,14 +840,14 @@ void main() {
 
       // Just this job: the catalog keeps its price.
       await provider.applyMasterEdits(edits);
-      expect(provider.avDeviceLibrary.templateForModel('PT-VMZ62BU8')!.price,
+      expect(provider.avDeviceLibrary.templateForModel('PT-VMZ62B')!.price,
           was);
 
       // Asked: it takes both.
       expect(await provider.applyCatalogOffers(offers), isEmpty);
-      final t = provider.avDeviceLibrary.templateForModel('PT-VMZ62BU8')!;
+      final t = provider.avDeviceLibrary.templateForModel('PT-VMZ62B')!;
       expect(t.price, 3500);
-      expect(t.partNumber, 'PT-VMZ62BU8-X');
+      expect(t.partNumber, 'PT-VMZ62B-X');
       expect(catalogFile.existsSync(), isTrue);
     });
   });
