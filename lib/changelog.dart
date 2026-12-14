@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.310+322';
+const String kAppVersion = '0.5.311+323';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.311',
+    date: 'December 13, 2026',
+    title: 'A faster app',
+    changes: [
+      'Every page redraws faster after a change: typing, clicking and switching tabs no longer re-reads the whole device catalog in the background each time. Most pages now redraw several times faster.',
+      'The room menu in the title bar no longer prices every room on the project each time anything changes, so large projects stay quick to work in.',
+      'Settings opens without a pause: the room and cost presets on the shared folder are read in the background, with a thin progress bar while they load.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.310',
     date: 'December 13, 2026',

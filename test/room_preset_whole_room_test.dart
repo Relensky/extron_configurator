@@ -31,7 +31,10 @@ void main() {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 25)));
       await tester.pump();
-      if (find.byType(LinearProgressIndicator).evaluate().isEmpty) break;
+      if (find.byType(LinearProgressIndicator).evaluate().isEmpty &&
+          find.byKey(const ValueKey('presets_reading')).evaluate().isEmpty) {
+        break;
+      }
     }
     await tester.pump(const Duration(milliseconds: 300));
   }

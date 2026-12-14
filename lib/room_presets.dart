@@ -388,27 +388,73 @@ List<RoomPreset> loadRoomPresets(String rootFolder) {
   try {
     final dir = roomPresetDirectory(rootFolder);
     for (final entity in dir.listSync()) {
-      if (entity is! File) continue;
-      if (!entity.path.toLowerCase().endsWith(kRoomPresetExtension)) continue;
-      try {
-        final doc = jsonDecode(entity.readAsStringSync());
-        if (doc is! Map) continue;
-        out.add(RoomPreset.fromJson(
-          Map<String, dynamic>.from(doc),
-          file: entity.path,
-        ));
-      } catch (e) {
-        AppLogger.logError('Could not read the preset ${entity.path}', e);
-      }
+      if (!_isPresetFile(entity)) continue;
+      final preset =
+          _parsePreset(entity.path, () => (entity as File).readAsStringSync());
+      if (preset != null) out.add(preset);
     }
   } catch (e) {
     AppLogger.logError('Could not read the room preset folder', e);
   }
+  return _sortPresets(out);
+}
+
+/// [loadRoomPresets] with async reads, so a page listing the share's presets
+/// does not hold the UI while it reads them.
+Future<List<RoomPreset>> loadRoomPresetsAsync(String rootFolder) async {
+  final out = <RoomPreset>[];
+  try {
+    final dir = Directory(path.join(rootFolder, kRoomPresetFolder));
+    if (!await dir.exists()) await dir.create(recursive: true);
+    await for (final entity in dir.list()) {
+      if (!_isPresetFile(entity)) continue;
+      final String raw;
+      try {
+        raw = await (entity as File).readAsString();
+      } catch (e) {
+        AppLogger.logError('Could not read the preset ${entity.path}', e);
+        continue;
+      }
+      final preset = _parsePreset(entity.path, () => raw);
+      if (preset != null) out.add(preset);
+    }
+  } catch (e) {
+    AppLogger.logError('Could not read the room preset folder', e);
+  }
+  return _sortPresets(out);
+}
+
+bool _isPresetFile(FileSystemEntity entity) =>
+    entity is File &&
+    entity.path.toLowerCase().endsWith(kRoomPresetExtension);
+
+RoomPreset? _parsePreset(String file, String Function() read) {
+  try {
+    final doc = jsonDecode(read());
+    if (doc is! Map) return null;
+    return RoomPreset.fromJson(Map<String, dynamic>.from(doc), file: file);
+  } catch (e) {
+    AppLogger.logError('Could not read the preset $file', e);
+    return null;
+  }
+}
+
+List<RoomPreset> _sortPresets(List<RoomPreset> out) {
   out.sort((a, b) {
     if (a.builtIn != b.builtIn) return a.builtIn ? -1 : 1;
     return a.name.toLowerCase().compareTo(b.name.toLowerCase());
   });
   return out;
+}
+
+/// Whether every built-in preset file is already in the folder, checked
+/// with async reads. False sends the caller to [ensureBuiltInRoomPresets].
+Future<bool> builtInRoomPresetsPresent(String rootFolder) async {
+  final dir = path.join(rootFolder, kRoomPresetFolder);
+  for (final preset in builtInRoomPresets()) {
+    if (!await File(path.join(dir, preset.fileName)).exists()) return false;
+  }
+  return true;
 }
 
 /// Writes [preset] into the folder. Returns the path, or '' on failure.

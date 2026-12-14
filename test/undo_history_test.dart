@@ -239,6 +239,28 @@ void main() {
       expect(history.depthBehind, 1);
     });
 
+    test('an idle notify never asks for a label', () {
+      // The catalog's label decodes two ~2 MB states; a redraw must skip it.
+      var labels = 0;
+      final history = DocumentHistory();
+      final recorder = UndoRecorder(
+        history: history,
+        snapshot: () => 'same',
+        label: (before, after) {
+          labels++;
+          return 'edit';
+        },
+        settle: Duration.zero,
+      );
+      history.begin('same');
+      for (var i = 0; i < 5; i++) {
+        recorder.touch();
+      }
+      recorder.flush();
+      expect(labels, 0);
+      expect(history.depthBehind, 0);
+    });
+
     test('cancel forgets what was pending without filing it', () {
       final r = rig();
       r.doc[0] = 'b';

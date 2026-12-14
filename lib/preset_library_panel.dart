@@ -20,20 +20,27 @@ class PresetLibraryPanel extends StatefulWidget {
 class _PresetLibraryPanelState extends State<PresetLibraryPanel> {
   List<RoomPreset> _rooms = const [];
   List<CostPreset> _costs = const [];
+  bool _reading = true;
 
   @override
   void initState() {
     super.initState();
-    _read();
+    _load();
   }
 
-  /// Both folders, read as the page is drawn - a handful of small files.
-  void _read() {
-    _rooms = widget.provider.availableRoomPresets();
-    _costs = loadCostPresetsSync(widget.provider.effectiveRootFolder);
+  /// Both folders, read in the background: they are on the share, and a
+  /// sync read held Settings closed for up to a second and a half.
+  Future<void> _load() async {
+    if (mounted) setState(() => _reading = true);
+    final rooms = await widget.provider.availableRoomPresetsAsync();
+    final costs = await loadCostPresets(widget.provider.effectiveRootFolder);
+    if (!mounted) return;
+    setState(() {
+      _rooms = rooms;
+      _costs = costs;
+      _reading = false;
+    });
   }
-
-  void _load() => setState(_read);
 
   Future<void> _open(String folder) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -146,6 +153,14 @@ class _PresetLibraryPanelState extends State<PresetLibraryPanel> {
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
+        // Static text, not a spinner: an endless animation never lets the
+        // page settle.
+        if (_reading)
+          Text(
+            'Reading the shared folder...',
+            key: const ValueKey('presets_reading'),
+            style: theme.textTheme.bodySmall,
+          ),
         ...[
           folderRow(
             'Room presets',

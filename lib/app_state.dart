@@ -6562,6 +6562,15 @@ class AppStateProvider extends ChangeNotifier {
     return loadRoomPresets(effectiveRootFolder);
   }
 
+  /// [availableRoomPresets] with async reads, for pages drawn over the share.
+  Future<List<RoomPreset>> availableRoomPresetsAsync() async {
+    final root = effectiveRootFolder;
+    if (!await builtInRoomPresetsPresent(root)) {
+      ensureBuiltInRoomPresets(root);
+    }
+    return loadRoomPresetsAsync(root);
+  }
+
   /// Stamps [preset] into the current room.
   ///
   /// Everything gets FRESH ids: a preset's `AVNODE_1` is a placeholder, and
@@ -24037,6 +24046,27 @@ class AppStateProvider extends ChangeNotifier {
     final cached = _projectEstimate;
     if (cached != null) return cached;
 
+    final rooms = _readProjectRooms();
+    return _projectEstimate = computeProjectEstimate(
+      project: project,
+      projectPath: currentProjectPath,
+      library: avDeviceLibrary,
+      rates: laborRates,
+      baseCosts: baseCosts,
+      tier: pricingTier,
+      rooms: rooms,
+      // The control-module rule needs application data the rollup has no way
+      // to reach on its own: which config sections a family's count makes
+      // live, and which python module claims a model.
+      deviceCountMap: uiSchema.deviceCountMap,
+      moduleForModel: moduleForModel,
+      defaultTaxPercent: defaultTaxPercent,
+    );
+  }
+
+  /// Every room on the job as [priceProject] reads it: the open room from
+  /// memory, the rest from this session's cached reads.
+  Map<String, LoadedRoom> _readProjectRooms() {
     final rooms = <String, LoadedRoom>{};
     for (final ref in project.rooms) {
       final absolute = BuildingProject.resolvePath(
@@ -24067,21 +24097,20 @@ class AppStateProvider extends ChangeNotifier {
       (id, _) => !project.rooms.any((r) => r.id == id),
     );
 
-    return _projectEstimate = computeProjectEstimate(
-      project: project,
-      projectPath: currentProjectPath,
-      library: avDeviceLibrary,
-      rates: laborRates,
-      baseCosts: baseCosts,
-      tier: pricingTier,
-      rooms: rooms,
-      // The control-module rule needs application data the rollup has no way
-      // to reach on its own: which config sections a family's count makes
-      // live, and which python module claims a model.
-      deviceCountMap: uiSchema.deviceCountMap,
-      moduleForModel: moduleForModel,
-      defaultTaxPercent: defaultTaxPercent,
-    );
+    return rooms;
+  }
+
+  /// Each room on the job, read but not priced - for labels that would
+  /// otherwise reprice the whole job on every rebuild.
+  List<ProjectRoomCost> projectRoomsUnpriced() {
+    final cached = _projectEstimate;
+    if (cached != null) return cached.rooms;
+    final rooms = _readProjectRooms();
+    return [
+      for (final ref in project.rooms)
+        if (rooms[ref.id] case final room?)
+          ProjectRoomCost(ref: ref, room: room),
+    ];
   }
 
   /// Brings [BuildingProject.roomSnapshots] up to what the rooms' files say,

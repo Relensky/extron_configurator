@@ -304,7 +304,10 @@ class UndoRecorder {
     final after = _seen ?? snapshot();
     _seen = null;
     _changed = null;
-    final name = label(before, after);
+    // Nothing moved: skip the label, which decodes both states (the catalog
+    // is ~2 MB) on every idle notify.
+    if (history.started && after == before) return;
+    final name = history.started ? label(before, after) : '';
     if (history.record(name, after)) onRecorded?.call(name);
   }
 

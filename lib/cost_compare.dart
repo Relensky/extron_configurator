@@ -1082,31 +1082,6 @@ Future<List<CostPreset>> loadCostPresets(String rootFolder) async {
   return out;
 }
 
-/// [loadCostPresets] read straight away, for a page that lists them as it is
-/// drawn. The folder holds a handful of small files.
-List<CostPreset> loadCostPresetsSync(String rootFolder) {
-  final dir = Directory(path.join(rootFolder, kCostPresetFolder));
-  if (rootFolder.isEmpty || !dir.existsSync()) return [];
-  final out = <CostPreset>[];
-  for (final e in dir.listSync()) {
-    if (e is! File ||
-        !e.path.toLowerCase().endsWith(kCostPresetExtension)) {
-      continue;
-    }
-    try {
-      final doc = jsonDecode(e.readAsStringSync());
-      if (doc is Map) {
-        out.add(CostPreset.fromJson(Map<String, dynamic>.from(doc),
-            file: e.path));
-      }
-    } catch (err) {
-      AppLogger.logInfo('Cost preset ${e.path} could not be read: $err');
-    }
-  }
-  out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-  return out;
-}
-
 /// Writes [preset] under [rootFolder], replacing one of the same name.
 /// Returns the file written.
 Future<String> saveCostPreset(String rootFolder, CostPreset preset) async {

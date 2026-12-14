@@ -500,14 +500,19 @@ class _RoomMenuState extends State<_RoomMenu> {
   /// been read, else the file name. The middle case is why this asks the
   /// project's cached read rather than only the ref.
   /// Every room's names, read off the job once.
+  /// Unpriced: pricing every room here ran on every notify of a big job.
   static _RoomNames _namesOf(AppStateProvider provider) {
-    final estimate = provider.priceProject();
+    final rooms = provider.projectRoomsUnpriced();
     return _RoomNames(
-      full: {for (final room in estimate.rooms) room.ref.id: room.name},
-      codes: estimate.roomCodeNames,
+      full: {for (final room in rooms) room.ref.id: room.name},
+      codes: {
+        for (final room in rooms)
+          if (room.room.ok) room.ref.id: room.codeName,
+      },
       teamIds: {
-        for (final room in estimate.rooms)
-          if (room.ok) room.ref.id: provider.teamRoomIdFor(room.room.config),
+        for (final room in rooms)
+          if (room.room.ok)
+            room.ref.id: provider.teamRoomIdFor(room.room.config),
       },
     );
   }
