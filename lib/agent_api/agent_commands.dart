@@ -13,7 +13,22 @@ import '../quote_export.dart';
 import '../quote_lines.dart';
 import '../quote_scanner_view.dart' show guessQuoteRfq;
 import '../vendor_rfq_view.dart' show resolveVendorQuoteFile;
-import '../room_sidecar.dart' show roomConfigDisplayName;
+import '../room_sidecar.dart' show roomConfigDisplayName, roomConfigPathIn;
+import '../av_flow_model.dart';
+import '../av_flow_routing.dart' show autoDrawRoutingFromConfig;
+import '../av_flow_view.dart' show seedAvFlowFromConfig;
+import '../control_prefill.dart' show applyControlSide, planControlSide;
+import '../device_start_wizard.dart' show CatalogPick, placeCatalogDevices;
+import '../install_windows.dart' show InstallWindow;
+import '../procurement_log.dart' show ProcurementEntry;
+import '../project_budget.dart' show BudgetLine;
+import '../project_estimate.dart' show MasterPartLine;
+import '../responsibility_matrix.dart' show ResponsibilityItem;
+import '../room_presets.dart' show RoomPreset;
+import '../save_actions.dart' show buildNewRoom;
+
+part 'agent_room_commands.dart';
+part 'agent_project_commands.dart';
 
 /// The agent API's commands: what an agent can read and fill in, each one
 /// calling the provider method the matching screen calls, so every tab,
@@ -270,7 +285,14 @@ ProjectRoomRef _projectRoom(AppStateProvider p, String id) {
 
 // --- the commands -----------------------------------------------------------
 
+/// Every command, in the order GET /api lists them.
 final List<AgentCommand> agentCommands = [
+  ..._coreCommands,
+  ..._roomBuildCommands,
+  ..._projectEditCommands,
+];
+
+final List<AgentCommand> _coreCommands = [
   // General.
   AgentCommand(
     name: 'status',
@@ -321,6 +343,12 @@ final List<AgentCommand> agentCommands = [
       _needRoom(p);
       final to = a.optString('path') ?? '';
       if (to.isNotEmpty) {
+        // Save As writes no backup, so it never lands on another room.
+        if (File(to).existsSync() && !_samePath(to, p.currentConfigPath)) {
+          throw AgentApiError('There is already a file at $to. Save As '
+              'somewhere new, or call room.save with no path to save in '
+              'place.', status: 409);
+        }
         if (!await p.saveRoomConfigTo(to)) {
           throw AgentApiError(p.lastRoomSaveError.isNotEmpty
               ? p.lastRoomSaveError
@@ -607,6 +635,15 @@ final List<AgentCommand> agentCommands = [
         'notes': p.avCost.notes,
         'title': p.avCost.documentTitle,
         'subtitle': p.avCost.documentSubtitle,
+        'taxLabel': p.avCost.taxLabel,
+        'ownTaxRate': p.avCost.ownTaxRate,
+        'fees': [for (final f in p.avCost.fees) f.toJson()],
+        'showShipping': p.avCost.showShipping,
+        'shippingTaxable': p.avCost.shippingTaxable,
+        'optional': p.avCost.optionalLines.toList(),
+        if (p.avCost.laborCharges.isNotEmpty)
+          'laborCharges': p.avCost.laborCharges,
+        if (p.avCost.lineNames.isNotEmpty) 'lineNames': p.avCost.lineNames,
       };
     },
   ),
@@ -1208,19 +1245,57 @@ final List<AgentCommand> agentCommands = [
   ),
   AgentCommand(
     name: 'project.set',
-    summary: 'Fills in the job details. Fields left out are kept.',
+    summary: 'Fills in the job details, dates, budget and job-wide '
+        'switches. Fields left out are kept; null clears a date or rate.',
     writes: true,
     params: const [
       AgentParam('name', 'string', ''),
-      AgentParam('building', 'string', ''),
+      AgentParam('building', 'string', 'One or more, comma separated.'),
       AgentParam('projectNumber', 'string', ''),
       AgentParam('stakeholder', 'string', ''),
       AgentParam('notes', 'string', ''),
       AgentParam('currency', 'string', 'Symbol, such as \$.'),
+      AgentParam('buildDate', 'string', 'YYYY-MM-DD the job is built.'),
+      AgentParam('deadline', 'string',
+          'YYYY-MM-DD everything has to be delivered by.'),
+      AgentParam('taxPercent', 'number',
+          'The job\'s tax rate; null goes back to the app default.'),
+      AgentParam('budget', 'number', 'What the job has to spend.'),
+      AgentParam('budgetLocked', 'boolean',
+          'Locked, the budget is the fixed maximum and can\'t be changed.'),
+      AgentParam('spareCoverTarget', 'number',
+          'Share of what is installed to hold spare, 0 to 1 (0.1 = 10%).'),
+      AgentParam('includeLaborCharges', 'boolean',
+          'The total counts the rooms\' labor charges.'),
+      AgentParam('includeOptional', 'boolean',
+          'The total counts the rooms\' optional upgrades.'),
+      AgentParam('noSpares', 'boolean', 'The job buys no spares.'),
     ],
     run: (p, a) async {
-      if (!p.hasOpenProject) {
-        throw const AgentApiError('No project is open.', status: 409);
+      _needProject(p);
+      final buildDate = _optDate(a, 'buildDate');
+      final deadline = _optDate(a, 'deadline');
+      final tax = a.optNumber('taxPercent');
+      final budget = a.optNumber('budget');
+      final cover = a.optNumber('spareCoverTarget');
+      if (tax != null && tax < 0) {
+        throw const AgentApiError('"taxPercent" can\'t be negative.');
+      }
+      if (budget != null && budget < 0) {
+        throw const AgentApiError('"budget" can\'t be negative.');
+      }
+      if (cover != null && (cover < 0 || cover > 1)) {
+        throw const AgentApiError(
+            '"spareCoverTarget" is a fraction from 0 to 1 (0.1 = 10%).');
+      }
+      final lock = a.optBool('budgetLocked');
+      if (budget != null &&
+          p.project.budgetLocked &&
+          lock != false &&
+          (budget - p.project.budget).abs() > 1e-9) {
+        throw const AgentApiError('The budget is locked. Pass '
+            '"budgetLocked": false with it only if the person said to change '
+            'the fixed maximum.', status: 409);
       }
       p.setProjectField(
         name: a.optString('name'),
@@ -1230,15 +1305,21 @@ final List<AgentCommand> agentCommands = [
         notes: a.optString('notes'),
         currency: a.optString('currency'),
       );
-      final j = p.project;
-      return {
-        'name': j.name,
-        'building': j.building,
-        'projectNumber': j.projectNumber,
-        'stakeholder': j.stakeholder,
-        'notes': j.notes,
-        'currency': j.currency,
-      };
+      if (buildDate.given) p.setProjectBuildDate(buildDate.value);
+      if (deadline.given) p.setProjectDeadline(deadline.value);
+      if (a.raw.containsKey('taxPercent')) p.setProjectTaxPercent(tax);
+      if (lock == false) p.setProjectBudgetLocked(false);
+      if (budget != null) p.setProjectBudget(budget);
+      if (lock == true) p.setProjectBudgetLocked(true);
+      if (cover != null) p.setSpareCoverTarget(cover);
+      if (a.optBool('includeLaborCharges') case final v?) {
+        p.setProjectIncludeLaborCharges(v);
+      }
+      if (a.optBool('includeOptional') case final v?) {
+        p.setProjectIncludeOptional(v);
+      }
+      if (a.optBool('noSpares') case final v?) p.setProjectNoSpares(v);
+      return _projectDetails(p);
     },
   ),
   AgentCommand(
@@ -1337,6 +1418,58 @@ void _needProject(AppStateProvider p) {
   if (!p.hasOpenProject) {
     throw const AgentApiError('No project is open.', status: 409);
   }
+}
+
+bool _samePath(String a, String b) =>
+    a.replaceAll('/', '\\').toLowerCase() ==
+    b.replaceAll('/', '\\').toLowerCase();
+
+/// A date argument: [given] when the key was sent at all, so null clears.
+({bool given, DateTime? value}) _optDate(AgentArgs a, String name) {
+  if (!a.raw.containsKey(name)) return (given: false, value: null);
+  final v = a.raw[name];
+  if (v == null || (v is String && v.trim().isEmpty)) {
+    return (given: true, value: null);
+  }
+  final d = v is String ? DateTime.tryParse(v.trim()) : null;
+  if (d == null) {
+    throw AgentApiError('"$name" must be a date, YYYY-MM-DD, or null.');
+  }
+  return (given: true, value: d);
+}
+
+Map<String, dynamic> _projectDetails(AppStateProvider p) {
+  final j = p.project;
+  return {
+    'name': j.name,
+    'building': j.building,
+    'projectNumber': j.projectNumber,
+    'stakeholder': j.stakeholder,
+    'notes': j.notes,
+    'currency': j.currency,
+    'buildDate': j.buildDate == null ? null : formatIsoDate(j.buildDate!),
+    'deadline': j.deliveryDeadline == null
+        ? null
+        : formatIsoDate(j.deliveryDeadline!),
+    'taxPercent': j.taxPercent,
+    'budget': j.budget,
+    'budgetLocked': j.budgetLocked,
+    'spareCoverTarget': j.spareCoverTarget,
+    'includeLaborCharges': j.includeLaborCharges,
+    'includeOptional': j.includeOptional,
+    'noSpares': j.noSpares,
+  };
+}
+
+/// A vendor on the job, by id or name.
+ProjectVendor _vendorOf(AppStateProvider p, String idOrName) {
+  _needProject(p);
+  final want = idOrName.trim().toLowerCase();
+  for (final v in p.project.vendors) {
+    if (v.id.toLowerCase() == want || v.name.toLowerCase() == want) return v;
+  }
+  throw AgentApiError('No vendor "$idOrName" on this project. project.list '
+      'with "collection": "vendors" lists them.', status: 404);
 }
 
 ProjectRfq _rfqOf(AppStateProvider p, String idOrName) {

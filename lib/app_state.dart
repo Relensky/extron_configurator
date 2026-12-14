@@ -11354,6 +11354,26 @@ class AppStateProvider extends ChangeNotifier {
     _projectDocumentReplaced();
   }
 
+  /// Puts [doc] in place of the job as one EDIT: on Undo, in the log and
+  /// unsaved, unlike [replaceProjectDocument]. The agent API's project.patch.
+  /// The job's log is kept whatever [doc] says about it.
+  void applyProjectEdit(Map<String, dynamic> doc, {String summary = 'edited'}) {
+    final next = Map<String, dynamic>.from(cloneJson(doc) as Map);
+    next['history'] = [for (final h in project.history) h.toJson()];
+    final before = {for (final r in project.rooms) r.id: r.configPath};
+    project = BuildingProject.fromJson(next);
+    final now = {for (final r in project.rooms) r.id: r.configPath};
+    _projectRooms.removeWhere((id, _) => before[id] != now[id]);
+    _projectEstimate = null;
+    _logProjectEdit(
+      itemKey: 'project',
+      itemName: project.name,
+      field: 'Project data',
+      summary: summary,
+    );
+    _projectChanged();
+  }
+
   /// False on test-constructed providers: never touch app_config.json.
   bool _persistenceEnabled = true;
 

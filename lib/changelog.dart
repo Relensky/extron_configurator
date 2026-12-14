@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.309+321';
+const String kAppVersion = '0.5.310+322';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,19 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.310',
+    date: 'December 13, 2026',
+    title: 'Agents can make rooms and edit whole projects',
+    changes: [
+      'Agent API: an agent can now make a room the way New Room does - from a room type, with the building and room number, saved in its own folder and put on the open project in one step.',
+      'Agent API: an agent can draw catalog devices on the AV Flow, wire them port to port, rename or move them to a location, and take them off. It can also draw the room from its config, as the AV Flow tab does.',
+      'Agent API: the estimate settings are reachable too - fees, the room tax rate, shipping, and per line the quantity, name, optional upgrade, who furnishes it and the labor crew.',
+      'Agent API: every list on a project can be read and edited - rooms, line items, vendors, packages, budget lines, spares, to-dos, tracks, purchase orders, deliveries, the responsibility matrix, the procurement log, install windows and plans - each change going through the same step the Project tab uses, on Undo and in the history.',
+      'Agent API: job dates, the tax rate, the budget (a locked budget stays locked unless the agent is told to unlock it) and the job-wide switches can be set; packages can be sent out, quotes recorded, awarded on a PO and taken back; parts get lead times, need-by dates, tracks and packages; and the job totals and master parts list can be read.',
+      'Agent API: Save As, and saving a new room, refuse to write over a file that is already there.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.309',
     date: 'December 12, 2026',

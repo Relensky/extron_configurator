@@ -18,8 +18,10 @@ import 'av_flow_view.dart' show buildAvFlowModel;
 import 'av_flow_swap_dialogs.dart' show applyModelSwap;
 import 'contrast.dart';
 import 'google_sheets_live.dart' show kOnlineSheetLabel;
-import 'control_prefill.dart' show buildControlSideForPreset;
+import 'control_prefill.dart'
+    show PresetControlResult, buildControlSideForPreset;
 import 'new_room_dialog.dart';
+import 'room_presets.dart' show RoomPreset;
 import 'online_copy_dialog.dart' show offerHeldOnlineEdits;
 import 'manual_room_attach.dart';
 import 'manual_room_survey_apply.dart';
@@ -580,12 +582,10 @@ Future<bool> createRoomFromChoice(
   NewRoomChoice choice, {
   bool announce = true,
 }) async {
-  // The template path always resolves (explicit file, else config.json in the
-  // Root Folder / working directory), so attempt the create and report the
-  // resolved location on failure.
-  final created = await provider.createNewConfig();
-  if (!context.mounted) return created;
-  if (!created) {
+  final built = await buildNewRoom(provider,
+      mode: choice.mode, preset: choice.preset);
+  if (!context.mounted) return built != null;
+  if (built == null) {
     showTimedSnackBar(
       ScaffoldMessenger.of(context),
       SnackBar(
@@ -599,33 +599,10 @@ Future<bool> createRoomFromChoice(
     return false;
   }
 
-  // Set after the create: createNewConfig resets the AV document, and the room
-  // mode lives in it.
-  provider.setRoomMode(choice.mode);
-  // An estimate holds only what gets picked, not the template's devices.
-  if (choice.mode == RoomMode.estimate) {
-    provider.clearTemplateDevices();
-  }
-
-  // The room type goes in before anything else, so what it draws lands on a
-  // canvas that already has the room's usual gear rather than colliding with
-  // it afterwards.
   final preset = choice.preset;
-  if (preset == null) return true;
-
-  final summary = provider.applyRoomPreset(
-    preset,
-    // Renumbered into this room's own scheme when it has a number. A new room
-    // usually does not yet, and then the preset's numbering stands until
-    // somebody renumbers the boxes.
-    jackPrefix: roomJackPrefix(provider),
-  );
-
-  // The control side, built from what the preset just drew. Skipped for an
-  // estimate-only room, which is not programmed yet.
-  final control = choice.mode == RoomMode.estimate
-      ? null
-      : buildControlSideForPreset(provider, preset);
+  final summary = built.preset;
+  if (preset == null || summary == null) return true;
+  final control = built.control;
 
   if (!announce || !context.mounted) return true;
   showTimedSnackBar(
@@ -649,6 +626,61 @@ Future<bool> createRoomFromChoice(
     ),
   );
   return true;
+}
+
+/// What [buildNewRoom] put in: the room type's drawing and the control side
+/// built from it, both null without a room type (control also for an estimate).
+typedef NewRoomBuild = ({
+  ({int devices, int jacks, int cables, int racks, int locations})? preset,
+  PresetControlResult? control,
+});
+
+/// The room itself, with no dialog or message: the template, the room mode,
+/// the building and room number, then the room type and its control side.
+/// What [createRoomFromChoice] and the agent API's room.new both build.
+/// Null when no template could be found.
+Future<NewRoomBuild?> buildNewRoom(
+  AppStateProvider provider, {
+  required RoomMode mode,
+  RoomPreset? preset,
+  String building = '',
+  String room = '',
+}) async {
+  // The template path always resolves (explicit file, else config.json in the
+  // Root Folder / working directory), so attempt the create and report the
+  // resolved location on failure.
+  if (!await provider.createNewConfig()) return null;
+
+  // Set after the create: createNewConfig resets the AV document, and the room
+  // mode lives in it.
+  provider.setRoomMode(mode);
+  // An estimate holds only what gets picked, not the template's devices.
+  if (mode == RoomMode.estimate) provider.clearTemplateDevices();
+
+  // The room number before the room type, so its jacks are numbered for it.
+  if (building.trim().isNotEmpty || room.trim().isNotEmpty) {
+    provider.setRoomIdentity(building: building, room: room);
+  }
+
+  // The room type goes in before anything else, so what it draws lands on a
+  // canvas that already has the room's usual gear rather than colliding with
+  // it afterwards.
+  if (preset == null) return (preset: null, control: null);
+
+  final summary = provider.applyRoomPreset(
+    preset,
+    // Renumbered into this room's own scheme when it has a number. A new room
+    // usually does not yet, and then the preset's numbering stands until
+    // somebody renumbers the boxes.
+    jackPrefix: roomJackPrefix(provider),
+  );
+
+  // The control side, built from what the preset just drew. Skipped for an
+  // estimate-only room, which is not programmed yet.
+  final control = mode == RoomMode.estimate
+      ? null
+      : buildControlSideForPreset(provider, preset);
+  return (preset: summary, control: control);
 }
 
 /// This room's jack prefix — its number, digits only. '' when the room has no

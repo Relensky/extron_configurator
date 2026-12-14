@@ -450,89 +450,113 @@ class _DeviceStartWizardState extends State<_DeviceStartWizard> {
     );
   }
 
-  /// Puts every pick on the canvas, laid out in signal-flow reading order:
-  /// sources on the left, switching in the middle, destinations on the right,
-  /// the same columns the auto-arrange uses — and then builds the control side
-  /// of what was just placed.
-  DeviceStartResult _placeAll(AppStateProvider provider) {
-    int placed = 0;
-    // The ids the boxes actually landed on, so the config blocks are built for
-    // exactly these and not for anything already on the canvas.
-    final ids = <String>[];
-    // Where the next box in each column goes. Kept per column so a room with
-    // eight sources and one switcher doesn't come out as one long diagonal.
-    final nextY = <int, double>{};
+  DeviceStartResult _placeAll(AppStateProvider provider) => placeCatalogDevices(
+        provider,
+        [for (final p in _picks) (template: p.template, qty: p.qty, label: '')],
+      );
+}
 
-    for (final pick in _picks) {
-      for (int i = 0; i < pick.qty; i++) {
-        final t = pick.template;
-        final column = _columnForCategory(t.category);
-        final y = nextY[column] ?? 60.0;
-        final node = AvNode(
-          id: '',
-          // Numbered when there is more than one, because "Display" twice on
-          // a diagram is two boxes nobody can tell apart in the pack list.
-          label: pick.qty == 1 ? t.model : '${t.model} ${i + 1}',
-          model: t.model,
-          pos: Offset(40 + column * 340.0, y),
-          ports: withPowerInlet(t.ports, t.powerInput),
-          rackUnits: t.rackUnits,
-          powerWatts: t.powerWatts,
-          btuPerHour: t.btuPerHour,
-          powerSource: powerSourceForInput(t.powerInput),
-        );
-        final stored = provider.addAvNode(node);
-        nextY[column] = y + stored.height + 30;
-        ids.add(stored.id);
-        placed++;
-      }
+/// One catalog part to place, and how many. A blank [label] uses the model.
+typedef CatalogPick = ({AvDeviceTemplate template, int qty, String label});
+
+/// Puts every pick on the canvas, laid out in signal-flow reading order:
+/// sources on the left, switching in the middle, destinations on the right,
+/// the same columns the auto-arrange uses - and then builds the control side
+/// of what was just placed. The wizard's Done, and the agent API's
+/// room.addDevices.
+///
+/// [belowExisting] starts each column under the boxes already in it, so
+/// parts added to a drawn room don't land on top of its gear.
+DeviceStartResult placeCatalogDevices(
+  AppStateProvider provider,
+  List<CatalogPick> picks, {
+  bool belowExisting = false,
+}) {
+  int placed = 0;
+  // The ids the boxes actually landed on, so the config blocks are built for
+  // exactly these and not for anything already on the canvas.
+  final ids = <String>[];
+  // Where the next box in each column goes. Kept per column so a room with
+  // eight sources and one switcher doesn't come out as one long diagonal.
+  final nextY = <int, double>{};
+  if (belowExisting) {
+    for (final n in provider.avNodes) {
+      final column = ((n.pos.dx - 40) / 340).floor().clamp(0, 3);
+      final bottom = n.pos.dy + n.height + 30;
+      if (bottom > (nextY[column] ?? 60.0)) nextY[column] = bottom;
     }
-    final control = _buildControlSide(provider, ids);
-    return (
-      placed: placed,
-      blocks: control.blocks,
-      withoutModule: control.withoutModule,
-    );
   }
 
-  /// The config blocks for the boxes just placed.
-  ///
-  /// The counts are RAISED rather than set, and the numbering runs past
-  /// whatever the room already has, so a wizard run on a room built from a
-  /// room-type preset adds to that preset's devices instead of renumbering
-  /// them. Nothing is created for a room with no config open, or for a part no
-  /// device family claims.
-  ({int blocks, int withoutModule}) _buildControlSide(
-    AppStateProvider provider,
-    List<String> ids,
-  ) {
-    if (ids.isEmpty) return (blocks: 0, withoutModule: 0);
-    if (provider.roomConfig['SYSTEM_SETUP'] is! Map) {
-      return (blocks: 0, withoutModule: 0);
+  for (final pick in picks) {
+    for (int i = 0; i < pick.qty; i++) {
+      final t = pick.template;
+      final column = _columnForCategory(t.category);
+      final y = nextY[column] ?? 60.0;
+      final base = pick.label.trim().isEmpty ? t.model : pick.label.trim();
+      final node = AvNode(
+        id: '',
+        // Numbered when there is more than one, because "Display" twice on
+        // a diagram is two boxes nobody can tell apart in the pack list.
+        label: pick.qty == 1 ? base : '$base ${i + 1}',
+        model: t.model,
+        pos: Offset(40 + column * 340.0, y),
+        ports: withPowerInlet(t.ports, t.powerInput),
+        rackUnits: t.rackUnits,
+        powerWatts: t.powerWatts,
+        btuPerHour: t.btuPerHour,
+        powerSource: powerSourceForInput(t.powerInput),
+      );
+      final stored = provider.addAvNode(node);
+      nextY[column] = y + stored.height + 30;
+      ids.add(stored.id);
+      placed++;
     }
-    final plan = planControlSide(provider, nodeIds: ids);
-    if (plan.creatable.isEmpty) return (blocks: 0, withoutModule: 0);
-    final result = applyControlSide(provider, plan);
-    return (blocks: result.created, withoutModule: result.withoutModule);
   }
+  final control = _buildControlSide(provider, ids);
+  return (
+    placed: placed,
+    blocks: control.blocks,
+    withoutModule: control.withoutModule,
+  );
+}
 
-  /// Reading order by category, matching the AV tab's own column rule so a
-  /// wizard-built room and a config-seeded one look alike.
-  static int _columnForCategory(String category) {
-    switch (category.trim().toLowerCase()) {
-      case 'switcher':
-        return 1;
-      case 'dsp':
-      case 'amplifier':
-      case 'recorder / streamer':
-        return 2;
-      case 'projector':
-      case 'display':
-      case 'screen':
-      case 'speaker':
-        return 3;
-      default:
-        return 0;
-    }
+/// The config blocks for the boxes just placed.
+///
+/// The counts are RAISED rather than set, and the numbering runs past
+/// whatever the room already has, so a wizard run on a room built from a
+/// room-type preset adds to that preset's devices instead of renumbering
+/// them. Nothing is created for a room with no config open, or for a part no
+/// device family claims.
+({int blocks, int withoutModule}) _buildControlSide(
+  AppStateProvider provider,
+  List<String> ids,
+) {
+  if (ids.isEmpty) return (blocks: 0, withoutModule: 0);
+  if (provider.roomConfig['SYSTEM_SETUP'] is! Map) {
+    return (blocks: 0, withoutModule: 0);
+  }
+  final plan = planControlSide(provider, nodeIds: ids);
+  if (plan.creatable.isEmpty) return (blocks: 0, withoutModule: 0);
+  final result = applyControlSide(provider, plan);
+  return (blocks: result.created, withoutModule: result.withoutModule);
+}
+
+/// Reading order by category, matching the AV tab's own column rule so a
+/// wizard-built room and a config-seeded one look alike.
+int _columnForCategory(String category) {
+  switch (category.trim().toLowerCase()) {
+    case 'switcher':
+      return 1;
+    case 'dsp':
+    case 'amplifier':
+    case 'recorder / streamer':
+      return 2;
+    case 'projector':
+    case 'display':
+    case 'screen':
+    case 'speaker':
+      return 3;
+    default:
+      return 0;
   }
 }
