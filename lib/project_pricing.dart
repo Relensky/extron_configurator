@@ -67,6 +67,7 @@ Future<ProjectPriceResult> priceAcrossProject({
   var openRoomChanged = false;
   final todo = <({ProjectRoomRef ref, String path, Set<String> keys})>[];
 
+  final openId = provider.openProjectRoom?.id;
   for (final ref in provider.project.rooms) {
     final keys = line.lineKeysByRoom[ref.id];
     if (keys == null || keys.isEmpty) continue; // not in this room
@@ -74,7 +75,7 @@ Future<ProjectPriceResult> priceAcrossProject({
     // THE OPEN ROOM IS NOT A FILE, it is what somebody is looking at. Writing
     // its file underneath the editor would be overwritten by the next save and
     // would make the screen disagree with the disk in between.
-    if (provider.openProjectRoom?.id == ref.id) {
+    if (openId == ref.id) {
       for (final key in keys) {
         provider.setAvCostPrice(key, price);
       }
@@ -95,7 +96,7 @@ Future<ProjectPriceResult> priceAcrossProject({
   // neither freezes the window nor waits on one room after another.
   var next = 0;
   var done = 0;
-  var written = 0;
+  final written = <String, String>{};
   final failures = <String>[];
   onProgress?.call(0, todo.length);
   Future<void> lane() async {
@@ -103,7 +104,7 @@ Future<ProjectPriceResult> priceAcrossProject({
       final room = todo[next++];
       try {
         await _writeOverrides(room.path, room.keys, price);
-        written++;
+        written[room.ref.id] = room.path;
         AppLogger.logInfo(
           'Project price: ${room.ref.fallbackName} - ${line.description} set '
           'to $price on ${room.keys.length} line(s).',
@@ -119,10 +120,11 @@ Future<ProjectPriceResult> priceAcrossProject({
 
   await Future.wait([for (var i = 0; i < 4 && i < todo.length; i++) lane()]);
 
-  // Whatever those rooms said a moment ago is not what they say now.
-  provider.refreshProjectRooms();
+  if (written.isNotEmpty) {
+    await provider.refreshProjectRoomsInBackground(writtenPaths: written);
+  }
   return (
-    roomsWritten: written,
+    roomsWritten: written.length,
     openRoomChanged: openRoomChanged,
     failures: failures,
   );
@@ -227,8 +229,6 @@ Future<String> priceInCatalog({
   if (saved.isEmpty) {
     return 'Error: the catalog could not be written - check the Catalog tab.';
   }
-  // Every room prices from the catalog, so every room's figure just moved.
-  provider.refreshProjectRooms();
   AppLogger.logInfo(
     'Catalog price: "$model" set to $price from the project parts list '
     '(${existing == null ? 'new entry' : 'existing entry updated'}).',
@@ -275,7 +275,6 @@ Future<String> editPartInCatalog({
   if (saved.isEmpty) {
     return 'Error: the catalog could not be written - check the Catalog tab.';
   }
-  provider.refreshProjectRooms();
   AppLogger.logInfo(
     'Catalog edit: "$model" maker "${manufacturer.trim()}", part number '
     '"${partNumber.trim()}" from the project Equipment page.',

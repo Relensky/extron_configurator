@@ -129,14 +129,13 @@ class _JsonEditorViewState extends State<JsonEditorView> {
     // Let Save flush this editor before it writes, so pressing it inside the
     // debounce window can't save the pre-edit config.
     provider.pendingRawEditorCommit = _commitNow;
+    if (_pendingText != null || _focusNode.hasFocus) return;
     final newStateString = provider.getPrettyConfigString();
 
     // Adopt a change made ELSEWHERE (another tab, a load) — but never on top
     // of active typing: the pretty form is sorted and pruned, so pushing it
     // back mid-edit would reformat the text out from under the caret.
-    if (_lastKnownStateString != newStateString &&
-        _pendingText == null &&
-        !_focusNode.hasFocus) {
+    if (_lastKnownStateString != newStateString) {
       _controller.text = newStateString;
       _lastKnownStateString = newStateString;
     }
@@ -191,7 +190,7 @@ class _JsonEditorViewState extends State<JsonEditorView> {
     final String? text = _pendingText;
     final AppStateProvider? provider = _provider;
     if (provider != null) {
-      if (identical(provider.pendingRawEditorCommit, _commitNow)) {
+      if (provider.pendingRawEditorCommit == _commitNow) {
         provider.pendingRawEditorCommit = null;
       }
       if (text != null) {

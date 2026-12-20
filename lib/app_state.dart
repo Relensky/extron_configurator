@@ -53,6 +53,7 @@ import 'av_flow_swap_dialogs.dart' show applyModelSwap, applyControlSwap;
 import 'procurement_log.dart';
 import 'procurement_sync.dart' show liveProcurement, swapProcurementModel;
 import 'project_estimate.dart';
+import 'services/project_room_store.dart';
 import 'quote_lines.dart';
 import 'project_budget.dart';
 import 'astra_schedule.dart';
@@ -400,7 +401,7 @@ class AppStateProvider extends ChangeNotifier {
   //  to reason about what changed, only that something did.
   int _revision = 0;
 
-  /// How many times this provider has announced a change. See the block
+  /// Revision of the room and its derived data. See the block
   /// above: a view caches derived work against this and recomputes when it
   /// moves. Bumped in [notifyListeners], alongside the other caches that are
   /// dropped there for the same reason.
@@ -3405,7 +3406,7 @@ class AppStateProvider extends ChangeNotifier {
     final changed = selectedTabIndex != index;
     selectedTabIndex = index;
     final drawn = Stopwatch()..start();
-    notifyListeners();
+    _notifyPresentation();
     // A slow switch goes in the log with its page, so "tabs feel slow" can
     // be read rather than guessed at.
     if (changed && !runningUnderTest) {
@@ -5766,6 +5767,10 @@ class AppStateProvider extends ChangeNotifier {
   void _forgetRoomDerived() {
     _avFlowModel = null;
     _cablingDrawing = null;
+    _forgetRoomCosts();
+  }
+
+  void _forgetRoomCosts() {
     _roomCost = null;
     _projectRoomCost = null;
     _projectRoomCostKnown = false;
@@ -7217,7 +7222,7 @@ class AppStateProvider extends ChangeNotifier {
     }
     if (label != null) avCost.taxLabel = label;
     if (currency != null && currency.isNotEmpty) avCost.currency = currency;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// Puts the room back on the project's (or the app's) tax rate.
@@ -7226,21 +7231,21 @@ class AppStateProvider extends ChangeNotifier {
     _pushAvUndo('Tax rate', _costScope);
     avCost.ownTaxRate = false;
     avCost.followBaseTax(baseTaxPercent);
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   void setAvCostScopeOfWork(String text) {
     if (avCost.scopeOfWork == text) return;
     _pushAvUndo('Scope of work', _costScope, coalesce: 'cost:scope');
     avCost.scopeOfWork = text;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   void setAvCostNotes(String text) {
     if (avCost.notes == text) return;
     _pushAvUndo('Estimate notes', _costScope, coalesce: 'cost:notes');
     avCost.notes = text;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// The heading printed on the estimate PDF. Blank goes back to the default.
@@ -7248,7 +7253,7 @@ class AppStateProvider extends ChangeNotifier {
     if (avCost.documentTitle == text) return;
     _pushAvUndo('Estimate title', _costScope, coalesce: 'cost:title');
     avCost.documentTitle = text;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// The line under the title on the PDF. Blank goes back to the room name.
@@ -7256,7 +7261,7 @@ class AppStateProvider extends ChangeNotifier {
     if (avCost.documentSubtitle == text) return;
     _pushAvUndo('Estimate subtitle', _costScope, coalesce: 'cost:subtitle');
     avCost.documentSubtitle = text;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// Renames one fixed word on the PDF - see [kEstimatePdfWords]. Blank goes
@@ -7270,7 +7275,7 @@ class AppStateProvider extends ChangeNotifier {
     } else {
       avCost.pdfWords[key] = trimmed;
     }
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// Puts every word on the PDF back to its default.
@@ -7278,7 +7283,7 @@ class AppStateProvider extends ChangeNotifier {
     if (avCost.pdfWords.isEmpty) return;
     _pushAvUndo('PDF wording', _costScope);
     avCost.pdfWords.clear();
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// Adds a titled block to the estimate PDF - see [EstimateSection].
@@ -7293,7 +7298,7 @@ class AppStateProvider extends ChangeNotifier {
       bulleted: bulleted,
     );
     avCost.sections.add(section);
-    notifyListeners();
+    _notifyCostEdit();
     return section;
   }
 
@@ -7303,14 +7308,14 @@ class AppStateProvider extends ChangeNotifier {
     _pushAvUndo('Edit section', _costScope,
         coalesce: 'cost:section:${section.id}');
     avCost.sections[index] = section;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   void removeAvCostSection(String id) {
     if (!avCost.sections.any((s) => s.id == id)) return;
     _pushAvUndo('Remove section', _costScope);
     avCost.sections.removeWhere((s) => s.id == id);
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// Moves a section one place up (-1) or down (+1) in print order.
@@ -7320,7 +7325,7 @@ class AppStateProvider extends ChangeNotifier {
     if (index < 0 || to < 0 || to >= avCost.sections.length) return;
     _pushAvUndo('Move section', _costScope);
     avCost.sections.insert(to, avCost.sections.removeAt(index));
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// Shows or hides the per-item shipping column, and charges it or not.
@@ -7328,14 +7333,14 @@ class AppStateProvider extends ChangeNotifier {
     if (avCost.showShipping == show) return;
     _pushAvUndo(show ? 'Show shipping' : 'Hide shipping', _costScope);
     avCost.showShipping = show;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   void setAvCostShippingTaxable(bool taxable) {
     if (avCost.shippingTaxable == taxable) return;
     _pushAvUndo('Shipping tax', _costScope);
     avCost.shippingTaxable = taxable;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// Shipping for one unit of a line; 0 or less clears it.
@@ -7347,14 +7352,14 @@ class AppStateProvider extends ChangeNotifier {
     } else {
       avCost.shippingEach[lineKey] = each;
     }
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   CostFee addAvCostFee({String name = 'Fee', double percent = 0}) {
     _pushAvUndo('Add $name', _costScope);
     final fee = CostFee(id: _nextCostId('FEE_'), name: name, percent: percent);
     avCost.fees.add(fee);
-    notifyListeners();
+    _notifyCostEdit();
     return fee;
   }
 
@@ -7364,7 +7369,7 @@ class AppStateProvider extends ChangeNotifier {
     _pushAvUndo('Edit ${fee.name}', _costScope,
         coalesce: 'cost:fee:${fee.id}');
     avCost.fees[index] = fee;
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   void removeAvCostFee(String feeId) {
@@ -7372,7 +7377,7 @@ class AppStateProvider extends ChangeNotifier {
     if (fee == null) return;
     _pushAvUndo('Remove ${fee.name}', _costScope);
     avCost.fees.removeWhere((f) => f.id == feeId);
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   /// Sets this room's price for one estimate line, or clears it back to the
@@ -7457,7 +7462,7 @@ class AppStateProvider extends ChangeNotifier {
     } else {
       avCost.priceOverrides[lineKey] = price;
     }
-    notifyListeners();
+    _notifyCostEdit();
   }
 
   CostLineItem addAvCostItem({
@@ -7538,9 +7543,7 @@ class AppStateProvider extends ChangeNotifier {
     );
     if (!ok) return -1;
     AppLogger.logInfo('Copied $added cost line(s) into $configPath.');
-    _projectRooms.clear();
-    _projectEstimate = null;
-    notifyListeners();
+    await _refreshWrittenRoom(configPath);
     return added;
   }
 
@@ -7590,9 +7593,7 @@ class AppStateProvider extends ChangeNotifier {
     );
     if (!ok) return -1;
     AppLogger.logInfo('Copied $n quantit(ies) into $configPath.');
-    _projectRooms.clear();
-    _projectEstimate = null;
-    notifyListeners();
+    await _refreshWrittenRoom(configPath);
     return n;
   }
 
@@ -8572,10 +8573,11 @@ class AppStateProvider extends ChangeNotifier {
   /// [_syncDeviceNames].
   void _syncPlanDevices() {
     if (_avFlowSyncedPath != currentConfigPath) return;
+    late final index = PlanDeviceIndex(avNodes);
     for (int i = 0; i < avFloorPlans.length; i++) {
       final plan = avFloorPlans[i];
       if (plan.devices.isEmpty) continue;
-      final linked = linkPlanDevices(plan.devices, avNodes);
+      final linked = index.link(plan.devices);
       if (linked != null) avFloorPlans[i] = plan.copyWith(devices: linked);
     }
   }
@@ -11352,7 +11354,7 @@ class AppStateProvider extends ChangeNotifier {
     // share at once. Only a room now pointing at a different file is read
     // again; one that left the job is dropped when the job is next priced.
     final now = {for (final r in project.rooms) r.id: r.configPath};
-    _projectRooms.removeWhere((id, _) => before[id] != now[id]);
+    _roomStore.rooms.removeWhere((id, _) => before[id] != now[id]);
     _projectEstimate = null;
     projectDirty = !clean;
     AppLogger.logInfo(clean
@@ -11372,7 +11374,7 @@ class AppStateProvider extends ChangeNotifier {
     final before = {for (final r in project.rooms) r.id: r.configPath};
     project = BuildingProject.fromJson(next);
     final now = {for (final r in project.rooms) r.id: r.configPath};
-    _projectRooms.removeWhere((id, _) => before[id] != now[id]);
+    _roomStore.rooms.removeWhere((id, _) => before[id] != now[id]);
     _projectEstimate = null;
     _logProjectEdit(
       itemKey: 'project',
@@ -13679,7 +13681,7 @@ class AppStateProvider extends ChangeNotifier {
   // Toggle theme and save it like every other setting
   Future<void> toggleTheme() async {
     isDarkMode = !isDarkMode;
-    notifyListeners();
+    _notifyPresentation();
     await _persistSettings();
   }
 
@@ -15465,7 +15467,7 @@ class AppStateProvider extends ChangeNotifier {
         name: recentRoomName,
       );
       // The project's cached read of this room is now the stale one.
-      _projectRooms.clear();
+      _roomStore.rooms.clear();
       notifyListeners();
       return true;
 
@@ -16468,18 +16470,8 @@ class AppStateProvider extends ChangeNotifier {
   /// closing a project must not prompt about the room.
   bool projectDirty = false;
 
-  /// Rooms as last read off disk, by room id.
-  ///
-  /// A cache, and only a cache. Re-pricing on every vendor edit — which is
-  /// what makes tagging feel immediate — would otherwise re-read every room's
-  /// four files on every keystroke. [refreshProjectRooms] drops it whenever
-  /// the answer could have changed on disk.
-  final Map<String, LoadedRoom> _projectRooms = {};
-
-  /// Room id -> the newest file time a cached room was read at - see
-  /// [roomFilesModified]. A room whose files say otherwise, or that has no
-  /// time here, is read again by [_rereadChangedRooms].
-  final Map<String, DateTime?> _projectRoomStamps = {};
+  final _roomStore = ProjectRoomStore();
+  static const kRoomReadsAtOnce = ProjectRoomStore.kRoomReadsAtOnce;
 
   /// The rooms whose files had changed since the job last checked them, as
   /// found when it was opened: name, then the total before and after. Empty
@@ -16490,8 +16482,7 @@ class AppStateProvider extends ChangeNotifier {
   void dismissRoomsChangedOnOpen() {
     if (roomsChangedOnOpen.isEmpty) return;
     roomsChangedOnOpen = const [];
-    _keepEstimate = true;
-    notifyListeners();
+    _notifyPresentation();
   }
 
   /// The last answer [priceProject] gave, or null when it has to work it out.
@@ -16504,17 +16495,10 @@ class AppStateProvider extends ChangeNotifier {
   /// vendor pick — so the same thousand lines were being priced from scratch
   /// several times a second while somebody typed a job name.
   ///
-  /// WHY IT CANNOT GO STALE. It is dropped in [notifyListeners], which every
-  /// mutation on this provider goes through — so the cached answer can only
-  /// survive a stretch in which nothing changed at all. That is the opposite
-  /// of the usual invalidation problem: there is no list of inputs to keep in
-  /// step with, and a new field added to the project next year invalidates
-  /// this correctly without anybody remembering it exists.
+  /// Invalidated by default. Presentation and project metadata changes
+  /// explicitly keep the estimate and the open room's derived models.
   ProjectEstimate? _projectEstimate;
-
-  /// Set for exactly one [notifyListeners], by a change that provably cannot
-  /// alter a price. See [_projectChanged].
-  bool _keepEstimate = false;
+  final _roomPrices = ProjectRoomPriceCache();
 
   /// True once this session actually has a JOB in front of it.
   ///
@@ -16559,8 +16543,13 @@ class AppStateProvider extends ChangeNotifier {
   /// which every money figure on the estimate was formatted with.
   void _projectChanged({bool repricing = true}) {
     projectDirty = true;
-    if (!repricing) _keepEstimate = true;
-    notifyListeners();
+    if (repricing) {
+      notifyListeners();
+      return;
+    }
+    _projectUndo.touch();
+    if (_collabReady) collab.nudge();
+    _notifyPresentation();
   }
 
   // -------------------------------------------------------------------------
@@ -16720,7 +16709,7 @@ class AppStateProvider extends ChangeNotifier {
       // and the estimate recomputed rather than trusted: an undo can put back
       // a room list, and a cached price for a room that is no longer on the
       // job is a figure nobody could account for.
-      _projectRooms.clear();
+      _roomStore.rooms.clear();
       _projectEstimate = null;
       projectDirty = true;
       _logProjectEdit(
@@ -17534,7 +17523,7 @@ class AppStateProvider extends ChangeNotifier {
     currentProjectPath = '';
     projectDirty = false;
     _projectStarted = true;
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     _hiddenProjectBuildings.clear();
     AppLogger.logInfo('New project started.');
     _projectDocumentReplaced();
@@ -17556,26 +17545,9 @@ class AppStateProvider extends ChangeNotifier {
       // EVERY ROOM READ FIRST, in the background. Pricing the job reads them
       // otherwise, one after another on the window's own thread, and on a
       // share that is a freeze of several seconds with nothing on screen.
-      final read = <String, LoadedRoom>{};
-      final stamps = <String, DateTime?>{};
-      projectOpenProgress.value = (0, loaded.rooms.length);
-      // A few rooms at a time: on a share each file waits its turn for the
-      // server, and reading the rooms one after another left it idle in
-      // between - a 30-room job took twice as long to open.
-      final queue = [...loaded.rooms];
-      Future<void> worker() async {
-        while (queue.isNotEmpty) {
-          final ref = queue.removeAt(0);
-          final absolute = BuildingProject.resolvePath(ref.configPath, file);
-          // Taken before the read, so a save landing during it reads as a
-          // change next time rather than being missed.
-          stamps[ref.id] = await roomFilesModified(absolute);
-          read[ref.id] = await readRoomFromDiskAsync(absolute);
-          projectOpenProgress.value = (read.length, loaded.rooms.length);
-        }
-      }
-
-      await Future.wait([for (var i = 0; i < kRoomReadsAtOnce; i++) worker()]);
+      final (read, stamps) = await ProjectRoomStore.readAll(
+        loaded, file, (done, total) => projectOpenProgress.value = (done, total),
+      );
       project = loaded;
       currentProjectPath = file;
       // Saving writes the rooms' new folders into the job.
@@ -17586,10 +17558,10 @@ class AppStateProvider extends ChangeNotifier {
       }
       _projectStarted = true;
       _hiddenProjectBuildings.clear();
-      _projectRooms
+      _roomStore.rooms
         ..clear()
         ..addAll(read);
-      _projectRoomStamps
+      _roomStore.stamps
         ..clear()
         ..addAll(stamps);
       AppLogger.logInfo(
@@ -17685,8 +17657,8 @@ class AppStateProvider extends ChangeNotifier {
     currentProjectPath = '';
     projectDirty = false;
     _projectStarted = false;
-    _projectRooms.clear();
-    _projectRoomStamps.clear();
+    _roomStore.rooms.clear();
+    _roomStore.stamps.clear();
     _hiddenProjectBuildings.clear();
     roomsChangedOnOpen = const [];
     AppLogger.logInfo('Project "$was" closed.');
@@ -18362,7 +18334,7 @@ class AppStateProvider extends ChangeNotifier {
     // A spare bought FOR that room goes with it. A building spare does not -
     // it was never that room's, and it is still on the shelf list.
     project.dropSparesForRoom(roomId);
-    _projectRooms.remove(roomId);
+    _roomStore.rooms.remove(roomId);
     _projectChanged();
   }
 
@@ -18582,19 +18554,19 @@ class AppStateProvider extends ChangeNotifier {
   void setProjectPartFiltersOpen(bool open) {
     if (open == projectPartFiltersOpen) return;
     projectPartFiltersOpen = open;
-    notifyListeners();
+    _notifyPresentation();
   }
 
   void setProjectPartsByRoom(bool byRoom) {
     if (byRoom == projectPartsByRoom) return;
     projectPartsByRoom = byRoom;
-    notifyListeners();
+    _notifyPresentation();
   }
 
   void setProjectRoomSort(ProjectRoomSort sort) {
     if (sort == projectRoomSort) return;
     projectRoomSort = sort;
-    notifyListeners();
+    _notifyPresentation();
   }
 
   /// Moves a room up or down the list — the order the quote reads in.
@@ -19686,7 +19658,7 @@ class AppStateProvider extends ChangeNotifier {
         changed += _applyRoomEditsHere(entry.value);
       } else {
         changed += await applyRoomEditsToFile(entry.key, entry.value);
-        _projectRooms.removeWhere(
+        _roomStore.rooms.removeWhere(
           (_, room) => _samePath(room.configPath, entry.key),
         );
       }
@@ -20101,7 +20073,7 @@ class AppStateProvider extends ChangeNotifier {
         ].join(', ')} in $rooms room${rooms == 1 ? '' : 's'}',
       );
     }
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     _projectEstimate = null;
     notifyListeners();
     return rooms;
@@ -20247,7 +20219,7 @@ class AppStateProvider extends ChangeNotifier {
       final plan = await planProjectModelSwap(o.from, template);
       if (!plan.isEmpty) await applyProjectModelSwap(plan);
     }
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     _projectEstimate = null;
     notifyListeners();
     return error;
@@ -20856,7 +20828,7 @@ class AppStateProvider extends ChangeNotifier {
         _samePath(absolute, currentConfigPath);
     final code = open
         ? roomCodeFromConfig(roomConfig)
-        : (_projectRooms[roomId]?.roomCode ?? '');
+        : (_roomStore.rooms[roomId]?.roomCode ?? '');
     return code.isNotEmpty ? code : ref.fallbackName;
   }
 
@@ -23334,16 +23306,11 @@ class AppStateProvider extends ChangeNotifier {
   /// keystroke. Encoding the whole room to answer "is there a dot on the save
   /// button" was measured at 5.5ms a frame while somebody typed.
   ///
-  /// WHY THIS IS NOT THE FLAG THE COMMENT ON [_savedRoomFingerprint] WARNS
-  /// ABOUT. That warning is about a dirty flag SET by each of the hundreds of
-  /// mutations — one missed setter and work is lost silently. This is dropped
-  /// in ONE place, [notifyListeners], which every mutation already goes
-  /// through in order to be visible on screen at all: a change that skipped it
-  /// would not have reached the toolbar to be asked about either. It is the
-  /// same hook, for the same reason, as the memoized [_projectEstimate].
+  /// Both general edits and cost-only edits invalidate this through
+  /// [_notifyEdit]. Presentation and project metadata leave the room intact.
   String? _cachedRoomFingerprint;
 
-  /// Drops the memoized fingerprint. Called from [notifyListeners].
+  /// Drops the memoized fingerprint after a room edit.
   void _forgetRoomFingerprint() => _cachedRoomFingerprint = null;
 
   String _roomFingerprint() {
@@ -23909,11 +23876,11 @@ class AppStateProvider extends ChangeNotifier {
   /// away.
   void _forgetCachedRoom(String configPath) {
     if (configPath.trim().isEmpty) {
-      _projectRooms.clear();
+      _roomStore.rooms.clear();
       return;
     }
     final byId = {for (final r in project.rooms) r.id: r};
-    _projectRooms.removeWhere((id, _) {
+    _roomStore.rooms.removeWhere((id, _) {
       final ref = byId[id];
       // A room that has left the project keeps no cache entry either way.
       if (ref == null) return true;
@@ -23928,50 +23895,46 @@ class AppStateProvider extends ChangeNotifier {
   /// Called when the project's rooms change and by the Refresh button — a room
   /// saved in another window is a change this app cannot be told about.
   void refreshProjectRooms() {
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     notifyListeners();
   }
 
-  /// Drops the memoized estimate on the way out of every mutation.
-  ///
-  /// Overridden rather than hooked at each call site because there are two
-  /// hundred of them: a cache that has to be invalidated by hand in two
-  /// hundred places is a cache that is wrong in one of them. See
-  /// [_projectEstimate].
-  @override
-  void notifyListeners() {
-    // WHAT THE DRAWING TABS KEY THEIR DERIVED MODELS ON. Moved here for the
-    // third time and the same reason as everything else in this method: this
-    // is the one place every mutation passes through. See [revision].
-    _revision++;
-    // Consumed here whether or not it was set, so a flag can never outlive the
-    // one change it was set for.
-    if (_keepEstimate) {
-      _keepEstimate = false;
-    } else {
-      _projectEstimate = null;
+  /// Rebuild listeners without touching room caches, undo or collaboration.
+  /// Only for changes known to leave the room and pricing inputs alone.
+  void _notifyPresentation() {
+    // A loader can select a tab before announcing the newly opened config.
+    // Its first notification must establish undo history and reset room caches.
+    if (_configHistoryPath != currentConfigPath) {
+      notifyListeners();
+      return;
     }
-    // The room's fingerprint goes the same way and for the same reason: this
-    // is the one place every mutation passes through. See
-    // [_cachedRoomFingerprint].
+    super.notifyListeners();
+  }
+
+  /// Only for edits to cost settings that cannot rename or change devices.
+  /// Their undo entry is already recorded by _pushAvUndo.
+  void _notifyCostEdit() => _notifyEdit(costOnly: true);
+
+  /// Unknown mutations still invalidate all derived state by default.
+  @override
+  void notifyListeners() => _notifyEdit(costOnly: false);
+
+  void _notifyEdit({required bool costOnly}) {
+    _revision++;
+    _projectEstimate = null;
     _forgetRoomFingerprint();
-    // And what the room tabs derive — the AV model, the cabling sheet, the
-    // estimate — for the same reason again. See [_avFlowModel].
-    _forgetRoomDerived();
-    // A room on the base tax rate follows it here, so every export of the
-    // room reads the rate the Cost tab shows.
     avCost.followBaseTax(baseTaxPercent);
-    // Before the histories, so a name carried across is part of this edit.
-    _syncDeviceNames();
-    _syncPlanDevices();
-    // AND THE UNDO HISTORIES, for the third time and the same reason. These
-    // only start a clock — the document is encoded once the typing stops, not
-    // once per keystroke. See undo_history.dart.
-    _projectUndo.touch();
-    _touchConfigHistory();
-    _touchAppDataHistories();
-    // Tells colleagues "editing" soon after the first edit, not a heartbeat
-    // later.
+    if (costOnly && _configHistoryPath == currentConfigPath) {
+      _forgetRoomCosts();
+    } else {
+      _forgetRoomDerived();
+      // Synchronize before recording history so a rename is one edit.
+      _syncDeviceNames();
+      _syncPlanDevices();
+      _projectUndo.touch();
+      _touchConfigHistory();
+      _touchAppDataHistories();
+    }
     if (_collabReady) collab.nudge();
     super.notifyListeners();
   }
@@ -23993,15 +23956,13 @@ class AppStateProvider extends ChangeNotifier {
         ? _hiddenProjectBuildings.remove(code)
         : _hiddenProjectBuildings.add(code);
     if (!changed) return;
-    _keepEstimate = true;
-    notifyListeners();
+    _notifyPresentation();
   }
 
   void showAllProjectBuildings() {
     if (_hiddenProjectBuildings.isEmpty) return;
     _hiddenProjectBuildings.clear();
-    _keepEstimate = true;
-    notifyListeners();
+    _notifyPresentation();
   }
 
   ProjectEstimate? _shownEstimate;
@@ -24021,6 +23982,7 @@ class AppStateProvider extends ChangeNotifier {
     _shownFrom = full;
     _shownKey = key;
     return _shownEstimate = computeProjectEstimate(
+      roomPrices: _roomPrices,
       project: project,
       projectPath: currentProjectPath,
       library: avDeviceLibrary,
@@ -24038,7 +24000,7 @@ class AppStateProvider extends ChangeNotifier {
 
   ProjectEstimate priceProject({bool fresh = false}) {
     if (fresh) {
-      _projectRooms.clear();
+      _roomStore.rooms.clear();
       _projectEstimate = null;
     }
     // Worked out once per change rather than once per build — see
@@ -24048,6 +24010,7 @@ class AppStateProvider extends ChangeNotifier {
 
     final rooms = _readProjectRooms();
     return _projectEstimate = computeProjectEstimate(
+      roomPrices: _roomPrices,
       project: project,
       projectPath: currentProjectPath,
       library: avDeviceLibrary,
@@ -24086,16 +24049,15 @@ class AppStateProvider extends ChangeNotifier {
           _samePath(absolute, currentConfigPath) &&
           _samePath(_avFlowSyncedPath, currentConfigPath)) {
         rooms[ref.id] = _liveRoom(absolute);
-        _projectRooms.remove(ref.id);
+        _roomStore.rooms.remove(ref.id);
         continue;
       }
       rooms[ref.id] =
-          _projectRooms[ref.id] ??= readRoomFromDisk(absolute);
+          _roomStore.rooms[ref.id] ??= readRoomFromDisk(absolute);
     }
     // Rooms that have left the project should not keep their files cached.
-    _projectRooms.removeWhere(
-      (id, _) => !project.rooms.any((r) => r.id == id),
-    );
+    _roomStore.rooms.removeWhere((id, _) => !rooms.containsKey(id));
+    _roomStore.stamps.removeWhere((id, _) => !rooms.containsKey(id));
 
     return rooms;
   }
@@ -24127,6 +24089,7 @@ class AppStateProvider extends ChangeNotifier {
     Map<String, DateTime?> stamps,
   ) {
     final estimate = computeProjectEstimate(
+      roomPrices: _roomPrices,
       project: project,
       projectPath: currentProjectPath,
       library: avDeviceLibrary,
@@ -24198,96 +24161,48 @@ class AppStateProvider extends ChangeNotifier {
     return (recorded: true, changed: changed);
   }
 
-  /// Re-reads the rooms on the job whose files have changed since they were
-  /// cached, and leaves the rest. Returns how many were read again.
-  ///
-  /// What opening a room does, instead of throwing every room away: a room
-  /// saved from another window or computer is picked up, and one nobody
-  /// touched keeps the figure it had. On this thread, like the full re-read
-  /// it replaces - a stat per file is far less than reading every room.
-  /// How many rooms are read from disk at once when a job opens.
-  static const int kRoomReadsAtOnce = 6;
-
-  /// Bumped per run of [_rereadChangedRooms], so an older run still reading
-  /// gives way to the newer one.
-  int _rereadRun = 0;
-
-  /// Reads again the rooms on the job whose files changed since they were
-  /// cached, without holding up the window: every room is checked at once,
-  /// and the job is repriced once at the end if any changed. Returns how many
-  /// were read.
-  /// The Refresh button: every room on the job read again off disk in the
-  /// background, the old figures kept on screen until the new ones are in.
-  /// Clearing the cache instead had the next draw read thirty rooms off the
-  /// share while the window waited. Returns how many were read.
-  Future<int> refreshProjectRoomsInBackground() =>
-      _rereadChangedRooms(all: true);
-
-  Future<int> _rereadChangedRooms({bool all = false}) async {
-    final run = ++_rereadRun;
-    final projectPath = currentProjectPath;
-    final open = currentConfigPath;
-    final refs = [
-      for (final ref in project.rooms)
-        (
-          ref: ref,
-          absolute: BuildingProject.resolvePath(ref.configPath, projectPath),
-        ),
-    ]..removeWhere(
-        // The room in the editor is priced from memory anyway.
-        (r) => open.isNotEmpty && _samePath(r.absolute, open));
-    final stamps =
-        await Future.wait([for (final r in refs) roomFilesModified(r.absolute)]);
-    bool stale() => run != _rereadRun || currentProjectPath != projectPath;
-    if (stale()) return 0;
-    var reread = 0;
-    for (var i = 0; i < refs.length; i++) {
-      final id = refs[i].ref.id;
-      final cached = !all &&
-          _projectRooms.containsKey(id) &&
-          _projectRoomStamps.containsKey(id) &&
-          _projectRoomStamps[id] == stamps[i];
-      if (cached) continue;
-      final room = await readRoomFromDiskAsync(refs[i].absolute);
-      if (stale()) return reread;
-      if (!project.rooms.any((r) => r.id == id)) continue;
-      _projectRooms[id] = room;
-      _projectRoomStamps[id] = stamps[i];
-      reread++;
+  Future<void> _refreshWrittenRoom(String configPath) async {
+    final ref = projectRefForConfig(configPath);
+    if (ref != null) {
+      await refreshProjectRoomsInBackground(writtenPaths: {ref.id: configPath});
     }
-    if (reread > 0) {
-      _projectEstimate = null;
-      notifyListeners();
-    }
-    return reread;
   }
 
-  /// Reads every room on the open job into the cache in the background, so
-  /// the first price of a big job does not freeze the window. [onProgress]
-  /// hears rooms read against the total.
+  /// Keep the previous estimate visible until the replacement rooms are ready.
+  /// Pricing writes pass the exact id/path pairs that were saved successfully.
+  Future<int> refreshProjectRoomsInBackground({
+    Map<String, String>? writtenPaths,
+  }) => _rereadChangedRooms(all: true, writtenPaths: writtenPaths);
+
   Future<void> preloadProjectRooms({
     void Function(int done, int total)? onProgress,
   }) async {
-    final refs = [
-      for (final ref in project.rooms)
-        if (!_projectRooms.containsKey(ref.id)) ref,
-    ];
-    var done = 0;
-    onProgress?.call(0, refs.length);
-    for (final ref in refs) {
-      final absolute =
-          BuildingProject.resolvePath(ref.configPath, currentProjectPath);
-      final stamp = await roomFilesModified(absolute);
-      final room = await readRoomFromDiskAsync(absolute);
-      // Skipped if the job changed while it was reading.
-      if (project.rooms.any((r) => r.id == ref.id)) {
-        _projectRooms[ref.id] = room;
-        _projectRoomStamps[ref.id] = stamp;
-      }
-      onProgress?.call(++done, refs.length);
-    }
-    _projectEstimate = null;
-    notifyListeners();
+    await _rereadChangedRooms(missingOnly: true, onProgress: onProgress);
+  }
+
+  Future<int> _rereadChangedRooms({
+    bool all = false,
+    bool missingOnly = false,
+    Map<String, String>? writtenPaths,
+    void Function(int done, int total)? onProgress,
+  }) {
+    final job = project;
+    final file = currentProjectPath;
+    return _roomStore.refresh(
+      job: job,
+      file: file,
+      isCurrent: () => identical(project, job) && currentProjectPath == file,
+      openPath: () => currentConfigPath,
+      samePath: _samePath,
+      onChanged: () {
+        _projectEstimate = null;
+        super.notifyListeners();
+      },
+      all: all,
+      missingOnly: missingOnly,
+      writtenPaths: writtenPaths,
+      onProgress: onProgress,
+    );
   }
 
   // --- swapping a product across the building ------------------------------
@@ -24303,7 +24218,7 @@ class AppStateProvider extends ChangeNotifier {
     // authorize writing to nine files, and showing it off a cache that could
     // be minutes old would be showing them a picture of a building that no
     // longer exists.
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     return planProjectSwap(
       project: project,
       projectPath: currentProjectPath,
@@ -24387,7 +24302,7 @@ class AppStateProvider extends ChangeNotifier {
     }
 
     // Whatever was just written is not what the cache holds.
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     notifyListeners();
     return (
       disk: disk,
@@ -24430,7 +24345,7 @@ class AppStateProvider extends ChangeNotifier {
       moduleForModel: moduleForModel,
       deviceCountMap: uiSchema.deviceCountMap,
     );
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     _projectEstimate = null;
     notifyListeners();
     return (boxes: done.boxes, dropped: done.dropped);
@@ -24441,7 +24356,7 @@ class AppStateProvider extends ChangeNotifier {
     String model, {
     void Function(int done, int total)? onProgress,
   }) {
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     return project_swap.planProjectRename(
       project: project,
       projectPath: currentProjectPath,
@@ -24480,7 +24395,7 @@ class AppStateProvider extends ChangeNotifier {
       }
     }
 
-    _projectRooms.clear();
+    _roomStore.rooms.clear();
     notifyListeners();
     return (disk: disk, openRoomBoxes: openBoxes);
   }
@@ -24644,6 +24559,7 @@ class AppStateProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _roomStore.dispose();
     _autosaveTimer?.cancel();
     _autosaveTimer = null;
     _catalogAutosaveTimer?.cancel();
@@ -24741,6 +24657,9 @@ class AppStateProvider extends ChangeNotifier {
     // A test provider writes only where a test has told it to.
     if (!_persistenceEnabled && _autosaveFolderOverride == null) return '';
 
+    // Flush valid edits before both the dirty check and the fingerprint.
+    pendingRawEditorCommit?.call();
+
     // ONLY UNSAVED WORK IS COPIED. A recovery copy of a document that matches
     // its file would be offered back on the next open as "these two differ" —
     // and they would not.
@@ -24749,10 +24668,6 @@ class AppStateProvider extends ChangeNotifier {
 
     final fingerprint = _autosaveFingerprint();
     if (!force && fingerprint == _lastAutosaveFingerprint) return '';
-
-    // Whatever is half-typed in the raw editor belongs in the copy too — it is
-    // the one place edits sit outside roomConfig.
-    pendingRawEditorCommit?.call();
 
     String written = '';
     try {
@@ -25114,7 +25029,7 @@ class AppStateProvider extends ChangeNotifier {
     if (found.kind == 'project') {
       project = BuildingProject.fromJson(found.document);
       projectDirty = true;
-      _projectRooms.clear();
+      _roomStore.rooms.clear();
       pendingRecovery = null;
       AppLogger.logInfo(
           'Recovered the project from ${found.folder} (taken '

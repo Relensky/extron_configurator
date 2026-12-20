@@ -258,6 +258,23 @@ void main() {
           reason: 'and it must not report the work as saved either');
     });
 
+    test('autosave commits pending JSON before checking for changes', () async {
+      final p = withBackups();
+      expect(p.roomHasUnsavedChanges, isFalse);
+      p.pendingRawEditorCommit = () {
+        p.pendingRawEditorCommit = null;
+        final doc = jsonDecode(p.getPrettyConfigString());
+        doc['PROJECTORDEVICE_1']['speaker_mute'] = false;
+        p.updateConfigFromRawJson(jsonEncode(doc));
+      };
+      final folder = await p.writeAutosaveSnapshot();
+      expect(folder, isNotEmpty);
+      final copy = File(path.join(folder, 'BSS103_config.json'));
+      expect(jsonDecode(copy.readAsStringSync())['PROJECTORDEVICE_1']
+          ['speaker_mute'], isFalse);
+      expect(await p.writeAutosaveSnapshot(), isEmpty);
+    });
+
     test('a saved room has nothing worth copying', () async {
       final p = withBackups();
       expect(await p.writeAutosaveSnapshot(), isEmpty,

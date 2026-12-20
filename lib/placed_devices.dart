@@ -64,44 +64,52 @@ Map<String, List<AvNode>> nodesByCostLine(AvFlowModel model) => {
 List<PlanDevice>? linkPlanDevices(
   List<PlanDevice> devices,
   List<AvNode> nodes,
-) {
-  final byId = {for (final n in nodes) n.id: n};
-  final claimed = {
-    for (final d in devices) ?nodeIdOfDeviceKey(d.deviceKey),
-  };
-  Map<String, List<AvNode>>? byName;
-  var changed = false;
-  final out = <PlanDevice>[];
-  for (final d in devices) {
-    final id = nodeIdOfDeviceKey(d.deviceKey);
-    if (id != null) {
-      final n = byId[id];
-      if (n != null && n.label.trim().isNotEmpty && n.label != d.label) {
-        out.add(d.copyWith(label: n.label));
-        changed = true;
-      } else {
-        out.add(d);
+) => PlanDeviceIndex(nodes).link(devices);
+
+/// Shared by all sheets in one sync pass. Claims stay local to each sheet.
+class PlanDeviceIndex {
+  PlanDeviceIndex(this._nodes);
+
+  final List<AvNode> _nodes;
+  late final _byId = {for (final n in _nodes) n.id: n};
+  late final _byName = _unitsByName(_nodes);
+
+  List<PlanDevice>? link(List<PlanDevice> devices) {
+    final claimed = {
+      for (final d in devices) ?nodeIdOfDeviceKey(d.deviceKey),
+    };
+    var changed = false;
+    final out = <PlanDevice>[];
+    for (final d in devices) {
+      final id = nodeIdOfDeviceKey(d.deviceKey);
+      if (id != null) {
+        final n = _byId[id];
+        if (n != null && n.label.trim().isNotEmpty && n.label != d.label) {
+          out.add(d.copyWith(label: n.label));
+          changed = true;
+        } else {
+          out.add(d);
+        }
+        continue;
       }
-      continue;
+      final n = _byName[d.deviceKey]
+          ?.where((n) => !claimed.contains(n.id))
+          .firstOrNull;
+      if (n == null) {
+        out.add(d);
+        continue;
+      }
+      claimed.add(n.id);
+      out.add(
+        d.copyWith(
+          deviceKey: nodeDeviceKey(n.id),
+          label: n.label.trim().isEmpty ? d.label : n.label,
+        ),
+      );
+      changed = true;
     }
-    byName ??= _unitsByName(nodes);
-    final n = byName[d.deviceKey]
-        ?.where((n) => !claimed.contains(n.id))
-        .firstOrNull;
-    if (n == null) {
-      out.add(d);
-      continue;
-    }
-    claimed.add(n.id);
-    out.add(
-      d.copyWith(
-        deviceKey: nodeDeviceKey(n.id),
-        label: n.label.trim().isEmpty ? d.label : n.label,
-      ),
-    );
-    changed = true;
+    return changed ? out : null;
   }
-  return changed ? out : null;
 }
 
 /// Name key -> units, under each unit's own name and under the estimate

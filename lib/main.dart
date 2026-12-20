@@ -2186,9 +2186,11 @@ class _MainDashboardState extends State<MainDashboard> {
       case AppTab.schematic:
         return SchematicView(key: key);
       case AppTab.avFlow:
-        return AvFlowView(key: key);
+        // Keep the child stable on dashboard rebuilds. A new config still
+        // replaces the subtree, and the drawing watches its own revision.
+        return KeyedSubtree(key: key, child: const AvFlowView());
       case AppTab.floorPlan:
-        return FloorPlanView(key: key);
+        return KeyedSubtree(key: key, child: const FloorPlanView());
       case AppTab.walls:
         return WallElevationView(key: key);
       case AppTab.cabling:
@@ -2901,17 +2903,23 @@ class _FoldedTopBarTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AppStateProvider>();
-    final index = provider.selectedTabIndex;
-    final tab = (index >= 0 && index < AppTab.values.length)
-        ? AppTab.values[index]
-        : AppTab.wizard;
-    final toProject =
-        provider.hasOpenProject && index != AppTab.project.index;
-    // The same save the bar's Save button runs.
-    final scope = saveScopeForTab(tab);
+    final (provider, toProject, scope, blocked, dirty) = context.select(
+      (AppStateProvider p) {
+        final index = p.selectedTabIndex;
+        final tab = index >= 0 && index < AppTab.values.length
+            ? AppTab.values[index]
+            : AppTab.wizard;
+        final scope = saveScopeForTab(tab);
+        return (
+          p,
+          p.hasOpenProject && index != AppTab.project.index,
+          scope,
+          saveBlockedReason(p, scope),
+          saveScopeIsDirty(p, scope),
+        );
+      },
+    );
     final noun = saveScopeNoun(scope);
-    final blocked = saveBlockedReason(provider, scope);
     return EdgeTabGroup(items: [
       if (toProject)
         EdgeTabItem(
@@ -2935,7 +2943,7 @@ class _FoldedTopBarTabs extends StatelessWidget {
         tooltip: blocked.isNotEmpty
             ? 'Save $noun - $blocked'
             : 'Save $noun (${shortcutText('Ctrl+S')})',
-        dot: saveScopeIsDirty(provider, scope),
+        dot: dirty,
         onPressed: blocked.isNotEmpty
             ? null
             : () => runSave(context, provider, scope),
@@ -7122,15 +7130,19 @@ class _ExportButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AppStateProvider>();
+    final (provider, hasProject, hasCampus) = context.select(
+      (AppStateProvider p) => (
+        p,
+        p.hasOpenProject,
+        p.hasOpenProject && p.projectCampusFile.isNotEmpty,
+      ),
+    );
     final tab = (selectedIndex >= 0 && selectedIndex < AppTab.values.length)
         ? AppTab.values[selectedIndex]
         : AppTab.wizard;
     if (tab == AppTab.appConfig) return const SizedBox.shrink();
 
     final hasRoom = hasConfig;
-    final hasProject = provider.hasOpenProject;
-    final hasCampus = hasProject && provider.projectCampusFile.isNotEmpty;
     // The Cost tab's own exports (PDF, Excel, text, clipboard) come from the
     // page, which registers them as it mounts - a moment AFTER this button is
     // built. So the menu is only decided when it is opened (see buildItems),

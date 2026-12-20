@@ -1264,7 +1264,9 @@ class _FloorPlanViewState extends State<FloorPlanView> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<AppStateProvider>();
+    final (provider, _) = context.select(
+      (AppStateProvider p) => (p, p.revision),
+    );
     if (provider.roomConfig.isEmpty) {
       return const Center(child: Text('No configuration loaded.'));
     }

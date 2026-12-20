@@ -13,6 +13,9 @@ import 'control_gaps.dart';
 import 'cost_estimate.dart';
 import 'labor_rates.dart';
 import 'room_sidecar.dart';
+import 'services/project_room_pricing.dart';
+
+export 'services/project_room_pricing.dart';
 
 /// ============================================================================
 ///  PRICING A BUILDING
@@ -1505,108 +1508,6 @@ List<ProjectPlan> missingProjectPlans(ProjectEstimate estimate) => [
         if (!projectPlanIsPresent(plan, estimate.projectPath)) plan,
     ];
 
-/// [settings] with every line of [estimate] whose category is not in
-/// [buysOnly] left off as existing equipment that stays in place, or null
-/// when that changes nothing. See [RoomCostSettings.outOfScope].
-RoomCostSettings? scopeToCategories(
-  CostEstimate estimate,
-  RoomCostSettings settings,
-  List<String> buysOnly,
-) {
-  final bought = {for (final c in buysOnly) c.trim().toLowerCase()};
-  final keys = [
-    for (final line in [
-      ...estimate.equipment,
-      ...estimate.hardware,
-      ...estimate.cabling,
-      ...estimate.extras,
-    ])
-      // A category or one item by its model, or a line flagged by hand.
-      if (!bought.contains(line.category.trim().toLowerCase()) &&
-          !bought.contains(line.model.trim().toLowerCase()) &&
-          !settings.projectBuys.contains(line.key) &&
-          !line.key.startsWith('addon:'))
-        line.key,
-  ];
-  if (keys.isEmpty) return null;
-  return copyCostSettings(settings)..outOfScope.addAll(keys);
-}
-
-/// [settings] as [project] buys a room at [priority], given the room's
-/// full [estimate]: a priority that buys only some categories leaves the
-/// rest of the room off as existing equipment that stays, and its add-ons
-/// are quoted like lines typed on the room's Cost tab. Null when the
-/// priority buys everything and adds nothing.
-///
-/// The project's quote and the room's own Cost tab both price from this, so
-/// the two never disagree about what the job buys.
-RoomCostSettings? projectScopedSettings({
-  required BuildingProject project,
-  required int priority,
-  required CostEstimate estimate,
-  required RoomCostSettings settings,
-  required AvDeviceLibrary library,
-}) {
-  final buysOnly = project.buysOnlyFor(priority);
-  final addOns = project.addOnsFor(priority);
-  if (buysOnly.isEmpty && addOns.isEmpty) return null;
-  var scoped = buysOnly.isEmpty
-      ? null
-      : scopeToCategories(estimate, settings, buysOnly);
-  // After the scope is worked out, so an add-on is never taken back off as
-  // existing.
-  if (addOns.isNotEmpty) {
-    scoped ??= copyCostSettings(settings);
-    // Under Other items, with the mounts and licenses typed on a room.
-    scoped.items.addAll(projectAddOnItems(
-      project: project,
-      priority: priority,
-      settings: settings,
-      library: library,
-    ));
-  }
-  return scoped;
-}
-
-/// The project's add-ons for a room at [priority], as the room's Other items
-/// lines - less the ones taken off it. See [BuildingProject.priorityAddOns].
-List<CostLineItem> projectAddOnItems({
-  required BuildingProject project,
-  required int priority,
-  required RoomCostSettings settings,
-  required AvDeviceLibrary library,
-}) {
-  final addOns = project.addOnsFor(priority);
-  return [
-    for (var i = 0; i < addOns.length; i++)
-      if (!settings.droppedAddOns.contains(projectAddOnId(priority, i)))
-        CostLineItem(
-          id: projectAddOnId(priority, i),
-          description: addOns[i].description.trim().isNotEmpty
-              ? addOns[i].description.trim()
-              : addOns[i].model,
-          category: library.templateForModel(addOns[i].model)?.category ?? '',
-          // A count typed on the room's Cost tab - two mounts for a room
-          // with two projectors - stands in for the project's.
-          qty: settings.qtyOverrides[projectAddOnId(priority, i)] ??
-              addOns[i].qty,
-          catalogModel: addOns[i].model,
-        ),
-  ];
-}
-
-/// The id the [n]th add-on of [priority] is quoted under in each room.
-String projectAddOnId(int priority, int n) => 'addon:$priority:$n';
-
-/// A copy of [settings] to change without touching the room's own.
-///
-/// Through toJson, which writes no rate for a room on the job's rate - so the
-/// rate is put back, or a scoped room quotes untaxed.
-RoomCostSettings copyCostSettings(RoomCostSettings settings) =>
-    RoomCostSettings()
-      ..readJson(settings.toJson())
-      ..taxPercent = settings.taxPercent;
-
 /// Prices every room in [project] and rolls the result up.
 ///
 /// [rooms] lets a caller supply rooms it has already read — the view re-prices
@@ -1621,6 +1522,10 @@ ProjectEstimate computeProjectEstimate({
   BaseCostBook? baseCosts,
   PricingTier tier = PricingTier.msrp,
   Map<String, LoadedRoom>? rooms,
+
+  /// Only pass a cache for stable disk snapshots. The open room gets a
+  /// new model on each edit. Standalone estimates always price from scratch.
+  ProjectRoomPriceCache? roomPrices,
 
   /// The UI schema's device-count map and the module registry lookup, for the
   /// control-module rule. Both are application data rather than project data,
@@ -1639,15 +1544,23 @@ ProjectEstimate computeProjectEstimate({
   Set<String> hiddenBuildings = const {},
 }) {
   final currency = project.currency.isEmpty ? r'$' : project.currency;
-  final baseTax = project.taxPercent ?? defaultTaxPercent;
+  final pricing = ProjectRoomPricing(
+    project: project,
+    library: library,
+    rates: rates,
+    baseCosts: baseCosts,
+    tier: tier,
+    defaultTaxPercent: defaultTaxPercent,
+    cache: roomPrices,
+  );
 
   // --- price each room -----------------------------------------------------
   final costed = <ProjectRoomCost>[];
   var mixedCurrency = false;
 
   for (final ref in project.rooms) {
-    final absolute = BuildingProject.resolvePath(ref.configPath, projectPath);
-    final room = rooms?[ref.id] ?? readRoomFromDisk(absolute);
+    final room = rooms?[ref.id] ??
+        readRoomFromDisk(BuildingProject.resolvePath(ref.configPath, projectPath));
     if (hiddenBuildings.isNotEmpty &&
         hiddenBuildings.contains(buildingCodeFromConfig(room.config))) {
       continue;
@@ -1657,85 +1570,8 @@ ProjectEstimate computeProjectEstimate({
       costed.add(ProjectRoomCost(ref: ref, room: room));
       continue;
     }
-    // No rate on the job and none on this PC: the rate the room was last
-    // saved at, so the job reads the same here as for whoever set one.
-    final roomBase = project.taxPercent == null && defaultTaxPercent <= 0
-        ? room.settings.fileBaseTax
-        : baseTax;
-    // The room may be cached or live, so it is not touched: the job's rate
-    // goes on a copy.
-    var settings =
-        room.settings.ownTaxRate || room.settings.taxPercent == roomBase
-            ? room.settings
-            : (RoomCostSettings()
-                ..readJson(room.settings.toJson())
-                ..taxPercent = roomBase);
-    // The labor charges count as the project says.
-    if (settings.laborCharges.isNotEmpty &&
-        settings.includeLaborCharges != project.includeLaborCharges) {
-      settings = copyCostSettings(settings)
-        ..includeLaborCharges = project.includeLaborCharges;
-    }
-
-    CostEstimate price(RoomCostSettings settings) {
-      final estimate = computeRoomCost(
-        model: room.model,
-        library: library,
-        settings: settings,
-        rates: rates,
-        baseCosts: baseCosts,
-        tier: tier,
-      );
-      // A priority that buys only some categories, or adds items: priced
-      // again as the job buys it, unless the room has been set to quote
-      // whole. The room's own file is not touched.
-      final scoped = ref.wholeRoom ? null : projectScopedSettings(
-        project: project,
-        priority: ref.priority,
-        estimate: estimate,
-        settings: settings,
-        library: library,
-      );
-      return scoped == null
-          ? estimate
-          : computeRoomCost(
-              model: room.model,
-              library: library,
-              settings: scoped,
-              rates: rates,
-              baseCosts: baseCosts,
-              tier: tier,
-            );
-    }
-
-    // Optional upgrades count as the project says, not as the room's own
-    // Cost tab is showing them: all of them, none, or the ones not left
-    // out line by line.
-    final optional = settings.optionalLines;
-    final counted = optional.isNotEmpty && project.optionsCounted(ref);
-    final linesOff = counted
-        ? {for (final k in ref.optionalLinesOff) if (optional.contains(k)) k}
-        : const <String>{};
-    double? withoutAllOptions;
-    CostEstimate estimate;
-    if (optional.isEmpty) {
-      estimate = price(settings);
-    } else if (linesOff.isEmpty) {
-      estimate = price(settings.includeOptional == counted
-          ? settings
-          : (copyCostSettings(settings)..includeOptional = counted));
-    } else {
-      // Some counted, some not: the counted ones priced as ordinary lines,
-      // and the room priced again with none for the total without options.
-      final partial = copyCostSettings(settings)..includeOptional = false;
-      partial.optionalLines
-        ..clear()
-        ..addAll(linesOff);
-      estimate = price(partial);
-      withoutAllOptions = price(
-        copyCostSettings(settings)..includeOptional = false,
-      ).grandWithoutOptions;
-    }
+    final (estimate, withoutAllOptions) =
+        pricing.priceRoom(ref, room.model, room.settings);
 
     // Only a room that actually counts can make the book mixed-currency: an
     // excluded alternate quoted in euros is not a problem with this total.

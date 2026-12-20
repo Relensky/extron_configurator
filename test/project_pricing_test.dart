@@ -120,12 +120,31 @@ void main() {
   //  THE CATALOG ROUTE
   // -------------------------------------------------------------------------
 
+  test('job pricing replaces only rooms written and publishes once', () async {
+    final p = withProject();
+    final before = p.priceProject();
+    var notifications = 0;
+    p.addListener(() => notifications++);
+    final result = await priceAcrossProject(
+      provider: p,
+      line: displayLine(before),
+      price: 750,
+    );
+    expect(result.roomsWritten, 2);
+    expect(notifications, 1);
+    final after = p.priceProject();
+    expect(after.rooms.last.room, same(before.rooms.last.room));
+    expect(after.rooms.first.room, isNot(same(before.rooms.first.room)));
+    expect(after.grandTotal, 1500);
+  });
+
   group('save to catalog', () {
     test('prices every room from one figure, touching no room file', () async {
       final p = withProject();
       final before = File(path.join(dir.path, 'a_config', 'a_config_cost.json'));
       expect(before.existsSync(), isFalse);
 
+      final cached = p.priceProject().rooms.first.room;
       final saved = await priceInCatalog(
         provider: p,
         line: displayLine(p.priceProject()),
@@ -135,6 +154,7 @@ void main() {
 
       final after = p.priceProject();
       expect(displayLine(after).unpriced, isFalse);
+      expect(after.rooms.first.room, same(cached));
       expect(displayLine(after).unitPrice, 1200);
       // Two rooms x 1200.
       expect(after.grandTotal, 2400);
