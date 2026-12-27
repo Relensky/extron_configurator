@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.314+326';
+const String kAppVersion = '0.5.315+327';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.315',
+    date: 'December 27, 2026',
+    title: 'Astra room schedule settings',
+    changes: [
+      'System settings: Astra Room Schedule (astra_schedule), off by default. When it is on, the touch panel hidden page shows the week of Astra bookings for the room (Day, Week and Timeline views). The processor checks Astra once, a few minutes after it starts each morning, and again when someone presses Check Now.',
+      'New Room Schedule group on the System tab: the Astra building and room (blank uses gve_bldg and gve_room), how the processor reaches Astra (direct with an API key on an Xi, or through the schedule relay, which a Pro processor needs), and the check timeout.',
+      'Opening a config that says "Yes" or "No" for astra_schedule turns it into true or false.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.314',
     date: 'December 27, 2026',

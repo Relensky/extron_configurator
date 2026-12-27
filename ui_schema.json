@@ -324,6 +324,7 @@
     "reboot_listener_token": "",
     "reboot_listener_client_password": "",
     "lookup_benchmark": false,
+    "astra_schedule": false,
     "active_share_room": false,
     "share_room_type": "display",
     "share_room_default_mode": "combined",
@@ -359,7 +360,10 @@
       "what makes that safe: the processor's Metrics client raises at startup",
       "when 'enabled' is true and 'bearer' is empty, so never blank the bearer",
       "while leaving 'enabled' true. New configs built from the template get",
-      "the template's own values instead."
+      "the template's own values instead.",
+      "ROOM_SCHEDULE does nothing until astra_schedule (System Settings) is",
+      "true. api_key ships blank so no Astra key lands in a room file unless",
+      "someone types it; Pro rooms use relay_url instead."
     ],
     "METRICS_CONFIG": {
       "enabled": true,
@@ -369,6 +373,19 @@
     },
     "ENVIRONMENT": {
       "controlscript_profile": "pro"
+    },
+    "ROOM_SCHEDULE": {
+      "building": "",
+      "room": "",
+      "transport": "auto",
+      "base_url": "https://www.aaiscloud.com/CAStateUChico",
+      "api_key": "",
+      "api_key_header": "Authorization",
+      "api_key_prefix": "Bearer ",
+      "relay_url": "",
+      "relay_token": "",
+      "boot_delay_minutes": [5, 10, 15, 20, 25, 30],
+      "request_timeout": 20
     }
   },
   "runtime_written": [
@@ -905,6 +922,64 @@
         "label": "Allow Tracebacks (traceback_allowed)",
         "description": "Let the processor report full Python tracebacks when something raises, instead of swallowing the detail. Opt-in per room: a conversion never adds it, and the device report calls the setting out whenever the room does carry it."
       }
+    },
+    "ROOM_SCHEDULE": {
+      "building": {
+        "label": "Astra Building (building)",
+        "helperText": "Blank = gve_bldg",
+        "description": "Astra's BuildingCode for this room, e.g. SCI. Blank uses gve_bldg from System Settings."
+      },
+      "room": {
+        "label": "Astra Room (room)",
+        "helperText": "Blank = gve_room",
+        "description": "Astra's RoomNumber for this room, e.g. 124. Blank uses gve_room from System Settings."
+      },
+      "transport": {
+        "type": "dropdown",
+        "label": "How to Reach Astra (transport)",
+        "options": [
+          "auto",
+          "direct",
+          "relay"
+        ],
+        "description": "direct: the processor calls Astra over HTTPS with api_key (Xi only - a Pro processor has no HTTPS). relay: the processor sends plain HTTP to relay_url, a small relay (scripts/room_schedule_relay.py) that holds the key; works on Pro and Xi. auto: direct when the processor can and api_key is set, otherwise relay."
+      },
+      "base_url": {
+        "label": "Astra Address (base_url)",
+        "description": "The campus Astra site, e.g. https://www.aaiscloud.com/CAStateUChico. Used by direct only; the relay has its own."
+      },
+      "api_key": {
+        "label": "Astra API Key (api_key)",
+        "helperText": "Direct only - leave blank when using the relay",
+        "description": "Secret sent to Astra on every check (direct only). Anyone who can read the room's config.json can read it, so prefer the relay, which keeps the key off the processor."
+      },
+      "api_key_header": {
+        "label": "API Key Header (api_key_header)",
+        "description": "The HTTP header the key is sent in (direct only). Default Authorization."
+      },
+      "api_key_prefix": {
+        "label": "API Key Prefix (api_key_prefix)",
+        "description": "Text sent before the key in that header (direct only). Default 'Bearer ' with the trailing space; blank sends the key alone."
+      },
+      "relay_url": {
+        "label": "Relay Address (relay_url)",
+        "helperText": "Needed on a Pro processor, e.g. http://relay-host:8765/astra",
+        "description": "Plain HTTP address of the schedule relay, ending in its path prefix (default /astra). Required for a Pro processor; an Xi can use it too and keep the key out of config.json."
+      },
+      "relay_token": {
+        "label": "Relay Token (relay_token)",
+        "description": "Shared secret sent to the relay as X-Relay-Token. Must match the relay's RELAY_TOKEN; blank when the relay has none."
+      },
+      "boot_delay_minutes": {
+        "type": "hidden",
+        "description": "Minutes after startup to wait before the first check, one picked at random so rooms do not all call Astra at once. Default [5, 10, 15, 20, 25, 30]; each is kept between 5 and 30. Edit in the Raw JSON tab."
+      },
+      "request_timeout": {
+        "type": "int",
+        "label": "Check Timeout (request_timeout)",
+        "helperText": "Seconds (default 20)",
+        "description": "Seconds to wait for Astra (or the relay) before the panel says the check failed."
+      }
     }
   },
   "fields": {
@@ -1232,6 +1307,12 @@
       "helperText": "Diagnostics only - runs once 20s after boot, results in the program log",
       "description": "One-off startup timing test (modules/project/lookup_benchmark.py). When true, the processor waits 20s after boot, then times attribute lookups (getattr, hasattr, setattr, fast_getattr, attrgetter and a real device handler) and writes the results to the program log as lines starting [LookupBenchmark]. It takes a few seconds and the room keeps running. The log always says whether the flag was on or off. Turn it back off after reading the log. It can also be run on demand, without a reboot, with the reboot listener command 'action lookup-benchmark'. Leave false for normal rooms."
     },
+    "astra_schedule": {
+      "type": "bool",
+      "label": "Astra Room Schedule (astra_schedule)",
+      "helperText": "Checks Astra for this room's bookings; set up under Room Schedule",
+      "description": "Shows this week's Astra bookings for the room on the touch panel's hidden page (Room Schedule: Day, Week and Timeline views, modules/project/room_schedule.py). When true, the processor checks Astra once, a random 5-30 minutes after it starts (it restarts every morning), and again whenever someone presses Check Now. How it reaches Astra is the Room Schedule group: an Xi processor calls Astra itself with api_key, a Pro processor needs relay_url. When false or missing, the room never calls Astra and the page says the schedule is off."
+    },
     "active_share_room": {
       "type": "bool",
       "label": "Share Room (active_share_room)",
@@ -1480,6 +1561,11 @@
       "label": "Metrics (Python Metric Tracking)",
       "__comment": "Not a property - this names the METRICS_CONFIG group heading on the System tab. Its properties live under 'section_fields'.",
       "description": "Metric tracking for the python side: the processor batches events (system start/stop, device connects, UI presses) and POSTs them to the ingest service. Converted rooms get it enabled with the bearer token already filled in."
+    },
+    "ROOM_SCHEDULE": {
+      "label": "Room Schedule (Astra)",
+      "__comment": "Not a property - this names the ROOM_SCHEDULE group heading on the System tab. Its properties live under 'section_fields'.",
+      "description": "How the processor reaches Astra for the touch panel's Room Schedule page. Used only when astra_schedule is true in System Settings."
     },
     "ENVIRONMENT": {
       "label": "Environment (Processor Runtime)",
