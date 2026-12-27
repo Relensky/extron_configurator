@@ -80,12 +80,25 @@ class ProjectRoomStore {
     void Function(int done, int total)? onProgress,
   }) async {
     bool stale() => _disposed || !isCurrent();
+    // Written files changed whether or not this read finishes. Forget their
+    // cached reads so the next price reads them from disk.
+    int abandon() {
+      if (writtenPaths == null || _disposed) return 0;
+      var dropped = 0;
+      for (final id in writtenPaths.keys) {
+        stamps.remove(id);
+        if (rooms.remove(id) != null) dropped++;
+      }
+      if (dropped > 0) onChanged();
+      return 0;
+    }
+
     final previous = _pendingRoomReads;
     final finished = Completer<void>();
     _pendingRoomReads = finished.future;
     try {
       if (previous != null) await previous;
-      if (stale()) return 0;
+      if (stale()) return abandon();
       final refs = <ProjectRoomRef>[];
       for (final ref in job.rooms) {
         if (missingOnly && rooms.containsKey(ref.id)) continue;
@@ -115,7 +128,8 @@ class ProjectRoomStore {
         }
         if (!stale()) onProgress?.call(++done, refs.length);
       });
-      if (stale() || updates.isEmpty) return 0;
+      if (stale()) return abandon();
+      if (updates.isEmpty) return 0;
 
       var applied = 0;
       for (final ref in job.rooms) {

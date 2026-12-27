@@ -643,7 +643,16 @@ class ChatStore {
     }
   }
 
-  Future<void> writeMarks(String login, Map<String, DateTime> marks) async {
+  // Consecutive updates use the same temporary file. Publish snapshots in
+  // order so an older read marker cannot overwrite a later channel close.
+  Future<void> _pendingMarks = Future<void>.value();
+
+  Future<void> writeMarks(String login, Map<String, DateTime> marks) {
+    final snapshot = Map<String, DateTime>.of(marks);
+    return _pendingMarks = _pendingMarks.then((_) => _writeMarks(login, snapshot));
+  }
+
+  Future<void> _writeMarks(String login, Map<String, DateTime> marks) async {
     try {
       await Directory(readDir).create(recursive: true);
       await _writeJson(File('$readDir$_sep${safe(login)}.json'), {
@@ -1099,7 +1108,7 @@ class TeamChat extends ChangeNotifier {
   void selectChannel(String id, {bool reopen = false}) {
     if (reopen && _marks.remove('$_closedPrefix$id') != null) {
       final store = _store;
-      if (store != null) unawaited(store.writeMarks(me.user, Map.of(_marks)));
+      if (store != null) unawaited(store.writeMarks(me.user, _marks));
     }
     channel = id;
     if (_open) _markRead(id);
@@ -1112,7 +1121,7 @@ class TeamChat extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool _markRead(String id) {
+  bool _advanceReadMark(String id) {
     TeamMessage? last;
     for (final m in _messages.reversed) {
       if (m.channel == id && !_isMine(m)) {
@@ -1124,9 +1133,14 @@ class TeamChat extends ChangeNotifier {
     final mark = _marks[id];
     if (mark != null && !last.at.isAfter(mark)) return false;
     _marks[id] = last.at;
+    return true;
+  }
+
+  bool _markRead(String id) {
+    if (!_advanceReadMark(id)) return false;
     final store = _store;
     if (store != null) {
-      unawaited(store.writeMarks(me.user, Map.of(_marks)));
+      unawaited(store.writeMarks(me.user, _marks));
     }
     return true;
   }
@@ -1315,14 +1329,16 @@ class TeamChat extends ChangeNotifier {
 
   /// Takes a thread out of this person's list until someone writes in it
   /// again. Everyone stays a channel that cannot be closed.
-  void closeChannel(String id) {
+  Future<void> closeChannel(String id) async {
     if (pinnedChannels.contains(id)) return;
-    _markRead(id);
+    // Save the read and closed markers together. The UI updates immediately,
+    // while callers opening another client can await the write.
+    _advanceReadMark(id);
     _marks['$_closedPrefix$id'] = DateTime.now();
-    final store = _store;
-    if (store != null) unawaited(store.writeMarks(me.user, Map.of(_marks)));
+    final saved = _store?.writeMarks(me.user, _marks);
     if (channel == id) channel = appChannel(TeamHost.appId);
     notifyListeners();
+    await saved;
   }
 
   /// How many of this person's own messages are in [id].

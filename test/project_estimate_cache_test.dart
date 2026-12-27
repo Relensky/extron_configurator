@@ -329,6 +329,22 @@ void main() {
       expect(p.priceProject().rooms.first.name, 'Bessey 101 West');
     });
 
+    test('a written room is read again when the job is replaced mid-refresh',
+        () async {
+      final p = withProject();
+      final ref = p.project.rooms.first;
+      expect(p.priceProject().rooms.first.name, 'Bessey 101');
+      // A price written into the room's files, then a colleague's save merged
+      // in while the refresh is still reading.
+      final written = writeRoom('a', 'Bessey 101 West');
+      final reading = p.refreshProjectRoomsInBackground(
+        writtenPaths: {ref.id: written},
+      );
+      p.replaceProjectDocument(p.project.toJson(), clean: true);
+      expect(await reading, 0);
+      expect(p.priceProject().rooms.first.name, 'Bessey 101 West');
+    });
+
     test('the rooms being re-read off disk', () {
       final p = withProject();
       expect(p.priceProject().rooms.first.name, 'Bessey 101');

@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.312+324';
+const String kAppVersion = '0.5.314+326';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,26 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.314',
+    date: 'December 27, 2026',
+    title: 'Project prices stay current; closed chats stay closed',
+    changes: [
+      'Setting a price across the project now always shows the new price on the job, even when a colleague saves the project while the rooms are being updated. Before, the old price could stay on screen until a room was opened or Refresh was pressed.',
+      'Team chat: a thread you close stays closed when you open the app on another computer. Its read and closed status are now saved together, in order, so an earlier save can no longer bring it back.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.313',
+    date: 'December 19, 2026',
+    title: 'Faster project pricing',
+    changes: [
+      'Project totals update faster after a price edit or a building filter change: only the rooms that changed are priced again, roughly twice as fast on large projects.',
+      'Rooms on a project load for pricing in the background a few at a time, reading only what pricing needs.',
+      'The AV Flow and Floor Plan drawings no longer redraw from scratch after edits that do not touch them.',
+      'Autosave now picks up typing in the JSON editor that had not been applied yet, so those edits are not missed.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.312',
     date: 'December 14, 2026',
