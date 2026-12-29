@@ -1306,13 +1306,12 @@ class _SchematicViewState extends State<SchematicView> {
           PageTitle('Control Schematic', folded: folded),
           if (!folded) ...[
           const SizedBox(width: 12),
-          // Always there: the processor in the middle, the devices evenly
-          // round it - or in a table when there are many. One Undo back.
+          // Always there: the processor in the middle, each hub's devices
+          // fanned round it so no lines cross. One Undo back.
           Tooltip(
-            message: 'Space everything out evenly: the processor in the '
-                'middle and the devices round it in a circle, or in a table '
-                'when there are more than $kSchematicRingMost. Undo puts it '
-                'back.',
+            message: 'Space everything out: the processor in the middle and '
+                'each device fanned out round what it connects to, so no '
+                'two lines cross or overlap. Undo puts it back.',
             child: OutlinedButton.icon(
               key: const ValueKey('schematic_tidy'),
               icon: const Icon(Icons.auto_fix_high, size: 18),
@@ -1321,7 +1320,8 @@ class _SchematicViewState extends State<SchematicView> {
                   ? null
                   : () {
                       final moved = provider
-                          .arrangeSchematic(tidySchematic(model.nodes));
+                          .arrangeSchematic(
+                              tidySchematic(model.nodes, model.edges));
                       _snack(moved == 0
                           ? 'Already tidy - nothing needed to move.'
                           : 'Spaced out evenly: $moved box'

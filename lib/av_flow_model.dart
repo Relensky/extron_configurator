@@ -2239,6 +2239,299 @@ Map<String, List<Offset>> fanOverlappingRuns(
   return out;
 }
 
+/// Runs closer than this along a shared stretch read as one line.
+const double kRunMinGap = 6;
+
+/// Track spacings [spreadOverlappingRuns] tries, widest first.
+const List<double> _kSpreadSteps = [12, 10, 8, 6];
+
+/// Every run on a line of its own: legs that lie on or within [kRunMinGap]
+/// of each other are moved onto evenly spaced tracks.
+///
+/// Unlike [fanOverlappingRuns], which keeps every nudge inside the router's
+/// clearance, this checks each move against [obstacles] and the other runs,
+/// so it can open a bundle out as wide as the corridor allows. The order of
+/// the tracks is the one that crosses the fewest lines. A bundle with no
+/// room for even the narrowest spacing gets the small fan instead.
+Map<String, List<Offset>> spreadOverlappingRuns(
+  Map<String, List<Offset>> routes, {
+  List<Rect> obstacles = const [],
+}) {
+  final out = {
+    for (final e in routes.entries) e.key: _mergeCollinear(e.value),
+  };
+  final ids = out.keys.toList()..sort();
+
+  // The leg of run [id] from point [i] to [i + 1], if it can be slid: an
+  // interior leg, square to both neighbors.
+  _Leg? legAt(String id, int i) {
+    final points = out[id]!;
+    if (i < 1 || i > points.length - 3) return null;
+    final a = points[i], b = points[i + 1];
+    final horizontal = (a.dy - b.dy).abs() < 0.5;
+    final vertical = (a.dx - b.dx).abs() < 0.5;
+    if (horizontal == vertical) return null;
+    if (!_squareTo(points[i - 1], points[i], horizontal) ||
+        !_squareTo(points[i + 1], points[i + 2], horizontal)) {
+      return null;
+    }
+    return _Leg(
+      id: id,
+      index: i,
+      horizontal: horizontal,
+      at: horizontal ? a.dy : a.dx,
+      from: horizontal ? math.min(a.dx, b.dx) : math.min(a.dy, b.dy),
+      to: horizontal ? math.max(a.dx, b.dx) : math.max(a.dy, b.dy),
+    );
+  }
+
+  // Every straight piece of every run, as a leg (movable or not).
+  List<_Leg> allSegments() => [
+        for (final id in ids)
+          for (int i = 0; i + 1 < out[id]!.length; i++)
+            if (_straight(out[id]![i], out[id]![i + 1]) case final h?)
+              _Leg(
+                id: id,
+                index: i,
+                horizontal: h,
+                at: h ? out[id]![i].dy : out[id]![i].dx,
+                from: h
+                    ? math.min(out[id]![i].dx, out[id]![i + 1].dx)
+                    : math.min(out[id]![i].dy, out[id]![i + 1].dy),
+                to: h
+                    ? math.max(out[id]![i].dx, out[id]![i + 1].dx)
+                    : math.max(out[id]![i].dy, out[id]![i + 1].dy),
+              ),
+      ];
+
+  // Two runs leaving or reaching the same connector meet there.
+  bool shareEnd(String a, String b) {
+    final p = out[a]!, q = out[b]!;
+    return (p.first - q.first).distance < 0.5 ||
+        (p.last - q.last).distance < 0.5;
+  }
+
+  bool tooClose(_Leg a, _Leg b) =>
+      a.id != b.id &&
+      a.horizontal == b.horizontal &&
+      (a.at - b.at).abs() < kRunMinGap &&
+      a.overlaps(b);
+
+  // The leg and its two neighbors with the leg moved to [v].
+  List<(Offset, Offset)> segmentsAt(_Leg leg, double v) {
+    final p = out[leg.id]!;
+    Offset moved(Offset q) =>
+        leg.horizontal ? Offset(q.dx, v) : Offset(v, q.dy);
+    final a = moved(p[leg.index]), b = moved(p[leg.index + 1]);
+    return [(p[leg.index - 1], a), (a, b), (b, p[leg.index + 2])];
+  }
+
+  // [leg] at [v] keeps its distance from every other line in [others].
+  bool clearOf(List<_Leg> others, _Leg leg, double v, Set<String> skip) {
+    for (final o in others) {
+      if (o.horizontal != leg.horizontal) continue;
+      if (skip.contains('${o.id}#${o.index}')) continue;
+      if (o.id == leg.id && (o.index - leg.index).abs() <= 1) continue;
+      if ((o.at - v).abs() >= kRunMinGap) continue;
+      if (math.min(o.to, leg.to) - math.max(o.from, leg.from) > 6) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // The leg can sit at [v]: its neighbors keep their direction and length,
+  // and nothing new runs into a box.
+  bool fits(_Leg leg, double v) {
+    final p = out[leg.id]!;
+    final last = p.length - 1;
+    for (final (corner, other, otherIndex) in [
+      (p[leg.index], p[leg.index - 1], leg.index - 1),
+      (p[leg.index + 1], p[leg.index + 2], leg.index + 2),
+    ]) {
+      final o = leg.horizontal ? other.dy : other.dx;
+      final was = leg.at - o, now = v - o;
+      final stub = otherIndex == 0 || otherIndex == last;
+      if (was.sign != now.sign || now.abs() < (stub ? 8 : 3)) return false;
+      // Longer than before: the added piece must be clear.
+      if (now.abs() > was.abs()) {
+        final grown =
+            leg.horizontal ? Offset(corner.dx, v) : Offset(v, corner.dy);
+        if (_segmentBlocked(corner, grown, obstacles)) return false;
+      }
+    }
+    final (a, b) = segmentsAt(leg, v)[1];
+    return !_segmentBlocked(a, b, obstacles);
+  }
+
+  void move(_Leg leg, double v) {
+    final p = out[leg.id]!;
+    for (final k in [leg.index, leg.index + 1]) {
+      p[k] = leg.horizontal ? Offset(p[k].dx, v) : Offset(v, p[k].dy);
+    }
+  }
+
+  // --- 1. bundles: legs on (nearly) the same line, put on tracks ---------
+  final legs = [
+    for (final id in ids)
+      for (int i = 1; i < out[id]!.length - 2; i++) ?legAt(id, i),
+  ];
+  final parent = List<int>.generate(legs.length, (i) => i);
+  int find(int i) {
+    while (parent[i] != i) {
+      parent[i] = parent[parent[i]];
+      i = parent[i];
+    }
+    return i;
+  }
+
+  for (int i = 0; i < legs.length; i++) {
+    for (int j = i + 1; j < legs.length; j++) {
+      if (tooClose(legs[i], legs[j])) parent[find(i)] = find(j);
+    }
+  }
+  final bundles = <int, List<_Leg>>{};
+  for (int i = 0; i < legs.length; i++) {
+    bundles.putIfAbsent(find(i), () => []).add(legs[i]);
+  }
+
+  int crossings(List<(Offset, Offset)> s, List<(Offset, Offset)> t) {
+    var n = 0;
+    for (final (a, b) in s) {
+      for (final (c, d) in t) {
+        if (_segmentsCross(a, b, c, d)) n++;
+      }
+    }
+    return n;
+  }
+
+  for (final bundle in bundles.values) {
+    if (bundle.length < 2) continue;
+    final n = bundle.length;
+    final keys = {for (final l in bundle) '${l.id}#${l.index}'};
+    final centre = bundle.fold<double>(0, (s, l) => s + l.at) / n;
+    final others = allSegments();
+
+    // Track order: by where they are now, then swapped while that crosses
+    // fewer lines.
+    final order = [...bundle]..sort((a, b) {
+        final c = a.at.compareTo(b.at);
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
+    int cost(_Leg low, _Leg high) => crossings(
+          segmentsAt(low, centre - 5),
+          segmentsAt(high, centre + 5),
+        );
+    for (var pass = 0; pass < n; pass++) {
+      var swapped = false;
+      for (int i = 0; i + 1 < n; i++) {
+        if (cost(order[i + 1], order[i]) < cost(order[i], order[i + 1])) {
+          final t = order[i];
+          order[i] = order[i + 1];
+          order[i + 1] = t;
+          swapped = true;
+        }
+      }
+      if (!swapped) break;
+    }
+
+    // Tracks laid one at a time, each on the first clear line at least a
+    // step past the last. Centred on the bundle first, then started lower
+    // so a box hard against one side can be stepped round.
+    List<double>? tracks;
+    search:
+    for (final step in _kSpreadSteps) {
+      for (int k = 0; k <= math.min(n, 8); k++) {
+        final start = centre - ((n - 1) / 2 + k) * step;
+        final at = <double>[];
+        var next = start;
+        for (final leg in order) {
+          double? found;
+          for (var v = next; v <= next + 150; v += 3) {
+            if (fits(leg, v) && clearOf(others, leg, v, keys)) {
+              found = v;
+              break;
+            }
+          }
+          if (found == null) break;
+          at.add(found);
+          next = found + step;
+        }
+        if (at.length == n) {
+          tracks = at;
+          break search;
+        }
+      }
+    }
+    // No room anywhere: the small fan, inside the router's clearance.
+    tracks ??= [
+      for (int i = 0; i < n; i++)
+        centre +
+            (i - (n - 1) / 2) *
+                math.min(_kFanStep, _kFanMaxSpread / math.max(1, n - 1)),
+    ];
+    for (int i = 0; i < n; i++) {
+      move(order[i], tracks[i]);
+    }
+  }
+
+  // --- 2. end to end: one run's last leg on another's first --------------
+  // Neither can slide off its connector, so a corner beside one of them is
+  // moved to shorten it until the two no longer share a stretch.
+  for (var round = 0; round < 40; round++) {
+    final segs = allSegments();
+    var fixed = false;
+    outer:
+    for (int i = 0; i < segs.length; i++) {
+      for (int j = i + 1; j < segs.length; j++) {
+        final s = segs[i], t = segs[j];
+        if (!tooClose(s, t) || shareEnd(s.id, t.id)) continue;
+        for (final (x, y) in [(s, t), (t, s)]) {
+          final p = out[x.id]!;
+          for (final end in [x.index, x.index + 1]) {
+            // The leg square to x at that end.
+            final leg = legAt(x.id, end == x.index ? end - 1 : end);
+            if (leg == null) continue;
+            final xe = x.horizontal ? p[end].dx : p[end].dy;
+            final shrinkDown = xe >= x.to - 0.5;
+            final target =
+                shrinkDown ? y.from - kRunMinGap - 1 : y.to + kRunMinGap + 1;
+            for (var d = 0.0; d <= 60; d += 3) {
+              final v = shrinkDown ? target - d : target + d;
+              final rest = shrinkDown ? v - x.from : x.to - v;
+              if (rest < 3) break;
+              if (fits(leg, v) && clearOf(segs, leg, v, const {})) {
+                move(leg, v);
+                fixed = true;
+                break outer;
+              }
+            }
+          }
+        }
+      }
+    }
+    if (!fixed) break;
+  }
+  return out;
+}
+
+/// True for a horizontal piece, false for a vertical one, null for a slant
+/// or a point.
+bool? _straight(Offset a, Offset b) {
+  final horizontal = (a.dy - b.dy).abs() < 0.5;
+  final vertical = (a.dx - b.dx).abs() < 0.5;
+  return horizontal == vertical ? null : horizontal;
+}
+
+/// True when segments [a]-[b] and [c]-[d] properly cross.
+bool _segmentsCross(Offset a, Offset b, Offset c, Offset d) {
+  double turn(Offset p, Offset q, Offset r) =>
+      (q.dx - p.dx) * (r.dy - p.dy) - (q.dy - p.dy) * (r.dx - p.dx);
+  final d1 = turn(c, d, a), d2 = turn(c, d, b);
+  final d3 = turn(a, b, c), d4 = turn(a, b, d);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+
 /// How far apart runs sharing a corridor are fanned, and the widest the whole
 /// fan is allowed to open. Inside the 10px clearance the router keeps around
 /// every box, so a fanned run cannot end up drawn into a device.

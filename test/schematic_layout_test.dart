@@ -52,12 +52,14 @@ void main() {
     expect(ys.reduce((a, b) => a > b ? a : b), greaterThan(hub.dy));
   });
 
-  test('many devices go in a table under the processor', () {
+  test('many devices go on two staggered rings round the processor', () {
     final at = tidySchematic(room(40));
     expectNoOverlaps(at);
-    final rows = {for (var i = 1; i <= 40; i++) at['DEVICE_$i']!.dy};
-    expect(rows.length, greaterThan(1));
-    expect(rows.every((y) => y > at[kSchematicProcessor]!.dy), isTrue);
+    final hub = at[kSchematicProcessor]!;
+    final distances = {
+      for (var i = 1; i <= 40; i++) ((at['DEVICE_$i']! - hub).distance).round(),
+    };
+    expect(distances.length, 2);
   });
 
   test('a tidy is one undo step', () {

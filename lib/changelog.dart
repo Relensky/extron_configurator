@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.317+329';
+const String kAppVersion = '0.5.318+330';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.318',
+    date: 'December 29, 2026',
+    title: 'Tidy layout keeps lines apart',
+    changes: [
+      'Schematic: Tidy layout draws the room as fans - the processor in the middle, the IDF and serial devices round it, the network devices fanned round the IDF and SoE devices round their switcher. No two lines cross and no line runs through a box. A hub with many devices puts them on two staggered rings so the drawing stays compact, and boxes with no line go in a row underneath.',
+      'AV Flow: cables that would be drawn on top of each other are spread onto lines of their own, as far apart as the gap between the boxes allows, in the order that crosses the fewest other cables. Two cables meeting end to end on the same row are pulled apart too.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.317',
     date: 'December 28, 2026',

@@ -86,6 +86,67 @@ import 'xlsx_writer.dart';
 //  MODEL BUILDING
 // ---------------------------------------------------------------------------
 
+/// Every run on [model] as the canvas draws it: routed round the boxes, kept
+/// on the page and off [avoid] (the room title), then spread so no two share
+/// a line.
+Map<String, List<Offset>> routeAvRuns(AvFlowModel model, {Rect? avoid}) {
+  final byId = model.nodesById;
+  final lanes = assignCableLanes(model.cables, byId);
+
+  // Every device is an obstacle, inflated a little so cables don't graze
+  // the boxes. A run's own two endpoints are excluded — it has to reach
+  // them.
+  final boxes = {for (final n in model.nodes) n.id: n.rect.inflate(10)};
+
+  // A run's own two devices are obstacles too, just barely deflated so the
+  // port anchor on the boundary and the stub leaving it stay clear. Without
+  // this, a cable into a port on the FAR side of its destination simply cut
+  // straight through the box — drag a source past a DTP CrossPoint and the
+  // line would run through the unit instead of around it.
+  final endpointBoxes = {
+    for (final n in model.nodes) n.id: n.rect.deflate(2),
+  };
+
+  // The page the runs have to stay on. The canvas starts at the origin and
+  // is sized from the boxes, so a detour lane worked out from a box near an
+  // edge — "just above the topmost one" — can land outside it, and a line
+  // drawn off the canvas is a line that is simply not there.
+  final page = Rect.fromLTWH(
+    0,
+    0,
+    model.canvasSize.width,
+    model.canvasSize.height,
+  );
+
+  // Spread after routing, not during it: the router works one cable at a
+  // time and hands two cables with the same problem the same answer, so the
+  // only place runs sharing a corridor can be told apart is once all are
+  // known.
+  return spreadOverlappingRuns(
+    {
+      for (final c in model.cables)
+        c.id: routeCable(
+          fromNode: byId[c.fromNodeId]!,
+          toNode: byId[c.toNodeId]!,
+          cable: c,
+          lane: lanes[c.id] ?? 0,
+          bounds: page,
+          obstacles: [
+            for (final e in boxes.entries)
+              if (e.key != c.fromNodeId && e.key != c.toNodeId) e.value,
+            endpointBoxes[c.fromNodeId]!,
+            endpointBoxes[c.toNodeId]!,
+            ?avoid,
+          ],
+        ),
+    },
+    obstacles: [
+      for (final n in model.nodes) n.rect.inflate(4),
+      ?avoid,
+    ],
+  );
+}
+
 /// Resolves the current diagram: the stored nodes and cables, plus the canvas
 /// size they need and the config devices still waiting in the palette.
 AvFlowModel buildAvFlowModel(AppStateProvider provider) {
@@ -2014,23 +2075,6 @@ class _AvFlowViewState extends State<AvFlowView>
         ? const Color(0xFF15181C)
         : const Color(0xFFFAFAFA);
 
-    final byId = model.nodesById;
-    final lanes = assignCableLanes(model.cables, byId);
-
-    // Every device is an obstacle, inflated a little so cables don't graze
-    // the boxes. A run's own two endpoints are excluded — it has to reach
-    // them.
-    final boxes = {for (final n in model.nodes) n.id: n.rect.inflate(10)};
-
-    // A run's own two devices are obstacles too, just barely deflated so the
-    // port anchor on the boundary and the stub leaving it stay clear. Without
-    // this, a cable into a port on the FAR side of its destination simply cut
-    // straight through the box — drag a source past a DTP CrossPoint and the
-    // line would run through the unit instead of around it.
-    final endpointBoxes = {
-      for (final n in model.nodes) n.id: n.rect.deflate(2),
-    };
-
     // The room title is drawn at the top-left and goes out with the PNG, so a
     // run routed through it comes out on the issued sheet written across the
     // room name. It is not a device, so until now nothing kept the router off
@@ -2045,38 +2089,7 @@ class _AvFlowViewState extends State<AvFlowView>
     final titleObstacle =
         model.nodes.any((n) => n.rect.overlaps(titleBox)) ? null : titleBox;
 
-    // The page the runs have to stay on. The canvas starts at the origin and
-    // is sized from the boxes, so a detour lane worked out from a box near an
-    // edge — "just above the topmost one" — can land outside it, and a line
-    // drawn off the canvas is a line that is simply not there. Handed to the
-    // router so it picks a lane that IS on the page instead.
-    final page = Rect.fromLTWH(
-      0,
-      0,
-      model.canvasSize.width,
-      model.canvasSize.height,
-    );
-    // Fanned after routing, not during it: the router works one cable at a
-    // time and hands two cables with the same problem the same answer, so the
-    // only place six runs sharing a corridor can be told apart is once all six
-    // are known. Same idea as the cabling sheet's lanes.
-    _paths = fanOverlappingRuns({
-      for (final c in model.cables)
-        c.id: routeCable(
-          fromNode: byId[c.fromNodeId]!,
-          toNode: byId[c.toNodeId]!,
-          cable: c,
-          lane: lanes[c.id] ?? 0,
-          bounds: page,
-          obstacles: [
-            for (final e in boxes.entries)
-              if (e.key != c.fromNodeId && e.key != c.toNodeId) e.value,
-            endpointBoxes[c.fromNodeId]!,
-            endpointBoxes[c.toNodeId]!,
-            ?titleObstacle,
-          ],
-        ),
-    });
+    _paths = routeAvRuns(model, avoid: titleObstacle);
 
     // The legend sits BELOW everything rather than floating over the
     // bottom-left corner, where it covered whatever device happened to be
