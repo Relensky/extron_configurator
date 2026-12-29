@@ -1,6 +1,35 @@
-# Work in progress - October 16, 2026
+# Work in progress - December 28, 2026
 
-Nothing is committed yet. All the changes below are in the working tree.
+## 0.5.317+329: Astra sign-in fields (on top of 0.5.316)
+
+Released: built and copied to Beta; full suite 5,172 passed, 4 skipped. Share ui_schema.json updated (backup `.bak_2026-12-28b`). Not committed: the commit and push wait for the user's approval.
+
+Done:
+- `ui_schema.json` ROOM_SCHEDULE: api_key, api_key_header and api_key_prefix are gone from `section_defaults` and `section_fields`. `api_user` and `api_password` (both blank by default) replace them. `api_password` carries a new `"secret": true` flag. The transport, relay_url and astra_schedule descriptions now say an Xi signs in with api_user/api_password and a Pro needs relay_url.
+- `FieldSpec.secret` (lib/ui_schema.dart): a text field with it is masked, with a Show button (lib/schema_field_builder.dart).
+- On load, `ROOM_SCHEDULE.api_key*` are removed, each with a "-> Removed ... Astra has no API keys" line in the load log. key_map.json maps values only, so no rule was added there.
+- The builder's template `config.json` has no ROOM_SCHEDULE block (it comes from `section_defaults`), so nothing changed there.
+- Tests: `test/room_schedule_account_test.dart`.
+
+## 0.5.316+328: BUILD section, upload and build for agents
+
+Released: built (`build\installer\room_config_builder_setup_0.5.316+328.exe` and the `.zip`) and copied to Beta. Full suite: 5,169 passed, 4 skipped. Share copies of `ui_schema.json` and `config.json` updated (backups `.bak_2026-12-28`). The commit and push were held for the user's approval.
+
+Done:
+- `ui_schema.json`: `BUILD` group heading (`fields`) and its four keys under `section_fields` (`device_modules_pruned`, `device_modules`, `built_at`, `built_by`), each with label, helperText and description. The keys are `"type": "hidden"`; the System tab shows BUILD as one read-only line, with no Check Defaults. `BUILD` and `BUILD.*` are in `runtime_written`, so a template without it does not flag it. Not in `section_defaults`: nothing injects BUILD on load.
+- Template `config.json`: blank `BUILD` (false, [], "", "").
+- `lib/build_section.dart`: reads BUILD, finds a room's dist build (`controlScriptRootOf` + `dist/<Room>`, by the config path's room folder, else the processors.json name), finds the build's WhereUsed sheet, and lists modules a pruned build did not ship.
+- Build for Deployment: after `local_build.py`, each built room logs and shows "Drivers pruned: N kept (names)" or "All drivers", and a warning if the config names a module the build left out.
+- Upload to Processor: sends the dist build's BUILD when there is one, else the config's own; the status lines say which. The dialog offers the build's WhereUsed sheet when no file is picked. `sftpClientFactory` lets tests fake SFTP.
+- Agent API: `room.upload {room, extraFile?}` and `room.build {rooms, prune?, skipCheck?}` in `lib/agent_api/agent_deploy_commands.dart`; documented in `documentation/AGENT_API.md` with the rule that agents build or upload only when asked. Tests: `test/agent_api_deploy_test.dart` (20 tests, SFTP and Python faked).
+
+Open:
+- The template's `local_build.py` does not write BUILD yet (the ControlScript-Template session is adding it). Until then Build for Deployment says "No BUILD section in the built config" and Upload sends the config's own.
+- The missing-driver check follows `modules.device.*` strings and `keep_device_modules` only, not models mapped through `device_dictionary.py`.
+- THMA 130's push is on hold. Nothing was uploaded to a processor.
+- Not checked in the running app (by rule): the System tab line, the dialog's "(from the last build)" note, the Build for Deployment rows.
+
+# Older notes - October 16, 2026
 
 ## Released
 

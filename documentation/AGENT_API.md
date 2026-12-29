@@ -309,7 +309,36 @@ Dates are `YYYY-MM-DD`.
 | `package.clearAward` | `rfq` | Takes the award back. The PO stays. |
 | `package.moveParts` | `parts` (list of keys), `to` | Pins parts to a package, or `""` back to the package rules. |
 
+### Build and upload
+
+These touch the template's dist folder and a real processor. Call them only
+when the person asked for a build or an upload in this conversation.
+
+| Command | Arguments | Does |
+| --- | --- | --- |
+| `room.build` | `rooms` (`["THMA130"]`, or one string), `prune?` (default `true`), `skipCheck?` (default `false`) | Runs the ControlScript template's `local_build.py` for those template rooms, as Build for Deployment does: `--prune-modules` (or `--all-modules` with `prune: false`), and `--skip-check` when asked. The template is the one Build for Deployment remembers, else the open room's. Built rooms are copied to the distribution folder when one is set. Returns, per room: `status` (`ready`, `unchecked`, `notSafe` or `failed`), `drivers` ("Drivers pruned: N kept (...)" or "All drivers"), the built config's `BUILD` section, `missingModules` (named in the config but not shipped; should never happen), `readyAt`, and `logTail` (that room's part of the output). Refused (409) when one of the rooms is open with unsaved changes. |
+| `room.upload` | `room`, `extraFile?` | Uploads the open room to its processor, as Upload to Processor does. `room` is the processors.json `roomName`, such as `"THMA 130"`; the address and the saved processor password come from the app. `/config.json` goes up with the `BUILD` section of the room's last build (`<template>/dist/<Room>/upload_to_root/config.json`), or the config's own when there is no build. `extraFile` left out sends the build's WhereUsed sheet too, if there is one; a path sends that file; `""` sends config.json alone. Returns `build.source` (`dist`, `config` or `none`), the `BUILD` sent and the status lines. |
+
+`room.upload` is refused with 409 when no room is open, the room has unsaved
+changes (it sends what is saved; call `room.save` first) or no processor
+password is saved; and with 400 for a room not in processors.json, a room
+whose `gve_bldg` and `gve_room` are not that processor's room, a missing
+`extraFile`, or any `ip`, `host` or `password` argument. A failed transfer
+is 502. No answer ever holds the processor's address or password.
+
+**The BUILD section.** `local_build.py` writes it into the built copy only:
+`device_modules_pruned` (true when only the room's drivers shipped),
+`device_modules` (the driver names shipped, without `modules.device.`),
+`built_at` and `built_by`. When the drivers were pruned the touch panel's
+config editor refuses to change a device's model or module, or the `dev_`
+counts. Don't write it with `room.set`; build the room again instead.
+
 ## 6. Rules for agents
+
+- **Build or upload only when the person asked for it.** `room.upload`
+  changes what a live room runs; `room.build` replaces the room's dist
+  folder. Asked to prepare a room, stop at `room.save` and tell the person
+  it is ready to build or upload.
 
 - **Never pass `discardUnsaved: true` unless the person told you to throw
   their work away.** Save first, or ask.

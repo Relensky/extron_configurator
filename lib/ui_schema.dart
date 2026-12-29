@@ -44,6 +44,9 @@ import 'config_dictionary.dart';
 ///               a display's `source_overrides`. The only non-scalar editor
 ///               here: every other structured key is left to the Raw JSON tab.
 ///
+///  A field's optional "secret": true masks its text field (with a show
+///  button), for passwords such as ROOM_SCHEDULE.api_password.
+///
 ///  Keys may contain a `*` wildcard (e.g. "power1_outlet_*") so one schema
 ///  entry covers a whole family of config keys. Exact matches always win
 ///  over wildcard matches.
@@ -228,6 +231,7 @@ class FieldSpec {
   final String? moduleCommand;    // for module_states: command in self.Commands
   final bool addIfMissing;        // render on a device tab even when the key
                                   // is absent from the device block
+  final bool secret;              // masked in the editor (a password)
 
   RegExp? _patternRegex;
 
@@ -243,6 +247,7 @@ class FieldSpec {
     this.writes = const [],
     this.moduleCommand,
     this.addIfMissing = false,
+    this.secret = false,
   });
 
   bool get isPattern => key.contains('*');
@@ -303,6 +308,7 @@ class FieldSpec {
           (json['moduleCommand'] ?? json['module_command'])?.toString(),
       addIfMissing:
           (json['addIfMissing'] ?? json['add_if_missing']) == true,
+      secret: json['secret'] == true,
     );
   }
 }

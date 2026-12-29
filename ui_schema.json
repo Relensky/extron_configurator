@@ -362,8 +362,9 @@
       "while leaving 'enabled' true. New configs built from the template get",
       "the template's own values instead.",
       "ROOM_SCHEDULE does nothing until astra_schedule (System Settings) is",
-      "true. api_key ships blank so no Astra key lands in a room file unless",
-      "someone types it; Pro rooms use relay_url instead."
+      "true. Astra has no API keys: an Xi processor signs in itself with",
+      "api_user/api_password (shipped blank, so no Astra account lands in a",
+      "room file unless someone types it); a Pro processor needs relay_url."
     ],
     "METRICS_CONFIG": {
       "enabled": true,
@@ -379,9 +380,8 @@
       "room": "",
       "transport": "auto",
       "base_url": "https://www.aaiscloud.com/CAStateUChico",
-      "api_key": "",
-      "api_key_header": "Authorization",
-      "api_key_prefix": "Bearer ",
+      "api_user": "",
+      "api_password": "",
       "relay_url": "",
       "relay_token": "",
       "boot_delay_minutes": [5, 10, 15, 20, 25, 30],
@@ -389,7 +389,9 @@
     }
   },
   "runtime_written": [
-    "__readme: Config items the PROCESSOR writes into config.json while the room runs, so a downloaded file carries them even though the template never did. Listed here they are not reported by the template audit and not drawn as unknown keys on the System tab. Entries are SECTION or SECTION.key; * matches any run of characters.",
+    "__readme: Config items the PROCESSOR writes into config.json while the room runs, so a downloaded file carries them even though the template never did. Listed here they are not reported by the template audit and not drawn as unknown keys on the System tab. Entries are SECTION or SECTION.key; * matches any run of characters. BUILD is written by the template's local_build.py into the built copy, not by the processor, but it is listed for the same reason.",
+    "BUILD",
+    "BUILD.*",
     "ENVIRONMENT",
     "ENVIRONMENT.traceback_allowed",
     "SYSTEM_SETUP.morning_power_on_time",
@@ -923,6 +925,32 @@
         "description": "Let the processor report full Python tracebacks when something raises, instead of swallowing the detail. Opt-in per room: a conversion never adds it, and the device report calls the setting out whenever the room does carry it."
       }
     },
+    "BUILD": {
+      "device_modules_pruned": {
+        "type": "hidden",
+        "label": "Drivers Pruned (device_modules_pruned)",
+        "helperText": "Written by the build - do not edit",
+        "description": "True when local_build.py shipped only the device drivers this room's config names (--prune-modules); false for a build with every driver (--all-modules). The build writes it; do not edit it by hand. While it is true the touch panel's config editor refuses to change a device's model or module, or the dev_ counts, since the driver a new model needs may not be on the processor."
+      },
+      "device_modules": {
+        "type": "hidden",
+        "label": "Drivers Shipped (device_modules)",
+        "helperText": "Written by the build - do not edit",
+        "description": "The device drivers the build actually put on the processor, by name without 'modules.device.' (e.g. avr_TR311). Empty when every driver was shipped. The build writes it; do not edit it by hand. The touch panel uses it to tell which devices it can still configure."
+      },
+      "built_at": {
+        "type": "hidden",
+        "label": "Built At (built_at)",
+        "helperText": "Written by the build - do not edit",
+        "description": "When local_build.py built this copy, as local time YYYY-MM-DDTHH:MM:SS. Blank in a config that has never been built. The build writes it; do not edit it by hand."
+      },
+      "built_by": {
+        "type": "hidden",
+        "label": "Built By (built_by)",
+        "helperText": "Written by the build - do not edit",
+        "description": "What wrote this section, normally local_build.py. Blank in a config that has never been built. The build writes it; do not edit it by hand."
+      }
+    },
     "ROOM_SCHEDULE": {
       "building": {
         "label": "Astra Building (building)",
@@ -942,29 +970,27 @@
           "direct",
           "relay"
         ],
-        "description": "direct: the processor calls Astra over HTTPS with api_key (Xi only - a Pro processor has no HTTPS). relay: the processor sends plain HTTP to relay_url, a small relay (scripts/room_schedule_relay.py) that holds the key; works on Pro and Xi. auto: direct when the processor can and api_key is set, otherwise relay."
+        "description": "direct: the processor signs in to Astra over HTTPS with api_user/api_password (Xi only; a Pro processor has no HTTPS). relay: the processor sends plain HTTP to relay_url, a small relay (scripts/room_schedule_relay.py) that holds the Astra account (ASTRA_API_USER / ASTRA_API_PASSWORD on that server) and signs in; works on Pro and Xi. auto: direct when the processor can and api_user/api_password are set, otherwise relay."
       },
       "base_url": {
         "label": "Astra Address (base_url)",
         "description": "The campus Astra site, e.g. https://www.aaiscloud.com/CAStateUChico. Used by direct only; the relay has its own."
       },
-      "api_key": {
-        "label": "Astra API Key (api_key)",
+      "api_user": {
+        "label": "Astra API Account (api_user)",
         "helperText": "Direct only - leave blank when using the relay",
-        "description": "Secret sent to Astra on every check (direct only). Anyone who can read the room's config.json can read it, so prefer the relay, which keeps the key off the processor."
+        "description": "Direct (Pro xi) only: the Astra API account the processor signs in with. Leave blank when using the relay."
       },
-      "api_key_header": {
-        "label": "API Key Header (api_key_header)",
-        "description": "The HTTP header the key is sent in (direct only). Default Authorization."
-      },
-      "api_key_prefix": {
-        "label": "API Key Prefix (api_key_prefix)",
-        "description": "Text sent before the key in that header (direct only). Default 'Bearer ' with the trailing space; blank sends the key alone."
+      "api_password": {
+        "label": "Astra API Password (api_password)",
+        "secret": true,
+        "helperText": "Direct only - leave blank when using the relay",
+        "description": "Direct only: the password for api_user. It is stored in the room's config.json, which anyone who can read the processor's files can see, so prefer the relay, which keeps the account on one server."
       },
       "relay_url": {
         "label": "Relay Address (relay_url)",
         "helperText": "Needed on a Pro processor, e.g. http://relay-host:8765/astra",
-        "description": "Plain HTTP address of the schedule relay, ending in its path prefix (default /astra). Required for a Pro processor; an Xi can use it too and keep the key out of config.json."
+        "description": "Plain HTTP address of the schedule relay, ending in its path prefix (default /astra). An Xi processor signs in itself with api_user/api_password, a Pro processor needs relay_url. An Xi can use the relay too and keep the Astra account out of config.json."
       },
       "relay_token": {
         "label": "Relay Token (relay_token)",
@@ -1311,7 +1337,7 @@
       "type": "bool",
       "label": "Astra Room Schedule (astra_schedule)",
       "helperText": "Checks Astra for this room's bookings; set up under Room Schedule",
-      "description": "Shows this week's Astra bookings for the room on the touch panel's hidden page (Room Schedule: Day, Week and Timeline views, modules/project/room_schedule.py). When true, the processor checks Astra once, a random 5-30 minutes after it starts (it restarts every morning), and again whenever someone presses Check Now. How it reaches Astra is the Room Schedule group: an Xi processor calls Astra itself with api_key, a Pro processor needs relay_url. When false or missing, the room never calls Astra and the page says the schedule is off."
+      "description": "Shows this week's Astra bookings for the room on the touch panel's hidden page (Room Schedule: Day, Week and Timeline views, modules/project/room_schedule.py). When true, the processor checks Astra once, a random 5-30 minutes after it starts (it restarts every morning), and again whenever someone presses Check Now. How it reaches Astra is the Room Schedule group: an Xi processor signs in itself with api_user/api_password, a Pro processor needs relay_url. When false or missing, the room never calls Astra and the page says the schedule is off."
     },
     "active_share_room": {
       "type": "bool",
@@ -1561,6 +1587,11 @@
       "label": "Metrics (Python Metric Tracking)",
       "__comment": "Not a property - this names the METRICS_CONFIG group heading on the System tab. Its properties live under 'section_fields'.",
       "description": "Metric tracking for the python side: the processor batches events (system start/stop, device connects, UI presses) and POSTs them to the ingest service. Converted rooms get it enabled with the bearer token already filled in."
+    },
+    "BUILD": {
+      "label": "Build (written by local_build.py)",
+      "__comment": "Not a property - this names the BUILD group heading on the System tab. Its properties live under 'section_fields'. The System tab shows it as one read-only line.",
+      "description": "What the last build of this room shipped. local_build.py writes it into the built copy (dist/<Room>/upload_to_root/config.json), and Upload to Processor copies it from there. Do not edit it by hand. When the drivers were pruned, the touch panel's config editor will not change a device's model or module, or the dev_ counts, because the driver it would need may not be on the processor."
     },
     "ROOM_SCHEDULE": {
       "label": "Room Schedule (Astra)",

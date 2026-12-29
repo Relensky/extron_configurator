@@ -916,6 +916,10 @@ class _SyncedTextFieldState extends State<_SyncedTextField> {
   dynamic _held;
   bool _holding = false;
 
+  /// A "secret" field (a password) is masked until Show is pressed.
+  bool get _secret => widget.spec?.secret == true;
+  bool _revealed = false;
+
   void _write(dynamic value) => widget.provider
       .updateDeviceValue(widget.sectionKey, widget.fieldKey, value);
 
@@ -1016,16 +1020,27 @@ class _SyncedTextFieldState extends State<_SyncedTextField> {
       controller: _controller,
       focusNode: _focusNode,
       // Text fields grow to show every \r line; numeric fields stay one line
-      maxLines: _isNumeric || _isComPort ? 1 : null,
+      maxLines: _isNumeric || _isComPort || _secret ? 1 : null,
+      obscureText: _secret && !_revealed,
       keyboardType: _isNumeric
           ? const TextInputType.numberWithOptions(decimal: true)
           : _isComPort
               ? TextInputType.number
-              : TextInputType.multiline,
+              : _secret
+                  ? TextInputType.visiblePassword
+                  : TextInputType.multiline,
       decoration: InputDecoration(
         labelText: widget.label,
         // The port NUMBER is all that is typed; the 'COM' is printed in the box.
         prefixText: _showsComPrefix ? 'COM' : null,
+        suffixIcon: _secret
+            ? IconButton(
+                icon: Icon(
+                    _revealed ? Icons.visibility_off : Icons.visibility),
+                tooltip: _revealed ? 'Hide' : 'Show',
+                onPressed: () => setState(() => _revealed = !_revealed),
+              )
+            : null,
         // Orange label = carried over from the loaded file; white = written by
         // the conversion. Null (no conversion) leaves the theme's own color.
         labelStyle: labelColor == null ? null : TextStyle(color: labelColor),

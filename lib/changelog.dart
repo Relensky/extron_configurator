@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.315+327';
+const String kAppVersion = '0.5.317+329';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,28 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.317',
+    date: 'December 28, 2026',
+    title: 'Astra sign-in for the room schedule',
+    changes: [
+      'Room Schedule group: Astra has no API keys, so the API key, header and prefix fields are gone. In their place are Astra API Account (api_user) and Astra API Password (api_password), used when an Xi processor signs in to Astra itself. A Pro processor still goes through the schedule relay, which holds the account on one server.',
+      'The Astra API password is masked, with a Show button.',
+      'Opening a config that still has the old key fields removes them, and the load log says so.',
+    ],
+  ),
+  ChangelogEntry(
+    version: '0.5.316',
+    date: 'December 28, 2026',
+    title: 'Build record goes up with the config',
+    changes: [
+      'Configs now have a BUILD section, written by the template build: whether the device drivers were pruned to the ones the room uses, which drivers went to the processor, and when it was built. The System tab shows it as one line; it is not edited by hand. When the drivers were pruned, the touch panel config editor will not change a device model or module, or the device counts.',
+      'Upload to Processor sends the BUILD section of the room last build, so the processor knows what was deployed. With no build it sends the one the config already has (a config downloaded from a processor keeps its own). The status lines say which one went up, and warn when the config names a driver the build did not ship.',
+      'Upload to Processor offers the build WhereUsed sheet as the additional file when none is picked.',
+      'Build for Deployment shows, for each room built, "Drivers pruned: N kept" with their names, or "All drivers", and warns if the config names a driver the build left out.',
+      'Agent API: room.build builds rooms as Build for Deployment does, and room.upload uploads the open room to its processor by room name, with the saved password. Agents are told to use them only when asked.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.315',
     date: 'December 27, 2026',

@@ -87,6 +87,7 @@ import 'collab/presence.dart' show CollabIdentity;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'secret_store.dart';
 import 'sftp_client.dart';
+import 'build_section.dart';
 import 'ui_schema.dart';
 import 'vendor_book.dart';
 import 'undo_history.dart';
@@ -10894,11 +10895,51 @@ class AppStateProvider extends ChangeNotifier {
     });
   }
 
+  /// Makes the SFTP client uploads go through; tests put a fake here.
+  @visibleForTesting
+  SftpLogger Function() sftpClientFactory = SftpLogger.new;
+
+  /// Which BUILD section an upload of the open room sends: the dist build's
+  /// when the room has one
+  /// (`<template>/dist/<Room>/upload_to_root/config.json`), else the config's own. [roomName] is the processors.json
+  /// name, used to find the dist folder when the config path does not.
+  UploadBuildChoice uploadBuildFor({String roomName = ''}) {
+    final builtDir = currentConfigPath.isEmpty
+        ? null
+        : builtRoomDirFor(currentConfigPath, roomName: roomName);
+    final fromDist = builtDir == null ? null : readBuiltBuild(builtDir);
+    if (fromDist != null) {
+      return UploadBuildChoice(
+        source: UploadBuildSource.dist,
+        build: fromDist,
+        builtDir: builtDir,
+        missing: modulesMissingFromBuild(roomConfig, fromDist),
+      );
+    }
+    final own = BuildInfo.from(roomConfig[kBuildSection]);
+    return UploadBuildChoice(
+      source: own == null ? UploadBuildSource.none : UploadBuildSource.config,
+      build: own,
+      builtDir: builtDir,
+    );
+  }
+
+  /// The WhereUsed sheet the room's dist build ships, offered as Upload's
+  /// additional file when none is picked. Null when there is none.
+  String? uploadDefaultExtraFile({String roomName = ''}) {
+    final dir = currentConfigPath.isEmpty
+        ? null
+        : builtRoomDirFor(currentConfigPath, roomName: roomName);
+    return dir == null ? null : builtWhereUsedFor(dir);
+  }
+
   Future<bool> uploadConfigToProcessor({
     required String ipAddress,
     required String password,
     required Function(String) onStatusUpdate,
     String? extraFilePath, // Optional additional file (e.g. Whereused.csv)
+    String roomName = '', // processors.json name, to find the dist build
+    void Function(UploadBuildChoice choice)? onBuildChosen,
   }) async {
     pendingRawEditorCommit?.call(); // Raw-editor typing goes up with it
     if (roomConfig.isEmpty) {
@@ -10920,6 +10961,35 @@ class AppStateProvider extends ChangeNotifier {
 
       // 1. Clean out unused devices, sort keys, and format as a clean JSON string
       Map<String, dynamic> exportData = _pruneConfig(roomConfig);
+
+      // The processor is told what was deployed: the dist build's BUILD
+      // section when there is a build, else the config's own (a config
+      // downloaded from a processor keeps its own).
+      final buildChoice = uploadBuildFor(roomName: roomName);
+      onBuildChosen?.call(buildChoice);
+      switch (buildChoice.source) {
+        case UploadBuildSource.dist:
+          exportData[kBuildSection] = Map<String, dynamic>.from(
+              cloneJson(buildChoice.build!.raw) as Map);
+          onStatusUpdate("System: BUILD from the last build "
+              "(${path.basename(buildChoice.builtDir!)}): "
+              "${buildChoice.build!.describe}.");
+          if (buildChoice.missing.isNotEmpty) {
+            onStatusUpdate("System Warning: this config names "
+                "${buildChoice.missing.join(', ')}, which the last build did "
+                "not ship. Build the room again before relying on it.");
+          }
+        case UploadBuildSource.config:
+          onStatusUpdate("System: BUILD as the config has it"
+              "${buildChoice.builtDir == null ? ' (no dist build found)' : ' (the dist build has none)'}: "
+              "${buildChoice.build!.describe}.");
+        case UploadBuildSource.none:
+          onStatusUpdate("System: No BUILD section sent (no dist build, and "
+              "the config has none).");
+      }
+      AppLogger.logInfo("Upload BUILD: ${buildChoice.source.name}"
+          "${buildChoice.build == null ? '' : ' - ${buildChoice.build!.describe}'}");
+
       final encoder = const JsonEncoder.withIndent('    ');
       final jsonString = encoder.convert(_sortJson(exportData));
 
@@ -10930,7 +11000,7 @@ class AppStateProvider extends ChangeNotifier {
       await tempFile.writeAsString(jsonString);
 
       // 3. Instantiate your existing SftpLogger and trigger the upload
-      final sftpClient = SftpLogger();
+      final sftpClient = sftpClientFactory();
       bool success = await sftpClient.uploadFileToProcessor(
         ipAddress: ipAddress,
         password: password,
@@ -12407,6 +12477,19 @@ class AppStateProvider extends ChangeNotifier {
             "COUNT RECOVERED: '${t.countKey}' was missing from the file - set to "
             "'$blocks' from the ${t.prefix}* block(s) already present, so the "
             "hardware isn't dropped on export.");
+      }
+    }
+
+    // Astra has no API keys (it signs in with an account), so the old key
+    // fields never worked; they are dropped, each with a log line.
+    final schedule = roomConfig['ROOM_SCHEDULE'];
+    if (schedule is Map) {
+      for (final key in const ['api_key', 'api_key_header', 'api_key_prefix']) {
+        if (schedule.containsKey(key)) {
+          schedule.remove(key);
+          systemLogs.add("-> Removed 'ROOM_SCHEDULE.$key': Astra has no API "
+              "keys; $key removed.");
+        }
       }
     }
 

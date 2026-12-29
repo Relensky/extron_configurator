@@ -1,4 +1,10 @@
 {
+    "BUILD": {
+        "built_at": "",
+        "built_by": "",
+        "device_modules": [],
+        "device_modules_pruned": false
+    },
     "CAMERADEVICE_1": {
         "btn_name": "Btn_Con_Cam1",
         "com_type": "Network",

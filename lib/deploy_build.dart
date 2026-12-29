@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import 'app_logger.dart';
 import 'app_state.dart';
+import 'build_section.dart';
 import 'csdu_background.dart';
 import 'csdu_deploy.dart';
 import 'csdu_processor.dart';
@@ -374,6 +375,9 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   final List<String> _log = [];
   final ScrollController _logScroll = ScrollController();
   Map<String, RoomBuildStatus> _results = const {};
+
+  /// Each built room's BUILD section and any module it did not ship.
+  final Map<String, BuiltRoomReport> _builtReports = {};
   final Map<String, String> _copiedTo = {};
   final Map<String, List<String>> _extras = {};
   String _copyError = '';
@@ -1872,6 +1876,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       _results = const {};
       _copiedTo.clear();
       _extras.clear();
+      _builtReports.clear();
       _copyError = '';
     });
     _logMismatches([for (final r in rooms) ..._roomMismatches(p, r)]);
@@ -1897,6 +1902,13 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       code,
       skipCheck: _skipCheck,
     );
+    for (final r in rooms) {
+      if (results[r] == RoomBuildStatus.failed) continue;
+      final report = reportBuiltRoom(path.join(root, 'dist', r));
+      if (report == null) continue;
+      _builtReports[r] = report;
+      report.lines(r).forEach(_line);
+    }
     for (final r in rooms) {
       if (!results[r]!.shippable) continue;
       _extras[r] = extraRootFiles(path.join(root, 'dist', r));
@@ -3355,6 +3367,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final small = theme.textTheme.bodySmall;
     final ok = s == RoomBuildStatus.ready;
     final extras = _extras[room] ?? const [];
+    final built = _builtReports[room];
     final copied = _copiedTo[room];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -3387,6 +3400,22 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                 ),
                 if (copied != null)
                   Text('Ready to send: $copied', style: small),
+                if (built != null)
+                  Tooltip(
+                    message: built.build?.modules.join('\n') ?? '',
+                    child: Text(
+                      built.summary,
+                      key: ValueKey('deploy_build_drivers_$room'),
+                      style: small,
+                    ),
+                  ),
+                if (built != null && built.missing.isNotEmpty)
+                  Text(
+                    'Not shipped but named in the config: '
+                    '${built.missing.join(', ')}',
+                    key: ValueKey('deploy_build_missing_$room'),
+                    style: small?.copyWith(color: theme.colorScheme.error),
+                  ),
                 if (s == RoomBuildStatus.notSafe)
                   Text(
                     'Not copied out. The check\'s findings are in the '

@@ -1,7 +1,26 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:path/path.dart' as path;
+
+import '../app_logger.dart';
 import '../app_state.dart';
+import '../build_section.dart' show UploadBuildChoice, reportBuiltRoom;
+import '../csdu_processor.dart' show processorKey;
+import '../deploy_build.dart'
+    show
+        LocalBuildRunner,
+        RoomBuildStatus,
+        controlScriptRootOf,
+        copyBuiltRoom,
+        isControlScriptRoot,
+        kLocalBuildScript,
+        localBuildArgs,
+        parseLocalBuild,
+        runLocalBuild,
+        templateRoomOf,
+        templateRooms;
 import '../av_device_library.dart';
 import '../building_project.dart';
 import '../changelog.dart';
@@ -29,6 +48,7 @@ import '../save_actions.dart' show buildNewRoom;
 
 part 'agent_room_commands.dart';
 part 'agent_project_commands.dart';
+part 'agent_deploy_commands.dart';
 
 /// The agent API's commands: what an agent can read and fill in, each one
 /// calling the provider method the matching screen calls, so every tab,
@@ -290,6 +310,7 @@ final List<AgentCommand> agentCommands = [
   ..._coreCommands,
   ..._roomBuildCommands,
   ..._projectEditCommands,
+  ..._deployCommands,
 ];
 
 final List<AgentCommand> _coreCommands = [

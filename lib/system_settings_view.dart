@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'app_state.dart';
+import 'build_section.dart';
 import 'config_maintenance.dart';
 import 'schema_field_builder.dart';
 import 'responsive.dart' show kFloatingButtonClearance;
@@ -53,6 +54,11 @@ class SystemSettingsView extends StatelessWidget {
       // section, so a new block can label itself without a rebuild.
       final spec = provider.uiSchema.specFor(entry.key);
       rows.add(_SettingsRow.header(entry.key, spec?.label ?? entry.key));
+      // The build writes BUILD; it is shown, never edited here.
+      if (entry.key == kBuildSection) {
+        rows.add(_SettingsRow.summary(entry.key));
+        continue;
+      }
       rows.addAll(
           sectionKeys.map((k) => _SettingsRow.field(entry.key, k)));
     }
@@ -90,7 +96,7 @@ class SystemSettingsView extends StatelessWidget {
                 ),
                 // Diff this block against the template + schema defaults and
                 // offer to add anything missing (e.g. a deleted input_).
-                OutlinedButton.icon(
+                if (row.sectionKey != kBuildSection) OutlinedButton.icon(
                   icon: const Icon(Icons.playlist_add_check),
                   label: const Text('Check Defaults'),
                   onPressed: () => showCheckDefaultsDialog(
@@ -102,6 +108,23 @@ class SystemSettingsView extends StatelessWidget {
         }
 
         final section = provider.roomConfig[row.sectionKey];
+        if (row.isSummary) {
+          final build = BuildInfo.from(section);
+          final spec = provider.uiSchema.specFor(row.sectionKey);
+          return Padding(
+            key: ValueKey('sys_settings_build_summary_$brightness'),
+            padding: const EdgeInsets.only(bottom: 16.0),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.inventory_2_outlined),
+              title: Text(build == null || build.blank
+                  ? 'Not built yet'
+                  : build.describe),
+              subtitle: Text(spec?.description ??
+                  'Written by local_build.py. Do not edit it by hand.'),
+            ),
+          );
+        }
         final value = section is Map ? section[row.fieldKey] : null;
 
         // One call handles text/int/double/bool/dropdown/combo/hidden based
@@ -143,8 +166,20 @@ class _SettingsRow {
   final String? fieldKey; // null for a heading
   final String? title;    // heading text
 
-  const _SettingsRow.header(this.sectionKey, this.title) : fieldKey = null;
-  const _SettingsRow.field(this.sectionKey, this.fieldKey) : title = null;
+  final bool isSummary;
+
+  const _SettingsRow.header(this.sectionKey, this.title)
+      : fieldKey = null,
+        isSummary = false;
+  const _SettingsRow.field(this.sectionKey, this.fieldKey)
+      : title = null,
+        isSummary = false;
+
+  /// BUILD's one read-only line.
+  const _SettingsRow.summary(this.sectionKey)
+      : fieldKey = '',
+        title = null,
+        isSummary = true;
 
   bool get isHeader => fieldKey == null;
 }

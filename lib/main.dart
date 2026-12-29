@@ -5834,6 +5834,10 @@ class _ProcessorSftpDialogState extends State<ProcessorSftpDialog> {
   /// only). Stays blank unless the user picks one — e.g. Whereused.csv.
   String _extraFilePath = '';
 
+  /// True while [_extraFilePath] is the dist build's WhereUsed sheet, filled
+  /// in rather than picked, so a new target can replace it.
+  bool _extraFromBuild = false;
+
   /// Pending auto-close of a successful upload. Held so [dispose] can cancel
   /// it — a timer that fires after the dialog is gone is what turned a late
   /// Cancel into a black window.
@@ -5852,6 +5856,7 @@ class _ProcessorSftpDialogState extends State<ProcessorSftpDialog> {
     }
     // Saved default password, when App Config has one and the toggle is on.
     _passController.text = provider.autofillProcessorPassword;
+    if (widget.isUpload) _offerBuiltSheet(provider);
     _statusText = widget.isUpload
         ? 'Enter processor details to upload config.json'
         : 'Enter processor details to download config.json';
@@ -5893,8 +5898,18 @@ class _ProcessorSftpDialogState extends State<ProcessorSftpDialog> {
       _ipController.text = ProcessorSearchField.ipOf(proc);
       _targetRoomName = proc['roomName']?.toString() ?? '';
       _statusText = 'Target set to $_targetRoomName.';
+      if (widget.isUpload) _offerBuiltSheet(context.read<AppStateProvider>());
     });
     context.read<AppStateProvider>().selectProcessor(proc);
+  }
+
+  /// With no file picked, offers the WhereUsed sheet the room's dist build
+  /// ships. A file picked by hand is never replaced.
+  void _offerBuiltSheet(AppStateProvider provider) {
+    if (_extraFilePath.isNotEmpty && !_extraFromBuild) return;
+    final sheet = provider.uploadDefaultExtraFile(roomName: _targetRoomName);
+    _extraFilePath = sheet ?? '';
+    _extraFromBuild = sheet != null;
   }
 
   Future<void> _startTransfer() async {
@@ -5919,6 +5934,7 @@ class _ProcessorSftpDialogState extends State<ProcessorSftpDialog> {
         onStatusUpdate: (status) => setState(() => _statusText = status),
         // Blank = upload only config.json (the default behavior)
         extraFilePath: _extraFilePath.isNotEmpty ? _extraFilePath : null,
+        roomName: _targetRoomName,
       );
     } else {
       success = await provider.downloadConfigFromProcessor(
@@ -6040,7 +6056,8 @@ class _ProcessorSftpDialogState extends State<ProcessorSftpDialog> {
                     Text(
                       _extraFilePath.isEmpty
                           ? 'None selected - only config.json will be uploaded.'
-                          : 'Will also upload: ${_extraFilePath.split(Platform.pathSeparator).last}',
+                          : 'Will also upload: ${_extraFilePath.split(Platform.pathSeparator).last}'
+                              '${_extraFromBuild ? ' (from the last build)' : ''}',
                       style: TextStyle(
                         fontSize: 12,
                         color: _extraFilePath.isEmpty ? Colors.grey : null,
@@ -6061,8 +6078,11 @@ class _ProcessorSftpDialogState extends State<ProcessorSftpDialog> {
                                   // but module .py files etc. work too.
                                   final result = await pickFilesCompat();
                                   if (result != null && mounted) {
-                                    setState(() => _extraFilePath =
-                                        result.files.single.path ?? '');
+                                    setState(() {
+                                      _extraFilePath =
+                                          result.files.single.path ?? '';
+                                      _extraFromBuild = false;
+                                    });
                                   }
                                 },
                         ),
@@ -6073,7 +6093,10 @@ class _ProcessorSftpDialogState extends State<ProcessorSftpDialog> {
                             label: const Text('Clear'),
                             onPressed: _isBusy
                                 ? null
-                                : () => setState(() => _extraFilePath = ''),
+                                : () => setState(() {
+                                      _extraFilePath = '';
+                                      _extraFromBuild = false;
+                                    }),
                           ),
                         ],
                       ],
