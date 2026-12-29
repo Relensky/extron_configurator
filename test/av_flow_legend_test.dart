@@ -99,6 +99,39 @@ void main() {
     );
   });
 
+  testWidgets('a key taller than its estimate still fits on the canvas', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    // Boxes low on the page, so the key is what sets the canvas height.
+    final p = seeded();
+    for (final n in [...p.avNodes]) {
+      p.updateAvNode(n.copyWith(pos: Offset(n.pos.dx, 700)));
+    }
+    p.setAvFlowLegend(AvLegendSettings(
+        note: List.generate(8, (i) => 'Line $i').join('\n')));
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppStateProvider>.value(
+        value: p,
+        child: MaterialApp(
+          // Large text, so the key comes out taller than avLegendHeight says.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.8)),
+            child: child!,
+          ),
+          home: const Scaffold(body: AvFlowView()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final canvas = find.ancestor(of: legend, matching: find.byType(Stack));
+    expect(tester.getRect(canvas.first).bottom,
+        greaterThanOrEqualTo(tester.getRect(legend).bottom));
+  });
+
   testWidgets('the key takes a note and can be dragged and put back', (
     tester,
   ) async {

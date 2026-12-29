@@ -144,6 +144,7 @@ Map<String, List<Offset>> routeAvRuns(AvFlowModel model, {Rect? avoid}) {
       for (final n in model.nodes) n.rect.inflate(4),
       ?avoid,
     ],
+    bounds: page,
   );
 }
 
@@ -349,6 +350,11 @@ class _AvFlowViewState extends State<AvFlowView>
     with SingleTickerProviderStateMixin {
   final GlobalKey _diagramKey = GlobalKey();
   final TransformationController _transform = TransformationController();
+
+  /// The key as laid out, so the canvas grows to fit it when the estimate
+  /// ([avLegendHeight]) comes up short - bigger fonts, a long note.
+  final GlobalKey _legendKey = GlobalKey();
+  double _legendMeasured = 0;
 
   /// Drives the chevrons traveling along the selected run - see
   /// [_SignalFlowPainter].
@@ -2121,8 +2127,15 @@ class _AvFlowViewState extends State<AvFlowView>
     );
     final canvasHeight = math.max(
       model.canvasSize.height,
-      legendTop + legendHeight + 20,
+      legendTop + math.max(legendHeight, _legendMeasured) + 24,
     );
+    // Measured after layout; a taller key than reserved grows the canvas on
+    // the next frame instead of being cut off at the bottom.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final h = _legendKey.currentContext?.size?.height;
+      if (!mounted || h == null || (h - _legendMeasured).abs() < 1) return;
+      setState(() => _legendMeasured = h);
+    });
 
     final pendingPort = _pendingPort == null
         ? null
@@ -2331,6 +2344,7 @@ class _AvFlowViewState extends State<AvFlowView>
                       ? SystemMouseCursors.grab
                       : MouseCursor.defer,
                   child: Stack(
+                    key: _legendKey,
                     children: [
                       // Room on the right for the pencil while editing, so it
                       // sits inside what can be clicked.

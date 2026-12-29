@@ -230,7 +230,17 @@ void main() {
   List<String> tidyThenOverlaps(AppStateProvider p) {
     p.arrangeAvNodes(tidyAvLayout(p.avNodes, library, cables: p.avCables));
     final model = buildAvFlowModel(p);
-    return overlaps(routeAvRuns(model), model.cables);
+    final routes = routeAvRuns(model);
+    // Every run on the page, none drawn off its edge.
+    for (final e in routes.entries) {
+      for (final q in e.value) {
+        expect(q.dx, inInclusiveRange(0, model.canvasSize.width),
+            reason: e.key);
+        expect(q.dy, inInclusiveRange(0, model.canvasSize.height),
+            reason: e.key);
+      }
+    }
+    return overlaps(routes, model.cables);
   }
 
   group('AV Flow tidy', () {
@@ -273,6 +283,28 @@ void main() {
       // Ends stay on their connectors.
       expect(out['A']!.first, routes['A']!.first);
       expect(out['B']!.last, routes['B']!.last);
+    });
+
+    test('a spread never pushes a run off the page', () {
+      // Four runs down the far left edge, x = 12.
+      final routes = {
+        for (var i = 0; i < 4; i++)
+          'R$i': [
+            Offset(60, 20.0 + i * 30),
+            Offset(42, 20.0 + i * 30),
+            Offset(12, 20.0 + i * 30),
+            Offset(12, 400.0 + i * 30),
+            Offset(42, 400.0 + i * 30),
+            Offset(60, 400.0 + i * 30),
+          ],
+      };
+      const page = Rect.fromLTWH(0, 0, 800, 600);
+      final out = spreadOverlappingRuns(routes, bounds: page);
+      final xs = {for (final r in out.values) r[2].dx};
+      expect(xs, hasLength(4));
+      for (final x in xs) {
+        expect(x, greaterThanOrEqualTo(page.left + kRunPageMargin));
+      }
     });
 
     test('a spread never pushes a run into a box', () {

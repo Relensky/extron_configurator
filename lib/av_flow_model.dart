@@ -2242,6 +2242,9 @@ Map<String, List<Offset>> fanOverlappingRuns(
 /// Runs closer than this along a shared stretch read as one line.
 const double kRunMinGap = 6;
 
+/// How close to the page edge [spreadOverlappingRuns] may move a run.
+const double kRunPageMargin = 8;
+
 /// Track spacings [spreadOverlappingRuns] tries, widest first.
 const List<double> _kSpreadSteps = [12, 10, 8, 6];
 
@@ -2253,9 +2256,13 @@ const List<double> _kSpreadSteps = [12, 10, 8, 6];
 /// so it can open a bundle out as wide as the corridor allows. The order of
 /// the tracks is the one that crosses the fewest lines. A bundle with no
 /// room for even the narrowest spacing gets the small fan instead.
+///
+/// A moved leg stays at least [kRunPageMargin] inside [bounds], so no run is
+/// pushed off the edge of the page.
 Map<String, List<Offset>> spreadOverlappingRuns(
   Map<String, List<Offset>> routes, {
   List<Rect> obstacles = const [],
+  Rect? bounds,
 }) {
   final out = {
     for (final e in routes.entries) e.key: _mergeCollinear(e.value),
@@ -2343,6 +2350,12 @@ Map<String, List<Offset>> spreadOverlappingRuns(
   // The leg can sit at [v]: its neighbors keep their direction and length,
   // and nothing new runs into a box.
   bool fits(_Leg leg, double v) {
+    final page = bounds;
+    if (page != null) {
+      final lo = (leg.horizontal ? page.top : page.left) + kRunPageMargin;
+      final hi = (leg.horizontal ? page.bottom : page.right) - kRunPageMargin;
+      if (v < lo || v > hi) return false;
+    }
     final p = out[leg.id]!;
     final last = p.length - 1;
     for (final (corner, other, otherIndex) in [
@@ -2471,7 +2484,19 @@ Map<String, List<Offset>> spreadOverlappingRuns(
                 math.min(_kFanStep, _kFanMaxSpread / math.max(1, n - 1)),
     ];
     for (int i = 0; i < n; i++) {
-      move(order[i], tracks[i]);
+      var v = tracks[i];
+      // Never off the page, even in the small fan.
+      if (bounds case final page?) {
+        final horizontal = order[i].horizontal;
+        v = v.clamp(
+          (horizontal ? page.top : page.left) + 2,
+          math.max(
+            (horizontal ? page.top : page.left) + 2,
+            (horizontal ? page.bottom : page.right) - 2,
+          ),
+        );
+      }
+      move(order[i], v);
     }
   }
 

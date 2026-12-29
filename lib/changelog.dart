@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.319+331';
+const String kAppVersion = '0.5.320+332';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.320',
+    date: 'December 29, 2026',
+    title: 'AV Flow key and edge runs no longer cut off',
+    changes: [
+      'AV Flow: the signal key under the drawing is no longer cut off at the bottom. The page now grows to fit the key as drawn, so large text or a long note still fits.',
+      'AV Flow: spreading cables onto lines of their own never moves one off the edge of the page, so a run along the far left or bottom stays in full view.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.319',
     date: 'December 29, 2026',
