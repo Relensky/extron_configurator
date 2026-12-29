@@ -364,7 +364,8 @@
       "ROOM_SCHEDULE does nothing until astra_schedule (System Settings) is",
       "true. Astra has no API keys: an Xi processor signs in itself with",
       "api_user/api_password (shipped blank, so no Astra account lands in a",
-      "room file unless someone types it); a Pro processor needs relay_url."
+      "room file unless someone types it); a Pro processor uses files_url (room",
+      "files on the GVE server), signs in itself with tls, or uses relay_url."
     ],
     "METRICS_CONFIG": {
       "enabled": true,
@@ -384,6 +385,9 @@
       "api_password": "",
       "relay_url": "",
       "relay_token": "",
+      "files_url": "",
+      "files_max_age_minutes": 120,
+      "tls_probe": false,
       "boot_delay_minutes": [5, 10, 15, 20, 25, 30],
       "request_timeout": 20
     }
@@ -967,10 +971,12 @@
         "label": "How to Reach Astra (transport)",
         "options": [
           "auto",
+          "files",
           "direct",
+          "tls",
           "relay"
         ],
-        "description": "direct: the processor signs in to Astra over HTTPS with api_user/api_password (Xi only; a Pro processor has no HTTPS). relay: the processor sends plain HTTP to relay_url, a small relay (scripts/room_schedule_relay.py) that holds the Astra account (ASTRA_API_USER / ASTRA_API_PASSWORD on that server) and signs in; works on Pro and Xi. auto: direct when the processor can and api_user/api_password are set, otherwise relay."
+        "description": "files: the processor reads its room's file from a campus web server (files_url, plain HTTP, any processor). scripts/astra_room_files.py writes the files on the GVE server from the CTS Dashboard's shared Astra copy, so no processor holds the Astra password. With api_user/api_password set, Astra itself is used when the file is missing or older than files_max_age_minutes. direct: HTTPS with urllib and api_user/api_password (Xi). tls: HTTPS in plain Python (pure_tls.py) with api_user/api_password, for a Pro processor, which has no ssl. The certificate is checked up to a pinned Amazon root. relay: plain HTTP to relay_url. auto: files when files_url is set, else direct on an Xi, else relay when relay_url is set, else tls."
       },
       "base_url": {
         "label": "Astra Address (base_url)",
@@ -978,23 +984,39 @@
       },
       "api_user": {
         "label": "Astra API Account (api_user)",
-        "helperText": "Direct only - leave blank when using the relay",
-        "description": "Direct (Pro xi) only: the Astra API account the processor signs in with. Leave blank when using the relay."
+        "helperText": "Direct or tls (also the fallback for files) - leave blank to use only files or the relay",
+        "description": "Direct or tls (also the fallback for files): the Astra API account the processor signs in with. Leave blank to use only files or the relay."
       },
       "api_password": {
         "label": "Astra API Password (api_password)",
         "secret": true,
-        "helperText": "Direct only - leave blank when using the relay",
-        "description": "Direct only: the password for api_user. It is stored in the room's config.json, which anyone who can read the processor's files can see, so prefer the relay, which keeps the account on one server."
+        "helperText": "Direct or tls (also the fallback for files) - leave blank to use only files or the relay",
+        "description": "Direct or tls (also the fallback for files): the password for api_user. It is stored in the room's config.json, which anyone who can read the processor's files can see, so prefer files or the relay, which keep the account off the processor."
       },
       "relay_url": {
         "label": "Relay Address (relay_url)",
-        "helperText": "Needed on a Pro processor, e.g. http://relay-host:8765/astra",
-        "description": "Plain HTTP address of the schedule relay, ending in its path prefix (default /astra). An Xi processor signs in itself with api_user/api_password, a Pro processor needs relay_url. An Xi can use the relay too and keep the Astra account out of config.json."
+        "helperText": "e.g. http://relay-host:8765/astra",
+        "description": "Plain HTTP address of the schedule relay, ending in its path prefix (default /astra). An Xi processor signs in itself with api_user/api_password. A Pro processor can use files_url or tls instead. An Xi can use the relay too and keep the Astra account out of config.json."
       },
       "relay_token": {
         "label": "Relay Token (relay_token)",
         "description": "Shared secret sent to the relay as X-Relay-Token. Must match the relay's RELAY_TOKEN; blank when the relay has none."
+      },
+      "files_url": {
+        "label": "Room Files Address (files_url)",
+        "helperText": "e.g. http://gve-server/astra (the panel reads <files_url>/<BUILDING>/<ROOM>.json)",
+        "description": "Plain HTTP address of the folder of room files on a campus web server (the GVE server), written every few minutes by scripts/astra_room_files.py. Works on Pro and Xi, and no Astra account is needed on the processor."
+      },
+      "files_max_age_minutes": {
+        "type": "int",
+        "label": "Room File Max Age (files_max_age_minutes)",
+        "helperText": "Minutes (default 120)",
+        "description": "A room file whose Astra data is older than this counts as missing. Astra itself is then used if api_user/api_password are set, otherwise the panel says the check failed. 0 accepts any age."
+      },
+      "tls_probe": {
+        "type": "bool",
+        "label": "TLS Probe at Startup (tls_probe)",
+        "description": "For testing on a spare Pro processor: 20 s after startup the program times the plain-Python HTTPS (X25519, RSA, AES) and tries Astra without signing in. It also reads the room file when files_url is set. The results go to the program log as lines starting 'TLS probe'. Leave it off in rooms."
       },
       "boot_delay_minutes": {
         "type": "hidden",
@@ -1337,7 +1359,7 @@
       "type": "bool",
       "label": "Astra Room Schedule (astra_schedule)",
       "helperText": "Checks Astra for this room's bookings; set up under Room Schedule",
-      "description": "Shows this week's Astra bookings for the room on the touch panel's hidden page (Room Schedule: Day, Week and Timeline views, modules/project/room_schedule.py). When true, the processor checks Astra once, a random 5-30 minutes after it starts (it restarts every morning), and again whenever someone presses Check Now. How it reaches Astra is the Room Schedule group: an Xi processor signs in itself with api_user/api_password, a Pro processor needs relay_url. When false or missing, the room never calls Astra and the page says the schedule is off."
+      "description": "Shows this week's Astra bookings for the room on the touch panel's hidden page (Room Schedule: Day, Week and Timeline views, modules/project/room_schedule.py). When true, the processor checks Astra once, a random 5-30 minutes after it starts (it restarts every morning), and again whenever someone presses Check Now. How it reaches Astra is the Room Schedule group: an Xi processor signs in itself with api_user/api_password; a Pro processor uses files_url (room files on the GVE server), signs in itself with tls, or uses relay_url. When false or missing, the room never calls Astra and the page says the schedule is off."
     },
     "active_share_room": {
       "type": "bool",

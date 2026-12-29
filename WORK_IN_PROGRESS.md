@@ -1,4 +1,13 @@
-# Work in progress - December 28, 2026
+# Work in progress - December 29, 2026
+
+## 0.5.319+331: Room schedule from room files or plain-Python HTTPS
+
+Released: built and copied to Beta; full suite 5,185 passed, 4 skipped. Share ui_schema.json updated (backup `.bak_2026-12-29`). The commit and push wait for the user's approval.
+
+Done:
+- `ui_schema.json` ROOM_SCHEDULE: transport options are now auto, files, direct, tls, relay. New `files_url` (blank), `files_max_age_minutes` (int, 120) and `tls_probe` (bool, false) in `section_defaults` and `section_fields`. The api_user/api_password, relay_url and astra_schedule text and the notes line now say a Pro processor uses files_url, tls or relay_url. Matches ControlScript-Template room_schedule.py (files via scripts/astra_room_files.py on the GVE server; tls via pure_tls.py).
+- Tests: a new case in `test/room_schedule_account_test.dart`.
+- Open: the template session regenerates config_help.py from the schema after the push.
 
 ## 0.5.317+329: Astra sign-in fields (on top of 0.5.316)
 

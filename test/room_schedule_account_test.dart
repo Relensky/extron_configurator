@@ -44,6 +44,22 @@ void main() {
     expect(jsonEncode(doc), isNot(contains('with api_key')));
   });
 
+  test('room files and plain-Python HTTPS are in the schema', () {
+    final fields = (doc['section_fields'] as Map)['ROOM_SCHEDULE'] as Map;
+    final defaults = (doc['section_defaults'] as Map)['ROOM_SCHEDULE'] as Map;
+    expect(defaults['files_url'], '');
+    expect(defaults['files_max_age_minutes'], 120);
+    expect(defaults['tls_probe'], false);
+    expect((fields['transport'] as Map)['options'],
+        ['auto', 'files', 'direct', 'tls', 'relay']);
+    spec(String k) => schema.specFor(k, sectionKey: 'ROOM_SCHEDULE');
+    expect(spec('files_url')?.label, 'Room Files Address (files_url)');
+    expect(spec('files_max_age_minutes')?.type, 'int');
+    expect(spec('tls_probe')?.type, 'bool');
+    // Pro processors are no longer told they need the relay.
+    expect(jsonEncode(doc), isNot(contains('Pro processor needs relay_url')));
+  });
+
   test('opening an old config drops api_key* and adds the account',
       () async {
     final dir = Directory.systemTemp.createTempSync('astra_account_');

@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.318+330';
+const String kAppVersion = '0.5.319+331';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.319',
+    date: 'December 29, 2026',
+    title: 'Room schedule from files or plain-Python HTTPS',
+    changes: [
+      'Room Schedule group: How to Reach Astra gains files and tls. files reads the room\'s bookings from a file on a campus web server (Room Files Address, files_url), so no processor holds the Astra password; tls lets a Pro processor sign in to Astra itself over HTTPS written in plain Python. auto now picks files when files_url is set, then direct on an Xi, then the relay, then tls.',
+      'New fields: Room Files Address (files_url), Room File Max Age (files_max_age_minutes, default 120) and TLS Probe at Startup (tls_probe, a test switch for a spare Pro processor; leave it off in rooms).',
+      'The Astra account fields now say they are for direct or tls, and the fallback when a room file is missing or too old.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.318',
     date: 'December 29, 2026',
