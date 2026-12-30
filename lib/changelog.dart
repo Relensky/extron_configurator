@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.320+332';
+const String kAppVersion = '0.5.321+333';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,15 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.321',
+    date: 'December 29, 2026',
+    title: 'Raw JSON: undo your typing, and a Format button',
+    changes: [
+      'Raw JSON: Undo and Redo (Ctrl+Z, Ctrl+Y and the title bar arrows) now step through what you type in the box, a few keystrokes at a time, even while the JSON is half-typed. With nothing typed to undo, they step back through the room as before, and the box shows the result.',
+      'Raw JSON: a Format button lays the JSON out neatly (Shift+Alt+F). Pick 2 spaces, 4 spaces or tabs beside it; the choice is remembered and Tab indents the same way.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.320',
     date: 'December 29, 2026',

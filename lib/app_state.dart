@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as path;
 
 import 'file_dialogs.dart';
+import 'text_undo_history.dart';
 import 'agent_api/agent_api_server.dart';
 import 'app_logger.dart';
 import 'app_paths.dart';
@@ -15204,6 +15205,28 @@ class AppStateProvider extends ChangeNotifier {
   /// it stood a few hundred milliseconds ago. Null whenever that tab is not
   /// mounted; a no-op when the editor has nothing pending.
   void Function()? pendingRawEditorCommit;
+
+  /// The Raw JSON box's own typing history; empty unless that tab is
+  /// mounted. On that tab Undo and Redo step through it first, and fall back
+  /// to the room only when it has no step that way.
+  final TextUndoHistory rawEditorHistory = TextUndoHistory();
+
+  /// Undo or Redo on the Raw JSON tab: the typing first, else the room.
+  /// Returns what the room step undid, or '' (typing steps say nothing).
+  String undoOnRawJson({required bool redo}) {
+    final h = rawEditorHistory;
+    final current = rawEditorValue?.call();
+    if (current != null && (redo ? h.redo(current) : h.undo(current))) {
+      return '';
+    }
+    // Typing still settling goes in first, so the room step can't be
+    // overwritten by it a moment later.
+    pendingRawEditorCommit?.call();
+    return redo ? redoRoom() : undoRoom();
+  }
+
+  /// The Raw JSON box's text and caret, for [undoOnRawJson].
+  TextEditingValue Function()? rawEditorValue;
 
   Future<String?> saveCurrentConfigToFile() async {
     // Whatever is half-typed in the raw editor belongs in the config before

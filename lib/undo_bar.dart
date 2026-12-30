@@ -208,65 +208,112 @@ class ToolbarUndoButtons extends StatelessWidget {
           : '$head\nThis goes to the $destination tab, where that change is.';
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          key: const ValueKey('toolbar_undo'),
-          style: titleBarButtonStyle(context),
-          icon: titleBarIcon(Symbols.undo_rounded),
-          // THE STEP AND THE DOCUMENT, both. "Undo" alone asks somebody to
-          // remember what they last did, which is precisely what the person
-          // reaching for it has lost track of — and this button sits in a
-          // title bar over five different documents, so which one is about to
-          // move is the other half of the question. Getting that wrong is not
-          // hypothetical here: an arrow in this bar that reverted a file
-          // backup was pressed for years by people meaning this.
-          tooltip: tip(
-            verb: 'Undo',
-            enabled: canUndo,
-            label: undoLabel,
-            keys: shortcutText('Ctrl+Z'),
-            destination: goingTo(false),
-          ),
-          onPressed: canUndo
-              ? () => report(
-                    switch (target) {
-                      ToolbarUndoTarget.project =>
-                        _said('Undid', provider.undoProject()),
-                      ToolbarUndoTarget.room =>
-                        _said('Undid', provider.undoRoom()),
-                      _ => _said('Undid', provider.undoAppData(appData!)),
-                    },
-                  )
-              : null,
+    // Raw JSON: the typing in the box comes first, so the pair follows its
+    // history as well as the room's.
+    if (tab == AppTab.rawJson) {
+      final typing = provider.rawEditorHistory;
+      return ListenableBuilder(
+        listenable: typing,
+        builder: (context, _) => _pair(
+          canUndo: typing.canUndo || canUndo,
+          canRedo: typing.canRedo || canRedo,
+          undoTip: typing.canUndo
+              ? 'Undo typing (${shortcutText('Ctrl+Z')})'
+              : tip(
+                  verb: 'Undo',
+                  enabled: canUndo,
+                  label: undoLabel,
+                  keys: shortcutText('Ctrl+Z'),
+                  destination: goingTo(false),
+                ),
+          redoTip: typing.canRedo
+              ? 'Redo typing (${shortcutText('Ctrl+Y')})'
+              : tip(
+                  verb: 'Redo',
+                  enabled: canRedo,
+                  label: redoLabel,
+                  keys: shortcutText('Ctrl+Y'),
+                  destination: goingTo(true),
+                ),
+          onUndo: () =>
+              report(_said('Undid', provider.undoOnRawJson(redo: false))),
+          onRedo: () =>
+              report(_said('Redid', provider.undoOnRawJson(redo: true))),
         ),
-        IconButton(
-          key: const ValueKey('toolbar_redo'),
-          style: titleBarButtonStyle(context),
-          icon: titleBarIcon(Symbols.redo_rounded),
-          tooltip: tip(
-            verb: 'Redo',
-            enabled: canRedo,
-            label: redoLabel,
-            keys: shortcutText('Ctrl+Y'),
-            destination: goingTo(true),
-          ),
-          onPressed: canRedo
-              ? () => report(
-                    switch (target) {
-                      ToolbarUndoTarget.project =>
-                        _said('Redid', provider.redoProject()),
-                      ToolbarUndoTarget.room =>
-                        _said('Redid', provider.redoRoom()),
-                      _ => _said('Redid', provider.redoAppData(appData!)),
-                    },
-                  )
-              : null,
-        ),
-      ],
+      );
+    }
+
+    return _pair(
+      canUndo: canUndo,
+      canRedo: canRedo,
+      // THE STEP AND THE DOCUMENT, both. "Undo" alone asks somebody to
+      // remember what they last did, which is precisely what the person
+      // reaching for it has lost track of — and this button sits in a
+      // title bar over five different documents, so which one is about to
+      // move is the other half of the question. Getting that wrong is not
+      // hypothetical here: an arrow in this bar that reverted a file
+      // backup was pressed for years by people meaning this.
+      undoTip: tip(
+        verb: 'Undo',
+        enabled: canUndo,
+        label: undoLabel,
+        keys: shortcutText('Ctrl+Z'),
+        destination: goingTo(false),
+      ),
+      redoTip: tip(
+        verb: 'Redo',
+        enabled: canRedo,
+        label: redoLabel,
+        keys: shortcutText('Ctrl+Y'),
+        destination: goingTo(true),
+      ),
+      onUndo: () => report(
+        switch (target) {
+          ToolbarUndoTarget.project => _said('Undid', provider.undoProject()),
+          ToolbarUndoTarget.room => _said('Undid', provider.undoRoom()),
+          _ => _said('Undid', provider.undoAppData(appData!)),
+        },
+      ),
+      onRedo: () => report(
+        switch (target) {
+          ToolbarUndoTarget.project => _said('Redid', provider.redoProject()),
+          ToolbarUndoTarget.room => _said('Redid', provider.redoRoom()),
+          _ => _said('Redid', provider.redoAppData(appData!)),
+        },
+      ),
     );
   }
+
+  /// The two buttons themselves.
+  Widget _pair({
+    required bool canUndo,
+    required bool canRedo,
+    required String undoTip,
+    required String redoTip,
+    required VoidCallback onUndo,
+    required VoidCallback onRedo,
+  }) =>
+      Builder(
+        builder: (context) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              key: const ValueKey('toolbar_undo'),
+              style: titleBarButtonStyle(context),
+              icon: titleBarIcon(Symbols.undo_rounded),
+              tooltip: undoTip,
+              onPressed: canUndo ? onUndo : null,
+            ),
+            IconButton(
+              key: const ValueKey('toolbar_redo'),
+              style: titleBarButtonStyle(context),
+              icon: titleBarIcon(Symbols.redo_rounded),
+              tooltip: redoTip,
+              onPressed: canRedo ? onRedo : null,
+            ),
+          ],
+        ),
+      );
 
   /// 'Undid: DISPLAY_1', or nothing at all when the press found nothing to do
   /// — which happens when the button was lit for a change that turned out not

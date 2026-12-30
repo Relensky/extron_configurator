@@ -1805,10 +1805,14 @@ class _MainDashboardState extends State<MainDashboard> {
   }) {
     final index = provider.selectedTabIndex;
     if (index < 0 || index >= AppTab.values.length) return;
-    final target = toolbarUndoTarget(AppTab.values[index]);
+    final tab = AppTab.values[index];
+    final target = toolbarUndoTarget(tab);
     if (target == null) return;
 
-    final said = switch ((target, redo)) {
+    // Raw JSON steps through its own typing first.
+    final said = tab == AppTab.rawJson
+        ? provider.undoOnRawJson(redo: redo)
+        : switch ((target, redo)) {
       (ToolbarUndoTarget.project, false) => provider.undoProject(),
       (ToolbarUndoTarget.project, true) => provider.redoProject(),
       (ToolbarUndoTarget.room, false) => provider.undoRoom(),

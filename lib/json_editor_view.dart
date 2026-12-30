@@ -1,10 +1,14 @@
 import 'contrast.dart';
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'app_snack.dart';
 import 'app_state.dart';
+import 'text_undo_history.dart';
 
 // --- CUSTOM CONTROLLER FOR SYNTAX HIGHLIGHTING (theme-aware) ---
 class JsonSyntaxController extends TextEditingController {
@@ -114,12 +118,71 @@ class _JsonEditorViewState extends State<JsonEditorView> {
   /// torn down (switching tabs), where the InheritedWidget is out of reach.
   AppStateProvider? _provider;
 
+  /// The config revision this text was last in step with. A different one
+  /// means the config was replaced from outside (Undo, a load), and the text
+  /// follows even while the box has focus.
+  int _seenRevision = -1;
+
+  /// The box's value before the latest change, filed as the undo step.
+  TextEditingValue _lastValue = TextEditingValue.empty;
+
+  /// Set while the text is put in by the app rather than typed.
+  bool _quiet = false;
+
+  /// Indent used by Format, Tab and the text shown. Remembered.
+  String _indent = '    ';
+  static const String _indentPref = 'raw_json_indent';
+
+  /// The text last put in from the config, to tell if it was edited since.
+  String _lastShown = '';
+
+  TextUndoHistory? get _history => _provider?.rawEditorHistory;
+
   @override
   void initState() {
     super.initState();
     _controller = JsonSyntaxController();
+    _controller.addListener(_onTextChange);
     _focusNode.addListener(_onFocusChange);
+    _loadIndent();
   }
+
+  Future<void> _loadIndent() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_indentPref);
+      if (saved == null || saved == _indent || !mounted) return;
+      final untouched = _controller.text == _lastShown;
+      setState(() => _indent = saved);
+      // Text still as loaded: show it in the saved style.
+      if (untouched && _pendingText == null) {
+        _lastShown = _reindent(_controller.text);
+        _setQuietly(TextEditingValue(text: _lastShown));
+      }
+    } catch (_) {
+      // No preferences store (tests): keep the default.
+    }
+  }
+
+  Future<void> _saveIndent() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_indentPref, _indent);
+    } catch (_) {}
+  }
+
+  /// [text] re-encoded with [_indent]; unchanged if it doesn't parse.
+  String _reindent(String text) {
+    try {
+      return JsonEncoder.withIndent(_indent).convert(jsonDecode(text));
+    } catch (_) {
+      return text;
+    }
+  }
+
+  /// The config's pretty form in the chosen indent.
+  String _shown(String pretty) =>
+      _indent == '    ' ? pretty : _reindent(pretty);
 
   @override
   void didChangeDependencies() {
@@ -129,16 +192,94 @@ class _JsonEditorViewState extends State<JsonEditorView> {
     // Let Save flush this editor before it writes, so pressing it inside the
     // debounce window can't save the pre-edit config.
     provider.pendingRawEditorCommit = _commitNow;
-    if (_pendingText != null || _focusNode.hasFocus) return;
+    provider.rawEditorHistory.onApply = _applyFromHistory;
+    provider.rawEditorValue = () => _controller.value;
+    if (_pendingText != null) return;
+    final bool replaced = provider.configRevision != _seenRevision;
+    // Focused and not replaced: leave active typing alone. The pretty form is
+    // sorted and pruned, so pushing it back mid-edit would reformat the text
+    // out from under the caret.
+    if (!replaced && _focusNode.hasFocus) return;
     final newStateString = provider.getPrettyConfigString();
+    _seenRevision = provider.configRevision;
+    if (_lastKnownStateString == newStateString && !replaced) return;
+    _lastKnownStateString = newStateString;
+    final shown = _shown(newStateString);
+    if (_controller.text == shown) return;
+    _lastShown = shown;
+    _errorMessage = '';
+    _setQuietly(TextEditingValue(
+      text: shown,
+      selection: TextSelection.collapsed(
+        offset: _controller.selection.baseOffset.clamp(0, shown.length),
+      ),
+    ));
+    // Typing history is for this text; changed from outside, it starts over.
+    // After the frame: the title bar listens to it and is not ours to rebuild
+    // mid-build.
+    final history = provider.rawEditorHistory;
+    WidgetsBinding.instance.addPostFrameCallback((_) => history.clear());
+  }
 
-    // Adopt a change made ELSEWHERE (another tab, a load) — but never on top
-    // of active typing: the pretty form is sorted and pruned, so pushing it
-    // back mid-edit would reformat the text out from under the caret.
-    if (_lastKnownStateString != newStateString) {
-      _controller.text = newStateString;
-      _lastKnownStateString = newStateString;
+  void _setQuietly(TextEditingValue value) {
+    _quiet = true;
+    try {
+      _controller.value = value;
+    } finally {
+      _quiet = false;
     }
+    _lastValue = _controller.value;
+  }
+
+  /// Files each text change as an undo step. Quick typing groups; a new
+  /// line, a paste or a deletion of more than one character stands alone.
+  void _onTextChange() {
+    final value = _controller.value;
+    if (_quiet || value.text == _lastValue.text) {
+      _lastValue = value;
+      return;
+    }
+    final before = _lastValue;
+    final diff = value.text.length - before.text.length;
+    final caret = value.selection.baseOffset;
+    final typedNewline = diff == 1 &&
+        caret > 0 &&
+        caret <= value.text.length &&
+        value.text[caret - 1] == '\n';
+    _history?.record(before, group: diff.abs() == 1 && !typedNewline);
+    _lastValue = value;
+  }
+
+  /// Puts a step from the typing history back and applies it at once.
+  void _applyFromHistory(TextEditingValue value) {
+    _setQuietly(value);
+    _pendingText = value.text;
+    _commitNow();
+  }
+
+  /// Re-lays out the text in the chosen indent. Invalid JSON is left as is.
+  void _format() {
+    final text = _controller.text;
+    final String formatted;
+    try {
+      formatted = JsonEncoder.withIndent(_indent).convert(jsonDecode(text));
+    } catch (e) {
+      setState(() => _errorMessage = e.toString());
+      showTimedSnackBar(
+        ScaffoldMessenger.of(context),
+        const SnackBar(content: Text('Can\'t format: the JSON is not valid.')),
+      );
+      return;
+    }
+    if (formatted == text) return;
+    _history?.record(_controller.value, group: false);
+    final caret = _controller.selection.baseOffset.clamp(0, formatted.length);
+    _setQuietly(TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: caret),
+    ));
+    _pendingText = formatted;
+    _commitNow();
   }
 
   void _onFocusChange() {
@@ -166,6 +307,8 @@ class _JsonEditorViewState extends State<JsonEditorView> {
 
     try {
       provider.updateConfigFromRawJson(text);
+      // Our own change: not one to adopt back.
+      _seenRevision = provider.configRevision;
       if (!mounted) return;
       setState(() {
         _errorMessage = '';
@@ -185,6 +328,7 @@ class _JsonEditorViewState extends State<JsonEditorView> {
   void dispose() {
     _commitTimer?.cancel();
     _focusNode.removeListener(_onFocusChange);
+    _controller.removeListener(_onTextChange);
     // Leaving the tab mid-debounce: apply the edit after this frame rather
     // than notify the provider in the middle of the teardown that got us here.
     final String? text = _pendingText;
@@ -193,16 +337,21 @@ class _JsonEditorViewState extends State<JsonEditorView> {
       if (provider.pendingRawEditorCommit == _commitNow) {
         provider.pendingRawEditorCommit = null;
       }
-      if (text != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          try {
-            provider.updateConfigFromRawJson(text);
-          } catch (_) {
-            // Unparseable text is dropped, exactly as it would have been by
-            // pressing Apply on it.
-          }
-        });
+      final history = provider.rawEditorHistory;
+      if (history.onApply == _applyFromHistory) {
+        history.onApply = null;
+        provider.rawEditorValue = null;
       }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        history.clear();
+        if (text == null) return;
+        try {
+          provider.updateConfigFromRawJson(text);
+        } catch (_) {
+          // Unparseable text is dropped, exactly as it would have been by
+          // pressing Apply on it.
+        }
+      });
     }
     _focusNode.dispose();
     _controller.dispose();
@@ -231,6 +380,7 @@ class _JsonEditorViewState extends State<JsonEditorView> {
             runSpacing: 4,
             children: [
               Text('Raw Config.json Editor', style: Theme.of(context).textTheme.headlineSmall),
+              _formatControls(context),
               // Where the text stands relative to the config, since there is
               // no longer a button to press for the answer.
               // THREE CHANNELS, not one. The icon says which state this is,
@@ -314,15 +464,25 @@ class _JsonEditorViewState extends State<JsonEditorView> {
           const SizedBox(height: 8),
           Expanded(
             // TAB = INDENT (like VS Code): intercept the Tab key before the
-            // focus system moves to the next widget and insert four spaces at
-            // the caret instead (matching the file's indent width). Shift+Tab
+            // focus system moves to the next widget and insert the chosen
+            // indent at the caret instead. Shift+Tab
             // is left alone so keyboard users can still leave the editor.
             child: Focus(
               onKeyEvent: (node, event) {
+                final keys = HardwareKeyboard.instance;
+                // Shift+Alt+F formats, as in VS Code.
+                if (event is KeyDownEvent &&
+                    event.logicalKey == LogicalKeyboardKey.keyF &&
+                    keys.isShiftPressed &&
+                    keys.isAltPressed &&
+                    !keys.isControlPressed) {
+                  _format();
+                  return KeyEventResult.handled;
+                }
                 if (event is KeyDownEvent &&
                     event.logicalKey == LogicalKeyboardKey.tab &&
-                    !HardwareKeyboard.instance.isShiftPressed) {
-                  const String indent = '    ';
+                    !keys.isShiftPressed) {
+                  final String indent = _indent;
                   final sel = _controller.selection;
                   if (!sel.isValid) return KeyEventResult.ignored;
                   final text = _controller.text;
@@ -363,6 +523,65 @@ class _JsonEditorViewState extends State<JsonEditorView> {
           ),
         ],
       ),
+    );
+  }
+
+  static const List<(String, String)> _indents = [
+    ('  ', '2 spaces'),
+    ('    ', '4 spaces'),
+    ('\t', 'Tabs'),
+  ];
+
+  String _indentName(String indent) => _indents
+      .firstWhere((e) => e.$1 == indent, orElse: () => _indents[1])
+      .$2;
+
+  /// Format, and the indent it lays the JSON out with.
+  Widget _formatControls(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Tooltip(
+          message: 'Lay out the JSON with ${_indentName(_indent)} '
+              '(Shift+Alt+F)',
+          child: OutlinedButton.icon(
+            key: const ValueKey('raw_json_format'),
+            onPressed: _format,
+            // Compact, so the header stays short on a phone.
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: const Icon(Icons.auto_fix_high, size: 18),
+            label: const Text('Format'),
+          ),
+        ),
+        const SizedBox(width: 4),
+        PopupMenuButton<String>(
+          key: const ValueKey('raw_json_indent'),
+          tooltip: 'Indent: ${_indentName(_indent)}',
+          initialValue: _indent,
+          onSelected: (indent) {
+            setState(() => _indent = indent);
+            _saveIndent();
+            _format();
+          },
+          itemBuilder: (_) => [
+            for (final (indent, name) in _indents)
+              PopupMenuItem(value: indent, child: Text(name)),
+          ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_indentName(_indent)),
+                const Icon(Icons.arrow_drop_down, size: 20),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
