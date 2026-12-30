@@ -3928,6 +3928,8 @@ class AppStateProvider extends ChangeNotifier {
   /// replaced if the user later hits Save Layout.
   void keepSchematicLayoutForCurrentConfig() {
     _schematicSyncedPath = currentConfigPath;
+    // Not what the file holds, so it reads as unsaved until saved.
+    _savedSchematicFingerprint = '\u0000kept';
     AppLogger.logInfo(
         'Kept the in-memory schematic layout; the saved layout beside '
         '$currentConfigPath was not loaded.');
@@ -3955,12 +3957,14 @@ class AppStateProvider extends ChangeNotifier {
     // room folder; the old name is retired on the next save.
     final sidecar = _readableSchematicSidecar;
     if (sidecar.isEmpty) {
+      _markSchematicSaved();
       notifyListeners();
       return;
     }
     try {
       final doc = jsonDecode(File(sidecar).readAsStringSync());
       if (doc is! Map) {
+        _markSchematicSaved();
         notifyListeners();
         return;
       }
@@ -3976,6 +3980,7 @@ class AppStateProvider extends ChangeNotifier {
       AppLogger.logError(
           'Failed to load the control schematic from $sidecar', e);
     }
+    _markSchematicSaved();
     notifyListeners();
   }
 
@@ -4076,10 +4081,10 @@ class AppStateProvider extends ChangeNotifier {
     try {
       ensureRoomFolder(currentConfigPath);
       const encoder = JsonEncoder.withIndent('  ');
-      await writeFileSafely(
-        sidecar,
-        encoder.convert(schematicLayoutAsJson()),
-      );
+      final layout = schematicLayoutAsJson();
+      await writeFileSafely(sidecar, encoder.convert(layout));
+      // What the file now holds is the schematic's saved state.
+      _savedSchematicFingerprint = jsonEncode(layout);
 
       // The write succeeded, so the pre-rename file is now a stale duplicate
       // that would quietly diverge from this one. Retire it — but only ever
@@ -23455,7 +23460,136 @@ class AppStateProvider extends ChangeNotifier {
   String? _cachedRoomFingerprint;
 
   /// Drops the memoized fingerprint after a room edit.
-  void _forgetRoomFingerprint() => _cachedRoomFingerprint = null;
+  void _forgetRoomFingerprint() {
+    _cachedRoomFingerprint = null;
+    _cachedSchematicFingerprint = null;
+  }
+
+  /// The control schematic as saved ('' when not known yet: not counted).
+  /// It lives in its own file and loads apart from the room, so it keeps
+  /// its own baseline - see [loadSchematicLayoutForCurrentConfig].
+  String _savedSchematicFingerprint = '';
+  String? _cachedSchematicFingerprint;
+
+  String _schematicFingerprint() {
+    try {
+      return _cachedSchematicFingerprint ??=
+          jsonEncode(schematicLayoutAsJson());
+    } catch (_) {
+      return DateTime.now().microsecondsSinceEpoch.toString();
+    }
+  }
+
+  void _markSchematicSaved() {
+    _cachedSchematicFingerprint = null;
+    _savedSchematicFingerprint = _schematicFingerprint();
+  }
+
+  /// True when the control schematic differs from its file.
+  bool get _schematicUnsaved =>
+      _savedSchematicFingerprint.isNotEmpty &&
+      _schematicFingerprint() != _savedSchematicFingerprint;
+
+  // ---------------------------------------------------------------------
+  //  WHICH PAGES HAVE UNSAVED CHANGES - a dot on each in the side menu.
+  // ---------------------------------------------------------------------
+
+  /// The room's sidecar keys by the page that edits them.
+  static const Map<String, AppTab> _sidecarPartTabs = {
+    'nodes': AppTab.avFlow,
+    'cables': AppTab.avFlow,
+    'screenSwitches': AppTab.avFlow,
+    'flowBackground': AppTab.avFlow,
+    'flowLegend': AppTab.avFlow,
+    'dismissedDevices': AppTab.avFlow,
+    'dismissedCables': AppTab.avFlow,
+    'signalColors': AppTab.avFlow,
+    'roomMode': AppTab.avFlow,
+    'routedFrom': AppTab.avFlow,
+    'floorPlans': AppTab.floorPlan,
+    'locations': AppTab.floorPlan,
+    'throwDistanceFt': AppTab.floorPlan,
+    'roomLight': AppTab.floorPlan,
+    'wallViews': AppTab.walls,
+    'racks': AppTab.racks,
+    'rackItems': AppTab.racks,
+    'rackSlots': AppTab.racks,
+    'cablingSchematic': AppTab.cabling,
+    'cost': AppTab.cost,
+  };
+
+  /// The pages that show config.json.
+  static const Set<AppTab> _configTabs = {
+    AppTab.wizard,
+    AppTab.devices,
+    AppTab.system,
+    AppTab.rawJson,
+  };
+
+  /// One fingerprint per page part: 'config', each sidecar page, 'schematic'.
+  Map<String, String> _partFingerprints() {
+    final flow = avFlowAsJson();
+    final byTab = <AppTab, Map<String, dynamic>>{};
+    for (final e in flow.entries) {
+      final tab = _sidecarPartTabs[e.key];
+      if (tab != null) (byTab[tab] ??= {})[e.key] = e.value;
+    }
+    String enc(Object? o) {
+      try {
+        return jsonEncode(o);
+      } catch (_) {
+        return DateTime.now().microsecondsSinceEpoch.toString();
+      }
+    }
+
+    return {
+      'config': enc(_sortJson(_pruneConfig(roomConfig))),
+      for (final tab in {..._sidecarPartTabs.values})
+        tab.name: enc(byTab[tab] ?? const {}),
+    };
+  }
+
+  Map<String, String> _savedPartFingerprints = const {};
+  Set<AppTab> _unsavedTabs = const {};
+  int _unsavedTabsRevision = -1;
+  Timer? _unsavedTabsCheck;
+
+  /// The pages whose part of the room differs from the files: what the side
+  /// menu marks with a dot.
+  Set<AppTab> computeUnsavedRoomTabs() {
+    if (currentConfigPath.isEmpty || _savedPartFingerprints.isEmpty) {
+      return const {};
+    }
+    final now = _partFingerprints();
+    final out = <AppTab>{};
+    if (now['config'] != _savedPartFingerprints['config']) {
+      out.addAll(_configTabs);
+    }
+    for (final tab in {..._sidecarPartTabs.values}) {
+      if (now[tab.name] != _savedPartFingerprints[tab.name]) out.add(tab);
+    }
+    if (_schematicUnsaved) out.add(AppTab.schematic);
+    return out;
+  }
+
+  /// [computeUnsavedRoomTabs] for drawing: worked out a quarter second after
+  /// edits pause rather than per keystroke, like [roomShowsUnsaved].
+  Set<AppTab> get unsavedRoomTabsShown {
+    if (!_persistenceEnabled) return computeUnsavedRoomTabs();
+    if (_unsavedTabsRevision != _revision) {
+      _unsavedTabsCheck ??= Timer(const Duration(milliseconds: 250), () {
+        _unsavedTabsCheck = null;
+        _unsavedTabsRevision = _revision;
+        final now = computeUnsavedRoomTabs();
+        if (now.length != _unsavedTabs.length ||
+            !now.every(_unsavedTabs.contains)) {
+          _unsavedTabs = now;
+          _notifyPresentation();
+        }
+      });
+    }
+    return _unsavedTabs;
+  }
 
   String _roomFingerprint() {
     final cached = _cachedRoomFingerprint;
@@ -23491,6 +23625,10 @@ class AppStateProvider extends ChangeNotifier {
     _syncDeviceNames();
     _forgetRoomFingerprint();
     _savedRoomFingerprint = _roomFingerprint();
+    _savedPartFingerprints = _partFingerprints();
+    _markSchematicSaved();
+    _unsavedTabs = const {};
+    _unsavedTabsRevision = -1;
     // The files and the room agree, so they are the base of the next merge.
     collab.noteInSync(CollabDocKind.room);
   }
@@ -23502,7 +23640,7 @@ class AppStateProvider extends ChangeNotifier {
   bool get roomHasUnsavedChanges => _roomLooksUnsaved =
       currentConfigPath.isNotEmpty &&
       _savedRoomFingerprint.isNotEmpty &&
-      _roomFingerprint() != _savedRoomFingerprint;
+      (_roomFingerprint() != _savedRoomFingerprint || _schematicUnsaved);
 
   /// [roomHasUnsavedChanges] for what is only DRAWN - the save dot, the room
   /// lists. While somebody types it answers with the last result and checks

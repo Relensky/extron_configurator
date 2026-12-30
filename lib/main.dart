@@ -1655,6 +1655,8 @@ class _MainDashboardState extends State<MainDashboard> {
               showStart: !hasConfig,
               // Big buttons and a scrollbar at a large size, not tiny ones.
               keepFullSize: provider.uiScale > 1.25,
+              // A dot on each page whose part of the room is not saved.
+              unsaved: hasConfig ? provider.unsavedRoomTabsShown : const {},
             ),
             ),
           ),

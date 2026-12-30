@@ -196,6 +196,9 @@ class AppNavRail extends StatefulWidget {
   /// picking one.
   final bool keepFullSize;
 
+  /// Pages with unsaved changes: a dot on their icon.
+  final Set<AppTab> unsaved;
+
   const AppNavRail({
     super.key,
     required this.selectedIndex,
@@ -204,6 +207,7 @@ class AppNavRail extends StatefulWidget {
     this.hidden = const {},
     this.showStart = false,
     this.keepFullSize = false,
+    this.unsaved = const {},
   });
 
   @override
@@ -471,6 +475,7 @@ class _AppNavRailState extends State<AppNavRail> {
                         tab: widget.tabs[i],
                         selected:
                             widget.tabs[i].tab.index == widget.selectedIndex,
+                        unsaved: widget.unsaved.contains(widget.tabs[i].tab),
                         fit: fit,
                         style: base,
                         onTap: () =>
@@ -570,6 +575,9 @@ class NavRailRow extends StatelessWidget {
   final TextStyle style;
   final VoidCallback onTap;
 
+  /// The page has unsaved changes: a dot on the icon, as on Save.
+  final bool unsaved;
+
   const NavRailRow({
     super.key,
     required this.tab,
@@ -577,6 +585,7 @@ class NavRailRow extends StatelessWidget {
     required this.fit,
     required this.style,
     required this.onTap,
+    this.unsaved = false,
   });
 
   @override
@@ -657,7 +666,14 @@ class NavRailRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(tab.icon, size: fit.icon, color: color),
+                  Badge(
+                    key: unsaved
+                        ? ValueKey('rail_unsaved_${tab.tab.name}')
+                        : null,
+                    isLabelVisible: unsaved,
+                    smallSize: 8,
+                    child: Icon(tab.icon, size: fit.icon, color: color),
+                  ),
                   if (fit.labels) ...[
                     const SizedBox(height: 2),
                     Text(
@@ -683,10 +699,12 @@ class NavRailRow extends StatelessWidget {
     // In icon-only mode the word is the tooltip, because it is the only place
     // left for it. With labels on, the label already says it and a tooltip
     // repeating it is just something that pops up under the pointer.
-    return fit.labels
+    return fit.labels && !unsaved
         ? row
         : Tooltip(
-            message: tab.label,
+            message: unsaved
+                ? '${tab.label} - has unsaved changes'
+                : tab.label,
             waitDuration: const Duration(milliseconds: 400),
             child: row,
           );

@@ -58,7 +58,7 @@ class SchemaFieldBuilder {
     // input_usb reads "VGA over USB" in a VGA room and keeps its plain label
     // otherwise.
     final String label =
-        schema.labelFor(fieldKey, _sectionMap(provider, sectionKey),
+        schema.editorLabelFor(fieldKey, _sectionMap(provider, sectionKey),
                 sectionKey: sectionKey) ??
             fieldKey;
     Widget field;

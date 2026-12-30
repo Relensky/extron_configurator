@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.322+334';
+const String kAppVersion = '0.5.323+335';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,18 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.323',
+    date: 'December 29, 2026',
+    title: 'System tab under headings; unsaved pages marked',
+    changes: [
+      'System tab: settings are grouped under headings (Room & Processor, Startup & Shutdown, Touch Panel, Camera Presets, Inputs, Outputs, Volume & Audio, Sub Switcher, Share Room, Power Outlets, SP Devices, Diagnostics & Remote Reboot, Astra Room Schedule), then Environment, Metrics and Build. Each heading is a card you can fold, with a count, and its settings are sorted A to Z by name. Room Schedule (Astra) sits right after Astra Room Schedule.',
+      'System tab: a Find a setting box at the top narrows the list as you type, and a row of buttons jumps to each heading. On a wide window settings sit in two columns.',
+      'Every System setting now has a plain name with its key after it, such as Building Code (gve_bldg) and Power Outlet 3 Name (power1_outlet_3). Inputs and outputs read the same way in the editor (Document Camera Input (input_doc_cam)); reports and the schematic keep their short port names.',
+      'Side menu: a dot on each page with unsaved changes. Wizard, Devices, System and Raw JSON share the config; Schematic, AV Flow, Floor Plan, Walls, Cabling, Racks and Cost each show their own. Saving the room clears them.',
+      'Control schematic: moving a box or drawing a line now counts as unsaved work, so the Save button shows its dot. Before, only a change to the config or the AV drawings did.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.322',
     date: 'December 29, 2026',

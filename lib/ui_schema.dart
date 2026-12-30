@@ -272,6 +272,16 @@ class FieldSpec {
     return false;
   }
 
+  /// [label] with "{n}" replaced by what the first '*' matched in
+  /// [configKey] ("Power Outlet {n} Name" -> "Power Outlet 3 Name").
+  String fillNumber(String label, String configKey) {
+    if (!isPattern || !label.contains('{n}')) return label;
+    final parts = key.split('*').map(RegExp.escape).toList();
+    final m = RegExp('^${parts.first}(.*?)${parts.skip(1).join('.*?')}\$')
+        .firstMatch(configKey);
+    return m == null ? label : label.replaceAll('{n}', m.group(1)!);
+  }
+
   /// True when a wildcard spec like "power1_outlet_*" covers [configKey].
   bool matches(String configKey) {
     if (!isPattern) return key == configKey;
@@ -625,6 +635,20 @@ class DeviceDefaults {
 }
 
 /// The full loaded schema plus lookup helpers used by the views.
+/// One heading on the System tab: the SYSTEM_SETUP keys under it ('*'
+/// wildcards) and any standalone blocks shown right after it.
+class SystemGroup {
+  final String label;
+  final List<String> keys;
+  final List<String> sections;
+
+  const SystemGroup({
+    required this.label,
+    this.keys = const [],
+    this.sections = const [],
+  });
+}
+
 class UiSchema {
   final Map<String, FieldSpec> _exact = {};
   final List<FieldSpec> _patterns = [];
@@ -926,8 +950,90 @@ class UiSchema {
   /// read "VGA over USB" in a VGA room. Null when the schema gives the key no
   /// label at all; callers fall back to the raw key or their own formatting.
   String? labelFor(String configKey, Map<String, dynamic> section,
+      {String? sectionKey}) {
+    final spec = specFor(configKey, sectionKey: sectionKey);
+    final label = spec?.labelIn(section);
+    return label == null ? null : spec!.fillNumber(label, configKey);
+  }
+
+  /// [labelFor] for an editor row. Switcher port keys (input_*, output_*,
+  /// conf_display_*) carry no schema label, since reports and the schematic
+  /// name ports from it, so here they get one built from the key.
+  String? editorLabelFor(String configKey, Map<String, dynamic> section,
           {String? sectionKey}) =>
-      specFor(configKey, sectionKey: sectionKey)?.labelIn(section);
+      labelFor(configKey, section, sectionKey: sectionKey) ??
+      portLabel(configKey);
+
+  /// "Document Camera Input (input_doc_cam)" for a switcher port key, else
+  /// null.
+  static String? portLabel(String key) {
+    String rest;
+    String kind;
+    if (key.startsWith('conf_display_')) {
+      rest = 'conference_display_${key.substring(13)}';
+      kind = 'Input';
+    } else if (key.startsWith('input_')) {
+      rest = key.substring(6);
+      kind = 'Input';
+    } else if (key.startsWith('output_')) {
+      rest = key.substring(7);
+      kind = 'Output';
+    } else {
+      return null;
+    }
+    const words = {
+      'pc': 'PC', 'hdmi': 'HDMI', 'usb': 'USB', 'vga': 'VGA', 'dvd': 'DVD',
+      'ald': 'Assisted Listening', 'aud': 'Audience', 'inst': 'Instructor',
+      'doc': 'Document', 'cam': 'Camera', 'cc': 'Capture Card',
+      'cc2': 'Capture Card 2', 'proj': 'Projector',
+    };
+    const names = {
+      'blu_ray': 'Blu-ray', 'pc_extended': 'PC Extended Desktop',
+      'audio': 'Program Audio', 'audio_ald': 'Assisted Listening',
+      'monitor_1': 'Confidence Monitor 1', 'monitor_2': 'Confidence Monitor 2',
+    };
+    final name = names[rest] ??
+        rest
+            .split('_')
+            .where((w) => w.isNotEmpty)
+            .map((w) => words[w.toLowerCase()] ??
+                '${w[0].toUpperCase()}${w.substring(1)}')
+            .join(' ');
+    return '$name $kind ($key)';
+  }
+
+  /// The System tab's headings for SYSTEM_SETUP, from "system_groups".
+  List<SystemGroup> _systemGroups = const [];
+  List<SystemGroup> get systemGroups => _systemGroups;
+
+  /// Which of [systemGroups] [key] goes under, or -1 for Other. An exact key
+  /// beats a pattern; a longer pattern beats a shorter one.
+  int systemGroupOf(String key) {
+    var best = -1;
+    var bestScore = -1;
+    for (var i = 0; i < _systemGroups.length; i++) {
+      for (final k in _systemGroups[i].keys) {
+        final int score;
+        if (k == key) {
+          score = 1 << 20;
+        } else if (k.contains('*') && _wildcard(k).hasMatch(key)) {
+          score = k.replaceAll('*', '').length;
+        } else {
+          continue;
+        }
+        if (score > bestScore) {
+          best = i;
+          bestScore = score;
+        }
+      }
+    }
+    return best;
+  }
+
+  static final Map<String, RegExp> _wildcards = {};
+  static RegExp _wildcard(String pattern) => _wildcards.putIfAbsent(
+      pattern,
+      () => RegExp('^${pattern.split('*').map(RegExp.escape).join('.*')}\$'));
 
   /// True when [configKey]'s schema entry says the key means nothing for
   /// [section] as it currently stands — "hideWhen". The one question every
@@ -1117,6 +1223,27 @@ class UiSchema {
         // File entries replace any earlier definition of the same section
         if (values.isNotEmpty) _sectionDefaults[sectionKey.toString()] = values;
       });
+    }
+
+    // Optional "system_groups": the System tab's headings for SYSTEM_SETUP.
+    final groups = doc['system_groups'];
+    if (groups is List) {
+      _systemGroups = [
+        for (final g in groups)
+          if (g is Map && (g['label'] ?? '').toString().trim().isNotEmpty)
+            SystemGroup(
+              label: g['label'].toString().trim(),
+              keys: [
+                for (final k in (g['keys'] is List ? g['keys'] as List : []))
+                  if (k.toString().trim().isNotEmpty) k.toString().trim(),
+              ],
+              sections: [
+                for (final k
+                    in (g['sections'] is List ? g['sections'] as List : []))
+                  if (k.toString().trim().isNotEmpty) k.toString().trim(),
+              ],
+            ),
+      ];
     }
 
     // Optional "runtime_written": keys the PROCESSOR maintains at run time, so
