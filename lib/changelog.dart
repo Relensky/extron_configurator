@@ -42,6 +42,7 @@ const List<ChangelogEntry> kChangelog = [
       'Every System setting now has a plain name with its key after it, such as Building Code (gve_bldg) and Power Outlet 3 Name (power1_outlet_3). Inputs and outputs read the same way in the editor (Document Camera Input (input_doc_cam)); reports and the schematic keep their short port names.',
       'Side menu: a dot on each page with unsaved changes. Wizard, Devices, System and Raw JSON share the config; Schematic, AV Flow, Floor Plan, Walls, Cabling, Racks and Cost each show their own. Saving the room clears them.',
       'Control schematic: moving a box or drawing a line now counts as unsaved work, so the Save button shows its dot. Before, only a change to the config or the AV drawings did.',
+      'Device catalog: 534 Extron models checked against the Extron engineering stencils. Inputs that were filed as outputs are turned around (IN1608 xi, XTP CP 4o boards), COM ports read as serial instead of audio, amplifier outputs as speaker, and missing connectors are added (DXP HD 4K PLUS HDMI outputs, LAN, relays, tally). Existing connectors keep their names and ids, so drawn cables stay put.',
     ],
   ),
   ChangelogEntry(
