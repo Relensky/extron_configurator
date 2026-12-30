@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -360,5 +361,168 @@ void main() {
     expect(find.text('BSS108: Built, but NOT safe to upload'), findsOneWidget);
     expect(Directory(path.join(dest, 'BSS108')).existsSync(), isFalse);
     expect(tester.takeException(), isNull);
+  });
+
+  group('folders per room', () {
+    test('room codes match however the name is spelled', () {
+      expect(roomCodeKey('THMA_130'), 'thma130');
+      expect(roomCodeKey('SCI126A_B'), roomCodeKey('SCI 126A/B'));
+      expect(templateRoomFor('arts107', ['BSS108', 'ARTS107']), 'ARTS107');
+      expect(templateRoomFor('', ['ARTS107']), '');
+    });
+
+    test('templates beside one are searched for the room', () {
+      final other = path.join(tmp.path, 'Other-Template');
+      File(path.join(other, kLocalBuildScript)).createSync(recursive: true);
+      Directory(path.join(other, 'rooms', 'CRSC101'))
+          .createSync(recursive: true);
+      final found = templatesWithRoom('arts107', [other]);
+      expect(found.map((t) => (t.root, t.room)), [(root, 'ARTS107')]);
+      expect(templatesWithRoom('nope1', [other]), isEmpty);
+    });
+
+    test('each room keeps its own template and distribution folders',
+        () async {
+      final p = AppStateProvider(autoLoadSettings: false);
+      await p.setDeployFoldersForRoom('thma130', template: 'C:/t');
+      await p.setDeployFoldersForRoom('thma130', output: 'C:/out');
+      await p.setDeployFoldersForRoom('sci124', template: 'C:/s');
+      await p.setDeployFoldersForRoom('sci124', template: '');
+      expect(p.settingsAsJson()['deployFoldersByRoom'], {
+        'thma130': {'template': 'C:/t', 'output': 'C:/out'},
+      });
+    });
+
+    testWidgets('a room missing from the template gets a recommendation',
+        (tester) async {
+      final other = path.join(tmp.path, 'Other-Template');
+      File(path.join(other, kLocalBuildScript)).createSync(recursive: true);
+      Directory(path.join(other, 'rooms', 'CRSC101'))
+          .createSync(recursive: true);
+      final p = AppStateProvider(autoLoadSettings: false)
+        ..currentConfigPath = path.join(tmp.path, 'ARTS_107_config.json')
+        ..deployTemplatePath = other;
+      p.roomConfig = {
+        'SYSTEM_SETUP': {'gve_bldg': 'ARTS', 'gve_room': '107'},
+      };
+      tester.view.physicalSize = const Size(1400, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      Future<void> open() async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AppStateProvider>.value(
+            value: p,
+            child:
+                const MaterialApp(home: Scaffold(body: DeployBuildDialog())),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      String shownRoot() => tester
+          .widget<SelectableText>(
+              find.byKey(const ValueKey('deploy_build_root')))
+          .data!;
+
+      await open();
+      expect(shownRoot(), other);
+      expect(find.byKey(const ValueKey('deploy_build_room_not_here')),
+          findsOneWidget);
+      await tester.tap(find.text('Use ControlScript-Template (ARTS107)'));
+      await tester.pumpAndSettle();
+      expect(shownRoot(), root);
+      expect(find.byKey(const ValueKey('deploy_build_room_not_here')),
+          findsNothing);
+      expect(p.deployFoldersByRoom['arts107'], {'template': root});
+
+      // Another room's template used since: this room still gets its own.
+      p.deployTemplatePath = other;
+      await open();
+      expect(shownRoot(), root);
+    });
+  });
+
+  testWidgets('minimized, the build runs in a corner panel and the app is '
+      'usable', (tester) async {
+    final p = AppStateProvider(autoLoadSettings: false)
+      ..currentConfigPath = config('ARTS107');
+    final finish = Completer<int>();
+    Future<int> fake(
+      String at,
+      List<String> args,
+      void Function(String) onLine,
+      void Function(Process) started,
+    ) {
+      onLine('--- Building room: ARTS107 ---');
+      onLine('ERROR: module foo not found');
+      return finish.future;
+    }
+
+    tester.view.physicalSize = const Size(1400, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final typed = TextEditingController();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppStateProvider>.value(
+        value: p,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Column(
+                children: [
+                  TextField(key: const ValueKey('beneath'), controller: typed),
+                  TextButton(
+                    onPressed: () =>
+                        showDeployBuildDialog(context, runner: fake),
+                    child: const Text('Open'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('deploy_build_go')));
+    await tester.pumpAndSettle();
+    final mismatch = find.byKey(const ValueKey('deploy_build_mismatch_go'));
+    if (mismatch.evaluate().isNotEmpty) {
+      await tester.tap(mismatch);
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const ValueKey('deploy_build_minimize')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('deploy_build_dialog')), findsNothing);
+    expect(
+      tester.widget<Text>(
+          find.byKey(const ValueKey('deploy_build_mini_status'))).data,
+      'Building ARTS107 (1 of 1)',
+    );
+    expect(find.text('ERROR: module foo not found'), findsOneWidget);
+    // Busy: no close on the panel.
+    expect(find.byKey(const ValueKey('deploy_build_mini_close')), findsNothing);
+
+    // The app beneath takes clicks and typing.
+    await tester.tap(find.byKey(const ValueKey('beneath')));
+    await tester.enterText(find.byKey(const ValueKey('beneath')), 'edited');
+    await tester.pump();
+    expect(typed.text, 'edited');
+
+    finish.complete(1);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('deploy_build_mini_close')),
+        findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('deploy_build_restore')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('deploy_build_dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('deploy_build_close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('deploy_build_dialog')), findsNothing);
   });
 }

@@ -17,6 +17,7 @@ import 'csdu_processor.dart';
 import 'room_project.dart';
 import 'deploy_schedule.dart';
 import 'dialog_title.dart';
+import 'export_tools.dart' show roomFileStem;
 import 'file_dialogs.dart';
 
 /// ============================================================================
@@ -62,6 +63,59 @@ String templateRoomOf(String file, String root) {
   final rooms = path.join(root, 'rooms');
   if (!path.isWithin(rooms, file)) return '';
   return path.split(path.relative(file, from: rooms)).first;
+}
+
+/// A room name with only its letters and digits, lowercase: 'THMA_130' and
+/// 'THMA130' both give 'thma130'.
+String roomCodeKey(String name) =>
+    name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+/// The open room's code ('thma130'), from its building and room number; ''
+/// when the room has no number.
+String openRoomCode(AppStateProvider p) {
+  final setup = p.roomConfig['SYSTEM_SETUP'];
+  if (setup is! Map || '${setup['gve_room'] ?? ''}'.trim().isEmpty) return '';
+  return roomCodeKey(roomFileStem(p, ''));
+}
+
+/// The folder in [rooms] for room [code], or ''.
+String templateRoomFor(String code, List<String> rooms) {
+  if (code.isEmpty) return '';
+  for (final r in rooms) {
+    if (roomCodeKey(r) == code) return r;
+  }
+  return '';
+}
+
+/// Template folders beside [near] (and [near] itself) that hold room
+/// [code], with the room's folder name there. Each template once.
+List<({String root, String room})> templatesWithRoom(
+  String code,
+  Iterable<String> near,
+) {
+  if (code.isEmpty) return const [];
+  final seen = <String>{};
+  final found = <({String root, String room})>[];
+  void check(String dir) {
+    if (!seen.add(path.normalize(dir).toLowerCase())) return;
+    if (!isControlScriptRoot(dir)) return;
+    final room = templateRoomFor(code, templateRooms(dir));
+    if (room.isNotEmpty) found.add((root: dir, room: room));
+  }
+
+  for (final n in near) {
+    if (n.isEmpty) continue;
+    check(n);
+    final parent = Directory(path.dirname(n));
+    try {
+      for (final d in parent.listSync().whereType<Directory>()) {
+        check(d.path);
+      }
+    } catch (_) {
+      // Unreadable parent: only [n] itself.
+    }
+  }
+  return found;
 }
 
 /// Every room in the template, by name.
@@ -272,15 +326,51 @@ Future<void> showDeployBuildDialog(
   LocalBuildRunner runner = runLocalBuild,
   CsduRunner csduRunner = runCsduDeploy,
   bool Function() csduAvailable = csduInstalled,
-}) => showDialog<void>(
-  context: context,
-  barrierDismissible: false,
-  builder: (_) => DeployBuildDialog(
-    runner: runner,
-    csduRunner: csduRunner,
-    csduAvailable: csduAvailable,
-  ),
-);
+}) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final minimized = ValueNotifier(false);
+  try {
+    await navigator.push(_DeployBuildRoute(
+      context: context,
+      themes: InheritedTheme.capture(from: context, to: navigator.context),
+      minimized: minimized,
+      builder: (_) => DeployBuildDialog(
+        runner: runner,
+        csduRunner: csduRunner,
+        csduAvailable: csduAvailable,
+        minimized: minimized,
+      ),
+    ));
+  } finally {
+    minimized.dispose();
+  }
+}
+
+/// The build window's route. Minimized, it has no barrier: clicks and typing
+/// reach the app beneath while the build runs in the corner panel.
+class _DeployBuildRoute extends DialogRoute<void> {
+  final ValueNotifier<bool> minimized;
+
+  _DeployBuildRoute({
+    required super.context,
+    required super.builder,
+    super.themes,
+    required this.minimized,
+  }) : super(barrierDismissible: false) {
+    minimized.addListener(changedInternalState);
+  }
+
+  @override
+  Widget buildModalBarrier() => minimized.value
+      ? const IgnorePointer(child: SizedBox.expand())
+      : super.buildModalBarrier();
+
+  @override
+  void dispose() {
+    minimized.removeListener(changedInternalState);
+    super.dispose();
+  }
+}
 
 class DeployBuildDialog extends StatefulWidget {
   final LocalBuildRunner runner;
@@ -355,17 +445,33 @@ class DeployBuildDialog extends StatefulWidget {
     this.logRecheck = const Duration(seconds: 30),
     this.logWaitMax = const Duration(minutes: 5),
     this.logWaitCodeOnly = const Duration(minutes: 2),
+    this.minimized,
   });
+
+  /// Shared with the route, so a minimized window lets the app be used.
+  final ValueNotifier<bool>? minimized;
 
   @override
   State<DeployBuildDialog> createState() => _DeployBuildDialogState();
 }
 
 class _DeployBuildDialogState extends State<DeployBuildDialog> {
+  /// Shrunk to the corner panel.
+  late final ValueNotifier<bool> _minimized =
+      widget.minimized ?? ValueNotifier(false);
+
+  /// The rooms of the build running (or last run), for its progress.
+  List<String> _buildRooms = const [];
   String _root = '';
   List<String> _rooms = const [];
   final Set<String> _picked = {};
   String _openRoom = '';
+
+  /// The open room's code ('thma130'); '' with none.
+  String _roomCode = '';
+
+  /// Other template folders holding the open room, when this one doesn't.
+  List<({String root, String room})> _otherTemplates = const [];
   String _filter = '';
   bool _prune = true;
   bool _skipCheck = false;
@@ -1321,13 +1427,17 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
   void initState() {
     super.initState();
     final p = context.read<AppStateProvider>();
-    // The saved template wins; the open room's is only a first guess.
+    _roomCode = openRoomCode(p);
+    // This room's own folders first; then, as before, the last one used
+    // wins over the template the room's file sits in.
+    final forRoom = p.deployFoldersByRoom[_roomCode]?['template'];
+    final remembered =
+        forRoom != null && isControlScriptRoot(forRoom) ? forRoom : null;
     final saved = isControlScriptRoot(p.deployTemplatePath)
         ? p.deployTemplatePath
         : null;
     final fromOpen = controlScriptRootOf(p.currentConfigPath);
-    _setRoot(saved ?? fromOpen ?? '');
-    _openRoom = templateRoomOf(p.currentConfigPath, _root);
+    _setRoot(remembered ?? saved ?? fromOpen ?? '');
     if (_rooms.contains(_openRoom)) _picked.add(_openRoom);
     // Nothing saved yet: remember the open room's, for next time.
     if (saved == null && fromOpen != null) {
@@ -1343,6 +1453,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     _scheduleTimer?.cancel();
     _stallTimer?.cancel();
     _logScroll.dispose();
+    if (widget.minimized == null) _minimized.dispose();
     super.dispose();
   }
 
@@ -1814,12 +1925,38 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     _root = root;
     _rooms = root.isEmpty ? const [] : templateRooms(root);
     _picked.removeWhere((r) => !_rooms.contains(r));
+    final p = context.read<AppStateProvider>();
+    _openRoom = templateRoomOf(p.currentConfigPath, _root);
+    if (_openRoom.isEmpty) _openRoom = templateRoomFor(_roomCode, _rooms);
+    // Not here: look for the open room in the templates beside this one.
+    _otherTemplates = _openRoom.isNotEmpty || _roomCode.isEmpty
+        ? const []
+        : templatesWithRoom(_roomCode, {
+            ?controlScriptRootOf(p.currentConfigPath),
+            _root,
+            p.deployTemplatePath,
+          }).where((t) => !path.equals(t.root, _root)).toList();
   }
 
-  /// Where built rooms go to be sent out.
-  String _dest(AppStateProvider p) => p.deployOutputPath.isNotEmpty
-      ? p.deployOutputPath
-      : path.join(_root, 'dist');
+  /// Where built rooms go to be sent out: this room's own folder, else the
+  /// last one picked, else the template's dist.
+  String _dest(AppStateProvider p) {
+    final forRoom = p.deployFoldersByRoom[_roomCode]?['output'] ?? '';
+    if (forRoom.isNotEmpty) return forRoom;
+    return p.deployOutputPath.isNotEmpty
+        ? p.deployOutputPath
+        : path.join(_root, 'dist');
+  }
+
+  /// Switches to [root] and remembers it, for this room too.
+  Future<void> _useRoot(AppStateProvider p, String root) async {
+    setState(() {
+      _setRoot(root);
+      if (_rooms.contains(_openRoom)) _picked.add(_openRoom);
+    });
+    await p.updateSetting('deployTemplatePath', root);
+    await p.setDeployFoldersForRoom(_roomCode, template: root);
+  }
 
   Future<void> _pickRoot(AppStateProvider p) async {
     final dir = await getDirectoryPathCompat(
@@ -1833,8 +1970,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       ));
       return;
     }
-    setState(() => _setRoot(dir));
-    await p.updateSetting('deployTemplatePath', dir);
+    await _useRoot(p, dir);
   }
 
   Future<void> _pickDest(AppStateProvider p) async {
@@ -1843,10 +1979,10 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       initialDirectory: _dest(p),
     );
     if (dir == null || !mounted) return;
-    await p.updateSetting(
-      'deployOutputPath',
-      _root.isNotEmpty && path.equals(dir, path.join(_root, 'dist')) ? '' : dir,
-    );
+    final isDist =
+        _root.isNotEmpty && path.equals(dir, path.join(_root, 'dist'));
+    await p.updateSetting('deployOutputPath', isDist ? '' : dir);
+    await p.setDeployFoldersForRoom(_roomCode, output: isDist ? '' : dir);
     setState(() {});
   }
 
@@ -1872,6 +2008,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final dest = _dest(p);
     setState(() {
       _running = true;
+      _buildRooms = rooms;
       if (!keepLog) _log.clear();
       _results = const {};
       _copiedTo.clear();
@@ -2713,9 +2850,210 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     if (mounted) setState(() => _hiddenCsduLeft = false);
   }
 
+  /// The open room isn't in this template: says so, and offers the
+  /// template folders beside it that have it.
+  Widget _roomNotHere(BuildContext context, AppStateProvider p) {
+    final scheme = Theme.of(context).colorScheme;
+    final small = Theme.of(context).textTheme.bodySmall;
+    final name = roomFileStem(p, '').replaceAll('_', ' ');
+    return Container(
+      key: const ValueKey('deploy_build_room_not_here'),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _otherTemplates.isEmpty
+                ? '$name is not in this template folder.'
+                : '$name is not in this template folder. Recommended:',
+            style: small?.copyWith(color: scheme.onTertiaryContainer),
+          ),
+          for (final t in _otherTemplates)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: ValueKey('deploy_build_use_${t.root}'),
+                onPressed: _busy ? null : () => _useRoot(p, t.root),
+                icon: const Icon(Icons.folder_open, size: 18),
+                label: Text('Use ${path.basename(t.root)} (${t.room})'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _minimize() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _minimized.value = true);
+  }
+
+  void _restore() => setState(() => _minimized.value = false);
+
+  /// Closes the window, even when another dialog was opened over it.
+  void _close() {
+    final route = ModalRoute.of(context);
+    final navigator = Navigator.of(context);
+    if (route == null || route.isCurrent) {
+      navigator.pop();
+    } else {
+      navigator.removeRoute(route);
+    }
+  }
+
+  /// The corner panel's line and bar value (null: no measure yet).
+  (String, double?) _miniStatus() {
+    if (_running) {
+      final total = _buildRooms.length;
+      final room = _log.reversed
+          .map(_buildingRoomRe.firstMatch)
+          .firstWhere((m) => m != null, orElse: () => null)
+          ?.group(1);
+      final at = room == null ? -1 : _buildRooms.indexOf(room);
+      if (at < 0 || total == 0) return ('Starting the build...', null);
+      return ('Building $room (${at + 1} of $total)', at / total);
+    }
+    if (_deploying && _queue.isNotEmpty) {
+      final done = _queue.where((r) => _roomProgress(r) >= 1).length;
+      final value =
+          _queue.map(_roomProgress).reduce((a, b) => a + b) / _queue.length;
+      return ('Deploying: $done of ${_queue.length} rooms done', value);
+    }
+    if (_scheduledRunning || _scheduled.isNotEmpty) {
+      return ('Deployment scheduled', 0);
+    }
+    if (_results.isNotEmpty) {
+      final ok = _results.values.where((s) => s.shippable).length;
+      return ('Build done: $ok of ${_results.length} ready', 1);
+    }
+    return ('Nothing running', 0);
+  }
+
+  static final RegExp _buildingRoomRe =
+      RegExp(r'--- Building room: (.+?) ---');
+  static final RegExp _errorRe = RegExp(
+    r'error|traceback|exception|failed|not safe',
+    caseSensitive: false,
+  );
+
+  /// The log's error lines, newest last, at most 20.
+  List<String> _errorLines() {
+    final found = [
+      for (final l in _log)
+        if (_errorRe.hasMatch(l)) l.trim(),
+      if (_copyError.isNotEmpty) _copyError,
+    ];
+    return found.length > 20 ? found.sublist(found.length - 20) : found;
+  }
+
+  /// Minimized: progress and errors in the bottom-right corner. Only the
+  /// panel takes clicks; the rest of the window goes to the app.
+  Widget _miniPanel(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final small = theme.textTheme.bodySmall;
+    final (status, value) = _miniStatus();
+    final errors = _errorLines();
+    return Stack(
+      children: [
+        Positioned(
+          right: 16,
+          bottom: 16,
+          width: 380,
+          child: Material(
+            key: const ValueKey('deploy_build_mini'),
+            elevation: 8,
+            borderRadius: BorderRadius.circular(8),
+            color: scheme.surfaceContainerHigh,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.build, size: 18, color: scheme.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          status,
+                          key: const ValueKey('deploy_build_mini_status'),
+                          style: theme.textTheme.titleSmall,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      IconButton(
+                        key: const ValueKey('deploy_build_restore'),
+                        tooltip: 'Open the build window',
+                        icon: const Icon(Icons.open_in_full, size: 18),
+                        onPressed: _restore,
+                      ),
+                      if (!_busy)
+                        IconButton(
+                          key: const ValueKey('deploy_build_mini_close'),
+                          tooltip: 'Close',
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: _close,
+                        ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: LinearProgressIndicator(
+                      key: const ValueKey('deploy_build_mini_progress'),
+                      value: value,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    key: const ValueKey('deploy_build_mini_errors'),
+                    margin: const EdgeInsets.only(right: 8),
+                    constraints: const BoxConstraints(maxHeight: 100),
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: errors.isEmpty
+                          ? scheme.surfaceContainerHighest
+                          : scheme.errorContainer,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: errors.isEmpty
+                        ? Text('No errors', style: small)
+                        : ListView(
+                            shrinkWrap: true,
+                            reverse: true,
+                            children: [
+                              for (final e in errors.reversed)
+                                Text(
+                                  e,
+                                  style: small?.copyWith(
+                                    fontFamily: 'monospace',
+                                    color: scheme.onErrorContainer,
+                                  ),
+                                ),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.watch<AppStateProvider>();
+    if (_minimized.value) return _miniPanel(context);
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
     final shown = _rooms
@@ -2749,6 +3087,12 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         children: [
           const Expanded(child: Text('Build for deployment')),
           IconButton(
+            key: const ValueKey('deploy_build_minimize'),
+            tooltip: 'Minimize: keep working while it runs',
+            icon: const Icon(Icons.minimize),
+            onPressed: _minimize,
+          ),
+          IconButton(
             key: const ValueKey('deploy_build_full_screen'),
             tooltip: full ? 'Restore' : 'Full screen',
             icon: Icon(full ? Icons.fullscreen_exit : Icons.fullscreen),
@@ -2759,7 +3103,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             // Not mid-run, nor while a scheduled deployment waits.
             tooltip: _busy ? 'Stop or cancel first' : 'Close',
             icon: const Icon(Icons.close),
-            onPressed: _busy ? null : () => Navigator.of(context).pop(),
+            onPressed: _busy ? null : _close,
           ),
         ],
       );
@@ -2789,6 +3133,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                 () => _pickDest(p),
                 key: const ValueKey('deploy_build_dest'),
               ),
+              if (_roomCode.isNotEmpty && _openRoom.isEmpty && _root.isNotEmpty)
+                _roomNotHere(context, p),
               if (_root.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),

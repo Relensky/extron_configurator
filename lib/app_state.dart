@@ -771,6 +771,32 @@ class AppStateProvider extends ChangeNotifier {
   Map<String, String> deployWhereUsedAll = {};
   Map<String, String> deployWhereUsedRooms = {};
 
+  /// Build for Deployment's template and distribution folders per room, by
+  /// room code ('thma130'): {'template': ..., 'output': ...}. Picked once,
+  /// they come back whenever that room is open.
+  Map<String, Map<String, String>> deployFoldersByRoom = {};
+
+  /// Remembers [template] and/or [output] for the room [code]. '' clears one.
+  Future<void> setDeployFoldersForRoom(
+    String code, {
+    String? template,
+    String? output,
+  }) async {
+    if (code.isEmpty) return;
+    final entry = {...?deployFoldersByRoom[code]};
+    if (template != null) entry['template'] = template;
+    if (output != null) entry['output'] = output;
+    entry.removeWhere((_, v) => v.isEmpty);
+    deployFoldersByRoom = {...deployFoldersByRoom};
+    if (entry.isEmpty) {
+      deployFoldersByRoom.remove(code);
+    } else {
+      deployFoldersByRoom[code] = entry;
+    }
+    notifyListeners();
+    await _persistSettings();
+  }
+
   /// [file] null: each room sends its own sheet for [alias].
   Future<void> setDeployWhereUsedAll(String alias, String? file) async {
     deployWhereUsedAll = {...deployWhereUsedAll}..remove(alias);
@@ -2194,6 +2220,7 @@ class AppStateProvider extends ChangeNotifier {
       'deployShowCsduMessages': deployShowCsduMessages,
       'deployWhereUsedAll': deployWhereUsedAll,
       'deployWhereUsedRooms': deployWhereUsedRooms,
+      'deployFoldersByRoom': deployFoldersByRoom,
       'sharedRoomsFolder': sharedRoomsFolder,
       'copyRoomsToShare': copyRoomsToShare,
       'classSchedulePath': classSchedulePath,
@@ -11549,6 +11576,17 @@ class AppStateProvider extends ChangeNotifier {
                   : '${e.key}/${_whereUsedAliasFromName(e.value as String)}':
                   e.value as String,
       };
+      final byRoom = saved['deployFoldersByRoom'];
+      deployFoldersByRoom = {
+        if (byRoom is Map)
+          for (final e in byRoom.entries)
+            if (e.value is Map)
+              '${e.key}': {
+                for (final f in (e.value as Map).entries)
+                  if (f.value is String && (f.value as String).isNotEmpty)
+                    '${f.key}': f.value as String,
+              },
+      }..removeWhere((_, v) => v.isEmpty);
       final logHeight = saved['deployLogHeight'];
       deployLogHeight =
           logHeight is num ? logHeight.toDouble().clamp(100, 2000) : 220;
