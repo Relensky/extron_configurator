@@ -198,9 +198,9 @@ String assumedCycleLabel(int? years) => years == null || years <= 0
 /// the plan is the plan as it stands and there is nothing to declare.
 String assumedCycleNote(int? years) => years == null || years <= 0
     ? ''
-    : 'What-if: every position restated on a $years-year cycle, whatever '
-        'life is recorded against it. Positions held off the refresh cycle '
-        'are unchanged.';
+    : 'What-if: every position is put on a $years-year cycle, whatever '
+        'life it has on record. Positions held off the refresh cycle '
+        'stay as they are.';
 
 /// What a position off the refresh cycle reads as, on the screen and in the
 /// tooltip. Not a step on the ramp and not a condition: it is the answer

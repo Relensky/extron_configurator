@@ -497,12 +497,12 @@ class _CablingViewState extends State<CablingView> {
           const Text('Nothing to draw yet.'),
           const SizedBox(height: 6),
           Text(
-            'This drawing builds itself from where things are: name the places '
-            'in the room on the Locations panel, say which place each device '
-            'is in, and the boxes and the bundles between them appear here '
-            'with the runs counted off the signal flow. Pull boxes are '
-            'locations too - add one with the zone set to Pull box, or drop a '
-            'plain box on here and wire it up by hand.',
+            'This drawing builds itself from where things are. Name the places '
+            'in the room on the Locations panel and say which place each device '
+            'is in. The boxes and the bundles between them show up here, with '
+            'the runs counted off the signal flow. Pull boxes are locations '
+            'too: add one with the zone set to Pull box, or drop a plain box '
+            'on here and wire it up by hand.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -727,8 +727,8 @@ class _CablingViewState extends State<CablingView> {
                   builder: (ctx) => AlertDialog(
                     title: const Text('Reset the drawing?'),
                     content: const Text(
-                      'Every box you moved, every label and count you typed '
-                      'and everything you added by hand goes, and the drawing '
+                      'You\'ll lose every box you moved, every label and count '
+                      'you typed and everything you added by hand. The drawing '
                       'goes back to exactly what the room says.',
                     ),
                     actions: [
@@ -758,14 +758,14 @@ class _CablingViewState extends State<CablingView> {
               label: Text(
                 'Drawing a run from '
                 '${drawing.boxById(_runFrom)?.label ?? _runFrom}'
-                ' - click the other box',
+                '. Click the other box',
               ),
               onDeleted: () => setState(() => _runFrom = ''),
             ),
           if (drawing.overridden.isNotEmpty)
             Tooltip(
-              message: 'Typed over what the room worked out. The badge is on '
-                  'the drawing so the disagreement is visible.',
+              message: 'Typed over what the room worked out. The badge stays '
+                  'on the drawing so you can see where they disagree.',
               child: Chip(
                 avatar: const Icon(Icons.edit_note, size: 16),
                 label: Text('${drawing.overridden.length} edited'),
@@ -887,9 +887,9 @@ class _CablingViewState extends State<CablingView> {
     avRowIcon(
       Icons.delete_outline,
       box.isDerived
-          ? 'Take it off the drawing (the room keeps the location) - or press '
+          ? 'Take it off the drawing (the room keeps the location), or press '
                 'Delete'
-          : 'Delete this box - or press Delete',
+          : 'Delete this box, or press Delete',
       () => _deleteSelection(provider, drawing),
       danger: true,
     ),
@@ -912,9 +912,9 @@ class _CablingViewState extends State<CablingView> {
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
           padding: EdgeInsets.zero,
           tooltip: forward
-              ? 'The next run between these two - or the down arrow, with the '
+              ? 'The next run between these two, or the down arrow with the '
                     'drawing selected'
-              : 'The one before it - or the up arrow, with the drawing '
+              : 'The one before it, or the up arrow with the drawing '
                     'selected',
           onPressed: () => _stepRun(drawing, forward: forward),
         ),
@@ -1078,7 +1078,7 @@ class _CablingViewState extends State<CablingView> {
         ),
       avRowIcon(
         Icons.delete_outline,
-        'Take this run off the drawing - or press Delete',
+        'Take this run off the drawing, or press Delete',
         () => _deleteSelection(provider, drawing),
         danger: true,
       ),
@@ -1331,7 +1331,7 @@ class _CablingViewState extends State<CablingView> {
                 Text(
                   'How much cable, what it is, and what it lands on at each '
                   'end. The end labels print beside their own end of the line '
-                  'on this drawing and on the floor plan - leave them blank on '
+                  'on this drawing and on the floor plan. Leave them blank on '
                   'a run whose ends speak for themselves.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
@@ -1591,7 +1591,7 @@ class _CablingViewState extends State<CablingView> {
   }) async {
     final bytes = await _captureDrawing(monochrome: monochrome);
     if (bytes == null) {
-      _snack('Could not render the cabling drawing to an image.');
+      _snack('Couldn\'t render the cabling drawing to an image.');
       return;
     }
     if (!mounted) return;
@@ -1619,7 +1619,7 @@ class _CablingViewState extends State<CablingView> {
     final model = provider.avFlowModel;
     final sections = cablingSections(model);
     if (sections.isEmpty) {
-      _snack('Nothing to report yet - the drawing is empty.');
+      _snack('Nothing to report yet. The drawing is empty.');
       return;
     }
     final title = model.roomTitle.isEmpty ? 'Cabling' : model.roomTitle;
@@ -1635,7 +1635,7 @@ class _CablingViewState extends State<CablingView> {
     final model = provider.avFlowModel;
     final sections = cablingSections(model);
     if (sections.isEmpty) {
-      _snack('Nothing to report yet - the drawing is empty.');
+      _snack('Nothing to report yet. The drawing is empty.');
       return;
     }
     await previewReportPdf(
@@ -1664,7 +1664,7 @@ class _CablingViewState extends State<CablingView> {
     final model = provider.avFlowModel;
     final sections = cablingSections(model);
     if (sections.isEmpty) {
-      _snack('Nothing to report yet - the drawing is empty.');
+      _snack('Nothing to report yet. The drawing is empty.');
       return;
     }
     final title = model.roomTitle.isEmpty ? 'Cabling' : model.roomTitle;
@@ -1708,7 +1708,7 @@ class _CablingViewState extends State<CablingView> {
         showSavedFileSnack(context, provider, 'Cable run schedule', saved);
       }
     } catch (e) {
-      _snack('Failed to save the schedule: $e');
+      _snack('Couldn\'t save the schedule: $e');
     }
   }
 
@@ -2482,8 +2482,8 @@ class _CablingViewState extends State<CablingView> {
               List<Offset>.from(bends)..removeAt(i),
             ),
             child: Tooltip(
-              message: 'Drag to route this run - it snaps square with the '
-                  'bends either side · double-click to drop it',
+              message: 'Drag to route this run (it snaps square with the '
+                  'bends either side) · double-click to drop it',
               child: Container(
                 width: r * 2,
                 height: r * 2,
@@ -2568,7 +2568,7 @@ class _CablingViewState extends State<CablingView> {
             setState(() => _runFrom = '');
             _select(added?.id ?? '');
             if (added != null) {
-              _snack('Run added - its count and cable type are in the bar '
+              _snack('Run added. Set its count and cable type in the bar '
                   'above the drawing.');
             }
             return;

@@ -111,14 +111,14 @@ class _SharePanelState extends State<_SharePanel> {
       final rooms = provider.project.rooms.length;
       setState(
         () => _message = IosShare.offline
-            ? 'Kept $added more folder${added == 1 ? '' : 's'} for this job; '
-                  'they come down when the share answers.'
+            ? 'Kept $added more folder${added == 1 ? '' : 's'} for this job. '
+                  'They\'ll come down when the share answers.'
             : '${provider.projectDisplayName} is on this device: the job, '
                   '$rooms room${rooms == 1 ? '' : 's'} and its plans. Changes '
                   'keep syncing.',
       );
     } catch (e) {
-      if (mounted) setState(() => _message = 'Could not download the job: $e');
+      if (mounted) setState(() => _message = 'Couldn\'t download the job: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -135,8 +135,8 @@ class _SharePanelState extends State<_SharePanel> {
       setState(() {
         _busy = false;
         _message =
-            'Connected to the CTS share. Changes made offline are '
-            'being sent to it.';
+            'Connected to the CTS share. Changes you made offline '
+            'are on their way to it now.';
       });
       await ShareSync.syncNow();
       return;
@@ -165,9 +165,9 @@ class _SharePanelState extends State<_SharePanel> {
       _message = ok
           ? ''
           : Platform.isMacOS
-          ? 'The share is not connected. On campus Wi-Fi or the VPN, press '
+          ? 'The share isn\'t connected. On campus Wi-Fi or the VPN, press '
                 'Connect (or connect to it in Finder), then try again.'
-          : 'The share did not answer. On campus Wi-Fi or the VPN, open the '
+          : 'The share didn\'t answer. On campus Wi-Fi or the VPN, open the '
                 'Files app and tap the doit-files server to reconnect, then try '
                 'again.';
     });
@@ -186,7 +186,7 @@ class _SharePanelState extends State<_SharePanel> {
     setState(() {
       _busy = false;
       _message = result == null
-          ? 'The share did not answer, so $name was not synced.'
+          ? 'The share didn\'t answer, so $name wasn\'t synced.'
           : '$name: ${result.describe()}.';
     });
   }
@@ -233,10 +233,10 @@ class _SharePanelState extends State<_SharePanel> {
       builder: (ctx) => AlertDialog(
         title: const Text('Discard changes and resync?'),
         content: Text(
-          'Every change made on this device that the share hasn\'t got is '
+          'Every change made on this device that the share doesn\'t have yet gets '
           'thrown away${provider.hasOpenProject ? ', unsaved edits to the open job too' : ''}. '
-          '${offline ? 'The share does not answer, so each file goes back to how it was last synced, and the newest versions come down when it answers.' : 'Each file is replaced with the share\'s version.'}'
-          '\n\nA copy of this device\'s versions is kept on it, in case.',
+          '${offline ? 'The share isn\'t answering, so each file goes back to how it was last synced, and the newest versions come down once it answers.' : 'Each file is replaced with the share\'s version.'}'
+          '\n\nA copy of this device\'s versions is kept on it, just in case.',
         ),
         actions: [
           TextButton(
@@ -269,14 +269,14 @@ class _SharePanelState extends State<_SharePanel> {
       setState(
         () => _message = n == 0
             ? (IosShare.offline
-                  ? 'No changes here to discard. The share does not answer, '
+                  ? 'No changes here to discard. The share isn\'t answering, '
                         'so nothing was synced.'
                   : 'No changes here to discard. Synced with the share.')
             : 'Discarded $n change${n == 1 ? '' : 's'}. '
                   '${IosShare.offline ? 'The newest versions come down when the share answers.' : 'This device matches the share.'}',
       );
     } catch (e) {
-      if (mounted) setState(() => _message = 'Could not discard: $e');
+      if (mounted) setState(() => _message = 'Couldn\'t discard: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -297,7 +297,7 @@ class _SharePanelState extends State<_SharePanel> {
       if (r == null) {
         setState(
           () => _message =
-              'The share did not answer, so the file can\'t be reviewed now.',
+              'The share didn\'t answer, so you can\'t review the file now.',
         );
         return;
       }
@@ -310,7 +310,7 @@ class _SharePanelState extends State<_SharePanel> {
     } on ShareChangedAgain catch (e) {
       if (mounted) setState(() => _message = e.toString());
     } catch (e) {
-      if (mounted) setState(() => _message = 'Could not finish the review: $e');
+      if (mounted) setState(() => _message = 'Couldn\'t finish the review: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -371,9 +371,9 @@ class _SharePanelState extends State<_SharePanel> {
         content: Text(
           r.json
               ? 'It was made on this device and on the share separately, so '
-                    'there is nothing to combine against - keep one, or both '
+                    'there\'s nothing to combine it with. Keep one, or keep both '
                     'side by side.'
-              : 'This kind of file can\'t be combined - keep one, or both '
+              : 'This kind of file can\'t be combined. Keep one, or keep both '
                     'side by side.',
         ),
         actions: [
@@ -407,7 +407,7 @@ class _SharePanelState extends State<_SharePanel> {
       case 'both':
         final kept = await ShareSync.keepBoth(r);
         if (mounted) {
-          setState(() => _message = "Kept both - this device's is $kept.");
+          setState(() => _message = "Kept both. This device's is $kept.");
         }
     }
   }
@@ -451,8 +451,8 @@ class _SharePanelState extends State<_SharePanel> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         'Team chat and presence need the Classroom Technology '
-                        'folder (or above) picked - the folder picked holds '
-                        'Projects only.',
+                        'folder (or one above it) picked. The folder you picked '
+                        'only holds Projects.',
                         style: TextStyle(color: scheme.error),
                       ),
                     ),
@@ -474,8 +474,8 @@ class _SharePanelState extends State<_SharePanel> {
                     if (status.held.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       Text(
-                        'Changed here and on the share - nothing has been '
-                        'combined. Review each one: until you do, the share '
+                        'Changed here and on the share. Nothing has been '
+                        'combined. Review each one. Until you do, the share '
                         'keeps its version and this device keeps yours.',
                         style: TextStyle(color: scheme.error),
                       ),
@@ -528,9 +528,9 @@ class _SharePanelState extends State<_SharePanel> {
                         style: theme.textTheme.titleSmall,
                       ),
                       Text(
-                        'Turn a job off to stop syncing it - its files stay '
+                        'Turn a job off to stop syncing it. Its files stay '
                         'here and its changes wait. The sync button syncs '
-                        'that job alone.',
+                        'just that job.',
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 13,
@@ -610,7 +610,7 @@ class _SharePanelState extends State<_SharePanel> {
                       title: const Text('Keep device manuals offline'),
                       subtitle: const Text(
                         'The Dashboard\'s manuals folder, so a manual opens '
-                        'with no network. Brought down only - never sent back.',
+                        'with no network. It only comes down. Nothing is sent back.',
                       ),
                       value: ShareSync.keepManuals,
                       onChanged: (on) async {
@@ -622,8 +622,8 @@ class _SharePanelState extends State<_SharePanel> {
                               'down to this device, so a manual opens with no '
                               'network. It can take a while and use space.',
                           offText:
-                              'Manuals are no longer brought down, so '
-                              'one opens only while the share answers.',
+                              'Manuals won\'t come down any more, so '
+                              'one only opens while the share answers.',
                         )) {
                           return;
                         }

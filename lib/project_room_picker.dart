@@ -137,9 +137,9 @@ class ProjectRoomPicker extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 4),
               child: Tooltip(
-                message: 'Save this room. It has changes that are not in its '
-                    'file - the project total already counts them; the file '
-                    'does not.',
+                message: 'Save this room. It has changes that aren\'t in its '
+                    'file yet. The project total already counts them, but '
+                    'the file doesn\'t.',
                 child: tight
                     ? IconButton(
                         key: const ValueKey('room_picker_save'),
@@ -640,7 +640,7 @@ Future<void> openTeamRoomTag(BuildContext context, String roomId) async {
     if (messenger != null) {
       showTimedSnackBar(
         messenger,
-        SnackBar(content: Text('$roomId is not a room on the open project.')),
+        SnackBar(content: Text('$roomId isn\'t a room on the open project.')),
       );
     }
     return;
@@ -684,7 +684,7 @@ Future<void> openTeamProjectFile(
           messenger,
           SnackBar(
             duration: const Duration(seconds: 6),
-            content: Text('The project file $want cannot be found.'),
+            content: Text('Can\'t find the project file $want.'),
             backgroundColor: snackErrorFillOn(messenger),
           ),
         );
@@ -746,7 +746,7 @@ Future<void> openTeamRoomRequest(
     }
     want = await _recentRoomFileFor(provider, room);
     if (want.isEmpty) {
-      say('$room has no room configuration file known on this PC - the tag '
+      say('This PC doesn\'t know a room configuration file for $room. The tag '
           'was made before tags kept their file. Open the room once and tag '
           'it again.');
       return;
@@ -760,14 +760,14 @@ Future<void> openTeamRoomRequest(
     return;
   }
   if (!File(want).existsSync()) {
-    say('The room configuration file $want cannot be found.');
+    say('Can\'t find the room configuration file $want.');
     return;
   }
   if (!await confirmLeavingRoom(context, provider)) return;
   if (!await provider.openConfigAtPath(want)) {
     say(provider.lastOpenError.isNotEmpty
         ? provider.lastOpenError
-        : 'Could not open $want.');
+        : 'Couldn\'t open $want.');
     return;
   }
   showPickedRoom(provider);
@@ -812,10 +812,10 @@ Future<bool> confirmLeavingRoom(
     builder: (ctx) => AlertDialog(
       title: const Text('Save this room first?'),
       content: Text(
-        '$name has changes that are not in its file - a field, a box on a '
-        'drawing, a price, or all three.\n\n'
+        '$name has changes that aren\'t in its file yet: a field, a box on '
+        'a drawing, a price, or all three.\n\n'
         '${closing ? 'Closing it puts it away' : 'Switching rooms reads the next room off disk'}'
-        ', so anything not saved here goes.',
+        ', so anything you don\'t save here is lost.',
       ),
       actions: [
         TextButton(

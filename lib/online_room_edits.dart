@@ -217,7 +217,7 @@ RoomEditsRead readRoomEdits(
           if (parsed == null || parsed < 0) {
             problems.add(
               '${room.name}: the quantity for ${line.description} reads '
-              '"$text", which is not a count - left as it was.',
+              '"$text", which isn\'t a count, so it\'s unchanged.',
             );
             continue;
           }

@@ -200,10 +200,10 @@ class VendorBook {
   Map<String, dynamic> toJson() => {
     '__readme':
         'The default vendor list for the Room Config Builder. One entry per '
-        'company the shop asks to quote; a new job starts with these on its '
-        'Quotes tab, and any of them can be added to an older job from the '
-        'same tab. Put this file on a shared drive to give everybody one '
-        'directory. Editing a vendor on a job does not write back here.',
+        'company the shop asks to quote. A new job starts with these on its '
+        'Quotes tab, and you can add any of them to an older job from the '
+        'same tab. Put this file on a shared drive so everybody shares one '
+        'directory. Editing a vendor on a job doesn\'t write back here.',
     'vendors': [for (final v in vendors) v.toJson()],
   };
 

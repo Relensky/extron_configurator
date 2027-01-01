@@ -193,8 +193,8 @@ class LifecycleSpendChart extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           levelAmount == null
-              ? 'Hover any year to see what is in it.'
-              : 'Hover any year to see what is in it. The dashed line is what '
+              ? 'Hover over any year to see what\'s in it.'
+              : 'Hover over any year to see what\'s in it. The dashed line is what '
                   'the same plan costs a year if the peaks are pushed off and '
                   'the whole of it is spread evenly from here to the end.',
           style: theme.textTheme.bodySmall?.copyWith(

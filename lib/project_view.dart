@@ -179,7 +179,7 @@ Future<void> showRfqColorDialog(
                 Text(
                   'Every part in this package is marked in this color on the '
                   'equipment list, so one order can be read down the page at a '
-                  'glance. It does not change when the package is awarded.',
+                  'glance. It doesn\'t change when the package is awarded.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -613,7 +613,7 @@ class _ProjectViewState extends State<ProjectView> {
       _snack(
         estimate.master.isEmpty
             ? 'Nothing on the master list yet.'
-            : 'No parts are in a package yet - set up a package rule or tag '
+            : 'No parts are in a package yet. Set up a package rule or tag '
                   'some parts, and each package gets a file.',
       );
       return;
@@ -1447,8 +1447,8 @@ class _ProjectViewState extends State<ProjectView> {
   String _warningTooltip(ProjectEstimate estimate) => [
     if (estimate.failedRooms > 0)
       estimate.failedRooms == 1
-          ? '1 room could not be read - the total is short.'
-          : '${estimate.failedRooms} rooms could not be read - the total is '
+          ? '1 room couldn\'t be read, so the total is short.'
+          : '${estimate.failedRooms} rooms couldn\'t be read, so the total is '
                 'short.',
     if (estimate.unpricedParts > 0)
       estimate.unpricedParts == 1
@@ -1456,9 +1456,9 @@ class _ProjectViewState extends State<ProjectView> {
           : '${estimate.unpricedParts} parts are missing pricing.',
     if (estimate.untaggedParts > 0)
       estimate.untaggedParts == 1
-          ? '1 item is missing a vendor and will not be tracked.'
-          : '${estimate.untaggedParts} items are missing a vendor and will '
-                'not be tracked.',
+          ? '1 item is missing a vendor and won\'t be tracked.'
+          : '${estimate.untaggedParts} items are missing a vendor and '
+                'won\'t be tracked.',
     if (estimate.undrivenDevices > 0)
       estimate.undrivenDevices == 1
           ? '1 device has no control module - quoted, but it will not '
@@ -1546,7 +1546,7 @@ Future<void> showPartPriceDialog(
                     const SizedBox(height: 8),
                     Text(
                       'This part has no model, so the catalog has nothing to '
-                      'file a price under - only the job price is available.',
+                      'file a price under. Only the job price is available.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: errorTextOn(theme.colorScheme,
                             theme.dialogTheme.backgroundColor ??
@@ -1624,9 +1624,9 @@ Future<void> showPartPriceDialog(
       '${result.roomsWritten} room'
           '${result.roomsWritten == 1 ? '' : 's'} written',
     if (result.openRoomChanged)
-      'the open room changed on screen - save it to keep the price',
+      'the open room changed on screen; save it to keep the price',
     if (result.failures.isNotEmpty)
-      '${result.failures.length} could not be written: '
+      '${result.failures.length} couldn\'t be written: '
           '${result.failures.join('; ')}',
   ];
   showTimedSnackBar(
@@ -2132,7 +2132,7 @@ List<Widget> roomsSlivers(BuildContext context, ProjectEstimate estimate) {
             child: Text(
               'No rooms on this project yet.\n\n'
               'Add the config.json files for the rooms in this building and '
-              'they will be priced together. Or add a line item for a room '
+              'they\'ll be priced together. Or add a line item for a room '
               'nobody has drawn, and it goes on the replacement plan with a '
               'date, a life and a figure.',
               textAlign: TextAlign.center,
@@ -2449,7 +2449,7 @@ class _RoomRowState extends State<_RoomRow> {
     final include = Tooltip(
       message: room.ref.included
           ? 'Counted in the project total'
-          : 'Kept on the job but out of the total - an alternate, or a later '
+          : 'Kept on the job but out of the total: an alternate, or a later '
                 'phase',
       child: Checkbox(
         value: room.ref.included,
@@ -2624,8 +2624,8 @@ class _RoomRowState extends State<_RoomRow> {
         Text('Notes', style: theme.textTheme.labelSmall?.copyWith(color: quiet)),
         Tooltip(
           message: room.ref.notes.trim().isEmpty
-              ? 'Anything true of this room that the other columns do not '
-                    'say. Goes out beside it on the workbook.'
+              ? 'Anything true of this room that the other columns don\'t '
+                    'say. It goes out beside it on the workbook.'
               : room.ref.notes,
           child: LiveTextField(
             key: ValueKey('room_row_notes_${room.ref.id}'),
@@ -2923,13 +2923,13 @@ class _RoomRowState extends State<_RoomRow> {
       if (room.room.isEmpty) 'Nothing drawn in this room yet.',
       if (e.unpricedLines > 0)
         '${_lines(e.unpricedLines)} ${e.unpricedLines == 1 ? 'has' : 'have'} '
-            'no price - this room\'s total is short.',
+            'no price, so this room\'s total is short.',
       if (e.unratedLabor > 0)
         '${e.unratedLabor} labor ${e.unratedLabor == 1 ? 'line has' : 'lines have'} '
             'no rate on the rate card.',
       if (e.estimatedLines > 0)
-        '${_lines(e.estimatedLines)} priced off the base-cost card - '
-            'budgetary, not quoted.',
+        '${_lines(e.estimatedLines)} priced off the base-cost card. '
+            'That\'s a budget figure, not a quote.',
       if (e.otherTierLines > 0)
         '${_lines(e.otherTierLines)} could only be priced at the other '
             'pricing tier.',
@@ -3118,8 +3118,8 @@ class _BuildingTotals extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   'Rooms on this project are quoted in different currencies. '
-                  'The figures above add them as though they were the same '
-                  'one - fix the room currencies before relying on any of it.',
+                  'The figures above add them as if they were the same '
+                  'one. Fix the room currencies before you rely on any of it.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: errorOn(
                       theme.colorScheme,
@@ -3134,9 +3134,9 @@ class _BuildingTotals extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Fees and tax are each room’s own, applied at that '
-                'room’s rates and then added - not a project-wide '
-                'percentage.',
+                'Fees and tax are each room’s own. They\'re applied at '
+                'that room’s rates and then added up, so there\'s no '
+                'project-wide percentage.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -3416,7 +3416,7 @@ class _SettledProducts extends StatelessWidget {
               Text(
                 'These products are marked in the catalog as having no control '
                 'interface, so no room asks for a driver for them. Check each '
-                'one - and take the flag off any that does need driving.',
+                'one, and take the flag off any that does need driving.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -4144,8 +4144,8 @@ List<Widget> partsSlivers(
             padding: EdgeInsets.all(24),
             child: Text(
               'Nothing to order yet.\n\n'
-              'The master list is built from the rooms on this project - '
-              'add rooms that have equipment on them.',
+              'The master list is built from the rooms on this project. '
+              'Add rooms that have equipment on them.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -4601,8 +4601,8 @@ class _PartsHeaderRow extends StatelessWidget {
             child: Tooltip(
               message: allShownSelected
                   ? 'Clear the selection'
-                  : 'Select every part on this list - whatever the filters '
-                        'above have narrowed it to',
+                  : 'Select every part the filters above have left on '
+                        'this list',
               child: Checkbox(
                 key: const ValueKey('parts_select_shown'),
                 // Three states: none of the shown rows ticked, all, or some.
@@ -4821,7 +4821,7 @@ Future<void> _openUnpricedOn(
       room.ref,
       AppTab.cost,
       line.unpriced
-          ? '${line.description} has no price - it is highlighted here'
+          ? '${line.description} has no price. It\'s highlighted here'
           : '${line.description} is highlighted here',
       roomName: room.name,
       costLineKey: _costLineIn(line, room.ref.id),
@@ -4993,7 +4993,7 @@ class _PartRow extends StatelessWidget {
       if (line.partNumber.isNotEmpty) 'PN ${line.partNumber}',
       kMasterPartKindLabels[line.kind]!,
       // Typed on the AV procurement log, on no room: tracked, not quoted.
-      if (line.logOnly) 'On the procurement log only - not in the quote',
+      if (line.logOnly) 'On the procurement log only, not in the quote',
     ].join('  ·  ');
 
     // WHERE THE UNITS ARE, once anything has been logged against this part on
@@ -5550,10 +5550,10 @@ class _PartRow extends StatelessWidget {
                 message: [
                   if (line.unpriced)
                     'Nothing on this job has a price for this part. Click '
-                        'to set one - in the catalog, or on this job only.'
+                        'to set one in the catalog, or on this job only.'
                   else if (line.priceVaries)
                     'Rooms on this job hold different prices for this '
-                        'part - one of them has a negotiated override.\n'
+                        'part. One of them has a negotiated override.\n'
                         'Click to set one price for the job.'
                   else
                     'Click to change the price',
@@ -5729,7 +5729,7 @@ class _PartRow extends StatelessWidget {
               child: line.tagSource == RfqTagSource.pinned
                   ? IconButton(
                       tooltip:
-                          'Clear the pin - let the package rules decide '
+                          'Clear the pin and let the package rules decide '
                           'again',
                       icon: const Icon(Icons.push_pin, size: 18),
                       onPressed: () => provider.pinProjectPart(
@@ -6064,7 +6064,7 @@ Future<void> swapPartAcrossProject(
     currentModel: line.model,
     note:
         'Every box on this product, in every room on the project, becomes the '
-        'one you pick. You will see exactly what changes before anything is '
+        'one you pick. You\'ll see exactly what changes before anything is '
         'written.',
   );
   if (template == null || !context.mounted) return;
@@ -6074,7 +6074,7 @@ Future<void> swapPartAcrossProject(
       ScaffoldMessenger.of(context),
       const SnackBar(
         duration: Duration(seconds: 4),
-        content: Text('That is the product it already is.'),
+        content: Text('That\'s the product it already is.'),
       ),
     );
     return;
@@ -6100,8 +6100,8 @@ Future<void> swapPartAcrossProject(
         content: Text(
           plan.failedRooms.isEmpty
               ? 'No room on this project has a ${line.model} on its drawing.'
-              : 'Nothing to swap - and ${plan.failedRooms.length} room(s) '
-                    'could not be read, so they were not checked.',
+              : 'Nothing to swap. ${plan.failedRooms.length} room(s) '
+                    'couldn\'t be read, so they weren\'t checked.',
         ),
       ),
     );
@@ -6135,7 +6135,7 @@ Future<void> swapPartAcrossProject(
     '$boxes box(es) swapped to ${template.model} across $rooms room(s)',
     if (result.disk.dropped > 0) '${result.disk.dropped} run(s) dropped',
     if (result.openRoomDirty)
-      'the open room changed in memory - save it to keep the change',
+      'the open room changed in memory; save it to keep the change',
     if (result.disk.failures.isNotEmpty)
       '${result.disk.failures.length} room(s) failed: '
           '${result.disk.failures.first}',
@@ -6190,8 +6190,8 @@ Future<void> renamePartAcrossProject(
         content: Text(
           failed.isEmpty
               ? 'No room on this project has a ${line.model} on its drawing.'
-              : 'Nothing to rename - and ${failed.length} room(s) could not '
-                    'be read, so they were not checked.',
+              : 'Nothing to rename. ${failed.length} room(s) couldn\'t '
+                    'be read, so they weren\'t checked.',
         ),
       ),
     );
@@ -6227,7 +6227,7 @@ Future<void> renamePartAcrossProject(
   final parts = <String>[
     '$boxes box(es) renamed "$label" across $roomCount room(s)',
     if (result.openRoomBoxes > 0)
-      'the open room changed in memory - save it to keep the change',
+      'the open room changed in memory; save it to keep the change',
     if (result.disk.failures.isNotEmpty)
       '${result.disk.failures.length} room(s) failed: '
           '${result.disk.failures.first}',
@@ -6724,7 +6724,7 @@ Future<void> editPartAcrossProject(
       final boxes = result.disk.boxes + result.openRoomBoxes;
       done.add('$boxes box(es) renamed "$name"');
       if (result.openRoomBoxes > 0) {
-        done.add('the open room changed in memory - save it to keep it');
+        done.add('the open room changed in memory; save it to keep it');
       }
       failed.addAll(result.disk.failures);
     }
@@ -6846,7 +6846,7 @@ class _EditPartDialogState extends State<_EditPartDialog> {
                   'Name',
                   helper: canRename
                       ? 'Every box on ${line.model} is given this name.'
-                      : 'Named in its rooms - only equipment with a model '
+                      : 'Named in its rooms. Only equipment with a model '
                             'can be renamed here.',
                 ),
               ),
@@ -7120,7 +7120,7 @@ class _RenamePreviewDialogState extends State<_RenamePreviewDialog> {
             if (widget.failed.isNotEmpty) ...[
               const Divider(),
               Text(
-                '${widget.failed.length} room(s) could not be read and keep '
+                '${widget.failed.length} room(s) couldn\'t be read and keep '
                 'their names: '
                 '${widget.failed.map((r) => r.roomName).join(', ')}.',
                 style: theme.textTheme.bodySmall?.copyWith(color: error),
@@ -7128,8 +7128,8 @@ class _RenamePreviewDialogState extends State<_RenamePreviewDialog> {
             ],
             const Divider(),
             Text(
-              "This writes to the room files directly. There is no "
-              "project-wide undo - a room's own Undo only covers the room "
+              "This writes to the room files directly. There's no "
+              "project-wide undo. A room's own Undo only covers the room "
               "open in the editor.",
               style: theme.textTheme.bodySmall?.copyWith(color: error),
             ),
@@ -7313,8 +7313,8 @@ class _SwapPreviewDialogState extends State<_SwapPreviewDialog> {
               warning(
                 Icons.link_off,
                 '${plan.dropped} drawn run(s) land on connectors the '
-                '${plan.to.model} does not have. They will be REMOVED - draw '
-                'them again on the Signal Flow tab of those rooms afterwards.',
+                '${plan.to.model} doesn\'t have. They\'ll be removed, so draw '
+                'them again on the Signal Flow tab of those rooms afterward.',
                 severe: true,
               ),
             if (plan.losesModule)
@@ -7323,7 +7323,7 @@ class _SwapPreviewDialogState extends State<_SwapPreviewDialog> {
                 'No Python module claims ${plan.to.model}, so the module is '
                 'cleared on all ${plan.blocks} control block(s). Those devices '
                 'will show as having no control module until a driver is '
-                'picked - which is what you want them to say.',
+                'picked, which is what you want them to say.',
               ),
             if (plan.newModule.isNotEmpty && plan.blocks > 0)
               warning(
@@ -7340,16 +7340,16 @@ class _SwapPreviewDialogState extends State<_SwapPreviewDialog> {
             if (plan.failedRooms.isNotEmpty)
               warning(
                 Icons.error_outline,
-                '${plan.failedRooms.length} room(s) could not be read and were '
-                'not checked: '
+                '${plan.failedRooms.length} room(s) couldn\'t be read and '
+                'weren\'t checked: '
                 '${plan.failedRooms.map((r) => r.roomName).join(', ')}. They '
                 'keep the old product.',
                 severe: true,
               ),
             warning(
               Icons.save,
-              'This writes to the room files directly. There is no '
-              'project-wide undo - a room\'s own Undo only covers the room '
+              'This writes to the room files directly. There\'s no '
+              'project-wide undo. A room\'s own Undo only covers the room '
               'open in the editor.',
               severe: true,
             ),
@@ -7412,13 +7412,13 @@ class _NeverNeedsModuleButtonState extends State<_NeverNeedsModuleButton> {
       builder: (ctx) => AlertDialog(
         title: Text('${widget.model} never needs a module?'),
         content: Text(
-          'For a product nothing can drive anywhere - a passive splitter, a '
-          'plate, a USB capture stick.\n\n'
+          'Use this for a product nothing can drive anywhere: a passive '
+          'splitter, a plate, a USB capture stick.\n\n'
           'This is saved to the CATALOG, not to this project. Every room in '
           'every job that draws a ${widget.model} stops reporting it as '
           'waiting for a control module.\n\n'
-          'If instead this particular box just is not yours to drive - an '
-          'owner-furnished display, the building’s switch - leave this alone '
+          'If this particular box just isn\'t yours to drive (an '
+          'owner-furnished display, the building’s switch), leave this alone '
           'and mark that box on the room’s own Cost tab.\n\n'
           'To undo it later, untick "Never in the room config" on the Catalog '
           'tab.',
@@ -7491,7 +7491,7 @@ class _NeverNeedsModuleButtonState extends State<_NeverNeedsModuleButton> {
 
         return Tooltip(
           message:
-              'Nothing can drive a ${widget.model} anywhere - record that on '
+              'Nothing can drive a ${widget.model} anywhere. Record that on '
               'the catalog entry',
           child: needed <= room
               ? TextButton(
@@ -7871,7 +7871,7 @@ class VendorRfqStrip extends StatelessWidget {
             Text(
               'The job has no purchase order numbered '
               '"${rfq.poNumber.trim()}". It was probably renumbered or '
-              'deleted - award it again to put the row back.',
+              'deleted. Award it again to put the row back.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: errorTextOn(theme.colorScheme, theme.cardColor),
               ),
@@ -8136,7 +8136,7 @@ class _BidRow extends StatelessWidget {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Could not read $vendorName\'s quote: $e'),
+          content: Text('Couldn\'t read $vendorName\'s quote: $e'),
           backgroundColor: snackErrorFillOn(messenger),
         ),
       );
@@ -8553,7 +8553,7 @@ class _QuoteReturnedDialogState extends State<_QuoteReturnedDialog> {
       });
     } catch (e) {
       if (mounted) {
-        setState(() => _readError = 'Could not read it: $e');
+        setState(() => _readError = 'Couldn\'t read it: $e');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -8658,7 +8658,7 @@ class _QuoteReturnedDialogState extends State<_QuoteReturnedDialog> {
                       ? 'The job estimates '
                             '${formatMoney(widget.estimated, widget.currency)} '
                             'for this package.'
-                      : 'Blank when nobody has said. It is not zero.',
+                      : 'Leave it blank if nobody\'s said. Blank isn\'t zero.',
                   border: const OutlineInputBorder(),
                 ),
                 onSubmitted: (_) => _save(),
@@ -8811,7 +8811,7 @@ class _QuoteReturnedDialogState extends State<_QuoteReturnedDialog> {
               Text(
                 'Recording a quote changes no price on the job. The estimate '
                 'stays what the parts say; this is what the vendor wants for '
-                'them. The quote is linked where it sits - nothing is copied.',
+                'them. The quote is linked where it sits, and nothing is copied.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -9014,9 +9014,9 @@ class _AwardDialogState extends State<_AwardDialog> {
         content: Text(
           onIt == 0
               ? '${widget.rfq.name} awarded to $name on $number.'
-              : '${widget.rfq.name} awarded to $name on $number - $onIt part'
+              : '${widget.rfq.name} awarded to $name on $number. $onIt part'
                     '${onIt == 1 ? '' : 's'} now say so, and the timeline says '
-                    'they are bought.',
+                    'they\'re bought.',
         ),
       ),
     );
@@ -9098,11 +9098,11 @@ class _AwardDialogState extends State<_AwardDialog> {
               if (notLowest) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'This is not the lowest quote - '
+                  'This isn\'t the lowest quote. '
                   '${provider.project.vendorById(lowest.vendorId)?.name ?? 'another vendor'} '
                   'is ${formatMoney(chosen.amount - lowest.amount, currency)} '
-                  'cheaper. The other quotes stay on the package, so the '
-                  'choice can be explained later.',
+                  'cheaper. The other quotes stay on the package, so you can '
+                  'explain the choice later.',
                   style: theme.textTheme.bodySmall?.copyWith(color: muted),
                 ),
               ],
@@ -9115,8 +9115,8 @@ class _AwardDialogState extends State<_AwardDialog> {
                   labelText: 'PO number',
                   hintText: 'PO-1188',
                   helperText:
-                      'The number finance uses. A number the job '
-                      'already knows is reused rather than duplicated.',
+                      'The number finance uses. If the job already has '
+                      'this number, it reuses it.',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -9201,7 +9201,7 @@ class _AwardDialogState extends State<_AwardDialog> {
                           ? 'No parts are in this package.'
                           : '${lines.length} part'
                                 '${lines.length == 1 ? '' : 's'} go on this PO '
-                                '- ${formatMoney(widget.package!.total, currency)} '
+                                'for ${formatMoney(widget.package!.total, currency)} '
                                 'at the job\'s own prices.',
                       style: theme.textTheme.bodyMedium,
                     ),
@@ -9241,7 +9241,7 @@ class _AwardDialogState extends State<_AwardDialog> {
                   if (_filePath.isNotEmpty)
                     IconButton(
                       key: const ValueKey('vendor_ordered_detach'),
-                      tooltip: 'Do not attach anything',
+                      tooltip: 'Don\'t attach anything',
                       icon: const Icon(Icons.close, size: 18),
                       onPressed: () => setState(() => _filePath = ''),
                     ),
@@ -9322,11 +9322,11 @@ List<Widget> vendorsSlivers(BuildContext context, ProjectEstimate estimate) {
             Expanded(
               child: Text(
                 'A package is a set of parts bought together. Send it to as '
-                'many vendors as you want quotes from, then award one - the '
+                'many vendors as you want quotes from, then award one. The '
                 'winner is what finally names a supplier against each part. '
-                'A part joins the FIRST package whose rules claim it, '
-                'manufacturer rules before category rules, so drag a package '
-                'up by its handle to give it priority.',
+                'A part joins the first package whose rules claim it, and '
+                'manufacturer rules come before category rules. Drag a '
+                'package up by its handle to give it priority.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -10133,7 +10133,7 @@ class _RfqCardState extends State<_RfqCard> {
                 hint: 'Extron',
                 helper:
                     'Every part by these makers goes in this package. '
-                    'Matched exactly - checked before the category rules.',
+                    'Matched exactly, and checked before the category rules.',
                 values: rfq.manufacturers,
                 suggestions: facets.manufacturers,
                 // TICKED, NOT TYPED, the same way the categories are. A maker
@@ -10198,7 +10198,7 @@ class _RfqCardState extends State<_RfqCard> {
                   rfq.showEstimate == null
                       ? rfq.isCompetitive
                             ? 'Off, because ${rfq.bids.length} vendors are '
-                                  'bidding this - our figure would anchor all '
+                                  'bidding this. Our figure would anchor all '
                                   'of them.'
                             : 'On, because only one vendor is quoting it.'
                       : rfq.sendsEstimate
@@ -10503,9 +10503,9 @@ class _RulePickerDialogState extends State<_RulePickerDialog> {
                   ? 'This job has no parts with a ${widget.noun} on them yet. '
                         'Draw a room, or type a rule on the card behind this.'
                   : 'Every ${widget.noun} on this job, and how many parts each '
-                        'one claims. A part goes to the FIRST vendor whose '
-                        'rules claim it, so two vendors ticking the same box '
-                        'is decided by the order of the list behind this.',
+                        'one claims. A part goes to the first vendor whose '
+                        'rules claim it. If two vendors tick the same box, the '
+                        'order of the list behind this decides it.',
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
             const SizedBox(height: 8),

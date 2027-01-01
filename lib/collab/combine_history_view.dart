@@ -139,10 +139,10 @@ class _CombineHistoryPaneState extends State<CombineHistoryPane> {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Text(
             widget.store == null
-                ? 'Combines are not logged here.'
+                ? 'Combines aren\'t logged here.'
                 : entries.isEmpty
-                    ? 'No combines yet. Each time another person\'s save is '
-                        'combined into yours, every line is listed here.'
+                    ? 'No combines yet. Each time someone else\'s save is '
+                        'combined into yours, you\'ll see every line here.'
                     : '${entries.length} combine'
                         '${entries.length == 1 ? '' : 's'}, newest first. '
                         'Expand one for every line it changed.',

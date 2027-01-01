@@ -27,8 +27,8 @@ Future<void> writeFileSafely(String filePath, String contents) async {
   final got = await _sizeOf(filePath);
   if (got != want) {
     throw FileSystemException(
-      'The saved file is $got bytes on disk, not the $want written - it may '
-      'be cut off. Save again, or restore it from its backup.',
+      'The saved file is $got bytes on disk, but $want were written, so it '
+      'may be cut off. Save again, or restore it from its backup.',
       filePath,
     );
   }
@@ -71,8 +71,8 @@ void writeFileSafelySync(String filePath, String contents) {
   final got = _sizeOfSync(filePath);
   if (got != want) {
     throw FileSystemException(
-      'The saved file is $got bytes on disk, not the $want written - it may '
-      'be cut off. Save again, or restore it from its backup.',
+      'The saved file is $got bytes on disk, but $want were written, so it '
+      'may be cut off. Save again, or restore it from its backup.',
       filePath,
     );
   }

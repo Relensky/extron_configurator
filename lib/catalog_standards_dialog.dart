@@ -124,7 +124,7 @@ class _CatalogStandardsDialogState extends State<CatalogStandardsDialog> {
           error.isEmpty
               ? 'The base-cost card is saved. Every room, report and plan with '
                     'no price of its own prices off it.'
-              : 'The base cost card could not be written: $error',
+              : 'Couldn\'t write the base cost card: $error',
         ),
       ),
     );
@@ -161,9 +161,9 @@ class _CatalogStandardsDialogState extends State<CatalogStandardsDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'One line per kind of thing. Where a room, a report or a plan '
-              'has no price of its own, this is the figure it uses - and the '
-              'model beside it is what that figure is a figure FOR. '
+              'One line per kind of thing. When a room, report or plan has no '
+              'price of its own, it uses this figure. The model beside it is '
+              'what the figure is for. '
               '${describeCategoryStandards(rows, _asOf)}.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -191,13 +191,13 @@ class _CatalogStandardsDialogState extends State<CatalogStandardsDialog> {
                   child: Text(
                     proposals.isEmpty
                         ? 'Every line is benchmarked on a model the catalog '
-                              'still carries. A line already on a current '
-                              'model is never changed for you - press it and '
-                              'pick.'
-                        : 'A benchmark the catalog has retired follows its own '
-                              'successor; a line with nothing set takes the '
+                              'still carries. A line that\'s already on a '
+                              'current model never changes on its own. Press it '
+                              'and pick.'
+                        : 'A benchmark the catalog has retired moves to its own '
+                              'successor. A line with nothing set takes the '
                               'dearest current model in its category. Lines '
-                              'already on a current model are left alone.',
+                              'already on a current model stay as they are.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -340,7 +340,7 @@ class _StandardRow extends StatelessWidget {
                 children: [
                   Text(
                     row.benchmark.isEmpty
-                        ? 'nothing set - the figure is somebody typed number'
+                        ? 'nothing set, so the figure is a number somebody typed'
                         : row.benchmark,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: row.benchmark.isEmpty ? muted : null,

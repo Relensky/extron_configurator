@@ -55,7 +55,7 @@ Future<bool> showManualRoomsDialog(
     showTimedSnackBar(
       messenger,
       SnackBar(
-        content: Text('That job could not be opened: $e'),
+        content: Text('Couldn\'t open that job: $e'),
         backgroundColor: snackErrorFillOn(messenger),
       ),
     );
@@ -134,8 +134,8 @@ class _ManualRoomsDialogState extends State<_ManualRoomsDialog> {
                   ? Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
-                        'None yet. Add the rooms this building has that '
-                        'nobody has drawn - they are usually most of it.',
+                        'None yet. Add the rooms in this building that '
+                        'nobody\'s drawn. They\'re usually most of it.',
                         style: theme.textTheme.bodyMedium,
                       ),
                     )
@@ -288,7 +288,7 @@ class _ManualRoomsDialogState extends State<_ManualRoomsDialog> {
       showTimedSnackBar(
         messenger,
         SnackBar(
-          content: Text('The job could not be saved: $e'),
+          content: Text('Couldn\'t save the job: $e'),
           backgroundColor: snackErrorFillOn(messenger),
         ),
       );
@@ -501,8 +501,8 @@ class _ManualRoomFormState extends State<ManualRoomForm> {
               const SizedBox(height: 8),
               Text(
                 'Nothing here is ordered or drawn. The room is on the '
-                'replacement plan and in its totals, and says its figure is an '
-                'estimate wherever it is shown.',
+                'replacement plan and in its totals, and its figure is marked '
+                'as an estimate wherever it shows up.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

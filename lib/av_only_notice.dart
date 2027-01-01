@@ -30,8 +30,8 @@ Future<bool> convertToProgrammedRoom(
         width: 460,
         child: Text(
           'The Wizard, Devices, System and Raw JSON tabs come back so the '
-          'control system can be set up. The drawings and the estimate are '
-          'kept as they are.'
+          'control system can be set up. The drawings and the estimate '
+          'stay as they are.'
           '${unbuilt == 0 ? '' : '\n\n$unbuilt device'
               '${unbuilt == 1 ? '' : 's'} on the drawing '
               '${unbuilt == 1 ? 'has' : 'have'} no control block yet.'}',
@@ -133,14 +133,14 @@ class ControlSystemPlaceholder extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'This room is an estimate, so $tabName is hidden until it is '
-                'converted to a programmed room.',
+                'This room is an estimate, so $tabName stays hidden until you '
+                'convert it to a programmed room.',
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 8),
               Text(
                 'The cost estimate, schematic, AV flow, floor plan, cabling '
-                'and racks all work as normal.',
+                'and racks all work as usual.',
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 24),
@@ -201,8 +201,8 @@ class _SettledModulesNote extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'The catalog says these products have no control interface, so '
-              'nothing drives them anywhere. They are listed to be confirmed '
-              'against the room, not to be fixed.',
+              'nothing drives them anywhere. They\'re listed so you can check '
+              'them against the room. There\'s nothing to fix.',
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
             const SizedBox(height: 6),
@@ -329,8 +329,8 @@ class MissingModulesBanner extends StatelessWidget {
             if (missing.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                'No python module chosen. The processor cannot talk to a '
-                'device without one - set it on the device\'s tab under '
+                'No python module chosen. The processor can\'t talk to a '
+                'device without one. Set it on the device\'s tab under '
                 'Devices.',
                 style: theme.textTheme.bodySmall?.copyWith(color: onError),
               ),
@@ -342,7 +342,7 @@ class MissingModulesBanner extends StatelessWidget {
               Text(
                 '${settled.length} more '
                 '${settled.length == 1 ? 'device is' : 'devices are'} flagged '
-                'in the catalog as needing no module, and are not counted '
+                'in the catalog as needing no module, and aren\'t counted '
                 'above.',
                 style: theme.textTheme.bodySmall?.copyWith(color: onError),
               ),
@@ -350,7 +350,7 @@ class MissingModulesBanner extends StatelessWidget {
             if (uncontrolled.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(
-                'On the AV diagram but not in the room config, so there is '
+                'On the AV diagram but not in the room config, so there\'s '
                 'nowhere to put a module yet.',
                 style: theme.textTheme.bodySmall?.copyWith(color: onError),
               ),

@@ -1165,7 +1165,7 @@ List<WallIssue> checkWall(WallView wall) {
           'area is above the 48" reach limit.',
           [i.id],
           true,
-          'Keep the controls people need - the home screen, inputs, volume - '
+          'Keep the controls people need (the home screen, inputs, volume) '
           'in the lower part, below 48" (ADA 308, CBC 11B-308).',
         ));
       }
@@ -1208,7 +1208,7 @@ List<WallIssue> checkWall(WallView wall) {
   if (w.heightIn <= 0) {
     out.add(const WallIssue(
       WallIssueLevel.note,
-      'Ceiling height not set, so nothing is checked against it.',
+      'Ceiling height isn\'t set, so nothing is checked against it.',
     ));
   }
 
@@ -1361,14 +1361,14 @@ List<WallIssue> _mountIssues(WallItem d, WallItem m) {
   } else if (m.capacityLb > 0 && d.weightLb <= 0) {
     out.add(WallIssue(
       WallIssueLevel.note,
-      '${d.name} has no weight set, so it is not checked against '
+      '${d.name} has no weight set, so it isn\'t checked against '
       '${m.name}\'s ${m.capacityLb.round()} lb limit.',
       ids,
     ));
   } else if (m.capacityLb <= 0) {
     out.add(WallIssue(
       WallIssueLevel.note,
-      '${m.name} has no weight limit set, so ${d.name} is not checked '
+      '${m.name} has no weight limit set, so ${d.name} isn\'t checked '
       'against it.',
       ids,
     ));
@@ -1377,7 +1377,7 @@ List<WallIssue> _mountIssues(WallItem d, WallItem m) {
     out.add(WallIssue(
       WallIssueLevel.note,
       '${m.name} has no VESA range set, so ${d.name}\'s '
-      '${vesaLabel(d.vesaW, d.vesaH)} is not checked against it.',
+      '${vesaLabel(d.vesaW, d.vesaH)} isn\'t checked against it.',
       ids,
     ));
   }
@@ -1433,7 +1433,7 @@ WallIssue? _protrusion(WallItem i, List<WallItem> all) {
     'with a cane.',
     [i.id],
     true,
-    'California: put a cane rail under it - its bottom edge at '
+    'California: put a cane rail under it, with its bottom edge at '
     '${inchesLabel(kCaneDetectIn)} or lower, reaching at least '
     '${inchesLabel(rail.front)} out from the wall (within 4" of the face), '
     'and running its full ${inchesLabel(i.width)} width. A credenza or '

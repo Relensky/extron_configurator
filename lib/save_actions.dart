@@ -226,7 +226,7 @@ Future<bool> runSave(
         showTimedSnackBar(
           messenger,
           const SnackBar(
-            content: Text('Save canceled - nothing was written.'),
+            content: Text('Save canceled. Nothing was written.'),
           ),
         );
         return false;
@@ -250,7 +250,7 @@ Future<bool> _runSave(
       if (provider.roomConfig.isEmpty) {
         showTimedSnackBar(
           messenger,
-          const SnackBar(content: Text('There is no room open to save.')),
+          const SnackBar(content: Text('There\'s no room open to save.')),
         );
         return false;
       }
@@ -403,7 +403,7 @@ bool _reportAppDataSave(
       messenger,
       SnackBar(
         duration: const Duration(seconds: 6),
-        content: Text('$what could not be written - see the log.'),
+        content: Text('$what couldn\'t be written. See the log.'),
         backgroundColor: snackErrorFillOn(messenger),
       ),
     );
@@ -486,8 +486,8 @@ Future<bool> confirmLeavingProject(
     builder: (ctx) => AlertDialog(
       title: const Text('This project has unsaved changes'),
       content: Text(
-        '"${provider.projectDisplayName}" has edits that are not on disk. '
-        'The rooms themselves are untouched either way - only the room list, '
+        '"${provider.projectDisplayName}" has edits that aren\'t on disk yet. '
+        'The rooms themselves aren\'t touched either way. Only the room list, '
         'the vendors and the tags are at stake.',
       ),
       actions: [
@@ -591,7 +591,7 @@ Future<bool> createRoomFromChoice(
       SnackBar(
         content: Text(
           'No template found at ${provider.effectiveTemplateFilePath}. '
-          'Place config.json there or set a Template file in App Config.',
+          'Put config.json there, or set a Template file in App Config.',
         ),
         backgroundColor: snackErrorFill(context),
       ),
@@ -722,8 +722,8 @@ Future<bool> createProjectRoom(
       messenger,
       const SnackBar(
         content: Text(
-          'The room was created but not saved, so it is not on the project '
-          'yet. Save it and use "Add rooms" on the Project tab.',
+          'The room was created but not saved, so it isn\'t on the project '
+          'yet. Save it, then use "Add rooms" on the Project tab.',
         ),
       ),
     );
@@ -851,7 +851,7 @@ Future<bool> buildRoomFromLineItem(
       SnackBar(
         content: Text(
           'The room was built but not saved, so ${line.name} is still an '
-          'estimate on the plan. Save the room and use Swap on the line to '
+          'estimate on the plan. Save the room, then use Swap on the line to '
           'put the two together.',
         ),
       ),
@@ -883,7 +883,7 @@ Future<bool> buildRoomFromLineItem(
         '${choice.preset == null ? '' : ', built from ${choice.preset!.name}'}'
         '${applied == 0 ? '' : ', with $applied surveyed model'
             '${applied == 1 ? '' : 's'} on it'}'
-        '. Its estimate is off the plan and it is priced from its own parts.',
+        '. Its estimate is off the plan, and it\'s priced from its own parts now.',
       ),
     ),
   );
@@ -943,8 +943,8 @@ Future<int> offerSurveyOntoRoom(
               Text(
                 'No position on this room type for: '
                 '${plan.leftOver.join(', ')}. Nothing is added to the drawing '
-                'for these - an unwired box on a diagram is worse than a box '
-                'that is not there.',
+                'for these. An unwired box on a diagram is worse than no box '
+                'at all.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
             ],
@@ -952,7 +952,7 @@ Future<int> offerSurveyOntoRoom(
               const SizedBox(height: 10),
               Text(
                 'The survey never mentioned ${plan.untouched.join(', ')}. '
-                'They keep the room type model - a poll cannot see a screen.',
+                'They keep the room type model. A poll can\'t see a screen.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
             ],
@@ -1132,8 +1132,8 @@ Future<bool> restoreProjectFromWorkbookFile(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('The project file in $folder is put back from '
-                  '${path.basename(book)}. The one there now is copied into '
+              Text('The project file in $folder gets put back from '
+                  '${path.basename(book)}. The one that\'s there now is copied into '
                   'restore_backups first.'),
               const SizedBox(height: 8),
               CheckboxListTile(
@@ -1143,7 +1143,7 @@ Future<bool> restoreProjectFromWorkbookFile(
                 onChanged: (v) => setLocal(() => replaceRooms = v ?? false),
                 title: const Text('Also replace room files that are there'),
                 subtitle: const Text('Off: only missing room files are put '
-                    'back, so newer rooms are kept.'),
+                    'back, so newer rooms stay as they are.'),
               ),
             ],
           ),
@@ -1729,7 +1729,7 @@ Future<bool> confirmCloseWithUnsavedWork(
 /// and App Config.
 String autosaveStatusLine(AppStateProvider provider) {
   if (!provider.autosaveEnabled) {
-    return 'Autosave is off - there is no recovery copy of this work.';
+    return 'Autosave is off, so there\'s no recovery copy of this work.';
   }
   if (provider.lastAutosaveError.isNotEmpty) {
     return 'The last recovery copy failed: ${provider.lastAutosaveError}';
@@ -1738,8 +1738,8 @@ String autosaveStatusLine(AppStateProvider provider) {
   final folder = provider.lastAutosaveFolder;
   if (at == null || folder.isEmpty) {
     return 'A recovery copy is kept every ${provider.autosaveMinutes} minute'
-        '${provider.autosaveMinutes == 1 ? '' : 's'} while there is unsaved '
-        'work. Nothing is waiting to be recovered right now.';
+        '${provider.autosaveMinutes == 1 ? '' : 's'} while there\'s unsaved '
+        'work. Nothing\'s waiting to be recovered right now.';
   }
   return 'Unsaved work copied ${_clock(at)} to $folder.';
 }
@@ -1793,7 +1793,7 @@ class SaveToolbar extends StatelessWidget {
               return Tooltip(
                 message: '${provider.teamRoomId} is locked - $names '
                     '${holders.length == 1 ? 'is' : 'are'} working on it. '
-                    'Saving asks to take them off it first.',
+                    'Saving will ask to take them off it first.',
                 child: TextButton.icon(
                   key: const ValueKey('save_locked'),
                   style: TextButton.styleFrom(foregroundColor: error),
@@ -1842,7 +1842,7 @@ class SaveToolbar extends StatelessWidget {
                 hint: blocked.isNotEmpty
                     ? blocked
                     : saveScopeNeedsFile(provider, scope)
-                        ? 'No file yet - this asks where to put it'
+                        ? 'No file yet, so this asks where to put it'
                         : saveScopeDescription(scope),
                 shortcut: shortcutText('Ctrl+S'),
               ),
@@ -1869,10 +1869,10 @@ class SaveToolbar extends StatelessWidget {
                   icon: Icons.request_quote_outlined,
                   label: 'Save AV Setup',
                   hint: provider.currentConfigPath.isEmpty
-                      ? 'Save the room once first - the AV setup is kept '
+                      ? 'Save the room once first. The AV setup is kept '
                           'beside its file'
-                      : 'The diagram, racks and cost estimate only - '
-                          'config.json is left as it is',
+                      : 'Just the diagram, racks and cost estimate. '
+                          'config.json stays as it is',
                 ),
               ),
             const PopupMenuDivider(),
@@ -1913,7 +1913,7 @@ class SaveToolbar extends StatelessWidget {
               child: _MenuLine(
                 icon: Icons.drive_folder_upload,
                 label: 'Save All to a room folder…',
-                hint: 'Config, diagrams, reports, workbook and images - one '
+                hint: 'Config, diagrams, reports, workbook and images, one '
                     'folder per room, for every room on the job',
               ),
             ),
@@ -1959,7 +1959,7 @@ class SaveToolbar extends StatelessWidget {
           SnackBar(
             content: Text(
               saved.isEmpty
-                  ? 'Failed to save the AV setup.'
+                  ? 'Couldn\'t save the AV setup.'
                   : 'AV setup and estimate saved: $saved',
             ),
             backgroundColor: saved.isEmpty ? snackErrorFillOn(messenger) : null,
@@ -1978,8 +1978,8 @@ class SaveToolbar extends StatelessWidget {
             duration: const Duration(seconds: 6),
             content: Text(folder.isEmpty
                 ? (provider.lastAutosaveError.isEmpty
-                    ? 'Everything is saved - there is nothing a recovery copy '
-                        'would hold.'
+                    ? 'Everything\'s saved, so there\'s nothing for a recovery copy '
+                        'to hold.'
                     : 'The recovery copy failed: ${provider.lastAutosaveError}')
                 : 'Recovery copy written to $folder'),
             backgroundColor:
@@ -2131,7 +2131,7 @@ Future<int> attachDrawnRooms(
             if (plan.ambiguous.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(
-                'Claimed by more than one file, so left alone: '
+                'More than one file claims these, so they were left alone: '
                 '${plan.ambiguous.join('; ')}. Use Swap on the line to pick '
                 'the one you mean.',
                 style: Theme.of(ctx).textTheme.bodySmall,
@@ -2291,9 +2291,9 @@ Future<void> buildAllLineItemRooms(
       title: const Text('Build rooms from the line items?'),
       content: Text(
         '$typed of ${lines.length} line item${lines.length == 1 ? '' : 's'} '
-        'have a room type. Each becomes a room file in $folder, built from '
+        'have a room type. Each one becomes a room file in $folder, built from '
         'its preset, and replaces its line on the job. Lines without a room '
-        'type stay as they are, and no existing file is overwritten.',
+        'type stay as they are, and no existing file gets overwritten.',
       ),
       actions: [
         TextButton(

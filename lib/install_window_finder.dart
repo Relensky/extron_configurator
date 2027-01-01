@@ -176,7 +176,7 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
     if (!mounted) return;
     final provider = context.read<AppStateProvider>();
     if (!provider.astraBookings.configured) {
-      setState(() => _astra = 'Astra: not set up in this build.');
+      setState(() => _astra = 'Astra: this build isn\'t set up for it.');
       return;
     }
     setState(() => _astraBusy = true);
@@ -228,7 +228,7 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
             trailingIcon: schedule.hasRoom(r.code)
                 ? null
                 : Tooltip(
-                    message: '${r.code} is not in the class schedule - it '
+                    message: '${r.code} isn\'t in the class schedule, so it '
                         'shows as free every day.',
                     child: const Icon(Icons.help_outline, size: 16),
                   ),
@@ -1056,7 +1056,7 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
       );
     } catch (e) {
       messenger.showSnackBar(SnackBar(
-        content: Text('Failed to save the maintenance windows: $e'),
+        content: Text('Couldn\'t save the maintenance windows: $e'),
         backgroundColor: snackErrorFillOn(messenger),
       ));
     }
@@ -1224,7 +1224,7 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
       selected: existing != null,
       showCheckmark: true,
       tooltip: existing != null
-          ? 'On the timeline - click to take it off'
+          ? 'On the timeline. Click to take it off'
           : 'Add this window to the timeline',
       onSelected: (_) => _toggle(provider, r, g, existing),
     );
@@ -1653,8 +1653,8 @@ class _InstallWindowFinderState extends State<_InstallWindowFinder> {
         child = isFree
             ? Tooltip(
                 message: added != null
-                    ? '${_dayLabel(d)}: on the timeline - click to take it off'
-                    : '${_dayLabel(d)}: free all day - click to put it on '
+                    ? '${_dayLabel(d)}: on the timeline. Click to take it off'
+                    : '${_dayLabel(d)}: free all day. Click to put it on '
                         'the timeline',
                 child: InkWell(
                   key: ValueKey('install_free_day_${r.id}_'
@@ -1899,7 +1899,7 @@ class _GapBlock extends StatelessWidget {
     final label = gap.wholeDay ? 'All day' : _hm(gap.minutes);
     return Tooltip(
       message: '${gap.timeLabel} (${_hm(gap.minutes)})\n'
-          '${added ? 'On the timeline - click to take it off' : 'Click to add it to the timeline'}',
+          '${added ? 'On the timeline. Click to take it off' : 'Click to add it to the timeline'}',
       child: Material(
         color: added ? scheme.primary : _freeFill(isDark),
         shape: RoundedRectangleBorder(
@@ -2031,7 +2031,7 @@ class InstallWindowsCard extends StatelessWidget {
               if (windows.isEmpty)
                 Text(
                   'None yet. Find maintenance windows reads the class schedule '
-                  'and shows when each room on this job is free; click a '
+                  'and shows when each room on this job is free. Click a '
                   'window to put it here.',
                   style: theme.textTheme.bodySmall,
                 ),

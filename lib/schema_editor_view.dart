@@ -59,15 +59,15 @@ enum _SchemaSection {
   deviceFields('Device fields', Icons.devices,
       'The same thing, but only for one device family or section.'),
   deviceTypes('Device families', Icons.category,
-      'The families the Setup Wizard manages - a dev_ count key, the section '
-          'prefix its blocks use, and a label.'),
+      'The families the Setup Wizard manages. Each has a dev_ count key, the '
+          'section prefix its blocks use, and a label.'),
   defaults('Defaults', Icons.playlist_add,
-      'What a room is given when it is missing something.'),
+      'What a room gets when it\'s missing something.'),
   consistency('Consistency', Icons.rule,
-      'Keys that have to agree, and what to say when they do not.'),
+      'Keys that have to agree, and what to say when they don\'t.'),
   raw('Raw JSON', Icons.data_object,
-      'The whole document, for anything the forms do not cover. Checked '
-          'before it is applied.');
+      'The whole document, for anything the forms don\'t cover. It\'s '
+          'checked before it\'s applied.');
 
   final String label;
   final IconData icon;
@@ -112,24 +112,24 @@ const List<String> kSchemaFieldTypes = [
 const Map<String, ({String name, String blurb})> kSchemaFieldTypeInfo = {
   'auto': (
     name: 'Decide from the value',
-    blurb: 'Looks at what is in the config: true/false becomes a switch, a '
-        'number becomes a number field, anything else becomes a text box. The '
-        'right answer for most keys.',
+    blurb: 'Looks at what\'s in the config: true/false becomes a switch, a '
+        'number becomes a number field, anything else becomes a text box. It\'s '
+        'the right answer for most keys.',
   ),
   'text': (
     name: 'Text box',
     blurb: 'A plain text field. Use it to force text on a key that holds '
-        'something like "10.0.0.5" or "01" - values the automatic choice '
-        'would read as a number and quietly reformat.',
+        'something like "10.0.0.5" or "01". The automatic choice would read '
+        'those as numbers and quietly reformat them.',
   ),
   'int': (
     name: 'Whole number',
-    blurb: 'A text field that stores an integer. Anything that will not parse '
-        'is refused rather than written as text.',
+    blurb: 'A text field that stores an integer. Anything that won\'t parse '
+        'is refused instead of being written as text.',
   ),
   'double': (
     name: 'Decimal number',
-    blurb: 'A text field that stores a decimal - gains, delays, levels.',
+    blurb: 'A text field that stores a decimal, like gains, delays or levels.',
   ),
   'bool': (
     name: 'On/off switch',
@@ -138,43 +138,43 @@ const Map<String, ({String name, String blurb})> kSchemaFieldTypeInfo = {
   ),
   'dropdown': (
     name: 'Pick one from a list',
-    blurb: 'A fixed list of choices. Fill in Options below - a dropdown with '
+    blurb: 'A fixed list of choices. Fill in Options below, because a dropdown with '
         'none is a field nobody can set.',
   ),
   'combo': (
     name: 'One choice, several keys',
-    blurb: 'ONE dropdown that writes to several config keys at once. Fill in '
-        'both Options and the keys it writes, in the same order - this is how '
+    blurb: 'One dropdown that writes to several config keys at once. Fill in '
+        'both Options and the keys it writes, in the same order. That\'s how '
         'a single "Which room mode?" sets four keys that must agree.',
   ),
   'hidden': (
     name: 'Never shown',
-    blurb: 'The key stays in the config and is kept off the tab. Use it for '
+    blurb: 'The key stays in the config but doesn\'t show on the tab. Use it for '
         'keys a combo or the Setup Wizard owns, so nobody edits one half of a '
         'pair by hand.',
   ),
   'com_port': (
     name: 'Serial port number',
-    blurb: 'A box for the port NUMBER alone - it prints the "COM" itself and '
-        'stores COM3 when 3 is typed. Use it on a key that holds a processor '
-        'COM port; a value that is not a port number is kept as typed.',
+    blurb: 'A box for just the port number. It prints the "COM" itself and '
+        'stores COM3 when you type 3. Use it on a key that holds a processor '
+        'COM port. A value that isn\'t a port number is kept as typed.',
   ),
   'room_sources': (
     name: 'Pick one of this room’s sources',
-    blurb: 'A dropdown whose choices are the sources THIS room has, read off '
-        'its input_* keys - so it says HDMI 1 and Laptop rather than a list '
-        'typed into the schema and gone stale.',
+    blurb: 'A dropdown whose choices are the sources this room has, read off '
+        'its input_* keys. So it says HDMI 1 and Laptop, instead of showing a list '
+        'someone typed into the schema that\'s since gone stale.',
   ),
   'module_states': (
     name: 'Pick a state from the device’s module',
     blurb: 'A dropdown filled live from the device’s Python module: the '
-        'states of one of its commands. Name the command below - the list is '
-        'empty until you do.',
+        'states of one of its commands. Name the command below. The list '
+        'stays empty until you do.',
   ),
   'source_map': (
     name: 'Pairs of sources',
-    blurb: 'Rows of two source dropdowns with add and remove - a display’s '
-        'source_overrides. The only structured editor here; every other '
+    blurb: 'Rows of two source dropdowns with add and remove, for a display’s '
+        'source_overrides. It’s the only structured editor here. Every other '
         'object key belongs on the Raw JSON tab.',
   ),
 };
@@ -192,7 +192,7 @@ String _fieldTypeName(String type) {
 /// the menu again to re-read an option they have already picked.
 String _fieldTypeBlurb(String type) =>
     kSchemaFieldTypeInfo[type]?.blurb ??
-    'No description for this type - see the comment block at the top of '
+    'No description for this type. See the comment block at the top of '
         'ui_schema.dart.';
 
 class SchemaEditorView extends StatefulWidget {
@@ -250,7 +250,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
   void _loadTemplate(String filePath) {
     if (filePath.trim().isEmpty) {
       setState(() {
-        _templateError = 'No default config file is set yet - pick one under '
+        _templateError = 'No default config file is set yet. Pick one under '
             'App Config > Template config.json.';
         _template = {};
         _templatePath = '';
@@ -274,7 +274,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
       setState(() {
         _template = {};
         _templatePath = filePath;
-        _templateError = 'Could not read $filePath - $e';
+        _templateError = 'Couldn\'t read $filePath: $e';
       });
     }
   }
@@ -300,8 +300,8 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
       provider.applyUiSchemaDoc(doc);
       setState(() => _dirty = true);
     } on FormatException catch (e) {
-      _snack('The app could not read the schema after that edit, so it was '
-          'left alone: $e', error: true);
+      _snack('The app couldn\'t read the schema after that edit, so it '
+          'left it alone: $e', error: true);
     }
   }
 
@@ -319,7 +319,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
     }
     final saved = await provider.saveUiSchema();
     if (saved.isEmpty) {
-      _snack('Could not save the schema.', error: true);
+      _snack('Couldn\'t save the schema.', error: true);
       return;
     }
     setState(() => _dirty = false);
@@ -732,8 +732,8 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
           child: keys.isEmpty
               ? Center(
                   child: Text(
-                    'This document does not describe any fields of its own '
-                    'yet. Coverage is the quickest way in - it lists the keys '
+                    'This document doesn\'t describe any fields of its own '
+                    'yet. Coverage is the quickest way in. It lists the keys '
                     'a real room has, and which of them nobody has described.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall,
@@ -881,8 +881,8 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
               'These are the families the app ships with. Change any one of '
-              'them and the whole list is written into your file - a file '
-              'that lists families at all replaces the built-in list, so a '
+              'them and the whole list is written into your file. That\'s because '
+              'a file that lists any families replaces the built-in list, so a '
               'half-list would quietly drop the rest.',
               style: theme.textTheme.bodySmall,
             ),
@@ -970,14 +970,14 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                     'The SYSTEM_SETUP key that says how many, like '
                         'dev_projectors.'),
                 _text(prefix, 'Section prefix',
-                    'The config blocks this family uses, numbered from 1 - '
+                    'The config blocks this family uses, numbered from 1. '
                         'PROJECTORDEVICE_, for instance.'),
                 _text(label, 'Label', 'What the Setup Wizard calls it.'),
                 _text(max, 'Most the wizard offers', ''),
                 _text(systemKeys, 'SYSTEM_SETUP keys this family owns',
                     'One pattern per line. Setting the count to 0 takes them '
-                    'out - outlet names with no power controller behind them '
-                    'are just something else to read past.',
+                    'out. Outlet names with no power controller behind them '
+                    'are just more clutter to read past.',
                     lines: 3),
                 _text(keepAlive, 'Keep-alive commands, best first',
                     'Comma separated. Tried in this order when a new device '
@@ -1035,10 +1035,10 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
         content: Text(
           'The Wizard stops offering ${family.countKey}, and ${family.prefix}n '
           'blocks stop being treated as devices. Nothing is deleted from any '
-          'room - the blocks are still in the config, just no longer shown as '
-          'devices.\n\n'
+          'room. The blocks stay in the config, they just aren\'t shown as '
+          'devices any more.\n\n'
           'Every other family is written into your file at the same time, '
-          'because a file that lists families at all replaces the built-in '
+          'because a file that lists any families replaces the built-in '
           'list.',
         ),
         actions: [
@@ -1057,7 +1057,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
     final families = _familiesAsDoc(schema)..remove(family.countKey);
     if (families.isEmpty) {
       _snack('A schema with no device families would have no device tabs at '
-          'all - keep at least one.', error: true);
+          'all. Keep at least one.', error: true);
       return;
     }
     _edit((doc) => doc['device_types'] = families);
@@ -1080,7 +1080,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
               _defaultsGroup(
                 theme,
                 title: 'SYSTEM_SETUP defaults',
-                blurb: 'Injected into a loaded room that is missing them. '
+                blurb: 'Added to a loaded room that\'s missing them. '
                     'Defining any replaces the built-in set.',
                 values: schema.systemDefaults,
                 onEdit: () => _editMap(
@@ -1093,7 +1093,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                 _defaultsGroup(
                   theme,
                   title: 'Section: ${entry.key}',
-                  blurb: 'A whole block a room is given when it has none.',
+                  blurb: 'A whole block a room gets when it has none.',
                   values: entry.value,
                   onEdit: () => _editMap(
                     title: entry.key,
@@ -1251,7 +1251,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
             decoration: const InputDecoration(
               helperText: 'One "key = value" per line. Values are written as '
-                  'JSON, so "text" keeps its quotes and 3 and true do not.',
+                  'JSON, so "text" keeps its quotes and 3 and true don\'t.',
               helperMaxLines: 2,
               border: OutlineInputBorder(),
             ),
@@ -1379,7 +1379,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
               children: [
                 Text(
                   'When the first condition is true, the second one has to be '
-                  'true as well. Breaking a rule never blocks an edit - it '
+                  'true as well. Breaking a rule never blocks an edit. It '
                   'paints the red mismatch outline on the fields you name '
                   'below, with your message underneath them.',
                   style: Theme.of(ctx).textTheme.bodySmall,
@@ -1394,7 +1394,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                     'What to say when they disagree. Put {some_key} in it and '
                         'that key’s current value is filled in.'),
                 _text(flag, 'Fields to flag',
-                    'Comma separated - the fields that get the red outline.'),
+                    'Comma separated: the fields that get the red outline.'),
               ],
             ),
           ),
@@ -1464,7 +1464,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                     _rawError = '';
                     _dirty = true;
                   });
-                  _snack('Applied - the rest of the app is using it now.');
+                  _snack('Applied. The rest of the app is using it now.');
                 } on FormatException catch (e) {
                   setState(() => _rawError = '$e');
                 }
@@ -1584,7 +1584,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _text(key, 'Config key',
-                      'One key, or a whole family with a star in it - '
+                      'One key, or a whole family with a star in it, like '
                           'power1_outlet_*.'),
                   const SizedBox(height: 8),
                   // WHAT THIS FIELD BECOMES ON THE TAB. Every option names
@@ -1646,7 +1646,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                   ),
                   _text(label, 'Label', 'What the field is called on the tab.'),
                   _text(description, 'Description',
-                      'What people read behind the info button. Leave it '
+                      'What you see behind the info button. Leave it '
                           'blank to fall back to the app’s own description of '
                           'the key.',
                       lines: 3),
@@ -1656,11 +1656,11 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                     _text(options, 'Options',
                         type == 'combo'
                             ? 'One per line: the label, then the values it '
-                                'writes to each key below, in order - '
+                                'writes to each key below, in order, '
                                 'separated by | characters.'
                             : 'One per line. Just the value, or value | label '
-                                'when the stored value is not what people '
-                                'should read.',
+                                'when the stored value isn\'t what you want '
+                                'people to read.',
                         lines: 6),
                   if (type == 'combo')
                     _text(writes, 'Keys this one field writes',
@@ -1672,7 +1672,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                             'states fill this dropdown.'),
                   _text(hideWhen, 'Hide when',
                       'One condition per line, like com_type=Network. If any '
-                          'of them is true the field is hidden - and not '
+                          'of them is true, the field is hidden and isn\'t '
                           'added to new devices either.',
                       lines: 3),
                   _text(labelWhen, 'Label when',
@@ -1682,7 +1682,7 @@ class _SchemaEditorViewState extends State<SchemaEditorView> {
                       lines: 3),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Show it even when the block does not '
+                    title: const Text('Show it even when the block doesn\'t '
                         'have this key yet'),
                     subtitle: const Text(
                         'The first edit adds it. This is how a new setting '

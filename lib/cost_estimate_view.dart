@@ -706,7 +706,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
     if (bytes == null) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Could not render the estimate to an image.'),
+          content: Text('Couldn\'t render the estimate to an image.'),
           backgroundColor: snackErrorFillOn(messenger),
         ),
       );
@@ -814,7 +814,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                 message: ref.wholeRoom
                     ? 'Price this room as priority ${ref.priority} buys it '
                           'again'
-                    : 'Once what priority ${ref.priority} buys is in: quote '
+                    : 'Once what priority ${ref.priority} buys is in, quote '
                           'this room as a complete room from now on, on its '
                           'Cost tab and the project\'s quote',
                 child: FilledButton.icon(
@@ -1196,7 +1196,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               child: Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Quantities are the devices on the AV diagram; unit prices '
+                  'Quantities are the devices on the AV diagram. Unit prices '
                   'come from the device catalog at the '
                   '${kPricingTierLabels[provider.pricingTier]?.toLowerCase()}. '
                   'A price typed here applies to this room only. The currency '
@@ -1227,7 +1227,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                     'on this estimate have no control block yet. This '
                     'creates one each, prefilled from the application '
                     'defaults and named in order, and flags any the module '
-                    'library does not claim.',
+                    'library doesn\'t claim.',
                     style: theme.textTheme.bodySmall,
                   );
                   if (box.maxWidth < 640) {
@@ -1566,7 +1566,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
             _CardHeading(
               title: 'Not bought on this job (${rows.length})',
               subtitle: 'in kind, furnished by others or already in the '
-                  'room - listed, not in the total',
+                  'room. Listed, but not in the total',
               actions: const [],
             ),
             const SizedBox(height: 8),
@@ -1727,9 +1727,9 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  'No devices on the AV diagram yet - place some on the '
-                  'Signal Flow page and they appear here, or add a line for '
-                  'something being quoted that nobody has drawn.',
+                  'No devices on the AV diagram yet. Place some on the '
+                  'Signal Flow page and they\'ll show up here, or add a line '
+                  'for something you\'re quoting that nobody\'s drawn.',
                 ),
               ),
             for (int i = 0; i < equipment.length; i++) ...[
@@ -2064,8 +2064,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                                     // against.
                                     unlinkedNote: line.model.isEmpty
                                         ? 'This device has no model, so the '
-                                              'row cannot pick the entry up on '
-                                              'its own - set the model on the '
+                                              'row can\'t pick the entry up on '
+                                              'its own. Set the model on the '
                                               'Devices tab to the name below '
                                               'and it will.'
                                         : null,
@@ -2180,8 +2180,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
                     'None yet. A rack of gear also has blanks, vents and a '
-                    'shelf or two in it - add them on the Racks tab, or add '
-                    'one here when it is bought without going in a frame.',
+                    'shelf or two in it. Add them on the Racks tab, or add '
+                    'one here when it\'s bought without going in a frame.',
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -2557,10 +2557,10 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
                     'No cables drawn yet. Draw the runs on the Signal Flow '
-                    'page and they are counted and priced here; prices per '
+                    'page and they\'re counted and priced here. Prices per '
                     'cable type live on the Catalog tab under "Cable". Cable '
-                    'that is not a run on the drawing - a spool, a bag of '
-                    'patch leads - goes in with "Add cable".',
+                    'that isn\'t a run on the drawing, like a spool or a bag '
+                    'of patch leads, goes in with "Add cable".',
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -2690,7 +2690,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                               avRowIcon(
                                 Icons.price_change_outlined,
                                 line.source == PriceSource.baseCost
-                                    ? 'Priced off the base-cost card - edit '
+                                    ? 'Priced off the base-cost card. Edit '
                                           'that figure'
                                     : 'Set a base cost for this cable length',
                                 () => _setCableBaseCost(
@@ -3081,24 +3081,25 @@ class _CostEstimateViewState extends State<CostEstimateView> {
           final tight = boxHeight < 480;
           final about = switch (kind) {
                       _ExtraPart.equipment =>
-                        'A box on the quote that is not on the diagram - '
-                            'something somebody else is installing, a spare, '
-                            'or a stand-in for a decision not yet made. It is '
-                            'quoted with the drawn devices and marked as not '
-                            'on the diagram. Pick nothing and it goes on as a '
-                            'plain line at whatever price you type.',
+                        'A box on the quote that isn\'t on the diagram: '
+                            'something someone else is installing, a spare, '
+                            'or a stand-in for a decision that hasn\'t been '
+                            'made. It\'s quoted with the drawn devices and '
+                            'marked as not on the diagram. Pick nothing and '
+                            'it goes on as a plain line at whatever price you '
+                            'type.',
                       _ExtraPart.cable =>
-                        'Cable that is not a run on the diagram - a spool, '
-                            'a bag of patch leads, a drop somebody else is '
-                            'pulling. Quoted with the counted runs and '
-                            'marked as miscellaneous.',
+                        'Cable that isn\'t a run on the diagram, like a '
+                            'spool, a bag of patch leads or a drop someone '
+                            'else is pulling. It\'s quoted with the counted '
+                            'runs and marked as miscellaneous.',
                       _ExtraPart.hardware =>
                         'Hardware bought for the job without going into a '
-                            'frame here. Quoted with the racked hardware and '
-                            'marked as not racked.',
+                            'frame here. It\'s quoted with the racked hardware '
+                            'and marked as not racked.',
                       _ExtraPart.misc =>
-                        'A billable line off the catalog - a license, a '
-                            'mount, a rental, a trip charge. It keeps its '
+                        'A billable line off the catalog, like a license, a '
+                            'mount, a rental or a trip charge. It keeps its '
                             'catalog price, so a revision reaches every '
                             'estimate that uses it. Add them on the Device '
                             'Editor with "New cost item".',
@@ -3173,7 +3174,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     title: const Text(
-                      'All catalog items - each goes where its category '
+                      'All catalog items. Each goes where its category '
                       'files it',
                     ),
                     value: showAll,
@@ -3336,8 +3337,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   const SizedBox(height: 6),
                   Text(
                     selectedModel == null
-                        ? 'Nothing picked - it goes on by name. Its maker, '
-                              'part number and price can be filled in on the '
+                        ? 'Nothing picked, so it goes on by name. You can fill '
+                              'in its maker, part number and price on the '
                               'line.'
                         : 'Priced from the catalog: $selectedModel',
                     style: Theme.of(ctx).textTheme.bodySmall,
@@ -3479,8 +3480,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    '$name added to the AV flow. It is not part of the room '
-                    'config and will not be asked for one.',
+                    '$name added to the AV flow. It isn\'t part of the room '
+                    'config, and nothing will ask for one.',
                   ),
                 ),
               );
@@ -3661,8 +3662,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
     (
       source: 'another department',
       label: 'Furnished by another department',
-      why: 'Somebody else buys and installs it - the network group pulling '
-          'the cat6, facilities providing the mount.',
+      why: 'Someone else buys and installs it, like the network group pulling '
+          'the cat6 or facilities providing the mount.',
     ),
     (
       source: 'the owner',
@@ -3672,7 +3673,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
     (
       source: '',
       label: 'Furnished by others',
-      why: 'Not this job\'s money, and the quote does not need to say whose.',
+      why: 'Not this job\'s money, and the quote doesn\'t need to say whose.',
     ),
     (
       source: kAlreadyInstalled,
@@ -3849,7 +3850,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               height: 28,
               child: Text(
                 crews.isEmpty
-                    ? 'Charge to labor - add a crew under Labor first'
+                    ? 'Charge to labor (add a crew under Labor first)'
                     : 'Charge to labor',
                 style: theme.textTheme.labelSmall,
               ),
@@ -3870,7 +3871,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   title: Text(crewName(c)),
                   subtitle: const Text(
                     'Listed with this crew on the project Labor tab. The '
-                    'room total does not change.',
+                    'room total doesn\'t change.',
                   ),
                 ),
               ),
@@ -4378,7 +4379,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   title: Text('Not part of the room config'),
                   subtitle: Text(
                     'Removes its device block. It stays on the quote and the '
-                    'diagram, and is not reported as missing.',
+                    'diagram, and isn\'t reported as missing.',
                   ),
                 ),
               ),
@@ -4393,7 +4394,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   subtitle: Text(
                     catalogModel.trim().isEmpty
                         ? 'Only a line with a catalog model can be marked.'
-                        : 'Removes its device block, and saves to the CATALOG '
+                        : 'Removes its device block, and notes in the catalog '
                               'that no room needs a module for a '
                               '$catalogModel.',
                   ),
@@ -4422,7 +4423,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
       width: kRowIconWidth,
       child: Tooltip(
       message: spare
-          ? 'A spare - quoted, and deliberately not part of the room config'
+          ? 'A spare: quoted, and deliberately not part of the room config'
           : uncontrolled
           ? 'In the room, and not driven by this control system'
           : 'Not in the room config. The processor has nothing to drive it.',
@@ -4476,7 +4477,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                       ? 'Draws it on the AV Flow as a plain box with no '
                             'connectors, one per unit.'
                       : 'Draws it on the AV Flow with its connectors, one box '
-                            'per unit. It is not added to the room config.',
+                            'per unit. It isn\'t added to the room config.',
                 ),
               ),
             ),
@@ -4490,7 +4491,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               title: const Text('Tie to a Python module...'),
               subtitle: Text(
                 catalogModel.trim().isEmpty
-                    ? 'Only a line with a catalog model can be tied - add it '
+                    ? 'Only a line with a catalog model can be tied. Add it '
                           'to the catalog first.'
                     : 'Adds $catalogModel to the models a driver lists, '
                           'then adds it to the room config.',
@@ -4516,9 +4517,9 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                 uncontrolled
                     ? 'Put it back on the list of devices the config is '
                           'missing.'
-                    : 'The building’s switch, somebody else’s codec, an '
+                    : 'The building’s switch, someone else’s codec, an '
                           'owner-furnished display. It stays on the quote, and '
-                          'on the diagram if it is drawn - it just stops being '
+                          'on the diagram if it\'s drawn. It just stops being '
                           'reported as missing a device block.',
               ),
             ),
@@ -4540,7 +4541,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               ),
               subtitle: Text(
                 catalogModel.trim().isEmpty
-                    ? 'Only a line with a catalog model can be marked - add '
+                    ? 'Only a line with a catalog model can be marked. Add '
                           'it to the catalog first.'
                     : neverControlled
                     ? 'Saved to the catalog: every room that draws a '
@@ -4548,10 +4549,10 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                           'has no driver.'
                     // Said plainly, because it is the one choice on this menu
                     // that reaches outside the room in front of you.
-                    : 'A passive splitter, a plate, a USB stick - nothing can '
-                          'drive it anywhere. Saved to the CATALOG, so every '
-                          'room that draws a $catalogModel stops asking for a '
-                          'module, not just this one.',
+                    : 'A passive splitter, a plate, a USB stick: nothing can '
+                          'drive it anywhere. This is saved to the catalog, so '
+                          'every room that draws a $catalogModel stops asking '
+                          'for a module, not just this one.',
               ),
             ),
           ),
@@ -4568,7 +4569,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               title: Text(spare ? 'Not a spare' : 'Mark as a spare'),
               subtitle: Text(
                 extra == null
-                    ? 'A box on the diagram is in the room, so it cannot be a '
+                    ? 'A box on the diagram is in the room, so it can\'t be a '
                           'shelf spare.'
                     : 'Quoted for the shelf. It keeps its place on the '
                           'estimate and stops being flagged.',
@@ -4598,7 +4599,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               SnackBar(
                 content: Text(
                   drawn == 0
-                      ? 'Could not put ${extra.description} on the AV Flow.'
+                      ? 'Couldn\'t put ${extra.description} on the AV Flow.'
                       : '${extra.description} placed on the AV Flow'
                             '${drawn == 1 ? '' : ' ($drawn boxes)'}.',
                 ),
@@ -4677,7 +4678,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
         if (neverNeedsModule)
           'The catalog is marked so no room asks for a module for a '
               '$catalogModel.',
-        'The room config is not on the Undo history - save the room before '
+        'The room config isn\'t on the Undo history, so save the room before '
             'doing this if the blocks matter.',
       ],
       action: 'Remove',
@@ -4748,9 +4749,9 @@ class _CostEstimateViewState extends State<CostEstimateView> {
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              '"${line.description}" was typed by hand, so there is no part to '
-              'build a device from. Add it to the catalog first - the '
-              'library button on this row - and it can go in.',
+              '"${line.description}" was typed by hand, so there\'s no part to '
+              'build a device from. Add it to the catalog first (the '
+              'library button on this row) and then it can go in.',
             ),
             duration: const Duration(seconds: 7),
           ),
@@ -4764,7 +4765,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
       if (added.isEmpty) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('Could not put $label on the diagram.'),
+            content: Text('Couldn\'t put $label on the diagram.'),
           ),
         );
         return;
@@ -4786,7 +4787,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
           content: Text(
             plan.unplaceable.isEmpty
                 ? '$label is already in the room config.'
-                : 'No device family fits $label, so there is nowhere to put a '
+                : 'No device family fits $label, so there\'s nowhere to put a '
                       'block for it. Tie it to the python module that drives '
                       'it, or turn its family on in the Wizard tab.',
           ),
@@ -4893,12 +4894,12 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               Text(
                 lengthFt > 0
                     ? 'What a ${formatCableLength(lengthFt)} $signalName lead '
-                          'typically costs. Saved to the base-cost card, so '
-                          'every room prices this length off it - not just '
+                          'typically costs. It\'s saved to the base-cost card, '
+                          'so every room prices this length off it, not just '
                           'this one.'
                     : 'What a $signalName lead typically costs, for any '
-                          'length with no figure of its own. Saved to the '
-                          'base-cost card, so every room reads it.',
+                          'length with no figure of its own. It\'s saved to '
+                          'the base-cost card, so every room reads it.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
@@ -4950,9 +4951,9 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               ),
               const SizedBox(height: 10),
               Text(
-                'A tier left blank falls back to the other one and the line '
-                'says so. Both blank removes the figure. A price typed on this '
-                'room still wins over it.',
+                'Leave a tier blank and it falls back to the other one, and '
+                'the line says so. Leave both blank to remove the figure. A '
+                'price typed on this room still wins over it.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
             ],
@@ -4993,7 +4994,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
       SnackBar(
         content: Text(
           saved.isEmpty
-              ? 'Could not write the base-cost file - the figure is in memory '
+              ? 'Couldn\'t write the base-cost file. The figure is in memory '
                     'for this session only.'
               : list <= 0 && education <= 0
               ? '$category removed from the base-cost card.'
@@ -5143,7 +5144,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
               '${qty > 1 ? 'these' : 'this'}, so the room config is '
               'untouched.',
         'This is one press of Undo on the Signal Flow tab for the drawing. '
-            'The room config is not on that history - save the room before '
+            'The room config isn\'t on that history, so save the room before '
             'doing this if the blocks matter.',
       ],
     );
@@ -5295,15 +5296,14 @@ class _CostEstimateViewState extends State<CostEstimateView> {
       currentModel: line.model,
       only: provider.avDeviceLibrary.equipment,
       note: extra != null
-          ? 'This line is quoted but not drawn, so only the line changes - '
+          ? 'This line is quoted but not drawn, so only the line changes: '
                 'its name, its part number and its price.'
           : qty > 1
           ? 'All $qty of these are replaced, on the drawing and in the room '
-                'config. Cables are carried over to the matching connector '
-                'wherever there is one.'
+                'config. Cables move to the matching connector wherever '
+                'there is one.'
           : 'The connectors come with it, the room config follows, and cables '
-                'are carried over to the matching connector wherever there is '
-                'one.',
+                'move to the matching connector wherever there is one.',
     );
     if (picked == null) return;
     if (picked.model.trim().toLowerCase() == line.model.trim().toLowerCase()) {
@@ -5345,7 +5345,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
         'Line now quotes ${picked.model}',
         if (hadOverride) 'the price typed on the old part was for the old part',
         if (module.isEmpty)
-          'no control module claims it - it can be quoted, but nothing can '
+          'no control module claims it, so it can be quoted but nothing can '
               'drive it yet',
       ].join('. ');
       messenger.showSnackBar(
@@ -5473,7 +5473,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
             '${controlKeys.length == 1 ? '' : 's'} moved to $module'
             '${choice == _SwapControl.applyDefaults ? ' with its defaults' : ''}',
       if (controlKeys.isNotEmpty && module.isEmpty)
-        'no module claims ${picked.model}, so the module was cleared - the '
+        'no module claims ${picked.model}, so the module was cleared and the '
             'Devices tab is showing '
             '${controlKeys.length == 1 ? 'it' : 'them'} in red until one is '
             'picked',
@@ -5595,7 +5595,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
         // an Other items line can take anything in the catalog.
         _ExtraPart.misc => library.active,
       },
-      note: 'This line is quoted but not drawn, so only the line changes - '
+      note: 'This line is quoted but not drawn, so only the line changes: '
           'its name, its part number and its price.',
     );
     if (picked == null) return;
@@ -5677,11 +5677,11 @@ class _CostEstimateViewState extends State<CostEstimateView> {
       currentModel: was,
       only: provider.avDeviceLibrary.rackHardware,
       note: items.length > 1
-          ? 'All ${items.length} of these in the racks become the new part - '
-                'its name, its category, its rack height and its price. Each '
-                'one keeps its rail if the new part still fits on it.'
+          ? 'All ${items.length} of these in the racks become the new part, '
+                'with its name, category, rack height and price. Each one '
+                'keeps its rail if the new part still fits on it.'
           : 'It keeps its rail if the new part still fits on it, and comes '
-                'off it if it does not.',
+                'off it if it doesn\'t.',
     );
     if (picked == null) return;
     if (picked.model.trim().toLowerCase() == was.trim().toLowerCase()) return;
@@ -5758,10 +5758,11 @@ class _CostEstimateViewState extends State<CostEstimateView> {
       note: lengthFt > 0
           ? 'Every ${formatCableLength(lengthFt)} run of this signal is quoted '
                 'as this lead from now on, in this room. The runs and the '
-                'spares stay as they are - they are counted off the drawing.'
+                'spares stay as they are, since they\'re counted off the '
+                'drawing.'
           : 'Runs of this signal with no length on them are quoted as this '
                 'lead from now on, in this room. The runs and the spares stay '
-                'as they are - they are counted off the drawing.',
+                'as they are, since they\'re counted off the drawing.',
     );
     if (picked == null) return;
     if (picked.model.trim().toLowerCase() == line.model.trim().toLowerCase()) {
@@ -5871,7 +5872,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                 bullet(
                   Icons.cable,
                   'The cabling schematic and the cable schedule are built from '
-                      'the flow, so they redraw from what is left.',
+                      'the flow, so they redraw from what\'s left.',
                 ),
                 if (controlKeys.isNotEmpty)
                   bullet(
@@ -5887,7 +5888,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                     Icons.settings_input_component,
                     'Nothing on the control side: '
                         '${boxes == 1 ? 'this box was' : 'these boxes were'} '
-                        'added to the drawing by hand rather than coming from '
+                        'added to the drawing by hand, not from '
                         'the room config.',
                   ),
                 if (leaving != null && joining != null)
@@ -5943,11 +5944,11 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                                 controlKeys.isEmpty
                                     ? 'It can be quoted and drawn, but no '
                                           'Python driver under the modules '
-                                          'path drives it - so nothing can '
+                                          'path drives it, so nothing can '
                                           'control it until one does.'
                                     : 'The module on the block is cleared '
-                                          'rather than left naming a driver '
-                                          'for the old box, and the Devices '
+                                          'so it doesn\'t name a driver for '
+                                          'the old box, and the Devices '
                                           'tab shows the device in red until '
                                           'a module is picked for it. The '
                                           'room will not commission before '
@@ -6224,17 +6225,18 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   children: [
                     Text(
                       editing
-                          ? 'Edits the catalog entry this line is priced from, '
-                                'and saves it back to the catalog file - so '
-                                'the correction reaches every room that quotes '
+                          ? 'This edits the catalog entry this line is priced '
+                                'from and saves it back to the catalog file, '
+                                'so the fix reaches every room that quotes '
                                 'this part, not just this one. The connectors '
-                                'on the entry are left alone; they are edited '
+                                'on the entry aren\'t touched. You edit those '
                                 'on the Catalog tab.'
-                          : 'Writes a catalog entry and points this line at '
-                                'it, so the price comes from the catalog from '
-                                'now on and every other room can quote the '
-                                'same part. The quantity stays on the line - '
-                                'it is about this job, not about the part.',
+                          : 'This writes a catalog entry and points this line '
+                                'at it, so the price comes from the catalog '
+                                'from now on and every other room can quote '
+                                'the same part. The quantity stays on the '
+                                'line, because it\'s about this job, not the '
+                                'part.',
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
                     if (unlinkedNote != null) ...[
@@ -6269,8 +6271,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                             : sameEntry
                             ? 'Saving updates "${existing.model}" in the '
                                   'catalog.'
-                            : 'The catalog already has "${existing.model}" - '
-                                  'saving replaces its entry.',
+                            : 'The catalog already has "${existing.model}". '
+                                  'Saving replaces its entry.',
                         style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                               color: sameEntry && !needsPrice
                                   ? null
@@ -6291,8 +6293,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                         title: Text('Replace "${current.model}" with this'),
                         subtitle: Text(
                           '"${current.model}" comes out of the catalog, and '
-                          'everything in this room that uses it - this quote, '
-                          'the racks, the diagram and the config - becomes '
+                          'everything in this room that uses it (this quote, '
+                          'the racks, the diagram and the config) becomes '
                           'the new part. Untick to leave "${current.model}" '
                           'alone and add this as a second entry.',
                           style: Theme.of(ctx).textTheme.bodySmall,
@@ -6391,9 +6393,9 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'One entry per length - 3 ft, 6 ft, 25 ft - each '
-                              'with its own price. The estimate buys every '
-                              'drawn run the shortest one that reaches it.',
+                              'One entry per length (3 ft, 6 ft, 25 ft), each '
+                              'with its own price. For every drawn run, the '
+                              'estimate buys the shortest one that reaches.',
                               style: Theme.of(ctx).textTheme.bodySmall,
                             ),
                           ),
@@ -6461,7 +6463,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Connectors, power draw and heat are left blank - fill '
+                      'Connectors, power draw and heat are left blank. Fill '
                       'them in on the Device Editor tab if this part ends up '
                       'on a diagram.',
                       style: Theme.of(ctx).textTheme.bodySmall,
@@ -6615,7 +6617,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
         content: Text(
           file.isEmpty
               ? '"$model" saved to the catalog in memory, but the catalog file '
-                    'could not be written - check the Device Editor tab.'
+                    'couldn\'t be written. Check the Device Editor tab.'
               : renamedFrom.isNotEmpty
               ? '"$renamedFrom" is now "$model" ($file)'
                     '${followed.isEmpty ? ' — nothing in this room was using '
@@ -6671,7 +6673,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
     if (priced.isEmpty) {
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Nothing priced yet - there is no estimate to export.'),
+          content: Text('Nothing priced yet, so there\'s no estimate to export.'),
         ),
       );
       return;
@@ -6739,7 +6741,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to save the estimate: $e'),
+          content: Text('Couldn\'t save the estimate: $e'),
           backgroundColor: snackErrorFillOn(messenger),
         ),
       );
@@ -6807,7 +6809,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Could not preview the estimate PDF: $e'),
+          content: Text('Couldn\'t preview the estimate PDF: $e'),
           backgroundColor: snackErrorFillOn(messenger),
         ),
       );
@@ -6844,7 +6846,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
         message: [
           'Estimate saved as ${path.basename(outputFile)}',
           if (logoPath.trim().isNotEmpty && logo == null)
-            'the logo set in App Config could not be read',
+            'the logo set in App Config couldn\'t be read',
           if (provider.estimatePreparedBy.trim().isEmpty)
             'set "Prepared by" in App Config to name who made it',
         ].join(' - '),
@@ -6853,7 +6855,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to save the estimate PDF: $e'),
+          content: Text('Couldn\'t save the estimate PDF: $e'),
           backgroundColor: snackErrorFillOn(messenger),
         ),
       );
@@ -6889,7 +6891,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
       text: '${line.description}    ',
       message: [
         if (type.isNotEmpty) type,
-        if (auto) 'Named automatically - type a name to give it one',
+        if (auto) 'Named automatically. Type a name to give it one',
         _rowIdentity(line),
       ].join('\n'),
       style: const TextStyle(fontSize: 13),
@@ -7186,7 +7188,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
           Expanded(child: cell),
           if (line.offCatalog)
             Tooltip(
-              message: 'Maker and part number typed here - '
+              message: 'Maker and part number typed here, so '
                   'the price no longer follows the catalog',
               child: Icon(
                 Icons.link_off,
@@ -7400,8 +7402,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                     Expanded(
                       child: Text(
                         line.offCatalog
-                            ? 'This line is off the catalog: its price does '
-                                  'not follow catalog price changes.'
+                            ? 'This line is off the catalog, so its price '
+                                  'doesn\'t follow catalog price changes.'
                             : keep != null
                             ? 'Changing these takes the line off the catalog. '
                                   'Its price stays at '
@@ -7409,7 +7411,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                                   'as a room price and stops following '
                                   'catalog price changes.'
                             : 'Changing these takes the line off the catalog. '
-                                  'Its price will not follow catalog price '
+                                  'Its price won\'t follow catalog price '
                                   'changes.',
                         style: theme.textTheme.bodySmall,
                       ),
@@ -7768,7 +7770,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'No job type has an hourly rate yet - open '
+                        'No job type has an hourly rate yet. Open '
                         '"Labor rates" and set them once, and every room '
                         'costs from the same card.',
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -7927,7 +7929,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
       child: Tooltip(
         message: on
             ? 'Estimate only: Wizard, Devices, System and Raw JSON are hidden. '
-                  'Turn off to convert it to a programmed room.'
+                  'Turn it off to convert it to a programmed room.'
             : 'Back to an estimate only: hides Wizard, Devices, System and '
                   'Raw JSON. The config, drawings, racks and photos stay.',
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -7946,8 +7948,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                     builder: (ctx) => AlertDialog(
                       title: const Text('Back to an estimate only?'),
                       content: const Text(
-                        'Hides the Wizard, Devices, System and Raw JSON tabs. '
-                        'Nothing is deleted: the room config is kept as it '
+                        'This hides the Wizard, Devices, System and Raw JSON '
+                        'tabs. Nothing\'s deleted: the room config stays as it '
                         'is, and the AV Flow, Floor Plan, Schematic, Cabling, '
                         'Racks and Photos stay. Turn Estimate only off to '
                         'program the room again.',
@@ -8320,8 +8322,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
           builder: (ctx) => AlertDialog(
             title: const Text('Remove the options not bought?'),
             content: Text(
-              'Takes the $n optional line${n == 1 ? '' : 's'} off this room, '
-              'for once it has gone out to buy without them. A part drawn on '
+              'This takes the $n optional line${n == 1 ? '' : 's'} off this '
+              'room, for when it\'s gone out to buy without them. A part drawn on '
               'the AV Flow comes off the drawing too, with its cables and its '
               'config block. Untick Optional on any that were bought first.',
             ),
@@ -8634,9 +8636,8 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
                     'No fees. Add one for freight, installation, contingency '
-                    'or overhead - several are fine, and each is worked out on '
-                    'the same pre-tax subtotal rather than on top of each '
-                    'other.',
+                    'or overhead. You can add several, and each is worked out '
+                    'on the same pre-tax subtotal, not on top of each other.',
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -8861,7 +8862,7 @@ class _CostEstimateViewState extends State<CostEstimateView> {
                 child: Text(
                   'Budget figure: ${estimate.estimatedLines} line'
                   '${estimate.estimatedLines == 1 ? '' : 's'} priced from the '
-                  'base cost for the category rather than a chosen model.',
+                  'base cost for the category instead of a chosen model.',
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -9767,8 +9768,8 @@ Future<String?> _pickJobType(
               children: [
                 Text(
                   'The rate this crew is billed at. Rates live on the shared '
-                  'card, so revising one re-costs every room that uses it - '
-                  'open "Labor rates" to edit them.',
+                  'card, so changing one re-costs every room that uses it. '
+                  'Open "Labor rates" to edit them.',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 10),
@@ -10017,7 +10018,7 @@ class _PlacementChoice extends StatelessWidget {
             EquipmentPlacement.flowAndConfig,
             'AV flow and room config',
             estimateRoom
-                ? 'Drawn now; its control block is built when the room is '
+                ? 'Drawn now. Its control block gets built when the room is '
                       'converted to a programmed room'
                 : 'Drawn, with a control block if the processor drives it',
           ),

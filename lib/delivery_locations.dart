@@ -264,11 +264,11 @@ class DeliveryLocationBook {
   Map<String, dynamic> toJson() => {
     '__readme':
         'Delivery and storage locations for the Room Config Builder. One '
-        'entry per place kit can be dropped at or held at; the '
-        'name is what gets written onto a delivery row, and the address is '
-        'looked up here rather than typed onto every row. Put this file on a '
-        'shared drive to give the whole shop one set of names. A delivery can '
-        'still be logged to a place that is not on this list.',
+        'entry per place where kit gets dropped off or held. The '
+        'name is what goes onto a delivery row, and the address is looked '
+        'up here so nobody types it onto every row. Put this file on a '
+        'shared drive to give the whole shop one set of names. You can '
+        'still log a delivery to a place that isn\'t on this list.',
     'locations': [for (final p in places) p.toJson()],
   };
 

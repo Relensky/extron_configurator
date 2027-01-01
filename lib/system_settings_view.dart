@@ -379,7 +379,7 @@ class _SystemSettingsViewState extends State<SystemSettingsView> {
             ? 'Not built yet'
             : build.describe),
         subtitle: Text(g.description ??
-            'Written by local_build.py. Do not edit it by hand.'),
+            'Written by local_build.py. Don\'t edit it by hand.'),
       ),
     );
   }

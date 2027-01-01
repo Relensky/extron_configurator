@@ -676,7 +676,7 @@ class _SchematicViewState extends State<SchematicView> {
       contentKey: _diagramKey,
       viewportKey: _viewportKey,
     );
-    if (!fitted) _snack('The schematic is still drawing - try again.');
+    if (!fitted) _snack('The schematic is still drawing. Try again.');
   }
 
   bool _editMode = false;
@@ -746,7 +746,7 @@ class _SchematicViewState extends State<SchematicView> {
   Future<void> _exportPng(AppStateProvider provider) async {
     final bytes = await captureBoundary(_diagramKey, pixelRatio: 2.0);
     if (bytes == null) {
-      _snack('Could not render the control schematic to an image.',
+      _snack('Couldn\'t render the control schematic to an image.',
           error: true);
       return;
     }
@@ -826,7 +826,7 @@ class _SchematicViewState extends State<SchematicView> {
       }
       _savedSnack(provider, 'Device report', outputFile);
     } catch (e) {
-      _snack('Failed to save report: $e', error: true);
+      _snack('Couldn\'t save the report: $e', error: true);
     }
   }
 
@@ -1071,11 +1071,11 @@ class _SchematicViewState extends State<SchematicView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'A box for equipment the control system does not talk to '
-                    'but the room depends on - the building switch, a UPS, '
-                    'the room PC, a wall plate. It is drawn dashed, kept out '
-                    'of the device report, and can be joined to anything on '
-                    'the diagram with Draw Line.',
+                    'A box for equipment the control system doesn\'t talk to '
+                    'but the room depends on, like the building switch, a UPS, '
+                    'the room PC or a wall plate. It\'s drawn dashed and kept '
+                    'out of the device report, and you can join it to anything '
+                    'on the diagram with Draw Line.',
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 14),
@@ -1309,8 +1309,8 @@ class _SchematicViewState extends State<SchematicView> {
           // Always there: the processor in the middle, each hub's devices
           // fanned round it so no lines cross. One Undo back.
           Tooltip(
-            message: 'Space everything out: the processor in the middle and '
-                'each device fanned out round what it connects to, so no '
+            message: 'Space everything out. The processor goes in the middle '
+                'and each device fans out around what it connects to, so no '
                 'two lines cross or overlap. Undo puts it back.',
             child: OutlinedButton.icon(
               key: const ValueKey('schematic_tidy'),
@@ -1323,7 +1323,7 @@ class _SchematicViewState extends State<SchematicView> {
                           .arrangeSchematic(
                               tidySchematic(model.nodes, model.edges));
                       _snack(moved == 0
-                          ? 'Already tidy - nothing needed to move.'
+                          ? 'Already tidy. Nothing needed to move.'
                           : 'Spaced out evenly: $moved box'
                               '${moved == 1 ? '' : 'es'} moved. Undo puts '
                               'them back.');
@@ -1400,18 +1400,18 @@ class _SchematicViewState extends State<SchematicView> {
                 // config first (which ties the file to the session), then
                 // write the layout sidecar next to it right after.
                 if (provider.schematicSidecarPath.isEmpty) {
-                  _snack('No working config file yet - choose where to save '
-                      'the config, then the layout is saved beside it.');
+                  _snack('No working config file yet. Choose where to save '
+                      'the config, and the layout gets saved beside it.');
                   final bool exported = await provider.exportRoomConfig();
                   if (!exported) {
-                    _snack('Layout not saved - the config save was canceled.',
+                    _snack('Layout not saved. The config save was canceled.',
                         error: true);
                     return;
                   }
                 }
                 final saved = await provider.saveSchematicLayout();
                 _snack(saved.isEmpty
-                    ? 'Failed to save layout.'
+                    ? 'Couldn\'t save the layout.'
                     : 'Layout saved to $saved');
               },
             ),
@@ -1527,11 +1527,11 @@ class _SchematicViewState extends State<SchematicView> {
         content: Text(
           'The drawing goes back to what the config describes: every box at '
           'its automatic spot, and every generated line drawn.\n\n'
-          'That means letting go of $extras box(es) added by hand and $links '
-          'line(s) drawn by hand, putting $hidden hidden line(s) back, and '
-          'forgetting where anybody has dragged a box to.\n\n'
-          'Your line colors are kept - they have their own Reset all on the '
-          'Colors dialog - and Undo puts the layout back.',
+          'You\'ll lose $extras box(es) added by hand and $links line(s) '
+          'drawn by hand, $hidden hidden line(s) come back, and any box '
+          'someone dragged goes back to its spot.\n\n'
+          'Your line colors stay (they have their own Reset all on the '
+          'Colors dialog), and Undo puts the layout back.',
         ),
         actions: [
           TextButton(
@@ -1548,7 +1548,7 @@ class _SchematicViewState extends State<SchematicView> {
     if (confirmed != true || !mounted) return;
 
     provider.recreateSchematicFromConfig();
-    _snack('Done - the drawing is the one the config describes again.');
+    _snack('Done. The drawing matches the config again.');
   }
 
   /// Recolors the connection categories for this room. Changing Network
@@ -1864,8 +1864,8 @@ class _SchematicViewState extends State<SchematicView> {
             'Drag boxes to rearrange. "Draw Line" + tap two boxes adds a '
             'line. Edit any line below, or right-click it on the drawing, to '
             'rename, re-route or recolor it (editing an auto line makes it '
-            'yours); deleted auto lines can be restored. '
-            '"Add device" draws equipment the control system does not talk to.',
+            'yours). You can restore deleted auto lines. '
+            '"Add device" draws equipment the control system doesn\'t talk to.',
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 4),

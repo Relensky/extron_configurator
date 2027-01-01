@@ -740,8 +740,8 @@ Future<void> startHiddenScript(String scriptPath, {bool elevate = false}) async 
     final detail = '${result.stderr}'.trim().split(RegExp(r'\r?\n')).first;
     throw StateError(elevate
         ? 'The update needs administrator permission to replace the files '
-            'in this folder, and it was not given. ($detail)'
-        : 'The update helper could not be started: $detail');
+            'in this folder, and it wasn\'t given. ($detail)'
+        : 'The update helper couldn\'t start: $detail');
   }
 }
 

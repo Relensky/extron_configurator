@@ -123,11 +123,11 @@ class _DeviceRecheckDialogState extends State<_DeviceRecheckDialog> {
                       theme,
                       title: 'Figures that have drifted from the catalog',
                       blurb:
-                          'A device copies its rack height, draw and heat off '
-                          'the catalog when it goes on the diagram. Filling '
-                          'those in afterwards - which is the normal order - '
-                          'leaves the copy behind, and a rack height of 0 is '
-                          'what keeps a device out of the rack builder.',
+                          'A device copies its rack height, draw and heat from '
+                          'the catalog when it goes on the diagram. If you fill '
+                          'those in afterwards (the normal order), the copy '
+                          'falls behind. A rack height of 0 is what keeps a '
+                          'device out of the rack builder.',
                       children: [
                         for (final change in result.specChanges)
                           _specRow(provider, theme, change),
@@ -165,11 +165,11 @@ class _DeviceRecheckDialogState extends State<_DeviceRecheckDialog> {
                       title: 'Quoted on the Cost tab, never drawn',
                       blurb:
                           'These lines are rack-mount gear the estimate is '
-                          'already buying, but a cost line is a price and not '
-                          'a device - nothing on the diagram or in a frame '
-                          'matches them. Putting one across moves it onto the '
-                          'room and takes the cost line away, so the money is '
-                          'counted once.',
+                          'already buying. A cost line is only a price, though, '
+                          'so nothing on the diagram or in a frame matches '
+                          'them. Putting one across moves it onto the room and '
+                          'takes the cost line away, so the money\'s counted '
+                          'once.',
                       children: [
                         for (final q in result.quoted)
                           _quotedRow(provider, theme, q),
@@ -181,10 +181,10 @@ class _DeviceRecheckDialogState extends State<_DeviceRecheckDialog> {
                       title: 'Racked into nothing',
                       blurb:
                           'These placements name a frame that has been '
-                          'deleted, or something the room no longer has. They '
-                          'are invisible twice over: no elevation can draw '
-                          'them, and the "to place" list skips them because '
-                          'the room thinks they are already racked.',
+                          'deleted, or something the room no longer has. They\'re '
+                          'invisible twice over. No elevation can draw them, '
+                          'and the "to place" list skips them because the room '
+                          'thinks they\'re already racked.',
                       children: [
                         for (final o in result.orphans)
                           _orphanRow(provider, theme, o),
@@ -370,7 +370,7 @@ class _DeviceRecheckDialogState extends State<_DeviceRecheckDialog> {
                                 .promoteAvCostHardwareToRacks(quoted.item.id)
                                 .length;
                       if (moved == 0) {
-                        _snack('Could not move ${quoted.label}.');
+                        _snack('Couldn\'t move ${quoted.label}.');
                         return;
                       }
                       setState(() => _done.add('quoted:${quoted.item.id}'));

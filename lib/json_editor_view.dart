@@ -267,7 +267,7 @@ class _JsonEditorViewState extends State<JsonEditorView> {
       setState(() => _errorMessage = e.toString());
       showTimedSnackBar(
         ScaffoldMessenger.of(context),
-        const SnackBar(content: Text('Can\'t format: the JSON is not valid.')),
+        const SnackBar(content: Text('Can\'t format: the JSON isn\'t valid.')),
       );
       return;
     }
@@ -435,7 +435,7 @@ class _JsonEditorViewState extends State<JsonEditorView> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Edits here are applied to the temporary loaded config as you type - press '
+            'Edits here go into the temporary loaded config as you type. Press '
             'Save in the toolbar to write them to the local config file.',
             style: Theme.of(context)
                 .textTheme

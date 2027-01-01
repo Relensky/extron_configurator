@@ -75,7 +75,7 @@ const kBuiltInGoogleClientSecret =
 /// Said when the Google client has an ID but no secret.
 const kGoogleNoSecretMessage =
     'the Google client in App Config > Working together > Advanced has no '
-    'client secret - add it there, then press Publish in the Online copy box '
+    'client secret. Add it there, then press Publish in the Online copy box '
     'once';
 
 const kXlsxMime =
@@ -134,7 +134,7 @@ class GoogleSheetsUploader {
   Future<String> accessToken({bool interactive = true}) async {
     if (!configured) {
       throw const GoogleSheetsException(
-        'Google sign-in is not available in this copy - set up a client '
+        'Google sign-in isn\'t available in this copy. Set up a client '
         'under App Config > Working together > Advanced.',
       );
     }
@@ -147,7 +147,7 @@ class GoogleSheetsUploader {
     if (token != null) return token;
     if (!interactive) {
       throw const GoogleSheetsException(
-        'not signed in to Google - press Publish in the Online copy box once',
+        'not signed in to Google. Press Publish in the Online copy box once',
       );
     }
     return _signIn();
@@ -207,13 +207,13 @@ class GoogleSheetsUploader {
     try {
       if (!await openUrl(auth)) {
         throw const GoogleSheetsException(
-          'The browser could not be opened for the Google sign-in.',
+          'Couldn\'t open the browser for the Google sign-in.',
         );
       }
       final code = await _awaitCode(server, state)
           .timeout(const Duration(minutes: 5), onTimeout: () {
         throw const GoogleSheetsException(
-          'The Google sign-in was not finished within five minutes.',
+          'The Google sign-in wasn\'t finished within five minutes.',
         );
       });
       final json = await _postForm(Uri.parse('https://oauth2.googleapis.com/token'), {

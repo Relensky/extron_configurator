@@ -136,8 +136,8 @@ Future<void> showRecoveryDialog(
             ),
             const SizedBox(height: 10),
             Text(
-              'Restoring puts the copy on screen - ${found.origin.isEmpty ? 'the '
-                  'file' : p.basename(found.origin)} is not written until you '
+              'Restoring puts the copy on screen. ${found.origin.isEmpty ? 'The '
+                  'file' : p.basename(found.origin)} isn\'t written until you '
                   'press Save.',
               style: Theme.of(ctx).textTheme.bodySmall,
             ),
@@ -173,8 +173,8 @@ Future<void> showRecoveryDialog(
         SnackBar(
           duration: const Duration(seconds: 8),
           content: Text(
-            'Recovered work is on screen. $name has NOT been written yet - '
-            'check it, then press Save.',
+            'Recovered work is on screen. $name hasn\'t been written yet. '
+            'Check it, then press Save.',
           ),
         ),
       );

@@ -186,10 +186,10 @@ class _DeviceStartWizardState extends State<_DeviceStartWizard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Pick what goes in the room. Everything chosen here is placed on '
-              'the signal flow canvas with its real connectors, so it also '
-              'fills the racks, the cabling and the estimate - and anything '
-              'the processor drives gets its device block, on the driver the '
+              'Pick what goes in the room. Everything you choose here lands on '
+              'the signal flow canvas with its real connectors, so it fills '
+              'the racks, the cabling and the estimate too. Anything the '
+              'processor drives gets its device block, on the driver the '
               'catalog names for it.',
               style: theme.textTheme.bodySmall,
             ),
@@ -237,7 +237,7 @@ class _DeviceStartWizardState extends State<_DeviceStartWizard> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   'Models with no catalog price fall back to the base cost for '
-                  'their category - none are set yet, so those lines show as '
+                  'their category. None are set yet, so those lines show as '
                   'not priced. Set them once under "Base costs" on the Cost '
                   'tab.',
                   style: theme.textTheme.bodySmall,

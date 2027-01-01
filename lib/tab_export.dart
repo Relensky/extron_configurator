@@ -394,8 +394,8 @@ Future<void> exportTabReport(
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          'Nothing on the $label tab to export yet - it has no tables until '
-          'the room has something on it.',
+          'Nothing on the $label tab to export yet. It won\'t have any tables '
+          'until the room has something on it.',
         ),
       ),
     );
@@ -484,7 +484,7 @@ Future<void> exportTabReport(
   } catch (e) {
     messenger.showSnackBar(
       SnackBar(
-        content: Text('Could not save the $label: $e'),
+        content: Text('Couldn\'t save the $label: $e'),
         backgroundColor: Colors.orange.shade800,
       ),
     );

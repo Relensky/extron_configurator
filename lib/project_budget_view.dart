@@ -390,7 +390,7 @@ class _ProjectBudgetCardState extends State<ProjectBudgetCard> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'No lines yet. Add them as the job goes - a quote that came '
+                    'No lines yet. Add them as the job goes: a quote that came '
                     'back, a PO raised, an invoice paid.',
                     style: theme.textTheme.bodySmall,
                   ),

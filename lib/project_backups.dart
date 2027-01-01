@@ -32,7 +32,7 @@ String blankProjectOverJob(BuildingProject job, String target) {
   final rooms = projectFileRoomCount(target);
   if (rooms == null || rooms == 0) return '';
   return 'This is an empty project, and ${path.basename(target)} holds '
-      '$rooms room${rooms == 1 ? '' : 's'}, so it was not saved over it.';
+      '$rooms room${rooms == 1 ? '' : 's'}, so it wasn\'t saved over it.';
 }
 
 /// How many rooms the project file at [file] lists, or null when it is not

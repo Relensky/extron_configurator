@@ -112,12 +112,12 @@ Future<String?> emailCalendarFile(String icsPath) async {
       ['/c', 'start', '', 'outlook.exe', '/a', icsPath],
     );
     if (result.exitCode != 0) {
-      return 'Outlook could not be started (${result.stderr}).';
+      return 'Outlook wouldn\'t start (${result.stderr}).';
     }
     AppLogger.logInfo('Opened an email with the reminder $icsPath attached.');
     return null;
   } catch (e) {
     AppLogger.logError('Could not start Outlook for a reminder', e);
-    return 'Outlook could not be started.';
+    return 'Outlook wouldn\'t start.';
   }
 }

@@ -466,10 +466,10 @@ class _PartsDialogState extends State<_PartsDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Added to this room alongside what it has. Jacks are '
-              'renumbered for this room. Next, each device can replace one '
-              'this room has, and each piece of floor plan gear can be '
-              'ticked or left out.',
+              'These are added alongside what this room already has, and '
+              'jacks are renumbered for this room. Next, you can have each '
+              'device replace one this room has, and tick or leave out each '
+              'piece of floor plan gear.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
@@ -565,10 +565,10 @@ class _MissingDialogState extends State<_MissingDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${widget.room} uses these, and this catalog has no entry for '
-              'them, so they would price at nothing here. Add each to the '
-              'catalog - with the connectors drawn in ${widget.room} and no '
-              'price yet - or leave it out of the copy with its cables.',
+              '${widget.room} uses these, but this catalog has no entry for '
+              'them, so they\'d price at nothing here. Add each one to the '
+              'catalog (with the connectors drawn in ${widget.room} and no '
+              'price yet), or leave it out of the copy with its cables.',
               style: theme.textTheme.bodySmall,
             ),
             Row(
@@ -930,7 +930,7 @@ class _GearDialogState extends State<_GearDialog> {
           children: [
             Text(
               'Tick the gear to place. A sheet this room already has keeps '
-              'its drawing and gets the ticked gear it does not have yet.',
+              'its drawing and gets any ticked gear it doesn\'t have yet.',
               style: theme.textTheme.bodySmall,
             ),
             Row(

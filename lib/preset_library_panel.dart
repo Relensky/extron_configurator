@@ -60,7 +60,7 @@ class _PresetLibraryPanelState extends State<PresetLibraryPanel> {
         title: Text('Delete "$name"?'),
         content: Text(
           'Removes ${path.basename(file)} from the shared folder for '
-          'everybody. Rooms already made from it keep what they have.',
+          'everyone. Rooms already made from it keep what they have.',
         ),
         actions: [
           TextButton(
@@ -79,7 +79,7 @@ class _PresetLibraryPanelState extends State<PresetLibraryPanel> {
     final messenger = ScaffoldMessenger.of(context);
     if (!deletePresetFile(file)) {
       messenger.showSnackBar(
-        SnackBar(content: Text('"$name" could not be deleted - see the log.')),
+        SnackBar(content: Text('"$name" couldn\'t be deleted. See the log.')),
       );
     }
     _load();
@@ -147,7 +147,7 @@ class _PresetLibraryPanelState extends State<PresetLibraryPanel> {
           ],
         ),
         Text(
-          'Kept under the Root Folder, so everybody using it shares them. '
+          'Kept under the Root Folder, so everyone who uses it shares them. '
           'Save a room with File > Save Room as Preset, and a cost page '
           'with Cost items > Save as cost preset.',
           style: theme.textTheme.bodySmall,

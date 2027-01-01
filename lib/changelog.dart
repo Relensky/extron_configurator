@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.323+335';
+const String kAppVersion = '0.5.324+336';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -33,6 +33,15 @@ class ChangelogEntry {
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
   ChangelogEntry(
+    version: '0.5.324',
+    date: 'December 30, 2026',
+    title: 'Bug fix: descriptions',
+    changes: [
+      'Descriptions: the (i) text behind every setting on the System and device tabs is fixed up so it reads plainly. Every key name, default and number is the same as before.',
+      'The same fix runs through Help, this revision history, dialogs, tooltips and messages, so the wording matches across the app.',
+    ],
+  ),
+  ChangelogEntry(
     version: '0.5.323',
     date: 'December 29, 2026',
     title: 'System tab under headings; unsaved pages marked',
@@ -51,7 +60,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Build for Deployment: folders per room, and minimize while it runs',
     changes: [
       'Build for Deployment: the template and distribution folders you pick are remembered for the open room, and come back the next time that room is built, even after you build another room from a different template.',
-      'Build for Deployment: when the open room is not in the template folder shown, a note at the top says so and recommends the template folders next to it that do have the room. One click switches to it.',
+      'Build for Deployment: when the open room isn\'t in the template folder shown, a note at the top says so and suggests the template folders next to it that do have the room. One click switches to it.',
       'Build for Deployment: a Minimize button shrinks the window to a small panel in the corner with a progress bar (which room of how many) and a box for errors, so you can keep editing while rooms build or deploy. Click the expand arrow to open the full window again.',
     ],
   ),
@@ -88,7 +97,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 29, 2026',
     title: 'Tidy layout keeps lines apart',
     changes: [
-      'Schematic: Tidy layout draws the room as fans - the processor in the middle, the IDF and serial devices round it, the network devices fanned round the IDF and SoE devices round their switcher. No two lines cross and no line runs through a box. A hub with many devices puts them on two staggered rings so the drawing stays compact, and boxes with no line go in a row underneath.',
+      'Schematic: Tidy layout draws the room as fans: the processor in the middle, the IDF and serial devices round it, the network devices fanned round the IDF and SoE devices round their switcher. No two lines cross and no line runs through a box. A hub with many devices puts them on two staggered rings so the drawing stays compact, and boxes with no line go in a row underneath.',
       'AV Flow: cables that would be drawn on top of each other are spread onto lines of their own, as far apart as the gap between the boxes allows, in the order that crosses the fewest other cables. Two cables meeting end to end on the same row are pulled apart too.',
     ],
   ),
@@ -107,9 +116,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 28, 2026',
     title: 'Build record goes up with the config',
     changes: [
-      'Configs now have a BUILD section, written by the template build: whether the device drivers were pruned to the ones the room uses, which drivers went to the processor, and when it was built. The System tab shows it as one line; it is not edited by hand. When the drivers were pruned, the touch panel config editor will not change a device model or module, or the device counts.',
-      'Upload to Processor sends the BUILD section of the room last build, so the processor knows what was deployed. With no build it sends the one the config already has (a config downloaded from a processor keeps its own). The status lines say which one went up, and warn when the config names a driver the build did not ship.',
-      'Upload to Processor offers the build WhereUsed sheet as the additional file when none is picked.',
+      'Configs now have a BUILD section, written by the template build: whether the device drivers were pruned to the ones the room uses, which drivers went to the processor, and when it was built. The System tab shows it as one line, and you don\'t edit it by hand. When the drivers were pruned, the touch panel config editor won\'t change a device model or module, or the device counts.',
+      'Upload to Processor sends the BUILD section of the room\'s last build, so the processor knows what was deployed. With no build it sends the one the config already has (a config downloaded from a processor keeps its own). The status lines say which one went up, and warn when the config names a driver the build didn\'t ship.',
+      'Upload to Processor offers the build\'s WhereUsed sheet as the additional file when none is picked.',
       'Build for Deployment shows, for each room built, "Drivers pruned: N kept" with their names, or "All drivers", and warns if the config names a driver the build left out.',
       'Agent API: room.build builds rooms as Build for Deployment does, and room.upload uploads the open room to its processor by room name, with the saved password. Agents are told to use them only when asked.',
     ],
@@ -140,8 +149,8 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Project totals update faster after a price edit or a building filter change: only the rooms that changed are priced again, roughly twice as fast on large projects.',
       'Rooms on a project load for pricing in the background a few at a time, reading only what pricing needs.',
-      'The AV Flow and Floor Plan drawings no longer redraw from scratch after edits that do not touch them.',
-      'Autosave now picks up typing in the JSON editor that had not been applied yet, so those edits are not missed.',
+      'The AV Flow and Floor Plan drawings no longer redraw from scratch after edits that don\'t touch them.',
+      'Autosave now picks up typing in the JSON editor that you hadn\'t applied yet, so those edits aren\'t missed.',
     ],
   ),
   ChangelogEntry(
@@ -168,10 +177,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 13, 2026',
     title: 'Agents can make rooms and edit whole projects',
     changes: [
-      'Agent API: an agent can now make a room the way New Room does - from a room type, with the building and room number, saved in its own folder and put on the open project in one step.',
+      'Agent API: an agent can now make a room the way New Room does: from a room type, with the building and room number, saved in its own folder and put on the open project in one step.',
       'Agent API: an agent can draw catalog devices on the AV Flow, wire them port to port, rename or move them to a location, and take them off. It can also draw the room from its config, as the AV Flow tab does.',
-      'Agent API: the estimate settings are reachable too - fees, the room tax rate, shipping, and per line the quantity, name, optional upgrade, who furnishes it and the labor crew.',
-      'Agent API: every list on a project can be read and edited - rooms, line items, vendors, packages, budget lines, spares, to-dos, tracks, purchase orders, deliveries, the responsibility matrix, the procurement log, install windows and plans - each change going through the same step the Project tab uses, on Undo and in the history.',
+      'Agent API: the estimate settings are reachable too: fees, the room tax rate, shipping, and per line the quantity, name, optional upgrade, who furnishes it and the labor crew.',
+      'Agent API: every list on a project can be read and edited: rooms, line items, vendors, packages, budget lines, spares, to-dos, tracks, purchase orders, deliveries, the responsibility matrix, the procurement log, install windows and plans. Each change goes through the same step the Project tab uses, so it\'s on Undo and in the history.',
       'Agent API: job dates, the tax rate, the budget (a locked budget stays locked unless the agent is told to unlock it) and the job-wide switches can be set; packages can be sent out, quotes recorded, awarded on a PO and taken back; parts get lead times, need-by dates, tracks and packages; and the job totals and master parts list can be read.',
       'Agent API: Save As, and saving a new room, refuse to write over a file that is already there.',
     ],
@@ -190,7 +199,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 11, 2026',
     title: 'Quotes added in one step, and a quote scanner',
     changes: [
-      'Quotes: "Add quotes" above the packages, and "Add a quote PDF..." on each package, take one or more quote PDFs at once. Each is read, put on the package and vendor it fits (guessed from the file name, the letterhead and the parts it quotes), and checked. A vendor who was not asked is invited; one not on the job yet can be added by name.',
+      'Quotes: "Add quotes" above the packages, and "Add a quote PDF..." on each package, take one or more quote PDFs at once. Each is read, put on the package and vendor it fits (guessed from the file name, the letterhead and the parts it quotes), and checked. A vendor who wasn\'t asked is invited; one not on the job yet can be added by name.',
       'A vendor with no quote yet has a button on their row to add their PDF and check it. One whose PDF is attached but not read has a button to read it and check it.',
       'Scan quotes: a new tool, beside Add quotes and in the menu under your picture, reads quote PDFs into their lines and totals. Every line can be selected and has its own copy button. "Copy all" copies a table that pastes straight into Excel, and "Save as..." writes Excel (a sheet per quote), CSV or text. No project is needed.',
       'The quote check has a "Copy or save the lines" button that opens the same view.',
@@ -203,13 +212,13 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Quotes read and checked, and an agent API',
     changes: [
       'Quotes: attach a vendor\'s quote PDF in "Quote returned" and the app reads it line by line, with no AI. It says how many lines it found and whether they add up to the quote\'s own subtotal, and fills in the total and quote number if they are blank. Read from Extron, CDW, One Diversified, Sehi, Granite, Howard and Perlmutter quotes.',
-      'A Check button on each read quote compares it with the package: parts not quoted, short or extra quantities, lines that are not on the job, unit prices more than 10% off the estimate, and rows whose math is wrong. Any line can be matched to a part by hand, or marked as not on the job.',
+      'A Check button on each read quote compares it with the package: parts not quoted, short or extra quantities, lines that aren\'t on the job, unit prices more than 10% off the estimate, and rows whose math is wrong. Any line can be matched to a part by hand, or marked as not on the job.',
       'Best bid: the Quotes tab now ranks read quotes like for like, using the package quantities at each vendor\'s prices, with parts left out counted at the estimate and freight and fees added. Spares and missing parts no longer decide who is cheapest.',
       'A job made of survey rooms (such as BSS) is checked against its rooms\' equipment, priced from the catalog.',
-      'Read with AI: when a quote cannot be made to add up, or is a scan with no text, it can be read by Azure OpenAI instead. This runs only when you press it, because it sends the PDF to Azure.',
+      'Read with AI: when a quote can\'t be made to add up, or is a scan with no text, Azure OpenAI can read it instead. It only runs when you press it, since it sends the PDF to Azure.',
       'Reading the same quote number again with a different total says which one it replaces.',
-      'Agent API: an AI agent or script on this PC can now fill in the open room, its estimate and the project while the app is running. Turn it on in App Config with "Allow agents to use this app". It is off unless you turn it on, and only this PC can connect, with a key the app writes to agent_api.json in its settings folder.',
-      'An agent can open and save rooms and projects, set device counts, pick models, fill in settings, add, change and remove estimate lines, set prices and the scope of work, and search the catalog. Every change shows on screen straight away, goes on Undo, and is not saved until it is told to save.',
+      'Agent API: an AI agent or script on this PC can now fill in the open room, its estimate and the project while the app is running. Turn it on in App Config with "Allow agents to use this app". It\'s off unless you turn it on, and only this PC can connect, with a key the app writes to agent_api.json in its settings folder.',
+      'An agent can open and save rooms and projects, set device counts, pick models, fill in settings, add, change and remove estimate lines, set prices and the scope of work, and search the catalog. Every change shows on screen straight away, goes on Undo, and isn\'t saved until the agent is told to save.',
       'A note at the bottom of the window says when an agent is editing. The guide for agents is documentation/AGENT_API.md.',
       'Agents can also read vendor quote PDFs onto the Quotes tab, check them against their package, and rank the bids.',
     ],
@@ -235,7 +244,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 10, 2026',
     title: 'Free days, recommended, and a quicker app',
     changes: [
-      'Find maintenance windows: a new Free days view shows each room\'s free stretches as small week calendars, like the Dashboard\'s planner. Free days are green, and clicking one puts the whole day on the timeline. Days not searched are grey.',
+      'Find maintenance windows: a new Free days view shows each room\'s free stretches as small week calendars, like the Dashboard\'s planner. Free days are green, and clicking one puts the whole day on the timeline. Days not searched are gray.',
       'Free days: Recommended cards on top suggest the longest stretch, the first full Monday to Friday, the soonest, and, with several rooms, the week the most of them are free together. Put on the timeline adds all of its days at once.',
       'The app no longer freezes for several seconds after it starts or when you open Find maintenance windows: the class schedule is now read in the background, and "Reading the class schedule..." shows until it is in.',
       'Settings and the device pages check the shared folder far less often as they redraw, so they draw faster.',
@@ -264,7 +273,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 10, 2026',
     title: 'Delivered parts leave the quotes',
     changes: [
-      'Deliveries: once all of a part has arrived and it was never sent out for quotes, it comes off its vendor package and stays out of every package, so it is not quoted after it was already bought. It stays on the project, the Equipment list and AV procurement, and shows as Ordered, no quote. A part in a package that has already gone out to vendors keeps its place, and a one-off purchase changes nothing.',
+      'Deliveries: once all of a part has arrived and it was never sent out for quotes, it comes off its vendor package and stays out of every package, so it isn\'t quoted after you\'ve already bought it. It stays on the project, the Equipment list and AV procurement, and shows as Ordered, no quote. A part in a package that has already gone out to vendors keeps its place, and a one-off purchase changes nothing.',
       'Add equipment, cable, hardware and other items: at a large interface size the whole catalog list and its scrollbar show without scrolling the dialog. The notes at the top move into the (i) next to the title when the dialog is short.',
     ],
   ),
@@ -273,7 +282,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 9, 2026',
     title: 'Astra bookings in the room schedule',
     changes: [
-      'Maintenance windows: the finder adds Astra\'s bookings for the job\'s rooms over the dates shown, so events, make-ups, finals and moves the class schedule does not have count as the room being in use. A class both have shows once. Astra bookings show the term Astra, and a line under the toolbar says how many were added, or why none were.',
+      'Maintenance windows: the finder adds Astra\'s bookings for the job\'s rooms over the dates shown, so events, make-ups, finals and moves the class schedule doesn\'t have count as the room being in use. A class both have shows once. Astra bookings show the term Astra, and a line under the toolbar says how many were added, or why none were.',
       'The project workbook\'s Class Schedule tab has the same Astra bookings for the rooms with maintenance windows.',
     ],
   ),
@@ -287,7 +296,7 @@ const List<ChangelogEntry> kChangelog = [
       'The conversion asks before replacing a module or PDF, and keeps a copy of the old file in your own app data. A module saved into the Python Modules folder shows up in the module list straight away, with a Use for this device button.',
       'Driver script to .pkp builds a new Extron driver. A .pkp runs Global Configurator\'s own kind of script, not a ControlScript module, so pick the original .pkp, then Save its script to edit... gives you its own script to change.',
       'Each new driver gets its own identity, so it never replaces or is mistaken for one already installed: a driver number not used beside it or in Global Configurator\'s driver library (for example extr_17_90001_v1_0_0.pkp), each model name ending with a word you choose (Custom unless you change it), and model version 1.0. Building again takes the next number. Drivers made this way have run on a live processor over TCP and SSH.',
-      'The new driver is checked before it is saved: a script that is not Global Configurator\'s kind, or that lacks the class a model runs, is refused with the reason. It is never saved into the driver library itself; the log says how to install it with Global Configurator closed.',
+      'The new driver is checked before it is saved: a script that isn\'t Global Configurator\'s kind, or that lacks the class a model runs, is refused with the reason. It\'s never saved into the driver library itself; the log says how to install it with Global Configurator closed.',
     ],
   ),
   ChangelogEntry(
@@ -320,8 +329,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 8, 2026',
     title: 'Quicker tab switching',
     changes: [
-      'Switching tabs is quicker: the new page fades in over a tenth of a second instead of fading and zooming in over a quarter, which on a big page like Cost meant redrawing the whole page as a see-through layer frame after frame.',
-      'A tab that takes a quarter of a second or more to draw notes which page and how long in the app\'s log, so a slow page can be found rather than guessed at.',
+      'Switching tabs is quicker: the new page fades in over a tenth of a second instead of fading and zooming in over a quarter. On a big page like Cost, that meant redrawing the whole page as a see-through layer, frame after frame.',
+      'A tab that takes a quarter of a second or more to draw notes which page and how long in the app\'s log, so you can find a slow page instead of guessing.',
     ],
   ),
   ChangelogEntry(
@@ -342,7 +351,7 @@ const List<ChangelogEntry> kChangelog = [
       'The hidden project bar keeps what you reach for most: its tab is one small hanging bar with Project on the left (in a room of a job, straight back to the job), Project bar in the middle to show it again, and Save on the right (the same save as the bar\'s, with its dot when there are unsaved changes).',
       'Catalog: Save catalog sits right beside the Device Editor title instead of at the far right, where the hidden project bar\'s tab could cover it.',
       'The collapse all and expand all buttons beside a page\'s title are one small outlined pair, and a section\'s arrow turns as it opens rather than swapping for a different arrow.',
-      'Two new device families, Stream Encoders (SME 211) and Stream Decoders (SMD 101 and SMD 202), each with its own tab and driver. They are kept apart from Switchers because the switcher pages would send them ties they cannot take. An encoder carries a Stream URL, which is what a decoder plays to show it.',
+      'Two new device families, Stream Encoders (SME 211) and Stream Decoders (SMD 101 and SMD 202), each with its own tab and driver. They\'re kept apart from Switchers because the switcher pages would send them ties they can\'t take. An encoder carries a Stream URL, which is what a decoder plays to show it.',
       'Device info editor: Wireless shows once in the Device family choices instead of twice.',
     ],
   ),
@@ -384,7 +393,7 @@ const List<ChangelogEntry> kChangelog = [
       'The title bar\'s buttons (File, Undo, Redo, History, Revert, Screenshot, Search, Open in the CTS Dashboard, Team and the team chat) are redrawn the way the CTS Dashboard\'s are now: rounded icons with bolder lines, on a small rounded square that shows when the mouse is over them, with no round ripple.',
       'The File button\'s three lines have a shorter bottom line, and still fold into an X while the menu is open.',
       'Taking a screenshot gives the camera a quick shutter, and the camera shows itself open (filled in, on a soft accent square) while the annotation editor is open.',
-      'The Team and chat buttons show themselves open in this app\'s own accent colour. Before, they could not see the app\'s colours and showed the open look in a default purple.',
+      'The Team and chat buttons show themselves open in this app\'s own accent color. Before, they couldn\'t see the app\'s colors and showed the open look in a default purple.',
       'On iPad and iPhone the buttons are finger-sized, as before.',
     ],
   ),
@@ -401,12 +410,12 @@ const List<ChangelogEntry> kChangelog = [
   ChangelogEntry(
     version: '0.5.286',
     date: 'December 4, 2026',
-    title: 'Team and chat buttons show when they are open, and move when something new comes in',
+    title: 'Team and chat buttons show when they\'re open, and move when something new comes in',
     changes: [
-      'The Team and team chat buttons fill in, in the accent colour on a soft square, while the team page or the chat is open.',
+      'The Team and team chat buttons fill in, in the accent color on a soft square, while the team page or the chat is open.',
       'When someone else on the team comes online, the Team button\'s people give a little wave.',
       'The chat icon is redrawn in a rounded style with a smaller, tidier count. A new message makes the bubble hop, its lines write themselves in one after another, and the count pops once (it used to pulse three times). A mention shows as an @ count on the bubble.',
-      'The same as the CTS Dashboard and Instructor Contact. On iPad and iPhone the chat\'s floating button gets the new icon and count; the Team button is in your avatar\'s menu there, as before.',
+      'It all matches the CTS Dashboard and Instructor Contact. On iPad and iPhone the chat\'s floating button gets the new icon and count; the Team button is in your avatar\'s menu there, as before.',
     ],
   ),
   ChangelogEntry(
@@ -420,7 +429,7 @@ const List<ChangelogEntry> kChangelog = [
       'Scheduled runs wait in a list, soonest first, each with its own Cancel, and Cancel all when there is more than one.',
       'A run that comes due while another is still going waits for it to finish, then starts.',
       'Each scheduled run adds to the log instead of clearing it, so one window shows the whole night.',
-      'Before a build or deployment, each room\'s project JSON is checked against what else is there, and anything out of step is listed in red in the confirmation (and in a warning before a plain Build, with Build anyway) and written to the log, scheduled runs included.',
+      'Before a build or deployment, each room\'s project JSON is checked against what else is there. Anything out of step is listed in red in the confirmation (and in a warning before a plain Build, with Build anyway) and written to the log, scheduled runs included.',
       'What is checked: a missing or unreadable project JSON; a system name that is not the room; processor1 not the primary device; a processor or spdevice the project does not have; a LAN address that is not the one in processors.json; a touch panel with no layout or one not in the layout folders.',
       'The GUI is checked too: a touch panel whose layout looks made for another model (a TLP Pro 725T with 1025M_NAV.gdl), and names in the room\'s src/ui python whose ID is not the one in the WhereUsed sheet being sent (as with BSS108\'s Lbl_Select_Source, 673 in tlp.py but 131 in the sheet).',
       'The Room JSON tab lists the same checks.',
@@ -431,14 +440,14 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 4, 2026',
     title: 'Deploy with CSDU: a WhereUsed sheet for each touch panel, and stuck rooms',
     changes: [
-      'A room with more than one touch panel sends a WhereUsed sheet for each. The panels come from the room\'s JSON (rooms/<Room>/code/<Room>.json): every device with a layout, by its alias. Each panel\'s sheet is the one named <alias>_WhereUsedReportSheet.csv, such as MainTLP_WhereUsedReportSheet.csv - the only name the program reads for that panel - from the room\'s upload_to_root, else the template base.',
+      'A room with more than one touch panel sends a WhereUsed sheet for each. The panels come from the room\'s JSON (rooms/<Room>/code/<Room>.json): every device with a layout, by its alias. Each panel\'s sheet is the one named <alias>_WhereUsedReportSheet.csv, such as MainTLP_WhereUsedReportSheet.csv (the only name the program reads for that panel), from the room\'s upload_to_root, else the template base.',
       'Choose for all and Per room... now set a sheet per touch panel. Choosing a sheet not named for its panel warns at once, with Choose another or Use it anyway; capitals count.',
       'Before a deployment, a panel with no sheet, a sheet not named for its panel, or a chosen sheet that has gone is listed under the WhereUsed option, in the deploy confirmation, and in the log.',
       'Look up... picks the touch panel when a room has more than one.',
       'Sheets chosen in 0.5.282 and 0.5.283 carry over, filed under the panel their name is for (MainTLP if the name does not say).',
       'Dragging the log taller scrolls the window along, so the bar stays in sight.',
       'A room stuck in CSDU no longer holds the queue for 20 minutes. When CSDU says nothing for 5 minutes mid-deployment, Build for Deployment asks (with a notification) whether to keep waiting: Wait 5 more minutes, or Stop this room. With no answer in 2 minutes the room is stopped, the stuck background CSDU is closed so the next room starts fresh, and the queue goes on (unless Stop on failure is on).',
-      'After a room is stopped that way, its processor\'s logs are read to see whether the project loaded anyway: a log written after CSDU went quiet means the program is running; nothing new means it probably is not.',
+      'After a room is stopped that way, its processor\'s logs are read to see whether the project loaded anyway: a log written after CSDU went quiet means the program is running; nothing new means it probably isn\'t.',
       'If CSDU stalls, check the room and try once more (on by default): a stopped room whose program is not running is deployed once more after the queue, with debug logging turned on (active_debug_server in the config.json sent to it; the room\'s own config.json is left as it is).',
       'A CSDU left running from an earlier deployment no longer makes the next one fail with "CSDU is busy". Before a deployment, a CSDU already running (hidden, or on your desktop when deploying in the background) is shown with when it started, with Close CSDU and deploy or Deploy anyway.',
       'CSDU busy partway through the queue is its own result now. The queue stops and asks to close CSDU and try that room and the ones after it again in 30 seconds.',
@@ -459,7 +468,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 4, 2026',
     title: 'Deploy with CSDU: WhereUsed "not found" explained',
     changes: [
-      'When a processor\'s log says a WhereUsed button or label was not found, the deployment log now says what it is: its name in the room\'s python (src/ui/tlp.py and the like), what the WhereUsed sheet that was sent has at that ID (name, type and page), and where the sheet has that name if the ID differs - which means src/ui is out of date with the sheet.',
+      'When a processor\'s log says a WhereUsed button or label was not found, the deployment log now says what it is: its name in the room\'s python (src/ui/tlp.py and the like), what the WhereUsed sheet that was sent has at that ID (name, type and page), and where the sheet has that name if the ID differs. A different ID means src/ui is out of date with the sheet.',
       'Look up... (under the WhereUsed option) finds any control by ID or name, in any room: its python name and its type, name and page in the WhereUsed sheet.',
     ],
   ),
@@ -479,7 +488,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 4, 2026',
     title: 'Deploy with CSDU: scheduled starts, WhereUsed per room, a log you can resize',
     changes: [
-      'Schedule... sets a deployment going at a day and time, such as Saturday at 3 AM: either build then deploy, or deploy the builds already made. It is confirmed when set, counts down on screen and can be cancelled. The app and the Build for Deployment window must stay open and the PC awake.',
+      'Schedule... sets a deployment going at a day and time, such as Saturday at 3 AM: either build then deploy, or deploy the builds already made. It is confirmed when set, counts down on screen and can be canceled. The app and the Build for Deployment window must stay open and the PC awake.',
       'The WhereUsed sheet can be chosen for every room, then changed for some (Per room...). Rooms left alone still send their own, else the template\'s base one.',
       'The log has a bar under it to drag it taller or shorter, and keeps that height.',
       'Show CSDU messages hides or shows CSDU\'s own messages in the log. The saved deployment logs always keep them.',
@@ -491,7 +500,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 4, 2026',
     title: 'Deploy with CSDU: code-only queues go on, progress bars, timed log',
     changes: [
-      'A Code only deployment of several rooms stopped after the first: CSDU ends a code-only deployment with "Deploy code only is successfully completed." rather than "Project deployment completed.", so the room was taken as unanswered, waited out the 20-minute limit and the rest were skipped. Both endings are now read, and so are CSDU\'s code-only and validation failures.',
+      'A Code only deployment of several rooms stopped after the first. CSDU ends a code-only deployment with "Deploy code only is successfully completed." instead of "Project deployment completed.", so the room was taken as unanswered, waited out the 20-minute limit and the rest were skipped. Both endings are now read, and so are CSDU\'s code-only and validation failures.',
       'Rooms now go out with a pause between them (20 s, counted down on screen), and each room\'s program and debug logs are read while the next room deploys rather than before it starts. The queue finishes once the last log check is in.',
       'A progress bar for the whole queue and one for each room, with what each room is doing: waiting its turn, sending files, opening in CSDU, deploying (with CSDU\'s messages so far), and the countdown to reading its logs.',
       'Every line of the output during a deployment starts with the time it happened, in the dialog and in the saved deploy logs.',
@@ -515,7 +524,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'December 4, 2026',
     title: 'Deploy rooms through CSDU, in the background, with a log check after',
     changes: [
-      'Build for Deployment has a Deploy with CSDU section (Windows only; it is not shown on a Mac, iPad or iPhone). Pick rooms, then Deploy sends their builds in the distribution folder to their processors through the ControlScript Deployment Utility one room after another, and Build and deploy builds them first and sends only the ones that pass their check. Load in CSDU only opens each project in CSDU without deploying. A real deployment always asks first and lists each room with its processor\'s address.',
+      'Build for Deployment has a Deploy with CSDU section (Windows only; it is not shown on a Mac, iPad or iPhone). Pick rooms, then Deploy sends their builds in the distribution folder to their processors through the ControlScript Deployment Utility one room after another. Build and deploy builds them first and sends only the ones that pass their check. Load in CSDU only opens each project in CSDU without deploying. A real deployment always asks first and lists each room with its processor\'s address.',
       'Run in the background (on by default): CSDU works on a hidden Windows desktop, so its window and file dialog never take the screen, keyboard or mouse, and the PC stays free to use. Close CSDU first if it is open on the desktop; the queue says so if it is. Problems show as Windows notifications, and a summary shows when the queue ends.',
       'Every deployment starts the same way: before CSDU is run for a room, its config.json and WhereUsed sheet go to the processor\'s root over SFTP, from the room\'s upload_to_root (the WhereUsed sheet falls back to the template\'s base/assets/upload_to_root), with the address and password in processors.json. A room that is not in processors.json, or whose files cannot be sent, is not deployed.',
       'After each room deploys, the program gets 60 seconds to start, then its program logs and debug logs written since the deployment are pulled into the room\'s build folder (logs) and read for errors and warnings, which show under the room and in a notification.',
@@ -544,7 +553,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'iPad and iPhone: no moving line under the module; the team strip keeps clear of export',
     changes: [
       'Devices: the Keep Alive Command reads its module\'s commands once and keeps them, and shows the dropdown with "Reading commands..." while it does. It read them again every time the page redrew, with a spinner that on an iPad never settled and showed as a moving line across the row.',
-      'iPhone: the people on the project bar fit the space beside the room button - as many faces as fit, then +N - and no longer run over the export button.',
+      'iPhone: the people on the project bar fit the space beside the room button (as many faces as fit, then +N) and no longer run over the export button.',
     ],
   ),
   ChangelogEntry(
@@ -553,7 +562,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'iPhone: package names in full; the tab bar in the side rail\'s order',
     changes: [
       'iPhone: a package\'s name (with the awarded vendor in front) has a line of its own under the package\'s buttons, and wraps instead of being cut off.',
-      'iPhone: the tabs along the bottom are in the same order as the side rail on the desktop and the iPad - Cost, Lifecycle, Wizard, Devices, System and on down to Flow Rules - instead of the most-used ones first.',
+      'iPhone: the tabs along the bottom are in the same order as the side rail on the desktop and the iPad (Cost, Lifecycle, Wizard, Devices, System and on down to Flow Rules) instead of the most-used ones first.',
     ],
   ),
   ChangelogEntry(
@@ -561,7 +570,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 30, 2026',
     title: 'iPhone: the order of the packages is set in a list of its own',
     changes: [
-      'iPhone: the handle on a package opens Package order - one line per package, dragged by a finger-sized handle or a long press anywhere on the line - instead of dragging the whole card, which is taller than the screen once open. A wider screen still drags the cards.',
+      'iPhone: the handle on a package opens Package order, with one line per package. Drag a line by its finger-sized handle or a long press anywhere on it. Before, you dragged the whole card, which is taller than the screen once open. A wider screen still drags the cards.',
     ],
   ),
   ChangelogEntry(
@@ -570,7 +579,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'iPhone: quotes and the award read in full; Open in the CTS Dashboard works',
     changes: [
       'iPhone: a package\'s award line ("Awarded · sent to ... · awarded to ... on PO-...") wraps instead of being cut off.',
-      'iPhone: each vendor\'s quote is stacked - the vendor\'s whole name with its buttons, then the price and how far it is from the job\'s figure, then when they promised it - instead of four columns cut to a few letters. A wide screen keeps the columns.',
+      'iPhone: each vendor\'s quote is stacked: the vendor\'s whole name with its buttons, then the price and how far it is from the job\'s figure, then when they promised it. Before, it was four columns cut to a few letters. A wide screen keeps the columns.',
       'iPhone and iPad: Open in the CTS Dashboard (the room tag, the team page and the top bar) opens the dashboard app at the room through its link, instead of saying the dashboard was not found. The dashboard app needs its matching update to answer it.',
     ],
   ),
@@ -580,7 +589,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Mac: plans saved on a PC open, and passwords are remembered',
     changes: [
       'Mac: a plan added on a PC from its own disk (C:\\...) is no longer looked for inside the job\'s folder. One in Box opens from Box Drive (~/Library/CloudStorage/Box-Box); any other is shown with its PC path and marked missing.',
-      'Mac: saved passwords go in the login keychain, so they are remembered - the keychain the app used before needs a provisioning profile the Mac build does not have, and every save failed.',
+      'Mac: saved passwords go in the login keychain, so they\'re remembered. The keychain the app used before needs a provisioning profile the Mac build doesn\'t have, so every save failed.',
       'Mac: Settings says "Signed in to this Mac" rather than "Signed in to Windows".',
     ],
   ),
@@ -599,7 +608,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'iPhone: the equipment list\'s prices are readable',
     changes: [
       'iPhone: on the equipment list the quantity has a column of its own width, so "1 spare" sits under the count instead of wrapping, and the unit price and extended price get the rest of the line.',
-      'A price range ("\$700.00-\$999.00") goes onto two lines where the column is narrow - on an iPhone or an iPad - instead of being shrunk until it cannot be read.',
+      'A price range ("\$700.00-\$999.00") goes onto two lines where the column is narrow (on an iPhone or an iPad) instead of being shrunk until it can\'t be read.',
     ],
   ),
   ChangelogEntry(
@@ -608,9 +617,9 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Every report as a PDF with a preview; equipment columns line up on iPad and iPhone; tap a timeline date',
     changes: [
       'Every report can be made as a PDF and is shown full screen before it is saved: the device report, the AV report, the location report, the cable run schedule, every tab\'s export, the maintenance windows, the timeline, the responsibility matrix, the procurement log and the building and campus replacement plans. Room reports carry their drawings after the tables.',
-      'Report PDFs: a list of facts about the room reads across the page in labelled blocks instead of a two-column table headed Value, and a column that is blank on every row is left off so the rest have room.',
+      'Report PDFs: a list of facts about the room reads across the page in labeled blocks instead of a two-column table headed Value, and a column that is blank on every row is left off so the rest have room.',
       'Equipment list on an iPad: each part is two lines, the name and its buttons over the figures, with headings above that line up with them. On an iPhone it is three lines, with the name across the whole row.',
-      'Timeline: tap any date on the rail to see what is on that day - the phase and its notes, the quote package and who quoted, the walkthrough, a to-do in full, and the parts that have to be ordered then.',
+      'Timeline: tap any date on the rail to see what\'s on that day: the phase and its notes, the quote package and who quoted, the walkthrough, a to-do in full, and the parts that have to be ordered then.',
       'Responsibility matrix: a cutsheet chosen from outside the job folder is copied into a Cutsheets folder beside the project file, so every computer and the iPad can open it. A link to one PC\'s C: drive finds the file by name in that folder, and says what to do when it is not there.',
     ],
   ),
@@ -633,13 +642,13 @@ const List<ChangelogEntry> kChangelog = [
       'iPad: the top bar and the project bar have bigger, finger-sized buttons, the Project button is larger, and a small gap sits between the two bars.',
       'iPad: the "saved - Combine" message has a line of its own under the project bar, so it no longer covers Save and the bar\'s other buttons.',
       'iPad and iPhone: the CTS share panel lists each job kept on the device. Turn one off to stop syncing it (its files stay, and its changes wait), or press its sync button to sync that job alone.',
-      'Screenshot & annotate takes the whole screen - the bars, the tabs and the page. "Just the page" under the camera takes the page alone, as before.',
+      'Screenshot & annotate takes the whole screen: the bars, the tabs and the page. "Just the page" under the camera takes the page alone, as before.',
       'iPhone: on the Project page, All parts / By room (Equipment) and the room order on Labor are chips that wrap, each label whole and on one line, and the parts search has the width to itself with the sort under it.',
       'Project, Priorities and funding: "Replaces everything" (or the list it replaces) is shown whole, onto a second line on a narrow screen, rather than cut off.',
       'iPhone: on Equipment, each part\'s package (Room hardware, Extron direct...) has the width for its whole name rather than being cut off.',
-      'Every zoom in / zoom out button is the large, finger-sized one, on iPad, iPhone and the desktop: the campus and project calendars (Lifecycle, Timeline, Procurement, Responsibility), the AV flow and floor plan drawings, Walls and the document viewer - as Annotate\'s already were.',
-      'Campus on iPad and iPhone: the campus\'s buttons (Add jobs, Undo, Redo, Open, Save, Hand over) have a line of their own under the Campus button, which they ran under. On iPhone the zoom buttons drop under the Cycle picker, and each building\'s name has nearly half the width and two lines, so it reads rather than "Acker Gymn...".',
-      'Walls: with an item selected, double-tap (or double-click) another to measure to it - easier than the long press, which still works, as does Shift+click.',
+      'Every zoom in / zoom out button is the large, finger-sized one, on iPad, iPhone and the desktop: the campus and project calendars (Lifecycle, Timeline, Procurement, Responsibility), the AV flow and floor plan drawings, Walls and the document viewer, as Annotate\'s already were.',
+      'Campus on iPad and iPhone: the campus\'s buttons (Add jobs, Undo, Redo, Open, Save, Hand over) have a line of their own under the Campus button, which they ran under. On iPhone the zoom buttons drop under the Cycle picker, and each building\'s name has nearly half the width and two lines, so it reads in full instead of "Acker Gymn...".',
+      'Walls: with an item selected, double-tap (or double-click) another to measure to it. It\'s easier than the long press, which still works, and so does Shift+click.',
     ],
   ),
   ChangelogEntry(
@@ -648,7 +657,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Asks to save before a Windows sign-out; clearer Google Sheet errors',
     changes: [
       'Signing out of Windows or shutting down with unsaved work no longer closes the app without asking: Windows lists it as preventing sign-out, a recovery copy is written at once, and the app asks whether to save, the same as its close button.',
-      'Online copy: a Google client set up with no client secret now says so, instead of saying you are not signed in to Google, and a Google Sheet that was not updated is no longer described as a file that is open or locked.',
+      'Online copy: a Google client set up with no client secret now says so, instead of saying you\'re not signed in to Google, and a Google Sheet that was not updated is no longer described as a file that is open or locked.',
     ],
   ),
   ChangelogEntry(
@@ -656,7 +665,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 24, 2026',
     title: 'Cost: automatic device names copy and edit',
     changes: [
-      'Cost: a device named automatically can have its name copied or edited - clicking into the name box puts the default name in it, all selected, and left unchanged it stays the automatic name.',
+      'Cost: a device named automatically can have its name copied or edited. Click into the name box and the default name is there, all selected. Leave it unchanged and it stays the automatic name.',
     ],
   ),
   ChangelogEntry(
@@ -664,7 +673,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 24, 2026',
     title: 'Annotate: larger zoom buttons on the desktop too',
     changes: [
-      'Annotate: the zoom out, zoom in, fit and actual-size buttons over the picture are the larger, finger-sized ones on the desktop as well as on iPad and iPhone, with a larger zoom percentage - the same as the CTS Dashboard.',
+      'Annotate: the zoom out, zoom in, fit and actual-size buttons over the picture are the larger, finger-sized ones on the desktop as well as on iPad and iPhone, with a larger zoom percentage, the same as in the CTS Dashboard.',
     ],
   ),
   ChangelogEntry(
@@ -681,7 +690,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 23, 2026',
     title: 'iPhone: the screenshot button is back',
     changes: [
-      'iPhone: the camera (Screenshot & annotate) is on the top bar again - it had been left off to save room, which left no way to annotate the screen.',
+      'iPhone: the camera (Screenshot & annotate) is on the top bar again. It had been left off to save room, which left you no way to annotate the screen.',
     ],
   ),
   ChangelogEntry(
@@ -716,7 +725,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 23, 2026',
     title: 'Settings no longer freezes when the file share is down',
     changes: [
-      'Settings: the update folder line no longer freezes the window while the file share is unavailable - the folder is checked in the background and the line updates when it answers.',
+      'Settings: the update folder line no longer freezes the window while the file share is unavailable. The folder is checked in the background and the line updates when it answers.',
     ],
   ),
   ChangelogEntry(
@@ -724,9 +733,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 23, 2026',
     title: 'Walls on iPhone: Mounting draws, and walls open zoomed in',
     changes: [
-      'Walls on an iPhone: Mounting no longer draws as "This part of the page could not be drawn". With its buttons taller than the page, the page scrolls - the buttons go up and away and the wall and its list fill the screen under them.',
+      'Walls on an iPhone: Mounting no longer draws as "This part of the page could not be drawn". With its buttons taller than the page, the page scrolls: the buttons go up and away and the wall and its list fill the screen under them.',
       'iPad and iPhone: a wall opens zoomed to the wall itself, readable without pinching, once per wall and per view. Fit still shows the whole sheet.',
-      'Mounting: the schedule is drawn over the drawing, so a selected item running past the wall\'s end - surface mount conduit - no longer draws its outline across the table.',
+      'Mounting: the schedule is drawn over the drawing, so a selected item running past the wall\'s end (surface mount conduit, say) no longer draws its outline across the table.',
     ],
   ),
   ChangelogEntry(
@@ -750,7 +759,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 20, 2026',
     title: 'Notes open in a large box',
     changes: [
-      'Notes and to do items open in a large box to read, scroll and edit in, with Done and Cancel: a tap on the box on an iPad or iPhone, the expand button at the box\'s right on a desktop. On the job\'s and each room\'s notes, to do items and how they were resolved, a room\'s notes on the room list, a vendor\'s, a plan\'s and a spare\'s notes, and a catalog entry\'s.',
+      'Notes and to do items open in a large box to read, scroll and edit in, with Done and Cancel: a tap on the box on an iPad or iPhone, the expand button at the box\'s right on a desktop. This works on the job\'s and each room\'s notes, to do items and how they were resolved, a room\'s notes on the room list, a vendor\'s, a plan\'s and a spare\'s notes, and a catalog entry\'s.',
     ],
   ),
   ChangelogEntry(
@@ -774,7 +783,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 20, 2026',
     title: 'Open folder on iPad and iPhone opens the Files app',
     changes: [
-      'iPad and iPhone: Open folder - on the bar after a save, and anywhere else the app offers one - opens the Files app at that folder, instead of a red note giving the folder\'s Windows path. If iOS will not open it, the note says where it is in the Files app.',
+      'iPad and iPhone: Open folder (on the bar after a save, and anywhere else the app offers one) opens the Files app at that folder, instead of a red note giving the folder\'s Windows path. If iOS won\'t open it, the note says where it is in the Files app.',
     ],
   ),
   ChangelogEntry(
@@ -784,11 +793,11 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'The room picker stays across the top on every tab while a job is open, so another room is one tap away from the Cost or Lifecycle page.',
       'Project > Plans: a plan added on a PC shows its file name rather than the whole C:\\ path, and on a phone its buttons go under the name and the two boxes stack.',
-      'Project > Timeline: Take me there no longer leaves a scroll bar across the middle of the rail - the bar sits under the dates - and the job list puts each note on its own line with its date, status and invite under it.',
+      'Project > Timeline: Take me there no longer leaves a scroll bar across the middle of the rail (the bar sits under the dates), and the job list puts each note on its own line with its date, status and invite under it.',
       'Project > Quotes: on a phone each package\'s quote status and its line count and total go on a line under its name instead of off the right edge.',
       'Project > To do: the note to add has the full width, and each item\'s room, age and due date wrap instead of running off the screen.',
       'Project > Lifecycle: on a phone each room\'s figures and its budget for each year go under its name, so all of it shows.',
-      'A room\'s Lifecycle, when it falls due: only as many years are labelled as the line has room for.',
+      'A room\'s Lifecycle, when it falls due: only as many years are labeled as the line has room for.',
       'Cost on a phone: Qty and Spares sit side by side in equal halves, with Total and Unit price under them and the line\'s money on the right.',
       'Racks with nothing in them scroll on a short screen.',
     ],
@@ -853,7 +862,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 20, 2026',
     title: 'Pulls from the online copy listed by room',
     changes: [
-      'Bring back from the online copy (the Google Sheet or the synced workbook) now lists what it found by room and by part of the job - each room, Parts, Deliveries, Purchase orders, and any other tab - rather than one long list. Each says how many lines were added, removed and changed, names what was added, and opens to show the changes themselves. A long pull starts with every group closed.',
+      'Bring back from the online copy (the Google Sheet or the synced workbook) now lists what it found by room and by part of the job (each room, Parts, Deliveries, Purchase orders, and any other tab) instead of one long list. Each says how many lines were added, removed and changed, names what was added, and opens to show the changes themselves. A long pull starts with every group closed.',
       'The history file kept beside the project lists each pull the same way, a heading per room or section with what was added.',
       'Project > Equipment on an iPhone: each part\'s name, rooms and notes take the full width of the row, and the quantity, prices, vendor and order dates wrap underneath, instead of the name being squeezed into a narrow strip. The headings above still sort.',
       'iPad and iPhone: Discard changes and resync, in the CTS share panel, throws away every change on the device the share hasn\'t got, files waiting for review too, and takes the share\'s versions. Offline, a job file goes back to how it was last synced and the newest versions come down when the share answers. The open job is read again, and the device\'s versions are kept on it first.',
@@ -901,8 +910,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Add to room from the catalog; the add list at any size',
     changes: [
-      'Add equipment, cable, hardware and other items: the catalog list always has room to show its matches. At a large interface size it had none - the notes and boxes around it took the whole dialog and no items showed. The dialog now scrolls, the list keeps a height of its own, and the In kind box wraps rather than running off.',
-      'Catalog: Add to room, beside Duplicate, puts the item on a room estimate - the open room, or any room on the open job - with how many. The open room takes it with Undo; another room has its cost file written.',
+      'Add equipment, cable, hardware and other items: the catalog list always has room to show its matches. At a large interface size it had none: the notes and boxes around it took the whole dialog and no items showed. The dialog now scrolls, the list keeps a height of its own, and the In kind box wraps rather than running off.',
+      'Catalog: Add to room, beside Duplicate, puts the item on a room estimate (the open room, or any room on the open job) with how many. The open room takes it with Undo; another room has its cost file written.',
       'Compare rooms: copying items or quantities across closes the window, and the app says what was copied.',
       'Quote requests open on PDF, listed first, rather than Excel.',
     ],
@@ -913,7 +922,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'A narrower tab rail on a small window; PDF columns that hold; the budget in one place',
     changes: [
       'The Tabs rail drops to its narrowest, icons only, when the window is made smaller, and goes back to the width it was given when the window widens again.',
-      'Quote request PDF: with the Rooms column on, the headings and figures keep their size and width - Qty and the prices get a fixed width, the text columns share the rest, and the rooms wrap onto more lines instead of squeezing everything else.',
+      'Quote request PDF: with the Rooms column on, the headings and figures keep their size and width: Qty and the prices get a fixed width, the text columns share the rest, and the rooms wrap onto more lines instead of squeezing everything else.',
       'Project > Rooms, Priority list: Expand all, Collapse all and the room sort sit under the Priority list | All rooms switch, as the All rooms controls do.',
       'Project > Rooms: the budget lives in the Budget card. The maximum is set and locked there, and what the priorities set aside, what is free or over, and the breakdowns by who pays and which department show under it as Funding. Priorities and funding keeps the priority groups.',
     ],
@@ -923,11 +932,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Catalog on a phone, larger type, the chat button stays',
     changes: [
-      'iPhone: the Catalog is the model list OR the entry, each the full width; pick a model to open it and the bar over it goes back. Model, Manufacturer and Part number are one to a line.',
+      'iPhone: the Catalog is the model list or the entry, each the full width; pick a model to open it and the bar over it goes back. Model, Manufacturer and Part number are one to a line.',
       'iPad and iPhone: the Catalog\'s nine buttons are New device, New cost item and a More menu (Education prices, Merge, Tidy categories, Priced on, Export, Reload); duplicate part numbers still show in red.',
-      'iPad and iPhone: the text is a size larger by default - a touch more on a phone.',
+      'iPad and iPhone: the text is a size larger by default, and a touch more on a phone.',
       'iPhone: dialogs reach nearly edge to edge, and the avatar menu is wide enough for a whole campus address; your name and address read in full ink and open your profile.',
-      'The team chat button no longer hides on a page that is only a little taller than the screen, like the start page on a phone - it steps aside only after real scrolling down.',
+      'The team chat button no longer hides on a page that is only a little taller than the screen, like the start page on a phone. It only steps aside once you\'ve really scrolled down.',
     ],
   ),
   ChangelogEntry(
@@ -935,7 +944,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Room names readable on a phone',
     changes: [
-      'iPhone: in All rooms, a room\'s name has the first line to itself, with its total and its buttons on the line under it - side by side, the name was squeezed to a letter a line.',
+      'iPhone: in All rooms, a room\'s name has the first line to itself, with its total and its buttons on the line under it. Side by side, the name was squeezed to a letter a line.',
       'iPhone: the Budget card\'s Total budget box shrinks to fit beside its title, and the job\'s Buildings field has a line of its own, with the project number and tax rate under it.',
     ],
   ),
@@ -952,13 +961,13 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Notes on the iPad',
     changes: [
-      'iPad and iPhone: the notes panel has no pop-out button - iOS runs one copy of the app, so the panel is the notes window there.',
+      'iPad and iPhone: the notes panel has no pop-out button. iOS runs one copy of the app, so there the panel is the notes window.',
     ],
   ),
   ChangelogEntry(
     version: '0.5.234',
     date: 'November 19, 2026',
-    title: 'A notes window - Ctrl+N',
+    title: 'A notes window (Ctrl+N)',
     changes: [
       'Ctrl+N opens a notes panel that floats over the app and can be dragged and resized anywhere in it. It writes straight into the open room\u2019s cost notes, or the project notes on the Project tab, and follows you as you move between them. Ctrl+N again closes it. The key can be changed under App Config > Keyboard shortcuts (Notes window).',
       'Pop out (the arrow in its title bar) moves the notes into a window of their own, like the CTS Dashboard\u2019s terminal and network windows. What is typed in either one shows in the other, and Back into the app docks it again. The window closes with the app.',
@@ -971,8 +980,8 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Design options: the design being switched to shows a small spinner on its button until it is the room, and the others wait until the switch is done.',
       'Project > Rooms: a Priority list | All rooms switch above them shows one list at a time. The priority groups start open, with Expand all and Collapse all on the Priorities and funding card; the room list has its sort and its own Expand all and Collapse all right above it.',
-      'Quote requests: a Show pricing switch on each quote, off by default - the request lists unit counts only. Switched on, it adds our unit and extended prices and the estimated total for the quote.',
-      'Cost page: the Device box is outlined only while it shows a name the app made up - a model, a category or a config device number. Typing a name makes it a normal box at once, and the name is kept on the line; blanking it puts an automatic name back on the device and the outline returns.',
+      'Quote requests: a Show pricing switch on each quote, off by default, so the request lists unit counts only. Switched on, it adds our unit and extended prices and the estimated total for the quote.',
+      'Cost page: the Device box is outlined only while it shows a name the app made up: a model, a category or a config device number. Typing a name makes it a normal box at once, and the name is kept on the line; blanking it puts an automatic name back on the device and the outline returns.',
     ],
   ),
   ChangelogEntry(
@@ -980,7 +989,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Design options switch at a click, and keep their own totals',
     changes: [
-      'Design options: clicking another design switches to it straight away - no question first. The room is still saved before it changes, and the design it was is kept as it is.',
+      'Design options: clicking another design switches to it straight away, with no question first. The room is still saved before it changes, and the design it was is kept as it is.',
       'Design options: the totals no longer swap when you click between designs. The repricing that runs after a save waits until a switch is finished, and is not written if the room has changed design in the meantime.',
       'iPad: the share and offline-copy paths are built with the device\'s own separators throughout.',
     ],
@@ -990,14 +999,14 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Opening a job never saves it; Cost page sections, swaps and sorting',
     changes: [
-      'Opening a project no longer writes it. It used to save the job on open whenever a room\'s files looked newer - on every PC and the iPad - and one of those saves was cut off on the share, leaving a job that would not open (Format Exception). The room check is kept in memory and goes with the next save you make.',
+      'Opening a project no longer writes it. It used to save the job on open whenever a room\'s files looked newer (on every PC and the iPad), and one of those saves was cut off on the share, leaving a job that wouldn\'t open (Format Exception). The room check is kept in memory and goes with the next save you make.',
       'Every save checks the file on disk is as long as what was written. If not it is written once more, and if it is still short the save says it failed rather than leaving a cut-off file.',
-      'Cost page: parts not bought on this job - in kind, furnished by others or already in the room - move out of Equipment, Rack hardware and Other items into their own card, Not bought on this job, with who supplies each, what it is worth and the button to put it back.',
-      'Cost page: a device name nobody chose - no name typed and no device in the room config behind it - is outlined and in italics, so it reads as named automatically.',
+      'Cost page: parts not bought on this job (in kind, furnished by others or already in the room) move out of Equipment, Rack hardware and Other items into their own card, Not bought on this job, with who supplies each, what it is worth and the button to put it back.',
+      'Cost page: a device name nobody chose (no name typed and no device in the room config behind it) is outlined and in italics, so it reads as named automatically.',
       'Cost page: clicking a line\'s model opens its details with a Swap for another item button, the same as the row\'s Replace.',
-      'Swapping a drawn device for another model asks whether to rename it - an 8" touch panel swapped for an MLC no longer keeps "Touch panel" unasked.',
+      'Swapping a drawn device for another model asks whether to rename it. An 8" touch panel swapped for an MLC no longer keeps "Touch panel" without asking.',
       'Cost page: with Sort by Device name, a line added here sorts in among the drawn ones instead of landing at the bottom. Adding or removing a line, or opening another room, re-sorts the table; only a rename holds the rows still while you type.',
-      'Cost page on the desktop: a window narrower than the full tables switches to the iPad layout - each row\'s buttons behind one ... button, tighter columns - and only scrolls sideways below that.',
+      'Cost page on the desktop: a window narrower than the full tables switches to the iPad layout (each row\'s buttons behind one ... button, tighter columns) and only scrolls sideways below that.',
       'Alternative designs: saving the room reprices every design option at today\'s tax rate and catalog and records the totals, so the figures beside each option are current. An option priced on its own also uses the room\'s base tax rate.',
       'Project: the open section\'s highlight fills its whole tile.',
     ],
@@ -1005,10 +1014,10 @@ const List<ChangelogEntry> kChangelog = [
   ChangelogEntry(
     version: '0.5.230',
     date: 'November 19, 2026',
-    title: 'Equal section tiles; quote requests ask only for what is bought',
+    title: 'Equal section tiles; quote requests ask only for what\'s bought',
     changes: [
-      'Project: the sections along the top are all the same width and fill the strip. None is narrower than the longest name, so no name shrinks; when they cannot all fit at that width, the strip scrolls sideways.',
-      'Quote requests leave out what the job is not paying for: parts already in the room, given in kind or furnished by others. A part partly furnished asks only for the units being bought, in the quantities and the Rooms column alike.',
+      'Project: the sections along the top are all the same width and fill the strip. Each is at least as wide as the longest name, so no name shrinks. When they can\'t all fit at that width, the strip scrolls sideways.',
+      'Quote requests leave out what the job isn\'t paying for: parts already in the room, given in kind or furnished by others. A part that\'s partly furnished asks only for the units being bought, in the quantities and in the Rooms column.',
     ],
   ),
   ChangelogEntry(
@@ -1016,7 +1025,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Project sections across the full width',
     changes: [
-      'Project: the sections along the top fill the width with even spacing, the highlight sized to the name rather than stretched into a long bar. Short of room the names shrink a little at most, then the strip scrolls sideways.',
+      'Project: the sections along the top fill the width with even spacing. The highlight is sized to the name, so it\'s no longer a long bar. When space runs short the names shrink a little at most, then the strip scrolls sideways.',
     ],
   ),
   ChangelogEntry(
@@ -1026,11 +1035,11 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Quote request edit screen: wider, with each quote folding open and shut. A single quote opens unfolded.',
       'Each quote has Check all and Uncheck all for its items.',
-      'Rooms on a quote: untick a room to take its units off the request - an item left with none is off too. Show rooms on the request adds a Rooms column with each room and its count.',
-      'Header and footer on the quote request: a title, a subtitle (the package name when blank) and a footer line. The PDF carries the logo, color and Prepared by from App Config, as the estimate PDF does.',
+      'Rooms on a quote: untick a room to take its units off the request. An item left with none drops off too. Show rooms on the request adds a Rooms column with each room and its count.',
+      'Header and footer on the quote request: a title, a subtitle (the package name when blank) and a footer line. The PDF uses the logo, color and Prepared by from App Config, just like the estimate PDF.',
       'Preview opens the quote request full screen.',
-      'Job list: a finished note has a Resolved box for how it was settled - "Steph confirmed DPR painters can paint the hardware white". Optional, kept with the note, in the history, and on the timeline export after Done.',
-      'Project: the section buttons along the top (Rooms, Labor, Equipment and the rest) are near-square tiles with their names at full size. When they do not all fit across, the strip scrolls sideways, as on the iPad, instead of shrinking the text.',
+      'Job list: a finished note has a Resolved box for how it was settled, like "Steph confirmed DPR painters can paint the hardware white". It\'s optional, and it\'s kept with the note, in the history and on the timeline export after Done.',
+      'Project: the section buttons along the top (Rooms, Labor, Equipment and the rest) are near-square tiles with their names at full size. When they don\'t all fit across, the strip scrolls sideways like it does on the iPad. The text doesn\'t shrink.',
       'Cost page: Preview the cost estimate, on the Export menu, shows the estimate PDF full screen with a Save button.',
     ],
   ),
@@ -1039,7 +1048,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Section strip fix',
     changes: [
-      'Project: the section strip\'s own sideways scrolling no longer disturbs the page under it (the Lifecycle replacement sheet opened at the wrong size on a narrow window), and every section is built so the one that is open can always be scrolled to.',
+      'Project: the section strip\'s own sideways scrolling no longer disturbs the page under it (the Lifecycle replacement sheet used to open at the wrong size on a narrow window). Every section is now built up front, so you can always scroll to the one that\'s open.',
     ],
   ),
   ChangelogEntry(
@@ -1047,9 +1056,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Procurement dropdowns, sections that scroll, bigger touch targets',
     changes: [
-      'AV procurement: Install before drywall or after paint, Ordered and Delivered are dropdowns right in the cell. Ordered and Delivered still follow the job\'s orders and delivery log; the dropdown marks a line by hand only when there is nothing on record.',
-      'AV procurement: pressing a line opens its editor with the box you pressed outlined, tinted and scrolled to, and a text box ready to type in. Desktop and iPad alike.',
-      'Project: each section across the top is as wide as its name and never shrunk; when they do not all fit, the strip scrolls sideways.',
+      'AV procurement: Install before drywall or after paint, Ordered and Delivered are dropdowns right in the cell. Ordered and Delivered still follow the job\'s orders and delivery log. The dropdown only marks a line by hand when there\'s nothing on record.',
+      'AV procurement: press a line and its editor opens with the box you pressed outlined, tinted and scrolled into view, and a text box ready to type in. It works the same on the desktop and the iPad.',
+      'Project: each section across the top is as wide as its name and never shrinks. When they don\'t all fit, the strip scrolls sideways.',
       'iPad and iPhone: the icons in the tab rail are a size larger, and the folded Project bar strip is taller and easier to tap.',
     ],
   ),
@@ -1058,9 +1067,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Fewer reminders, readable Schema and Flow Rules on a phone',
     changes: [
-      'iPad and iPhone: "changed on this device and on the share" is said once - when the file is first held, when you open it, and when you change it here again - instead of after every sync. The red count on the cloud button stays until it is reviewed.',
-      'iPad and iPhone: a room or job opened from the share no longer shows the orange "open from a copy on this PC" triangle - the share is recognised as the share. Where the note does apply, a tap on it shows what it says.',
-      'iPhone: Schema and Flow Rules put their sections in a row of chips across the top, with the page the full width under them, instead of a list beside it that left the page a letter wide.',
+      'iPad and iPhone: you\'re told "changed on this device and on the share" when the file is first held, when you open it, and when you change it here again. It no longer comes up after every sync. The red count on the cloud button stays until it\'s reviewed.',
+      'iPad and iPhone: a room or job opened from the share no longer shows the orange "open from a copy on this PC" triangle. The app now knows the share is the share. Where the note does apply, tap it to read what it says.',
+      'iPhone: Schema and Flow Rules put their sections in a row of chips across the top, with the page full width under them. The old list beside the page squeezed it to a letter wide.',
     ],
   ),
   ChangelogEntry(
@@ -1068,10 +1077,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Project sections across the top, phone fixes',
     changes: [
-      'Project: the sections - Rooms, Labor, Equipment, Plans, Timeline, Deliveries, Lifecycle and the rest - run across the full width under the project bar and stay there while the page scrolls, each an icon over its name, on the desktop, the iPad and the iPhone. Where they would be squeezed - an iPhone, a large Interface Size - the strip scrolls sideways instead of shrinking the words.',
+      'Project: the sections (Rooms, Labor, Equipment, Plans, Timeline, Deliveries, Lifecycle and the rest) run across the full width under the project bar and stay put while the page scrolls. Each is an icon over its name, on the desktop, the iPad and the iPhone. Where they\'d be squeezed, like on an iPhone or at a large Interface Size, the strip scrolls sideways so the words don\'t shrink.',
       'iPhone: Floor Plan\'s Sheet and Look groups sit under the title instead of being squeezed to lines beside it, and the sheets have a row of their own with Add sheet and the sheet\'s buttons under them.',
       'iPhone: messages pop up above the tab bar instead of over it.',
-      'iPad and iPhone: a folded side pane - AV Flow\'s Devices, Floor Plan\'s Sheet & locations - is a plain tab at the edge, not the selected color.',
+      'iPad and iPhone: a folded side pane (AV Flow\'s Devices, Floor Plan\'s Sheet & locations) is a plain tab at the edge instead of the selected color.',
       'Quotes: on a narrow screen each vendor\'s boxes stack, so its trash can stays on screen.',
     ],
   ),
@@ -1080,7 +1089,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Every tab on the iPhone, a whole job offline, landscape',
     changes: [
-      'iPhone: the bar along the bottom scrolls sideways to every tab - Schematic, AV Flow, Cabling, Devices and the rest after the everyday ones - and keeps the tab you are on in view.',
+      'iPhone: the bar along the bottom scrolls sideways to every tab. Schematic, AV Flow, Cabling, Devices and the rest come after the everyday ones, and the tab you\'re on stays in view.',
       'iPad and iPhone: Download all of a job, in the share panel, keeps the job, every room and every building plan on the device, wherever on the share they are, and keeps them syncing.',
       'iPhone on its side: the top bar is slimmer, the project bar folds to a strip (tap it to bring it back) and the tabs are icons only.',
       'iPhone: Floor Plan\'s folded bars share one row of chips instead of a full line each, and the Sheet & locations panel is a blue tab on the right edge that opens across the screen.',
@@ -1091,8 +1100,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Measure on a touch screen',
     changes: [
-      'Walls: with an item selected, a long press on another item measures to it - Shift+click for a touch screen. The distances are under Measure to, in the panel under the wall on a phone. A long press with nothing selected selects what it is on.',
-      'Walls: a tap selects on the finger lifting rather than landing, so a long press does not first select what it is held on.',
+      'Walls: with an item selected, long-press another item to measure to it. It\'s Shift+click for a touch screen. The distances show under Measure to (in the panel under the wall on a phone). A long press with nothing selected selects whatever it\'s on.',
+      'Walls: a tap selects when your finger lifts, not when it lands, so a long press doesn\'t first select what it\'s held on.',
     ],
   ),
   ChangelogEntry(
@@ -1100,12 +1109,12 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Edit a quote request before it goes out',
     changes: [
-      'Quote requests open an edit screen first: pick Excel, PDF or both, and untick any item that should not be on the request. A package with every item unticked is skipped. The choices are kept until the app closes.',
-      'Quote requests list every item in one table - cabling no longer has its own section.',
+      'Quote requests open an edit screen first: pick Excel, PDF or both, and untick any item that shouldn\'t be on the request. A package with every item unticked is skipped. The choices are kept until the app closes.',
+      'Quote requests list every item in one table. Cabling no longer has its own section.',
       'Quote requests no longer have Your unit price, Your extended or Lead time columns. The vendor sends back their own quote.',
       'One quote on its own: each package\'s quote block has a Quote request button that opens the edit screen for just that package.',
       'Preview on the quote request edit screen shows the request as the PDF that will go out, with any unticked items already left off.',
-      'Optional upgrades card: the options total, then Options (with taxes) - what they add to the room - then Room without options (with taxes) and Room with options (with taxes).',
+      'Optional upgrades card: the options total, then Options (with taxes), which is what they add to the room, then Room without options (with taxes) and Room with options (with taxes).',
     ],
   ),
   ChangelogEntry(
@@ -1114,8 +1123,8 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Walls on a touch screen',
     changes: [
       'Walls: pinch to zoom and move two fingers to pan, on the iPad, the iPhone and a trackpad. One finger still moves an item or the view; a second finger landing mid-drag puts the item back and zooms instead.',
-      'Walls on a narrow screen (an iPad held upright, a phone): the wall across the full width with the item list and editor in a panel under it, instead of a column beside it. Drag the handle between them to give either more room; double-tap it to shrink the panel.',
-      'The Schematic, AV Flow, Floor Plan, Cabling and Racks drawings already pinch and pan with two fingers - checked on the iPad, starting on a device box as well as on empty space.',
+      'Walls on a narrow screen (an iPad held upright, a phone): the wall spans the full width, with the item list and editor in a panel under it instead of a column beside it. Drag the handle between them to give either more room; double-tap it to shrink the panel.',
+      'The Schematic, AV Flow, Floor Plan, Cabling and Racks drawings already pinch and pan with two fingers. Checked on the iPad, starting a pinch on a device box and on empty space.',
     ],
   ),
   ChangelogEntry(
@@ -1123,16 +1132,16 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 19, 2026',
     title: 'Manuals on the iPad, Find without a keyboard, close means close, sizes per device',
     changes: [
-      'iPad and iPhone: device manuals open. A manual\'s PDF was looked for at a Windows-style path and never found; and the Dashboard\'s manuals folder is now kept on the device with the rest of the offline copy (brought down only, never sent back), so a manual opens with no network. A switch in the share panel turns that off.',
-      'iPad and iPhone: a Manuals Folder set on a Windows PC to its own drive (C:\\...) roams with the settings but cannot be reached here, so the share\'s manuals are used instead.',
-      'iPad and iPhone: "Open externally" and the other open buttons show the file in Quick Look - PDFs, photos and Office files - with Share and Open In from there.',
-      'iPad and iPhone: a Find button in the top bar opens the same find-on-page bar as Ctrl+F, for when there is no keyboard.',
-      'Closing a project closes the room that is open too, after the project, asking to save the room if it has changes (Stay here keeps it open). The X on a campus closes the campus, the project and the room the same way. On the desktop as well.',
-      'The team chat button in the lower right steps out of the way while a page is scrolled down and at the end of it, so nothing in that corner is stuck under it; scrolling back up brings it back.',
+      'iPad and iPhone: device manuals open now. The app was looking for a manual\'s PDF at a Windows-style path and never finding it. The Dashboard\'s manuals folder is also kept on the device with the rest of the offline copy (brought down only, never sent back), so a manual opens with no network. A switch in the share panel turns that off.',
+      'iPad and iPhone: a Manuals Folder set on a Windows PC to its own drive (C:\\...) roams with the settings but can\'t be reached here, so the app uses the share\'s manuals instead.',
+      'iPad and iPhone: "Open externally" and the other open buttons show the file in Quick Look (PDFs, photos and Office files), with Share and Open In from there.',
+      'iPad and iPhone: a Find button in the top bar opens the same find-on-page bar as Ctrl+F, for when there\'s no keyboard.',
+      'Closing a project also closes the open room, right after the project. If the room has changes it asks to save them (Stay here keeps it open). The X on a campus closes the campus, the project and the room the same way. This works on the desktop too.',
+      'The team chat button in the lower right gets out of the way while you scroll down a page and when you reach the end, so nothing in that corner is stuck under it. Scroll back up and it returns.',
       'iPhone: a cost line\'s Extended price stays at the right of its card; the procurement log\'s room bands shrink to fit instead of cutting the room number off; a job\'s room rows show their whole total, with their buttons behind a ... button; and the room picker has its own row on the Project page.',
       'Convert shows only on a room\'s own pages, not on the Project page.',
-      'Open - a room, a project or a campus - starts in the Projects folder on the file server every time, on the desktop and the iPad.',
-      'Interface Size and Text Size are kept apart for the desktop, the iPad and the iPhone. They still follow your account, but each kind of device keeps its own - an iPad with none yet starts at normal size instead of the desktop\'s.',
+      'Open (for a room, a project or a campus) starts in the Projects folder on the file server every time, on the desktop and the iPad.',
+      'Interface Size and Text Size are kept apart for the desktop, the iPad and the iPhone. They still follow your account, but each kind of device keeps its own. An iPad with none set yet starts at normal size, not the desktop\'s.',
     ],
   ),
   ChangelogEntry(
@@ -1150,13 +1159,13 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 18, 2026',
     title: 'iPhone, and a slimmer procurement log',
     changes: [
-      'iPhone: a slimmer app. The tabs are a bar along the bottom - Cost, Lifecycle, Wizard, Floor Plan, Walls, Racks and Photos, with Project first when a job is open - and every page is laid out to the phone\'s width instead of scrolling sideways.',
-      'iPhone: each cost line is a card - its name and model on top, every figure under them with its own caption - with its buttons behind the ... button. The cost headings put their buttons under the title, and the job\'s fields go two to a row.',
+      'iPhone: a slimmer app. The tabs are a bar along the bottom (Cost, Lifecycle, Wizard, Floor Plan, Walls, Racks and Photos, with Project first when a job is open), and every page fits the phone\'s width instead of scrolling sideways.',
+      'iPhone: each cost line is a card, with its name and model on top and every figure under them with its own caption. Its buttons are behind the ... button. The cost headings put their buttons under the title, and the job\'s fields go two to a row.',
       'iPhone: the top bar keeps the file menu, undo, redo, the share and you; History, Revert, Screenshot and Search stay on the iPad and the desktop. Project and Room in the bar are their icons.',
-      'iPad and iPhone: AV procurement is slimmer - Columns, Spreadsheet and Image are icon buttons, the help is behind the (i), the room bands read "ARTS 105 (4)" and the device column is narrower, so more of the log is on screen.',
+      'iPad and iPhone: AV procurement is slimmer. Columns, Spreadsheet and Image are icon buttons, the help is behind the (i), the room bands read "ARTS 105 (4)" and the device column is narrower, so more of the log fits on screen.',
       'iPad and iPhone: the rack elevation fits the screen when its tab opens, and the rack tools start folded like the other toolbars.',
       'The "Tabs" heading over the tab rail shrinks to fit instead of reading "T...".',
-      'iPad and iPhone: recent files and rooms saved before an app update open again - iOS moves the app\'s folder on every update, and the old paths are followed to the new one.',
+      'iPad and iPhone: recent files and rooms saved before an app update open again. iOS moves the app\'s folder on every update, so the app now follows the old paths to the new one.',
     ],
   ),
   ChangelogEntry(
@@ -1164,9 +1173,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 18, 2026',
     title: 'iPad: more room for the page',
     changes: [
-      'iOS: the top bar no longer leaves a blank band over its buttons, and it and the project bar are the height of their buttons; the bottom of every page is no longer cut off under the home indicator.',
-      'iOS: the page toolbars - Floor Plan, Walls, Cabling, Schematic, AV Flow, Racks - start folded to their names, and the panes beside a drawing start closed, so the plan is readable as soon as it opens. A tap opens either.',
-      'iOS: the cost tables fit the screen. Each line\'s buttons are behind its ... button, Price from is left off (it is still in the PDF) and the figures are narrower.',
+      'iOS: the top bar no longer leaves a blank band over its buttons, and both it and the project bar are only as tall as their buttons. The bottom of every page isn\'t cut off under the home indicator anymore.',
+      'iOS: the page toolbars (Floor Plan, Walls, Cabling, Schematic, AV Flow, Racks) start folded to their names, and the panes beside a drawing start closed, so the plan is readable as soon as it opens. A tap opens either.',
+      'iOS: the cost tables fit the screen. Each line\'s buttons are behind its ... button, Price from is left off (it\'s still in the PDF) and the figures are narrower.',
     ],
   ),
   ChangelogEntry(
@@ -1174,11 +1183,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 18, 2026',
     title: 'iPad: the CTS share, offline',
     changes: [
-      'iOS: the CTS share. Connect doit-files in the Files app (on campus or the VPN), then pick the Classroom Technology folder once; every \\\\doit-files path the app holds - the Root Folder, the team folder, rooms in a job - is that folder on the iPad.',
-      'iOS: offline. Configurator_Files and every job opened on the iPad are kept on it, and the app works from that copy when the share does not answer. Edits made offline go up when it answers again. A file changed on the iPad and on the share is never combined on its own: it waits, untouched on both sides, until it is reviewed - a JSON file through the same Combine screens as two people saving at once, anything else kept as one side or both.',
+      'iOS: the CTS share. Connect doit-files in the Files app (on campus or the VPN), then pick the Classroom Technology folder once. After that, every \\\\doit-files path the app holds (the Root Folder, the team folder, rooms in a job) points to that folder on the iPad.',
+      'iOS: offline. Configurator_Files and every job opened on the iPad are kept on it, and the app works from that copy when the share doesn\'t answer. Edits made offline go up once it answers again. A file changed on both the iPad and the share is never combined on its own. It waits, untouched on both sides, until you review it: a JSON file goes through the same Combine screens as two people saving at once, and anything else is kept as one side or both.',
       'iOS: sign in with your campus username once; your settings, picture, presence and chat come from it, and it goes on everything you save. Team chat and presence work as in the CTS Dashboard.',
       'iOS: open, save and folder dialogs browse the share and the iPad in place, so a room opens with its walls, racks and drawings, and a room opens from a job.',
-      'iOS: text and controls sized for the screen; the tab rail starts as icons. Room in the CTS Dashboard opens the dashboard app, or says how to get there.',
+      'iOS: text and controls are sized for the screen, and the tab rail starts as icons. Room in the CTS Dashboard opens the dashboard app, or says how to get there.',
       'Funding: the room table scrolls sideways on a narrow screen instead of squeezing room names to a letter a line.',
     ],
   ),
@@ -1212,7 +1221,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 17, 2026',
     title: 'Combine: who changed what, line by line',
     changes: [
-      'Combine: says who saved by the name they go by ("Derek Stanley on DSNPC3") rather than a login. A job\'s or a room\'s history that has reached 500 entries no longer comes up as "500 items - kept yours": each new entry is its own line, naming who did what - a job\'s grouped by room, a room\'s by Cost, AV Flow, Floor Plan and the other tabs. Changes in a room\'s drawings are listed under the tab they are on rather than "AV drawing", and deliveries by their item instead of "an entry".',
+      'Combine: shows who saved by the name they go by ("Derek Stanley on DSNPC3") instead of a login. A job\'s or a room\'s history that has reached 500 entries no longer comes up as "500 items - kept yours". Each new entry gets its own line saying who did what, grouped by room for a job and by Cost, AV Flow, Floor Plan and the other tabs for a room. Changes in a room\'s drawings are listed under the tab they\'re on instead of "AV drawing", and deliveries by their item instead of "an entry".',
     ],
   ),
   ChangelogEntry(
@@ -1228,7 +1237,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 16, 2026',
     title: 'Compare: copy a similar model between rooms',
     changes: [
-      'Compare and copy between rooms: a different model is no longer skipped as "already in" the room just because its box has the same name - a Crosspoint 84 Q MA drawn as Switcher copies into a room whose Crosspoint 84 4K Q SA is also Switcher. Parts match on part number, else model. Copy anyway ticks parts the other room already has and adds them alongside as new lines. Two parts with one name no longer tick together, and Tick all picks only the rows shown.',
+      'Compare and copy between rooms: a different model is no longer skipped as "already in" the room just because its box has the same name. A Crosspoint 84 Q MA drawn as Switcher now copies into a room whose Crosspoint 84 4K Q SA is also Switcher. Parts match on part number, then on model. Copy anyway ticks parts the other room already has and adds them alongside as new lines. Two parts with one name no longer tick together, and Tick all picks only the rows shown.',
     ],
   ),
   ChangelogEntry(
@@ -1236,7 +1245,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 16, 2026',
     title: 'Walls: Newline mount plate where the drawing has it',
     changes: [
-      'Walls: the Newline tilt mount (EPR8A50600-000) seats its plate where Newline\'s drawing has it - the arms\' top holes 3.96" above the plate\'s top, so an 800 x 400 display\'s holes center 0.97" above the plate\'s center line instead of on it. A Newline mount already on a wall shows Use catalog sizes to move its plate.',
+      'Walls: the Newline tilt mount (EPR8A50600-000) seats its plate where Newline\'s drawing has it. The arms\' top holes are 3.96" above the plate\'s top, so an 800 x 400 display\'s holes center 0.97" above the plate\'s center line instead of on it. A Newline mount already on a wall shows Use catalog sizes to move its plate.',
       'Catalog: a wall mount records how far its arms\' top holes sit above where the hooks seat on the plate (Top holes above hook), and Save sizes to catalog keeps it.',
     ],
   ),
@@ -1245,7 +1254,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 16, 2026',
     title: 'Walls: measure points stand out',
     changes: [
-      'Walls: measure points stand out on the drawing - a teal dot on each point picked, a dashed teal line for a hole row, the floor or the ceiling, and a heavier teal dimension set clear of the selected item\'s blue ones.',
+      'Walls: measure points stand out on the drawing. Each point picked gets a teal dot, a hole row, the floor or the ceiling gets a dashed teal line, and the dimension is a heavier teal, set clear of the selected item\'s blue ones.',
     ],
   ),
   ChangelogEntry(
@@ -1253,7 +1262,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 16, 2026',
     title: 'Walls: measure a single VESA hole',
     changes: [
-      'Walls: Measure points lists each VESA hole on its own - top left, top right, bottom left and bottom right - for a display and for a mount, so a single hole measures to the ceiling, the floor or a wall end. Picking a hole row with the floor or ceiling now says to pick a point instead.',
+      'Walls: Measure points lists each VESA hole on its own (top left, top right, bottom left and bottom right) for a display and for a mount, so you can measure a single hole to the ceiling, the floor or a wall end. Picking a hole row with the floor or ceiling now tells you to pick a point instead.',
       'Walls: a zoomed-in drawing no longer spills over the item panel.',
     ],
   ),
@@ -1262,9 +1271,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 12, 2026',
     title: 'Walls: save sizes to the catalog, zoom, a movable schedule',
     changes: [
-      'Walls: a display or mount whose sizes differ from its catalog entry has Save sizes to catalog in its panel (Add to catalog when the model has no entry yet) - its size, VESA and hole position, and for a mount its plate, arms, VESA range, tilt and weight limit. The catalog file is backed up first; items already on walls keep their own sizes.',
-      'Walls: something just added - from Add item, the catalog, a cane rail or Duplicate - is washed and outlined in purple and tagged Added until you pick something else or move it.',
-      'Walls: the mounting schedule lists the mount center, the low and high holes and the display center above the floor; so does the exported schedule.',
+      'Walls: a display or mount whose sizes differ from its catalog entry has Save sizes to catalog in its panel (Add to catalog when the model has no entry yet). It saves the size, VESA and hole position, and for a mount the plate, arms, VESA range, tilt and weight limit. The catalog file is backed up first, and items already on walls keep their own sizes.',
+      'Walls: anything you just added (from Add item, the catalog, a cane rail or Duplicate) is washed and outlined in purple and tagged Added until you pick something else or move it.',
+      'Walls: the mounting schedule lists the mount center, the low and high holes and the display center above the floor, and so does the exported schedule.',
       'Walls: zoom with the mouse wheel or the Zoom buttons, drag empty wall to move around, and Fit to go back. Export PNG saves the drawing as it is on screen, zoomed in or not.',
       'Walls: drag the mounting schedule to wherever it reads best, and put the key on the drawing (Key > Put the key on the drawing) and drag it too. Both stay where you put them.',
       'Walls: All items on the mounting view dimensions every other item from the left end of the wall and the floor, each in its own faded color, behind the mounts.',
@@ -1275,9 +1284,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 12, 2026',
     title: 'Walls: measure point to point',
     changes: [
-      'Walls: Measure points in an item\'s panel measures between any two points on the wall - a display\'s edges, center, VESA hole rows and VESA center; a mount\'s holes, plate ends, plate top, bottom and center line, each arm\'s edges and center line, and the arm ends; the wall\'s ends, the floor and the ceiling. It gives the distance across and up and down, and the drawing shows it in teal. The selected item and the display or mount it pairs with come first in the lists.',
+      'Walls: Measure points in an item\'s panel measures between any two points on the wall: a display\'s edges, center, VESA hole rows and VESA center; a mount\'s holes, plate ends, plate top, bottom and center line, each arm\'s edges and center line, and the arm ends; the wall\'s ends, the floor and the ceiling. It gives the distance across and up and down, and the drawing shows it in teal. The selected item and the display or mount it pairs with come first in the lists.',
       'Walls: the mounting layout dimensions the floor to the plate\'s top as well as to its bottom.',
-      'Walls: a mount\'s panel sets where its hooks seat - Hooks above the top holes, measured on the bracket from the top bolt hole it uses to where its hook sits on the plate\'s top, or Plate center above VESA center. The plate moves to match while the display stays put, so the plate\'s height on the wall and every measurement follow. A seat past the ends of the arms is a warning.',
+      'Walls: a mount\'s panel sets where its hooks seat, either as Hooks above the top holes (measured on the bracket from the top bolt hole it uses to where its hook sits on the plate\'s top) or as Plate center above VESA center. The plate moves to match while the display stays put, and the plate\'s height on the wall and every measurement follow along. A seat past the ends of the arms gets a warning.',
     ],
   ),
   ChangelogEntry(
@@ -1286,10 +1295,10 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Walls: any unit, conduit and Wiremold, measuring',
     changes: [
       'Walls: the notation key is a Key button beside Units, easier to find than the ? it was.',
-      'Walls: measure between two items - pick one, then choose Measure to in its panel or Shift+click the other on the drawing. The panel gives the clear space across and up and down, edge to edge, and center to center; the drawing shows the clear space dimensioned in orange.',
-      'Walls: Add item > Raceway puts surface conduit or Wiremold on the wall at its real size - Wiremold 500, 700, 2400 and 4000, and 1/2", 3/4", 1" and 1-1/4" EMT. A run starts up the wall; Turn lays it across. Running into a power or data box or another run is not flagged; across a door it is.',
-      'Walls: Add wall and Edit wall have a Units choice - feet and inches, inches, cm or mm. Switching it converts what is typed, and it is the same setting as the toolbar\'s, so the tab follows.',
-      'Walls: the length and ceiling boxes take any unit (20\', 19\' 6", 234", 594 cm, 5940 mm, 5.94 m) and show what you typed in every unit underneath, or say when it is not a length.',
+      'Walls: measure between two items. Pick one, then choose Measure to in its panel or Shift+click the other on the drawing. The panel gives the clear space across and up and down, edge to edge, and center to center. The drawing shows the clear space dimensioned in orange.',
+      'Walls: Add item > Raceway puts surface conduit or Wiremold on the wall at its real size: Wiremold 500, 700, 2400 and 4000, and 1/2", 3/4", 1" and 1-1/4" EMT. A run starts up the wall; Turn lays it across. Running into a power or data box or another run isn\'t flagged, but crossing a door is.',
+      'Walls: Add wall and Edit wall have a Units choice: feet and inches, inches, cm or mm. Switching it converts what\'s typed. It\'s the same setting as the toolbar\'s, so the tab follows.',
+      'Walls: the length and ceiling boxes take any unit (20\', 19\' 6", 234", 594 cm, 5940 mm, 5.94 m) and show what you typed in every unit underneath, or tell you when it isn\'t a length.',
     ],
   ),
   ChangelogEntry(
@@ -1297,11 +1306,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 12, 2026',
     title: 'Walls: plate height, cane rails that follow, notation key',
     changes: [
-      'Walls: the side panel follows the Units choice too - feet and inches, inches, cm or mm - VESA sizes included (still saved as whole mm).',
+      'Walls: the side panel follows the Units choice too (feet and inches, inches, cm or mm), VESA sizes included. Those are still saved as whole mm.',
       'Walls: a mount\'s panel has Plate bottom above floor and Plate center above floor. Type a height and the plate moves there, the display on it with it, so you can see what that does to everything else.',
-      'Walls: a cane rail stays under the display it guards - as wide, and out to within 4" of its face (CBC 11B-307.2) - when the display or its mount moves or changes. Lock the rail, or move or size it yourself, and it stays where you put it; Untie lets it go for good.',
+      'Walls: a cane rail stays under the display it guards when the display or its mount moves or changes. It stays as wide as the display and reaches to within 4" of its face (CBC 11B-307.2). Lock the rail, or move or size it yourself, and it stays where you put it. Untie lets it go for good.',
       'Walls: Add item > Cane rail goes under the display that needs one, sized to it, instead of a generic 72" rail.',
-      'Walls: a ? button beside Units explains the drawing\'s shorthand - AFF, CL, CLG, the M1 tags, VESA and the rest.',
+      'Walls: a ? button beside Units explains the drawing\'s shorthand: AFF, CL, CLG, the M1 tags, VESA and the rest.',
     ],
   ),
   ChangelogEntry(
@@ -1309,7 +1318,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 12, 2026',
     title: 'Walls: lengths in feet, inches, cm or mm',
     changes: [
-      'Walls: a Units choice in the toolbar shows every size - the drawing, the mounting layout and schedule, the item panel - in feet and inches, inches alone, centimeters or millimeters. It is remembered with your settings.',
+      'Walls: a Units choice in the toolbar shows every size (in the drawing, the mounting layout and schedule, and the item panel) in feet and inches, inches alone, centimeters or millimeters. It\'s remembered with your settings.',
       'Walls: size boxes take any of those: 3\' 6", 42", 106.7 cm, 1067 mm or 1.07 m. A bare number is in the unit shown when that is cm or mm, otherwise inches.',
     ],
   ),
@@ -1318,7 +1327,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 10, 2026',
     title: 'Walls: Newline tilt mount at its current sizes',
     changes: [
-      'Walls: the Newline tilt mount (EPR8A50600-000) takes its sizes from Newline\'s current drawing - 37.79" wide on a 9.76" plate, 2.67" off the wall, arms 3.93" to 31.49" apart, VESA 100 x 100 to 800 x 400, tilting +5/-10 degrees.',
+      'Walls: the Newline tilt mount (EPR8A50600-000) takes its sizes from Newline\'s current drawing: 37.79" wide on a 9.76" plate, 2.67" off the wall, arms 3.93" to 31.49" apart, VESA 100 x 100 to 800 x 400, tilting +5/-10 degrees.',
     ],
   ),
   ChangelogEntry(
@@ -1326,10 +1335,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 10, 2026',
     title: 'Catalog: wall mounts with sizes from the drawings',
     changes: [
-      'Catalog: built in with wall mounting sizes from the makers\' drawings - the Newline Q Pro 86" (TT-8624QPRO), the Newline tilt mount (EPR8A50600-000), the Chief Fusion XSM1U fixed and XTM1U tilt mounts, the Chief FCAV1U pullout and the Ergotron 60-612 Neo-Flex tilt mount. A catalog entry of the same model that has no wall mounting sizes takes these, keeping its own price and details.',
+      'Catalog: built in with wall mounting sizes from the makers\' drawings: the Newline Q Pro 86" (TT-8624QPRO), the Newline tilt mount (EPR8A50600-000), the Chief Fusion XSM1U fixed and XTM1U tilt mounts, the Chief FCAV1U pullout and the Ergotron 60-612 Neo-Flex tilt mount. A catalog entry of the same model that has no wall mounting sizes takes these, keeping its own price and details.',
       'Walls: Add item and Hangs on offer the Chief XSM1U, the Chief XTM1U and the Ergotron 60-612 beside the Newline mount.',
-      'Walls: a mount\'s panel opens with What it takes - the weight it holds, its tilt, and the largest VESA it takes (pick a standard size or type one), then the smallest. A display over the weight or outside the VESA range is a problem; a mount with no weight limit or VESA range set says so in the check.',
-      'Walls: problems and warnings are flagged on the drawing itself - a badge on the item with how many, and the first finding beside it. On the Mounting view they sit on the mount. Export PNG leaves the flags off.',
+      'Walls: a mount\'s panel opens with What it takes: the weight it holds, its tilt, and the largest VESA it takes (pick a standard size or type one), then the smallest. A display over the weight or outside the VESA range counts as a problem. If a mount has no weight limit or VESA range set, the check says so.',
+      'Walls: problems and warnings are flagged on the drawing itself, with a badge on the item showing how many and the first finding beside it. On the Mounting view they sit on the mount. Export PNG leaves the flags off.',
       'Walls: From the catalog lists every product set as a display or wall mount, even before its sizes are filled in. One with no size yet is placed at a stand-in size to adjust.',
     ],
   ),
@@ -1338,8 +1347,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 9, 2026',
     title: 'Walls: a mounting layout for placing wall mounts',
     changes: [
-      'Walls: a Mounting view beside Elevation draws just where each wall mount goes. Mounts are tagged M1, M2 and so on, left to right, and called out in orange: the plate, its arms and the VESA holes it carries, with dimensions from both wall ends to the plate center line, from the floor to the plate bottom and center line, the plate width and the hole spacing. Displays show as a dashed outline; power and data boxes stay in color so the plate can miss them; everything else is faint.',
-      'Walls: the Mounting view lists a mounting schedule beside the wall - for each mount, the display it holds, its center line from each wall end and above the floor, plate bottom and top, plate width, VESA pattern and hole spacing, the display bottom and top, and how far the display stands off the wall. Export PNG saves the Mounting view as its own picture.',
+      'Walls: a Mounting view beside Elevation draws just where each wall mount goes. Mounts are tagged M1, M2 and so on, left to right, and called out in orange: the plate, its arms and the VESA holes it carries, with dimensions from both wall ends to the plate center line, from the floor to the plate bottom and center line, the plate width and the hole spacing. Displays show as a dashed outline. Power and data boxes stay in color so you can keep the plate clear of them, and everything else is faint.',
+      'Walls: the Mounting view lists a mounting schedule beside the wall: for each mount, the display it holds, its center line from each wall end and above the floor, plate bottom and top, plate width, VESA pattern and hole spacing, the display bottom and top, and how far the display stands off the wall. Export PNG saves the Mounting view as its own picture.',
       'Walls: the Wall check spreadsheet starts each wall with a Mounting table of the same placements.',
     ],
   ),
@@ -1349,13 +1358,13 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Walls: mounts from the catalog, arms, and hanging a display',
     changes: [
       'Working on: a room open from a copy on this PC (the C: drive, or a drive only this PC maps) tags the shared room in the Projects folder instead, so the CTS Dashboard and the team page can open it. A mapped drive links by its network path. With no shared copy, the tag has no link and a warning beside it says the room is still marked as worked on for everyone.',
-      'Catalog: a product has a Wall mounting section. A display records its size, depth, VESA pattern and where the holes are - the left holes in from its left edge, the low holes up from its bottom - with its picture area and touch. A wall mount records its plate, arm length and width, how far apart the arms go, how far it stands off the wall, the smallest and largest VESA it takes, its tilt and the load it holds.',
+      'Catalog: a product has a Wall mounting section. A display records its size, depth, VESA pattern and where the holes are (the left holes in from its left edge, the low holes up from its bottom), with its picture area and touch. A wall mount records its plate, arm length and width, how far apart the arms go, how far it stands off the wall, the smallest and largest VESA it takes, its tilt and the load it holds.',
       'Walls: Add item, From the catalog lists every product with wall mounting sizes and puts it on the wall at those sizes. When the catalog\'s sizes change, the item says so and Use catalog sizes takes them.',
       'Walls: a mount\'s panel has Holds, to pick the display it carries. Dragging a mount onto a display, or a display onto a mount, hangs one on the other.',
-      'Walls: a mount\'s arm width and how far apart its arms go can be set, and the arms are drawn at that width. The check says when the arms cannot spread or close to the display\'s holes, or the display\'s VESA is smaller than the mount takes.',
+      'Walls: a mount\'s arm width and how far apart its arms go can be set, and the arms are drawn at that width. The check says when the arms can\'t spread or close to the display\'s holes, or the display\'s VESA is smaller than the mount takes.',
       'Catalog merges offer the wall mounting sizes like any other field.',
-      'Walls: something sticking out more than 4" between 27" and 80" now cites ADA 307.2 and California CBC 11B-307.2, and recommends a cane rail under it - bottom at 27" or lower, reaching to within 4" of its face, as wide as it is. Add cane rail puts one there sized to fit, and Add item has a Cane rail too.',
-      'Walls: accessibility findings - things sticking out, and touch areas or controls above the 48" reach limit - are listed in their own Accessibility box under the check, each with what to do about it. The Wall check spreadsheet marks them and carries the recommendation.',
+      'Walls: something sticking out more than 4" between 27" and 80" now cites ADA 307.2 and California CBC 11B-307.2, and recommends a cane rail under it: bottom at 27" or lower, reaching to within 4" of its face, and as wide as it is. Add cane rail puts one there sized to fit, and Add item has a Cane rail too.',
+      'Walls: accessibility findings (things sticking out, and touch areas or controls above the 48" reach limit) are listed in their own Accessibility box under the check, each with what to do about it. The Wall check spreadsheet marks them and carries the recommendation.',
     ],
   ),
   ChangelogEntry(
@@ -1366,9 +1375,9 @@ const List<ChangelogEntry> kChangelog = [
       'New Walls tab: a wall straight on, with a side section beside it, drawn to scale. Add a display, its mount, power and data boxes, switches, doors, windows, a fire alarm, a credenza and more, then drag them or type exact sizes and heights. A wall can take its length and ceiling from the floor plan.',
       'Walls: the Newline Q Pro 86" (TT-8624QPRO) and its tilt mount (EPR8A50600-000) are built in at their drawing sizes. The mount hangs on the display\'s VESA holes, moves with it, and stands it 2.9" off the wall.',
       'Walls: a check lists what runs into what (a box under the mount plate), a mount too small or too weak for its display or tilted past its limit, anything over a door or fire alarm, a switch hidden behind a display, something sticking out more than 4" between 27" and 80" with nothing under it, touch areas above 48", and a display with no power or data box behind it.',
-      'Walls: a display sets its VESA pattern (pick a standard size or type one) and where the holes are on its back - the left holes in from its left edge, the low holes up from its bottom, as a dimensional drawing gives them. The holes are drawn on the display, and its mount hangs on them.',
+      'Walls: a display sets its VESA pattern (pick a standard size or type one) and where the holes are on its back: the left holes in from its left edge and the low holes up from its bottom, as a dimensional drawing gives them. The holes are drawn on the display, and its mount hangs on them.',
       'Walls: a display on a mount shows the mount\'s size, depth off the wall, plate height, VESA range, tilt and load on its own panel, or puts it on a new mount from the list.',
-      'Walls: saved with the floor plans, so they share, merge and undo with them. The tab exports a PNG and a Wall check spreadsheet.',
+      'Walls are saved with the floor plans, so they share, merge and undo along with them. The tab exports a PNG and a Wall check spreadsheet.',
     ],
   ),
   ChangelogEntry(
@@ -1377,7 +1386,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Working on tags open the room from the CTS Dashboard',
     changes: [
       'Working on: a room tag made here now keeps its room configuration file when no project is open (the project file when one is), so the CTS Dashboard\'s team page link opens exactly that room here.',
-      'Opened from the dashboard, an older tag with no file opens the room if it is open now, on the open project, or on this PC\'s recent rooms list - otherwise it says so. Tagging the room again records its file.',
+      'Opened from the dashboard, an older tag with no file opens the room if it\'s open now, on the open project, or on this PC\'s recent rooms list. Otherwise it tells you so. Tagging the room again records its file.',
       'Working on: every room tag has a Room Hub button that opens the room in the CTS Dashboard.',
       'Finding and focusing the CTS Dashboard or Instructor Contact goes straight through Windows instead of tasklist and PowerShell, and requests from them are picked up four times a second.',
     ],
@@ -1387,7 +1396,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 6, 2026',
     title: 'Procurement rooms in alternating colors',
     changes: [
-      'Procurement: rooms alternate between your accent color and your secondary color - the room header and a faint wash over its lines - so each room stands apart.',
+      'Procurement: rooms alternate between your accent color and your secondary color, on the room header and as a faint wash over its lines, so each room stands apart.',
     ],
   ),
   ChangelogEntry(
@@ -1396,7 +1405,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Open the room in the CTS Dashboard; app links on the team page',
     changes: [
       'Title bar: a button beside the room\'s working-on tag opens the room you are working on in the CTS Dashboard\'s Room Hub.',
-      'Team: a button for the CTS Dashboard and for Instructor Contact - starts the app, or brings it to the front.',
+      'Team: a button for the CTS Dashboard and one for Instructor Contact. Each starts the app or brings it to the front.',
       'Team: a room tag remembers its project file. Pressing the project opens that file here (asking about unsaved changes first), then the room.',
     ],
   ),
@@ -1406,7 +1415,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Team page: all three apps, links to what people work on',
     changes: [
       'Team: Instructor Contact is listed again beside the CTS Dashboard and the Room Config Builder. Everyone is at the top again, with what people are working on below.',
-      'Team: what someone is working on is a link - press it to open that room on the open project.',
+      'Team: what someone is working on is a link. Press it to open that room on the open project.',
       'Team: History is grouped by day, with an icon and the time for each change.',
       'Team: someone writing a notification email in Instructor Contact shows Composing a notification email.',
     ],
@@ -1416,8 +1425,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 5, 2026',
     title: 'Team page: working on in each person\'s row',
     changes: [
-      'Team: the page lists only the Room Config Builder and the CTS Dashboard. Instructor Contact now lives inside the dashboard, so it is no longer its own column.',
-      'Team: what each person is working on sits in their own row, under their name. History is folded at the bottom - press it to open it below.',
+      'Team: the page lists only the Room Config Builder and the CTS Dashboard. Instructor Contact now lives inside the dashboard, so it\'s no longer its own column.',
+      'Team: what each person is working on sits in their own row, under their name. History is folded at the bottom. Press it to open it below.',
       'Team: when someone is writing a notification email in the dashboard, their row says "Composing a notification email".',
       'Team: the scroll bar has its own space on the right, so it no longer covers the rows.',
     ],
@@ -1444,7 +1453,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Equipment: the filter chips sit on their own panel under the search, in labeled rows: All at the top, then Quotes (each vendor, Untagged, No control module, No price), Progress (Ordered, Not ordered, Delivered, Not delivered) and Spare parts (Spares, No spare).',
       'Equipment: No spares on this job sits on the Spare parts row of the filters. Turned on, nothing is marked red for having no spare.',
-      'Online copy: fewer popups. Publishing no longer asks before writing over a Google Sheet that has no new edits, a pull that finds nothing changed says nothing, and updating the Sheet from Export just opens it. You are only asked when somebody has changed something.',
+      'Online copy: fewer popups. Publishing no longer asks before writing over a Google Sheet that has no new edits, a pull that finds nothing changed says nothing, and updating the Sheet from Export just opens it. You\'re only asked when somebody has changed something.',
     ],
   ),
   ChangelogEntry(
@@ -1460,15 +1469,15 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 4, 2026',
     title: 'Sheets that look like the app, deliveries from the Equipment page',
     changes: [
-      'Google Sheet and workbook: the AV Procurement Log tab is laid out like the Procurement page - the device column first and frozen, the headings in their colors, a band for each room, Company and Status as colored tags, banded rows, and the same column widths.',
-      'Google Sheet and workbook: the Responsibility tab is laid out like the Responsibility page - each scope item a column with Furnished by and Installed by under it, each room a row, and the totals along the bottom. The description of the work and what is still to be agreed follow underneath.',
+      'Google Sheet and workbook: the AV Procurement Log tab is laid out like the Procurement page: the device column first and frozen, the headings in their colors, a band for each room, Company and Status as colored tags, banded rows, and the same column widths.',
+      'Google Sheet and workbook: the Responsibility tab is laid out like the Responsibility page: each scope item a column with Furnished by and Installed by under it, each room a row, and the totals along the bottom. The description of the work and what is still to be agreed follow underneath.',
       'Equipment: each part shows whether it has been delivered (Not delivered, 6 of 18 delivered, or Delivered). Press it to log a delivery of that part.',
       'Equipment: choosing Untagged keeps a part out of every package, even when a package rule would take it (a Display rule taking a Display back box). The pin next to it puts it back on the rules.',
       'Equipment: a part typed in a room with a catalog model but no manufacturer or part number takes them from the catalog, so it can be found by its manufacturer (StarTech, for example).',
       'Deliveries: purchase orders and deliveries start folded. Expand all opens them.',
       'Log a delivery: What arrived is one box. Type a name, manufacturer or part number and the matching parts drop down under it.',
       'AV procurement: the sideways scrollbar stays at the bottom of the window when the page is scrolled partway up.',
-      'AV procurement: Company is a dropdown on each line - CTS (OFOI), OFCI, CFCI or None.',
+      'AV procurement: Company is a dropdown on each line: CTS (OFOI), OFCI, CFCI or None.',
       'Equipment: Edit lists every room the part is in. Each room has a link that opens it on that part, and a name box to rename the part in just that room. The new names show on the AV procurement log.',
       'Equipment: the list can be sorted by Who buys, from its heading or the Sort menu.',
       'Deliveries: a delivery logged with How many left blank counts the number the box showed (the job\'s quantity). It used to count as none, so the part still said Not delivered. Deliveries already logged that way now count as the whole lot.',
@@ -1481,7 +1490,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 4, 2026',
     title: 'Who buys it on the Equipment page, from the procurement log already there',
     changes: [
-      'AV procurement: lines typed on the log (or copied in from the contractor\'s sheet) are matched to the room line they name - same room, same part by name or model - and count as that line. Their company (OFCI, CFCI, CTS) now shows on the Equipment page, and the room line is not listed a second time.',
+      'AV procurement: lines typed on the log (or copied in from the contractor\'s sheet) are matched to the room line they name (same room, same part by name or model) and count as that line. Their company (OFCI, CFCI, CTS) now shows on the Equipment page, and the room line isn\'t listed a second time.',
       'Equipment: a Who buys column shows each part\'s company from the procurement log. Press it to change it for every room. On a narrow window it sits beside the part name.',
       'Equipment: a line on the procurement log that matches nothing in its room (a part the room has since changed) is listed as On the procurement log only - not in the quote. It adds no money to the job and no unpriced warning.',
       'Updates: Later on the update notice hides it until the app is opened again, even if a newer release turns up in the meantime.',
@@ -1506,12 +1515,12 @@ const List<ChangelogEntry> kChangelog = [
       'Built-in browser: Open in a new window opens the page in its own window of your default browser. The project\'s Google Sheet has the same button next to Open.',
       'Deliveries: each delivery shows its part\'s current name from the Equipment list, so renaming or changing a part there shows up on the Deliveries pane and in the workbook too.',
       'Equipment: Swap is now Change out. Changing out a part across the project keeps its procurement log lines, with their status and dates, on the new part.',
-      'AV procurement: every item the rooms buy is on the log now - equipment, rack hardware, cabling and other items.',
+      'AV procurement: every item the rooms buy is on the log now: equipment, rack hardware, cabling and other items.',
       'AV procurement: new Ordered and Delivered columns fill in by themselves from the orders and the delivery log, so the log shows when each item was ordered (PO and date) and how many have arrived.',
       'Equipment: each part shows who buys it (OFCI, CFCI, CTS (OFOI)). Press the tag to change it, and it is set on that part\'s procurement line in every room. A tag set on the procurement log shows here too.',
       'Equipment: the Edit button (in place of Rename) changes a part in every room it is in: its name, manufacturer and part number (saved to the catalog), and who buys it. Its orders and deliveries stay with it.',
       'Deliveries: Log a delivery and Log several are at the top of the page.',
-      'Deliveries: a part whose units have all been logged as arrived is left off the What arrived list (and Log several), so the same delivery is not logged twice.',
+      'Deliveries: a part whose units have all been logged as arrived is left off the What arrived list (and Log several), so the same delivery isn\'t logged twice.',
       'Cost estimate: the add button on rack hardware says Add this line to the device catalog (not the parts list), and adding any line to the catalog fills in the manufacturer and part number already on it.',
     ],
   ),
@@ -1532,7 +1541,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 4, 2026',
     title: 'Crash details from Windows in the log',
     changes: [
-      'Logs: after the app closes unexpectedly, the next start adds what Windows recorded about it to the log: a crash with the module it happened in, the app being closed for not responding, a shutdown, sign-out or power loss, or low memory. It is written about 20 seconds after start, so it does not slow starting up.',
+      'Logs: after the app closes unexpectedly, the next start adds what Windows recorded about it to the log: a crash with the module it happened in, the app being closed for not responding, a shutdown, sign-out or power loss, or low memory. It\'s written about 20 seconds after start, so it doesn\'t slow down startup.',
       'Logs: a native crash record (and its crash dump file name) is copied into the next session\'s log too, instead of only the separate error log.',
       'Starts a little faster: the Windows version for the log is read directly instead of by running a separate program.',
     ],
@@ -1542,7 +1551,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'November 4, 2026',
     title: 'Readable from on its own row, event space test timer',
     changes: [
-      'System setup: Event Space Timer (active_event_space) is a choice of Normal (3hr), Event (6hr) or Test (2min). Test shows the room\'s shutdown warning after 2 minutes so it can be checked quickly; set it back to Normal afterwards.',
+      'System setup: Event Space Timer (active_event_space) is a choice of Normal (3hr), Event (6hr) or Test (2min). Test shows the room\'s shutdown warning after 2 minutes so you can check it quickly. Set it back to Normal afterward.',
       'Floor plan: Readable from sits on its own row under a screen or display\'s other controls, so turning it on no longer pushes it onto a new line.',
     ],
   ),
@@ -1555,7 +1564,7 @@ const List<ChangelogEntry> kChangelog = [
       'AV Flow: right-click a device to edit it, which turns Edit on. Right-click a connector to start a cable from it, then click or right-click the other end.',
       'Control Schematic: right-click a line to rename, recolor or re-route it. Right-click a box to turn Edit on: a box added by hand opens its own editor, and a config device offers its page on the Devices tab.',
       'Devices: By type breaks the devices down by type, with a chip for each to show or hide its tabs.',
-      'Devices: Copy settings from... copies another device of the same type\'s settings onto this one. Name, IP address and the panel and GVE ids start unticked, since they belong to each unit, and Ctrl+Z puts the copy back.',
+      'Devices: Copy settings from... copies another device of the same type\'s settings onto this one. Name, IP address and the panel and GVE ids start unticked, since they belong to each unit. Ctrl+Z undoes the copy.',
       'Devices: the device manuals window says which folder the manuals come from, with a button to open it.',
     ],
   ),
@@ -1574,7 +1583,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Paste a floor plan, grouped buttons, undo after Tidy',
     changes: [
       'Floor plan: Ctrl+V, or the new Paste image button, uses the picture on the clipboard as the drawing: a screenshot, a picture copied from a browser or PDF viewer, or an image file copied in File Explorer. It is stored with the room like an imported one. With a drawing already on the sheet it asks before replacing it, and Undo puts the old one back.',
-      'Floor plan: Readable from shows on every screen and display, scaled sheet or not. Without a scale it starts setting one, instead of not being there.',
+      'Floor plan: Readable from shows on every screen and display, scaled sheet or not. Without a scale, it takes you to setting one. Before, it just wasn\'t there.',
       'Floor plan: turning a cone, throw or viewing angle on while Viewing angles is off turns Viewing angles back on, so the switch no longer seems to do nothing.',
       'Ctrl+Z and Ctrl+Y work right after a toolbar button such as Tidy layout. They used to do nothing until something on the page was clicked.',
       'Floor plan and AV Flow: the toolbar buttons sit in boxed, named groups instead of one long row. On the floor plan, a selected device\'s bar is grouped the same way: Aim, Place, Cone and throw, Size, Projection and Readable from.',
@@ -1586,7 +1595,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Content types and build for deployment',
     changes: [
       'Floor plan: Readable from checks the content on the image, with the CTS dashboard\'s content types: video and photos read to 8 image heights, slides and large text 6, documents and web pages 5, spreadsheets and CAD 4. The plan shades where the content picked reads, marks where each other type stops, and a seat says which types it reads.',
-      'File menu: Build for Deployment runs the ControlScript template\'s local_build.py for the open room or any rooms picked: base assets, layout, the room\'s own files, its device drivers and the Python check against its processor. Rooms that pass are copied to a distribution folder to send out, and any files in upload_to_root the program does not read are named. The template\'s builds (local_build.py and build-room.js) now leave the configurator\'s room_files and .editing folders and its loose room files out of upload_to_root.',
+      'File menu: Build for Deployment runs the ControlScript template\'s local_build.py for the open room or any rooms picked: base assets, layout, the room\'s own files, its device drivers and the Python check against its processor. Rooms that pass are copied to a distribution folder to send out, and it names any files in upload_to_root the program doesn\'t read. The template\'s builds (local_build.py and build-room.js) now leave the configurator\'s room_files and .editing folders and its loose room files out of upload_to_root.',
     ],
   ),
   ChangelogEntry(
@@ -1606,7 +1615,7 @@ const List<ChangelogEntry> kChangelog = [
       'Project, Priorities and funding: each priority starts collapsed to its heading and subtotal. The arrow shows its rooms.',
       'A room down to one design no longer offers a design to choose, on its Cost page or on the project. New option still starts another.',
       'A config downloaded from a processor opens as a programmed room, on the Wizard. Before, it could open as a cost estimate when an estimate had been open just before it.',
-      'Cost: when the Model column is too narrow for one line, the manufacturer goes on one line and the model and part number on the next, wrapping rather than being cut short.',
+      'Cost: when the Model column is too narrow for one line, the manufacturer goes on one line and the model and part number on the next, so it wraps instead of being cut short.',
     ],
   ),
   ChangelogEntry(
@@ -1614,12 +1623,12 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 27, 2026',
     title: 'Already installed, and copyable figures',
     changes: [
-      'Cost, the tag button on a line: Already installed in the room. The line stays listed at its price and counts nothing in the total, the same as a furnished line, and its Extended cell reads installed. It is not counted as in kind.',
+      'Cost, the tag button on a line: Already installed in the room. The line stays listed at its price and counts nothing in the total, the same as a furnished line, and its Extended cell reads installed. It isn\'t counted as in kind.',
       'Cost: the Model column keeps a readable width; a narrow window scrolls sideways instead of squeezing it away. Click a model to see everything on that line, select any of it, or Copy line to copy the whole line item. Editing the maker and part number is a button there.',
-      'Project: every figure on the tab can be selected and copied - the totals, the budget, funding and each room.',
+      'Project: every figure on the tab can be selected and copied: the totals, the budget, funding and each room.',
       'Project, Rooms: each room starts collapsed to its name, room total and buttons. The arrow at its left shows the figures, the file and the notes.',
       'The editors strip on the banner shows everyone who has the room or project open, shrinking to their pictures (names on hover) before it falls back to a +N list.',
-      'Opening a project or room no longer shows a notice for each person who already has it open - they are on the banner. Someone opening it after you still gets one.',
+      'Opening a project or room no longer shows a notice for each person who already has it open, since they\'re on the banner. Someone opening it after you still gets one.',
     ],
   ),
   ChangelogEntry(
@@ -1627,11 +1636,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 27, 2026',
     title: 'Cost presets keep the whole cost page',
     changes: [
-      'Cost, Save as cost preset: saves the whole cost page - the devices, rack hardware and cable drawn in the room as well as the lines typed by hand, with labor, fees, the scope of work and the estimate notes. A drawn device is saved at the quantity and room price it has, and a part from stock stays marked that way. Before, only the typed lines went in, so a room like LANG 300 saved one item and two labor lines.',
+      'Cost, Save as cost preset: saves the whole cost page: the devices, rack hardware and cable drawn in the room as well as the lines typed by hand, with labor, fees, the scope of work and the estimate notes. A drawn device is saved at the quantity and room price it has, and a part from stock stays marked that way. Before, only the typed lines went in, so a room like LANG 300 saved one item and two labor lines.',
       'Applying a cost preset adds its scope of work and notes under the room\'s own, unless the room already says the same thing.',
       'Save Room as Preset: the cost page part lists everything it will keep. Saved without the AV flow, the drawn devices go in as lines of their own; applied to a room that has its own cost page, the scope, notes and the prices typed on drawn devices come along too.',
       'Find on page searches 200 ms after you stop typing, the same wait as the CTS Dashboard\'s log search.',
-      'App Config, Team chat in the top bar: puts the chat button beside the team count, top right, instead of the hover button at the bottom right - the same setting as the CTS Dashboard\'s. Off brings the hover button back.',
+      'App Config, Team chat in the top bar: puts the chat button beside the team count, top right, instead of the hover button at the bottom right. It\'s the same setting as the CTS Dashboard\'s. Off brings the hover button back.',
     ],
   ),
   ChangelogEntry(
@@ -1657,7 +1666,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 26, 2026',
     title: 'Find on page',
     changes: [
-      'Find on page: Ctrl+F opens a find bar on any page. It highlights every match on screen and jumps to each in turn - Enter or F3 for the next, Shift+Enter or Shift+F3 for the one before, Esc to close. The key can be changed in App Config, Keyboard shortcuts.',
+      'Find on page: Ctrl+F opens a find bar on any page. It highlights every match on screen and jumps to each in turn: Enter or F3 for the next, Shift+Enter or Shift+F3 for the one before, Esc to close. The key can be changed in App Config, Keyboard shortcuts.',
     ],
   ),
   ChangelogEntry(
@@ -1665,7 +1674,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 24, 2026',
     title: 'Tag messages name you and the room',
     changes: [
-      'Team, working on: tagging someone on a room - or taking them off - sends them a chat message that names you and the room ("Derek tagged you as working on room ARTS 209"), in every CTS app. Tagging or untagging yourself messages nobody.',
+      'Team, working on: tagging someone on a room, or taking them off, sends them a chat message that names you and the room ("Derek tagged you as working on room ARTS 209"), in every CTS app. Tagging or untagging yourself messages nobody.',
     ],
   ),
   ChangelogEntry(
@@ -1675,7 +1684,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Logs: Export names the file after the app (Room_Config_Builder_logs_...) and the Save dialog opens on your Desktop.',
       'Unsaved work found: the button that throws the recovered copy away says Discard the unsaved work instead of Keep the file.',
-      'Combine: a list or row that changed lists exactly what changed in it - each row added or removed and each field\'s old and new value - instead of a count like "was 500 items, now 501 items". The combine history records the same lines.',
+      'Combine: a list or row that changed lists exactly what changed in it (each row added or removed, and each field\'s old and new value) instead of a count like "was 500 items, now 501 items". The combine history records the same lines.',
       'Cost, labor: changing a labor line (adding crew, say) no longer snaps back. A room whose only cost lines were labor gave a new labor line an id another line already had, so an edit to one landed on the other. Rooms saved that way are fixed when they open.',
     ],
   ),
@@ -1684,8 +1693,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 22, 2026',
     title: 'Design options on the budget',
     changes: [
-      'Project, Budget: a room with design options has the same design option menu beside its name as on the room list - pick which design the project total counts without leaving the budget.',
-      'The app fits itself to the screen it is on, the way the CTS Dashboard does: it is laid out for a 1920 x 1080 screen and scaled to fit the monitor, so a 1440p or 4K monitor shows the same layout more sharply and a small laptop gets it scaled down. Interface Size (App Config) zooms on top of that, and Follow Windows still leaves Windows\' scaling in charge.',
+      'Project, Budget: a room with design options has the same design option menu beside its name as on the room list. Pick which design the project total counts without leaving the budget.',
+      'The app fits itself to the screen it\'s on, the way the CTS Dashboard does. It\'s laid out for a 1920 x 1080 screen and scaled to fit the monitor, so a 1440p or 4K monitor shows the same layout more sharply and a small laptop gets it scaled down. Interface Size (App Config) zooms on top of that, and Follow Windows still leaves Windows\' scaling in charge.',
       'Dragging the window to another monitor resizes the app once, when you let go, rather than at every crossing.',
     ],
   ),
@@ -1705,7 +1714,7 @@ const List<ChangelogEntry> kChangelog = [
       'Project tab: a room\'s options can be counted in the project total without turning on With options at the top. With options sets every room at once; each room can still go the other way.',
       'Project tab: the options and design option on a room\'s row are now small icons with a drop-down menu. Hover for what they say; the options menu counts the room\'s options or leaves them out, and each option by itself. The icon shows all counted, some, or left out in red.',
       'Project tab: the priority card uses the same small options icon, so it no longer crowds the room total and the remove button.',
-      'Project tab: the budget card has an Options by room list - a switch for each room with options, and one for each of its options.',
+      'Project tab: the budget card has an Options by room list: a switch for each room with options, and one for each of its options.',
       'Project tab: the room list\'s figures are left-aligned in fixed columns, so Equipment, Labor, Room total, In kind and Options line up from room to room, with the icons in set places after them.',
       'Project tab: the totals at the top show Without options, With all options and Options counted.',
     ],
@@ -1717,7 +1726,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Project tab: With options at the top is back. It counts every room\'s optional upgrades in the project total, whatever each room\'s Cost tab shows.',
       'Project tab: each room with options has an Options chip on its row, in the room list and on the priority card. It shows what the options come to and whether they are in the project total; press it to leave that room\'s options out or count them again. A room left out reads Options off in red.',
-      'Cost tab: the Optional upgrades card keeps its one switch. On a project room, a line under it says whether the project total counts this room\'s options, and why not when it does not.',
+      'Cost tab: the Optional upgrades card keeps its one switch. On a project room, a line under it says whether the project total counts this room\'s options, and why not when it doesn\'t.',
     ],
   ),
   ChangelogEntry(
@@ -1734,10 +1743,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 21, 2026',
     title: 'Design options and tied items',
     changes: [
-      'Cost tab: design options. New option at the top of the Cost tab copies the whole room - drawing, racks, plans, cabling and quote - into a named option to change into another build. Each option shows its room total; choosing one makes it the room, so every tab, the next save and the project total use it. The other options are kept in room_files\\design_options. Rename or remove them from the ... button; a removed option is moved to design_options\\removed.',
+      'Cost tab: design options. New option at the top of the Cost tab copies the whole room (drawing, racks, plans, cabling and quote) into a named option you can change into another build. Each option shows its room total; choosing one makes it the room, so every tab, the next save and the project total use it. The other options are kept in room_files\\design_options. Rename or remove them from the ... button; a removed option is moved to design_options\\removed.',
       'Project tab: a room with design options has a menu on its row to choose which one the project total counts.',
-      'Cost tab: the Optional upgrades card has an Options in the project total switch for a room on a project - the same as the button on the room\'s row on the Project tab.',
-      'Cost tab: tie items together from the tag button - a mount with its display, a mic with its base. Removing or replacing either one asks first and names the other, and changing how many are bought says which items go with it. Untie from the same menu.',
+      'Cost tab: the Optional upgrades card has an Options in the project total switch for a room on a project. It\'s the same as the button on the room\'s row on the Project tab.',
+      'Cost tab: tie items together from the tag button, like a mount with its display or a mic with its base. Removing or replacing either one asks first and names the other, and changing how many are bought says which items go with it. Untie from the same menu.',
       'Export to Google Sheets on a project with a live Google Sheet now updates that Sheet and opens it, instead of making another copy in Drive. If somebody typed into the Sheet, their edits are offered first, as on a save.',
     ],
   ),
@@ -1746,7 +1755,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 21, 2026',
     title: 'Controls that fold and resize',
     changes: [
-      'The controls above a page - Floor Plan, AV Flow, Racks, Cabling, Control Schematic, Catalog, Schema Editor and Flow Rules - can be dragged taller or shorter by the grip under them, like the side panes. A scrollbar shows when there is more than fits. Double-click the grip for the default height.',
+      'The controls above a page (Floor Plan, AV Flow, Racks, Cabling, Control Schematic, Catalog, Schema Editor and Flow Rules) can be dragged taller or shorter by the grip under them, like the side panes. A scrollbar shows when there is more than fits. Double-click the grip for the default height.',
       'Small Collapse all and Expand all buttons beside the page title fold or open every bar on the page at once.',
       'A page\'s title shrinks when its controls are folded, so the drawing gets the room.',
       'Floor Plan: the exports fold away with the toolbar, and the sheets, off-the-sheet, selected run, selected device and notation rows each fold to their names.',
@@ -1788,9 +1797,9 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Device manuals',
     changes: [
       'Devices: a Device manuals button beside the module manual opens the equipment maker\'s guides for the picked model, from the same Manuals catalog the CTS Dashboard reads. The module manual button is now called Module manual.',
-      'Devices: a Manuals button beside the device tabs lists every device in the room with its manuals, and two reports of what is missing - device manuals for every model the modules support, and the module manual each python module still needs. Copy missing list puts the gaps on the clipboard.',
-      'App Config: Manuals Folder says where device manuals come from. Blank reads the file share, or - on a computer that cannot reach it - the Root Folder\'s manuals folder; Use the file share sets it to the share. With no manuals in the folder, the manuals windows say so and ask for them to be added.',
-      'Priorities and funding: the Department and Funding boxes keep up with typing. What is typed is saved once the typing pauses, or at once on Enter or clicking away, instead of re-totalling the whole job on every letter.',
+      'Devices: a Manuals button beside the device tabs lists every device in the room with its manuals, and two reports of what\'s missing: device manuals for every model the modules support, and the module manual each python module still needs. Copy missing list puts the gaps on the clipboard.',
+      'App Config: Manuals Folder says where device manuals come from. Blank reads the file share, or the Root Folder\'s manuals folder on a computer that can\'t reach the share. Use the file share sets it to the share. With no manuals in the folder, the manuals windows say so and ask for them to be added.',
+      'Priorities and funding: the Department and Funding boxes keep up with typing. What you type is saved once the typing pauses, or right away on Enter or when you click away. It no longer re-totals the whole job on every letter.',
       'System: DTP Power Toggle 1 shows "(none - no button)" when it is blank, instead of an empty box. Any setting whose blank choice has a name shows that name the same way.',
       'System: every APC outlet in the new-room template supports reboot by default. Turn it off for an outlet that must only switch on or off.',
       'Python modules: the shared devices folder and the ControlScript template\'s modules carry each model group\'s commands and inputs, the Epson PowerLite laser module included.',
@@ -1801,10 +1810,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 20, 2026',
     title: 'Each model\'s own commands',
     changes: [
-      'Devices: the Keep Alive Command list and the Input and Aspect Ratio choices show only what the picked model has, when its python module says which models differ. A room\'s saved value its model does not have is flagged at load the same way a value the module lacks is.',
-      'Modules: the Epson PowerLite laser module now covers the L610U, L730U, L570U and L890E families from Epson\'s command list (about 110 model names), and an L630U or L730U is offered only the inputs it accepts. Every other module that covers several models now lists its model groups, and says which of them lack a command or an input where the module itself knows - the IN1606 and IN1608 without the amp, the DTP CrossPoint 82 and 84, the SW HD 4K Plus sizes, and several Panasonic and Epson projector ranges.',
+      'Devices: the Keep Alive Command list and the Input and Aspect Ratio choices show only what the picked model has, when its python module says which models differ. A room\'s saved value its model doesn\'t have is flagged at load the same way a value the module lacks is.',
+      'Modules: the Epson PowerLite laser module now covers the L610U, L730U, L570U and L890E families from Epson\'s command list (about 110 model names), and an L630U or L730U is offered only the inputs it accepts. Every other module that covers several models now lists its model groups, and says which of them lack a command or an input where the module itself knows: the IN1606 and IN1608 without the amp, the DTP CrossPoint 82 and 84, the SW HD 4K Plus sizes, and several Panasonic and Epson projector ranges.',
       'Project, Parts: on a part with no price, each room it is in is a link. It opens that room\'s Cost page with the part\'s line in the middle of the screen, outlined for a few seconds. On By room, the room\'s name does the same for its first unpriced part.',
-      'Floor plan: the AV Flow tab\'s zoom bar sits over the sheet\'s corner - zoom out and in, Fit, 100%, and the magnifier, a lens beside the pointer that shows the sheet at full size, with its own zoom and size.',
+      'Floor plan: the AV Flow tab\'s zoom bar sits over the sheet\'s corner: zoom out and in, Fit, 100%, and the magnifier (a lens beside the pointer that shows the sheet at full size, with its own zoom and size).',
       'Python module info editor: a module\'s model_support list is written back one entry per line rather than as one long line.',
     ],
   ),
@@ -1813,7 +1822,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 19, 2026',
     title: 'Locked throws and remembered units',
     changes: [
-      'Projection calculator: a throw distance entered in Throws - the projector\'s own or the room\'s - opens in the distance box already locked, so the screen size is worked from it. Unlock the box to try another.',
+      'Projection calculator: a throw distance entered in Throws (the projector\'s own or the room\'s) opens in the distance box already locked, so the screen size is worked from it. Unlock the box to try another.',
       'Floor plan: a selected projector has a Projection calculator button right after the screen it is paired with.',
       'Projection calculator: the units picked are remembered for next time, after the app is closed and opened again.',
     ],
@@ -1831,7 +1840,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 19, 2026',
     title: 'Projector settings kept per projector',
     changes: [
-      'Projection calculator: Save as the projector\'s throw distance also keeps that projector\'s settings - zoom, aspect, screen size, distance, lens shift, mounting and the units - so it opens again as it was. Apply keeps them too.',
+      'Projection calculator: Save as the projector\'s throw distance also keeps that projector\'s settings (zoom, aspect, screen size, distance, lens shift, mounting and the units), so it opens again as it was. Apply keeps them too.',
       'Projection calculator: opened from the floor plan, the title is a drop-down of the room\'s projectors. Picking another keeps this one\'s settings and opens that one as it was saved.',
     ],
   ),
@@ -1842,7 +1851,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Cost tab: each part on the Optional upgrades card shows its manufacturer, part number, model and category under its name, even while the options are left out of the room total.',
       'Projection calculator: opened on a projector or screen, Save keeps what was entered with that device, and it opens the same way next time, after the project is closed and opened again.',
-      'Projection calculator and floor plan: Lock in records who approved a projector, screen or display, and when. While locked in, its angle, reach and size cannot be changed in the calculator or on the floor plan, and its bar says who approved it. Unlock asks first and takes the approval off.',
+      'Projection calculator and floor plan: Lock in records who approved a projector, screen or display, and when. While locked in, its angle, reach and size can\'t be changed in the calculator or on the floor plan, and its bar says who approved it. Unlock asks first and takes the approval off.',
       'Floor plan: a selected screen has a Diagonal slider in inches. The screen, its viewing angle and its reach redraw as it is dragged, to try sizes in the room, and one Undo puts it back.',
       'Floor plan: Room walls, once the sheet has a scale. Click two opposite corners of the room, then type its width along the front wall, its depth and its ceiling height in feet and inches, and say which side of the sheet the front wall is on. The walls are drawn with their lengths, the front wall named, and the square footage and ceiling under them; the button shows the room size and area.',
       'Floor plan: a selected device shows how far it is from the front, back, left and right walls, and says so in red when it is outside them.',
@@ -1856,9 +1865,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 19, 2026',
     title: 'Screens by size and calculator locks',
     changes: [
-      'Floor plan: Add device has Screen by size, for a room whose screen model is not known. Pick the diagonal - type it or choose 100" to 165" - and the aspect, and the image is drawn to that size. Any selected screen also has a Size button to set it the same way.',
+      'Floor plan: Add device has Screen by size, for a room whose screen model isn\'t known. Pick the diagonal (type it or choose 100" to 165") and the aspect, and the image is drawn to that size. Any selected screen also has a Size button to set it the same way.',
       'Projection calculator: each box has a lock. A locked box cannot be typed in, and picking a projector spec or dragging the projector leaves it as it is.',
-      'Projection calculator: in feet, the distance, screen size, image bottom and ceiling take feet and inches together - type 11\'8", 11\' 8", 11.5 or 140".',
+      'Projection calculator: in feet, the distance, screen size, image bottom and ceiling take feet and inches together: type 11\'8", 11\' 8", 11.5 or 140".',
     ],
   ),
   ChangelogEntry(
@@ -1867,11 +1876,11 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Power outlets, the AV Flow key and projector throws',
     changes: [
       'AV Flow: Power outlets lists every device in the room, not only the few that already had a power inlet. A device without one gets a POWER inlet when an outlet is set to feed it.',
-      'AV Flow: Power outlets shows where each device is and lets you set its location on the same row. Fill in order can take everything in one location - the rack, the ceiling - and Add location makes a new one without leaving the window.',
+      'AV Flow: Power outlets shows where each device is and lets you set its location on the same row. Fill in order can take everything in one location (the rack, the ceiling), and Add location makes a new one without leaving the window.',
       'AV Flow: the key lines every signal up on the same edge, AV cabling and network included, and no longer prints Network twice.',
       'Floor plan: a projector can be set to Auto from screen, and new ones start that way. Its reach is the distance to its paired screen and its angle is the one that fills the screen, kept within the lens zoom from the catalog. The bar says when the projector is too close or too far for its lens to fill the screen. Turned off, it keeps the beam it was showing.',
-      'Floor plan: a projection screen starts at the size its catalog entry gives (such as 120"), not a fixed 8 ft, once the sheet has a scale.',
-      'Cabling: runs to a device with no location are left off the sheet instead of going to a Not placed yet box. A line above the sheet says how many were left off and which devices need a location; it is not part of the export.',
+      'Floor plan: once the sheet has a scale, a projection screen starts at the size its catalog entry gives (such as 120") instead of a fixed 8 ft.',
+      'Cabling: runs to a device with no location are left off the sheet instead of going to a Not placed yet box. A line above the sheet says how many were left off and which devices need a location. That line isn\'t part of the export.',
       'AV Flow: each box with a location says where it is on a line of its own at the top, under the name and model.',
       'AV Flow: with Edit on, drag the key anywhere on the drawing. Its pencil adds a note printed under the key, or puts the key back under the drawing.',
     ],
@@ -1881,7 +1890,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 19, 2026',
     title: 'AV Flow toolbar groups and fewer crossing lines',
     changes: [
-      'AV Flow: the toolbar buttons are in groups - Edit, Add and connect, Layout and view, Save and export - each with a name you can click to fold it away. The page title and device search sit on their own line above.',
+      'AV Flow: the toolbar buttons are in groups (Edit, Add and connect, Layout and view, Save and export), each with a name you can click to fold it away. The page title and device search sit on their own line above.',
       'AV Flow: Tidy layout also orders each column so as few cables cross as it can, moving each box level with what it is cabled to. Boxes with no cables keep their order.',
     ],
   ),
@@ -1923,9 +1932,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 17, 2026',
     title: 'Labor charges',
     changes: [
-      'Cost tab: the tag button on any line can charge it to one of the room crews - lumber, conduit or parts a contractor or department needs. Lines you do not tag stay where they are.',
+      'Cost tab: the tag button on any line can charge it to one of the room crews. Think lumber, conduit or parts a contractor or department needs. Lines you don\'t tag stay where they are.',
       'Charged lines move to a Labor charges section of their own, listed with the crew they go with and totaled before the room total. A switch counts them in the room total or leaves them out, like the optional upgrades.',
-      'Projects: a With labor charges chip counts every room charges in the project total or leaves them out, beside a Labor charges total.',
+      'Projects: a With labor charges chip counts every room\'s charges in the project total or leaves them out. A Labor charges total sits beside it.',
       'Labor tab: fees charged with labor are listed per room and added up by job type and by who provides the labor, with labor and fees together.',
       'Estimate PDF, workbook and Google Sheet: each room has a Labor Charges section and a Labor charges line in its totals. The project Labor tab lists every fee charged with labor, and the Summary shows the labor charges total.',
       'Labor tab: the room list can also be sorted by labor amount, biggest first. In-kind labor and charged fees count.',
@@ -1936,12 +1945,12 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 17, 2026',
     title: 'Buildings and departments',
     changes: [
-      'Projects: the Buildings field has a drop-down listing every building on the job, with its room count and total. Untick a building to leave it off the project page: the totals, rooms, equipment, labor and funding all follow. Every building is ticked when a project opens, and a chip at the top shows what is hidden with a button to show everything again.',
+      'Projects: the Buildings field has a drop-down listing every building on the job, with its room count and total. Untick a building to leave it off the project page, and the totals, rooms, equipment, labor and funding all follow. Every building is ticked when a project opens. A chip at the top shows what\'s hidden, with a button to show everything again.',
       'Exports and quote requests always cover the whole job, whatever buildings the page is showing.',
       'Priorities and funding: each room and line item has a Department. Under the budget figures, two tables break the budget down by building and by department: rooms, money set aside, share of the budget and what the rooms come to.',
       'Workbook and Google Sheet: the Summary tab lists the budget by building and by department.',
       'Labor tab: sort the rooms by project order, room name or priority. The job type and who-provides-it breakdowns are now above the room list, on the page and on the workbook tab.',
-      'Labor tab: totals are worked out once per change rather than on every redraw.',
+      'Labor tab: totals are worked out once per change. They used to be redone on every redraw.',
     ],
   ),
   ChangelogEntry(
@@ -1949,8 +1958,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 17, 2026',
     title: 'Project labor breakdown',
     changes: [
-      'Projects: a new Labor tab lists every room with its labor cost, hours and the labor rates it is costed from. Open a room to see each crew line: job type, whether the rate is off the rate card or its own, techs, hours, rate, cost and who provides it.',
-      'Labor tab: a breakdown by job type (department / contractor) with the rate, the rooms using it, hours and cost, and a breakdown by who provides it - paid by the job, our staff in kind, or another department.',
+      'Projects: a new Labor tab lists every room with its labor cost, hours and the labor rates it\'s costed from. Open a room to see each crew line: job type, whether the rate is off the rate card or its own, techs, hours, rate, cost and who provides it.',
+      'Labor tab: a breakdown by job type (department / contractor) with the rate, the rooms using it, hours and cost, and a breakdown by who provides it: paid by the job, our staff in kind, or another department.',
       'Projects: the Labor figure at the top of the page now opens the Labor tab.',
       'Workbook and Google Sheet: a new Labor tab with labor by room, by job type, by who provides it, and every labor line room by room.',
     ],
@@ -1960,7 +1969,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 17, 2026',
     title: 'No more hangs on save',
     changes: [
-      'Fixed: saving a project with its online copy froze the app. The whole job for the hidden Project data tab was read from the share one file at a time on the window, twice per save. It is now read in the background, a few files at a time, packed once for both the workbook and the Google Sheet, and compressed off the window.',
+      'Fixed: saving a project with its online copy froze the app. The whole job for the hidden Project data tab was read from the share one file at a time on the window, twice per save. Now it\'s read in the background a few files at a time, packed once for both the workbook and the Google Sheet, and compressed off the window.',
       'Backups before a save, and your own copies after it, run off the window.',
       'Opening a room reads its drawing, cost, rack and floor plan files in the background, and tidies an older room\'s loose files there too.',
       'Opening a project checks its rooms in the background, all at once.',
@@ -1974,14 +1983,14 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 16, 2026',
     title: 'A project is never saved empty',
     changes: [
-      'Fixed: closing a project while it was saving with an online copy could save an empty project over the real file. The save now finishes only for the project it started on, and a project closed meanwhile is not written anywhere.',
-      'The online copy never writes its project copy over the project file itself, for a job published into its own folder.',
+      'Fixed: closing a project while it was saving with an online copy could save an empty project over the real file. The save now finishes only for the project it started on. A project closed in the meantime isn\'t written anywhere.',
+      'For a job published into its own folder, the online copy never writes its project copy over the project file itself.',
       'A project with no name and no rooms is never saved over a project file that has rooms.',
       'Every project save first keeps a copy of the file as it was, in a project_backups folder beside it (the last 20).',
-      'Your own backups: every project you open or save is also copied into your own app data, in the backups folder (the last 60 of each). They are kept apart from the recovery copies, which are cleared on save, and an empty project is never kept.',
-      'Rooms: every save first keeps a copy of the whole room - the config and its drawing, cost and rack files - in room_files, backups (the last 10), and every room you open or save is copied into your own app data too (the last 30). A room closed or switched while it is saving is not written, and an empty room is never saved over one that has its setup.',
+      'Your own backups: every project you open or save is also copied into your own app data, in the backups folder (the last 60 of each). They\'re kept apart from the recovery copies, which are cleared on save. An empty project is never kept.',
+      'Rooms: every save first keeps a copy of the whole room (the config and its drawing, cost and rack files) in room_files, backups (the last 10). Every room you open or save is copied into your own app data too (the last 30). A room closed or switched while it\'s saving isn\'t written, and an empty room is never saved over one that has its setup.',
       'Campuses: every save keeps a copy in campus_backups beside it (the last 20) and in your own app data. Saving a campus also backs up each project it points to before writing it, and never rewrites an empty project.',
-      'The project workbook and the Google Sheet carry the whole job in a hidden Project data tab: the project file and every room\'s files. File, Open, Restore Project from Workbook puts the job back from a workbook or a Google Sheet downloaded as Excel. The project file there now is copied aside first, and room files already there are kept unless you ask to replace them.',
+      'The project workbook and the Google Sheet carry the whole job in a hidden Project data tab: the project file and every room\'s files. File, Open, Restore Project from Workbook puts the job back from a workbook or a Google Sheet downloaded as Excel. The project file already there is copied aside first, and room files already there are kept unless you ask to replace them.',
     ],
   ),
   ChangelogEntry(
@@ -1989,7 +1998,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 16, 2026',
     title: 'Tie in sequence, power outlets, no-spares jobs',
     changes: [
-      'AV Flow: Tie in sequence ties one set of boxes named in order to another - 12 decoders to 12 displays, 12 PCs to 12 encoders - or a run of one box\'s connectors, such as a power strip\'s outlets or a switcher\'s inputs. Pick the output and the input (HDMI 1 or HDMI 2, say), pair by the number in the names or in order, and pick the starting outlet or input. The list shows each run, with a tick, and what it would replace; one Undo takes them all off.',
+      'AV Flow: Tie in sequence ties one set of boxes named in order to another (12 decoders to 12 displays, 12 PCs to 12 encoders), or a run of one box\'s connectors, such as a power strip\'s outlets or a switcher\'s inputs. Pick the output and the input (HDMI 1 or HDMI 2, say), pair by the number in the names or in order, and pick the starting outlet or input. The list shows each run with a tick and what it would replace. One Undo takes them all off.',
       'AV Flow: Power outlets lists a power strip\'s outlets, each with a drop-down of every box with a power inlet, plus Fill in order for a set named in sequence. A box moved to a new outlet comes off its old one.',
       'AV Flow: Auto-route by name has a More ties button that opens Tie in sequence.',
       'Project page, Spares: No spares on this job turns off the No spare warnings for the project. The same switch turns them back on.',
@@ -2001,12 +2010,12 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Devices stay on the quote; route by name',
     changes: [
       'AV Flow: Recreate from config keeps the boxes you added by hand and the cables on them. It used to clear them, which took them off the Cost page too.',
-      'AV Flow: removing a box from the drawing keeps it on the Cost page as a quoted line. Placing it back takes the line off again, so it is never quoted twice.',
-      'AV Flow: Place undrawn lists every device not on the drawing - config devices and Cost page equipment - with a tick each, and places the ticked ones.',
+      'AV Flow: removing a box from the drawing keeps it on the Cost page as a quoted line. Placing it back takes the line off again, so it\'s never quoted twice.',
+      'AV Flow: Place undrawn lists every device not on the drawing (config devices and Cost page equipment) with a tick each, and places the ones you tick.',
       'AV Flow: Auto-route by name cables boxes whose names end the same, such as NAV Decoder Station 1 and Station 1, output to input on video. You see the list, with a tick each, before anything is drawn.',
       'NAV endpoints and the NAVigator are cabled to the network switch whichever way the switch or the NAV boxes go on the drawing: Add device, the Cost page, Place undrawn or the Devices panel.',
-      'Cost page: Place on the AV Flow, on the menu of an equipment line that is not drawn, draws it without a config block. A line not in the catalog is drawn as a plain box.',
-      'Cost page: adding a part always offers all three choices - estimate only, estimate and AV flow, or estimate, AV flow and room config - for equipment, rack hardware and other items. Cable is estimate only.',
+      'Cost page: an equipment line that isn\'t drawn has Place on the AV Flow on its menu. It draws the line without a config block. A line not in the catalog is drawn as a plain box.',
+      'Cost page: adding a part always offers all three choices for equipment, rack hardware and other items: estimate only, estimate and AV flow, or estimate, AV flow and room config. Cable is estimate only.',
     ],
   ),
   ChangelogEntry(
@@ -2014,7 +2023,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 16, 2026',
     title: 'Edit shape, magnifier zoom',
     changes: [
-      'AV Flow: Edit shape (in a device\'s Edit dialog) puts handles on the box\'s right edge, bottom edge and corner, so you can drag it wider or taller. The side connectors spread out to fill a taller box. Reset size puts it back; Done hides the handles.',
+      'AV Flow: Edit shape (in a device\'s Edit dialog) puts handles on the box\'s right edge, bottom edge and corner, so you can drag it wider or taller. The side connectors spread out to fill a taller box. Reset size puts it back, and Done hides the handles.',
       'AV Flow magnifier: - and + beside it change how big the lens shows the drawing (25% to 400%), and the size button makes the lens small, medium, large or extra large. Near the edge of the page the lens moves to the other side of the pointer.',
       'Catalog: the Netgear M4250-40G8F-PoE+ has ports 1-20 on the left, 21-40 on the right and power on the bottom.',
     ],
@@ -2024,7 +2033,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 16, 2026',
     title: 'NAV endpoints on the switch in order',
     changes: [
-      'AV Flow: in a room with a NAVigator, NAV endpoints are cabled to the network switch on its next free ports in order - encoders first, then decoders, then the NAVigator. It happens when they are added, and with Add all cables from config.',
+      'AV Flow: in a room with a NAVigator, NAV endpoints are cabled to the network switch on its next free ports in order: encoders first, then decoders, then the NAVigator. It happens when they\'re added, and with Add all cables from config.',
     ],
   ),
   ChangelogEntry(
@@ -2032,11 +2041,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 16, 2026',
     title: 'Add many connectors, more categories',
     changes: [
-      'Device Editor and the AV Flow device dialog: Add several adds a run of connectors at once - say 48 - with one type, direction (input, output or both) and location (left, right, top or bottom), numbered from where you choose.',
-      'New category: Network switch (no module), for switches with no control module behind them. It is offered as equipment but not tied to a config section or a base cost.',
-      'Device Editor: Add or remove categories (at the bottom of the category menu) adds your own categories. They are saved with the catalog, so everyone using it sees them.',
+      'Device Editor and the AV Flow device dialog: Add several adds a run of connectors at once (say 48) with one type, direction (input, output or both) and location (left, right, top or bottom), numbered from where you choose.',
+      'New category: Network switch (no module), for switches with no control module behind them. It\'s offered as equipment but isn\'t tied to a config section or a base cost.',
+      'Device Editor: Add or remove categories (at the bottom of the category menu) adds your own categories. They\'re saved with the catalog, so everyone using it sees them.',
       'Team chat: clicking anywhere off a picture you opened closes it, the same as the close button.',
-      'Cost page: on a line whose part is already in the catalog, the catalog button now says Update (part) in the device catalog instead of Add this line. When that entry has no price, it says so, and the dialog asks for a list price before it saves, instead of saying the catalog already has an entry.',
+      'Cost page: on a line whose part is already in the catalog, the catalog button now says Update (part) in the device catalog instead of Add this line. If that entry has no price, it says so, and the dialog asks for a list price before it saves. It used to just say the catalog already had an entry.',
       'Cost page: Other items is above Rack hardware.',
       'Cost page: the Optional upgrades card, above Equipment, also shows when only a labor crew is optional.',
     ],
@@ -2046,9 +2055,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 16, 2026',
     title: 'Cost page tidy-up',
     changes: [
-      'Optional upgrades card: Options in their own section shows only while Room total with options is on. Left out of the total, options are always listed apart, so the switch did nothing. Options listed in their own sections are marked optional on the PDF.',
+      'Optional upgrades card: Options in their own section shows only while Room total with options is on. When they\'re left out of the total, options are always listed apart anyway, so the switch did nothing. Options listed in their own sections are marked optional on the PDF.',
       'Cost page: the Optional upgrades card is at the top, above Equipment.',
-      'Cost page: the row buttons line up on every table - the tag button, then replace, then the catalog, then the catalog price, then delete. On Other items and the cable lines the tag button moved into that column, and on cabling the base-cost button moved left of it.',
+      'Cost page: the row buttons line up on every table: the tag button, then replace, then the catalog, then the catalog price, then delete. On Other items and the cable lines the tag button moved into that column, and on cabling the base-cost button moved left of it.',
     ],
   ),
   ChangelogEntry(
@@ -2057,14 +2066,14 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Cables from config, quantities across rooms',
     changes: [
       'AV Flow and the Cost page Cabling card: Add all cables from config draws every run the config describes, including ones deleted by hand. Boxes deleted by hand stay off. One press of Undo.',
-      'Compare and copy: a part both rooms have in different numbers gets Copy quantity, and Copy all quantities does every one. A part typed on the Cost page takes the count; a drawn one in the open room is set the way the Qty box sets it, and in another room the count is quoted.',
-      'Quantity minus and a lower typed count now take the units off even when they are cabled or in the config: their cables come off, and a config device comes out of the room config with the count brought down. Taking a room from three projectors to two leaves two.',
+      'Compare and copy: a part both rooms have in different numbers gets Copy quantity, and Copy all quantities does every one. A part typed on the Cost page takes the count. A drawn one in the open room is set the way the Qty box sets it, and in another room the count is quoted.',
+      'Quantity minus and a lower typed count now take the units off even when they\'re cabled or in the config. Their cables come off, and a config device comes out of the room config with the count brought down. Taking a room from three projectors to two leaves two.',
       'Optional upgrade can be ticked on every line, drawn ones included, and on labor. Other items rows have the tag button too, with In kind and Furnished by. Remove options not bought takes a drawn optional part off the AV Flow and an optional crew off the labor.',
-      'Cost page: an Estimate only switch at the top. On, it hides the Wizard, Devices, System and Raw JSON tabs and deletes nothing - the room config, AV Flow, Floor Plan, Schematic, Cabling, Racks and Photos all stay. Off converts it back to a programmed room.',
-      'Other items: each line has Replace with another model, like the equipment, and can take any part in the catalog - mounts included.',
+      'Cost page: an Estimate only switch at the top. Turned on, it hides the Wizard, Devices, System and Raw JSON tabs and deletes nothing. The room config, AV Flow, Floor Plan, Schematic, Cabling, Racks and Photos all stay. Turning it off converts it back to a programmed room.',
+      'Other items: each line has Replace with another model, like the equipment, and can take any part in the catalog, mounts included.',
       'Project page: each room row shows its In kind value and its Options price. The totals strip at the top adds In kind and Options, and the Budget card shows the options, the in-kind value, a Rooms estimate with options switch, and the full list of in-kind items room by room.',
       'Project page: Deliveries and Quotes have swapped icons, and Equipment has its own.',
-      'With a room open, the room close button stays beside the project close X on the Project tab, so the room can be closed from there.',
+      'With a room open, the room close button stays beside the project close X on the Project tab, so you can close the room from there.',
     ],
   ),
   ChangelogEntry(
@@ -2072,15 +2081,15 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 16, 2026',
     title: 'Drawn parts swap across rooms, priority buys by line',
     changes: [
-      'Compare and copy, Replace a part: a part drawn on the other room\'s AV Flow, such as a camera or a Via Go, can be replaced now. Its box takes the new model in place and keeps its cables and spot. It was greyed out before.',
+      'Compare and copy, Replace a part: you can now replace a part drawn on the other room\'s AV Flow, such as a camera or a Via Go. Its box takes the new model in place and keeps its cables and spot. It used to be grayed out.',
       'Project rooms whose priority buys only some categories, like P5 buying only projectors: each line has a Bought for priority tick on its tag button, and anything you add to the room is ticked for you. Lines left as existing show a box icon. Rooms whose priority buys everything have no tick.',
       'The project add-on for a priority, such as the P5 mount, is listed under Other items. Remove it to take it off that room only, or change its model, description or part and it becomes a line of that room, still bought for the priority.',
       'Cost page: Other items is above Cabling.',
       'Project page: the Packages tab is called Quotes.',
       'Optional upgrades: tick Optional upgrade on the tag button of any part added on the Cost page. An Optional upgrades card shows what the options come to and the room total with and without them, with switches for Room total with options and Options in their own section. The estimate PDF follows the switches and prints both totals.',
       'Optional upgrades, project page: With options beside the project total counts every room\'s options, and shows the total the other way. Each room with options has a button on its row to leave its options off the project total.',
-      'Optional upgrades: Remove options not bought takes them off the room once it has gone out to buy without them.',
-      'Equipment typed on the Cost page is left off as existing when the priority does not buy its category, the same as drawn equipment.',
+      'Optional upgrades: Remove options not bought takes them off the room once it\'s gone out to buy without them.',
+      'Equipment typed on the Cost page is left off as existing when the priority doesn\'t buy its category, the same as drawn equipment.',
     ],
   ),
   ChangelogEntry(
@@ -2089,10 +2098,10 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Replace parts across rooms, sort the room menu',
     changes: [
       'Team chat: switching between light and dark mode with the chat open no longer trips over the chat button.',
-      'Compare and copy: with Replace existing items on, a part only one room has gets a Replace a part menu. Pick a different part in the other room, such as its projector, and the copy takes that one off and puts this one on in its place. The confirm window lists what is taken off.',
+      'Compare and copy: with Replace existing items on, a part only one room has gets a Replace a part menu. Pick a different part in the other room, such as its projector, and the copy takes that one off and puts this one on in its place. The confirm window lists what\'s taken off.',
       'Room menu in the title bar: Sort A to Z and Sort by priority at the bottom. By priority lists P1 rooms first, then P2 and on, with rooms that have no priority last. Your choice is remembered.',
       'AV Flow, Copy from a room: each copied device can be added as a new box, left out, or put in place of one this room has. A replaced box keeps its spot, cables, rack place and floor plan icon, and takes the model and part number from the other room. Replace matching types pairs them all by type in one press.',
-      'Copy from a room, floor plans: each piece of gear placed on the copied sheets has a tick box. A sheet this room already has keeps its drawing and gets the ticked gear it does not have yet, instead of being skipped.',
+      'Copy from a room, floor plans: each piece of gear placed on the copied sheets has a tick box. A sheet this room already has keeps its drawing and gets the ticked gear it doesn\'t have yet. Before, that sheet was skipped.',
     ],
   ),
   ChangelogEntry(
@@ -2101,7 +2110,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Readable reaction counts',
     changes: [
       'Team chat: the number on an emoji reaction is now light or dark to suit the chip behind it, so it no longer shows as dark text in dark mode.',
-      'Drawings: a dashed line or cable label with a broken length is now skipped instead of being drawn forever.',
+      'Drawings: a dashed line or cable label with a broken length is skipped now. Before, the app kept trying to draw it forever.',
     ],
   ),
   ChangelogEntry(
@@ -2109,11 +2118,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 16, 2026',
     title: 'In kind: what we give from stock and labor',
     changes: [
-      'Cost page: equipment, rack hardware, cabling and other items marked "In kind - from our stock" (the old Used from stock) are listed at what they are worth and left out of the total, the same as before.',
-      'Labor: each crew has an in-kind button. "In kind - our staff" leaves its hours off the total and lists them at the rate as in kind; "By another department" does the same under that name.',
-      'Totals: an In kind block under the total lists what is given by who - our stock, our labor, the owner, another department - with the in-kind value and the project value with it added.',
-      'Estimate PDF, spreadsheet and text: an In kind table lists each line given, who gives it and its value, with the in-kind value and project value with in kind beside the totals. In-kind lines say In kind rather than By others. The project workbook\'s building total adds the in-kind value of every room.',
-      'Add equipment, cable, rack hardware or other items: tick "In kind - from our stock" to add a part from the shelf. Typed by name, it does not need to be in the catalog, and Value each sets what it is worth.',
+      'Cost page: equipment, rack hardware, cabling and other items marked "In kind - from our stock" (the old Used from stock) are listed at what they\'re worth and left out of the total, the same as before.',
+      'Labor: each crew has an in-kind button. "In kind - our staff" leaves its hours off the total and lists them at the rate as in kind. "By another department" does the same under that name.',
+      'Totals: an In kind block under the total lists what\'s given and by whom (our stock, our labor, the owner, another department), with the in-kind value and the project value with it added.',
+      'Estimate PDF, spreadsheet and text: an In kind table lists each line given, who gives it and its value, with the in-kind value and project value with in kind beside the totals. In-kind lines now say In kind where they used to say By others. The project workbook\'s building total adds the in-kind value of every room.',
+      'Add equipment, cable, rack hardware or other items: tick "In kind - from our stock" to add a part from the shelf. Typed by name, it doesn\'t need to be in the catalog, and Value each sets what it\'s worth.',
     ],
   ),
   ChangelogEntry(
@@ -2122,15 +2131,15 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Copy from other rooms, fewer combine nags, catalog combine details',
     changes: [
       'Cost items, Copy from another room: the room list was blank on jobs whose rooms each sit in their own folder, like the BSS test project. Rooms are named by their folder there now.',
-      'Cost items, Copy from another room: Room file picks a room\'s config.json straight off disk, with no project needed. The project list starts with Open project file, then the open project and your recent projects; rooms you opened lately are listed first, with a clock.',
+      'Cost items, Copy from another room: Room file picks a room\'s config.json straight off disk, with no project needed. The project list starts with Open project file, then the open project and your recent projects. Rooms you opened lately are listed first, with a clock.',
       'Compare and copy: the window stays open after a copy, so you can copy one way and then the other before closing it. Both rooms are priced again after each copy.',
-      'Compare and copy: Replace existing items lets you tick a part both rooms have; copying takes the other room\'s line off and puts this one on in its place. A part drawn on the room\'s diagram cannot be replaced from here.',
+      'Compare and copy: Replace existing items lets you tick a part both rooms have. Copying takes the other room\'s line off and puts this one on in its place. A part drawn on the room\'s diagram can\'t be replaced from here.',
       'Room menu in the title bar: each room shows its priority on the job as P1, P2 and so on, and the button shows the open room\'s.',
       'Opening a job no longer rewrites it just because prices moved. Each PC re-priced every room at its own catalog prices and saved the totals into the shared job, so everyone else was asked to combine "room snapshots" for rooms nobody had touched. Rooms whose files changed are still noted and saved.',
       'Combine: a save that only differs in those room totals no longer asks you to combine, and the totals are left off the combine list and the combine history.',
       'AV Flow, Copy from a room: copies another room\'s AV flow, racks, floor plan sheets (with their drawings) and cabling sheet into this one, alongside what it has. Pick the room the same way as for cost items, then tick the parts. Jacks are renumbered for this room, and Undo takes the copy back off.',
-      'Copy from a room: a device or rack part the other room uses that is not in your catalog is listed first. Add each to the catalog, with the connectors drawn in that room and a category you can change, or leave it out of the copy with its cables and rack place.',
-      'Combine, catalog: before taking another person\'s catalog save, a window lists each model they added or changed and every field, with your value and theirs. Each field taken goes in the combine history.',
+      'Copy from a room: a device or rack part the other room uses that isn\'t in your catalog is listed first. Add each to the catalog, with the connectors drawn in that room and a category you can change, or leave it out of the copy with its cables and rack place.',
+      'Combine, catalog: before you take another person\'s catalog save, a window lists each model they added or changed and every field, with your value and theirs. Each field taken goes in the combine history.',
     ],
   ),
   ChangelogEntry(
@@ -2138,10 +2147,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 15, 2026',
     title: 'Working-on tags: clear your own, a warning for others\', messages and history',
     changes: [
-      'Working on tags: a tag someone else put on you, you can take off yourself - every tag on the team page has an x, and the person button in the title bar unticks you.',
-      'Working on tags: anyone can take anyone\'s tag off, but taking someone else off warns first. They get a direct message from you, and it is kept in their tag history.',
+      'Working on tags: you can take off a tag someone else put on you. Every tag on the team page has an x, and the person button in the title bar unticks you.',
+      'Working on tags: anyone can take anyone\'s tag off, but taking someone else off warns first. They get a direct message from you, and it\'s kept in their tag history.',
       'Working on tags: putting someone on a room, or taking them off it, sends them a direct message from you.',
-      'Team page, Working on: History lists every change to your tags - who put you on what, and who took you off. Clear my tags now takes off the tags on you as well as the ones you placed (anyone you placed is told).',
+      'Team page, Working on: History lists every change to your tags: who put you on what, and who took you off. Clear my tags now takes off the tags on you as well as the ones you placed (anyone you placed is told).',
     ],
   ),
   ChangelogEntry(
@@ -2150,9 +2159,9 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Sideways scrolling from the keyboard',
     changes: [
       'Save Room as Preset: the estate sheet name and jack prefix boxes line up.',
-      'History, People: lists everybody who changed the job, its rooms or the campus. It counted the job\'s own log only, so people who worked in the rooms - like ngeiger and zpearse on the 600k refresh - were missing. Press a name to see their changes on the Changes tab, from every log. People is there when only a room is open too.',
+      'History, People: lists everybody who changed the job, its rooms or the campus. It only counted the job\'s own log, so people who worked in the rooms (like ngeiger and zpearse on the 600k refresh) were missing. Press a name to see their changes on the Changes tab, from every log. People is there when only a room is open too.',
       'Procurement log: the sideways scrollbar sits on the bottom edge of the window at all times. Before, it sat under the last row, or partway up the page. The last rows still scroll clear of the Screenshot and Export buttons.',
-      'Scrolling sideways: Left and Right scroll a table or page that is wider than the window when nothing is selected - the one under the pointer. In a text box they still move the cursor, and on a drawing with something selected they still move it. They are under Nothing selected in App Config, Keyboard shortcuts.',
+      'Scrolling sideways: when nothing is selected, Left and Right scroll the table or page under the pointer if it\'s wider than the window. In a text box they still move the cursor, and on a drawing with something selected they still move it. They\'re under Nothing selected in App Config, Keyboard shortcuts.',
       'Scrolling sideways: Shift and the mouse wheel scroll pages and tables sideways, and now have a test to keep it that way.',
     ],
   ),
@@ -2161,12 +2170,12 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 15, 2026',
     title: 'Save a whole room as a preset',
     changes: [
-      'File menu: Save Room as Preset saves the whole room as a room type - the AV flow, racks, floor plan sheets, cabling sheet layout, cost page, control schematic layout and the switcher inputs and outputs. The window sets its name, description, estate sheet name and jack prefix, and a tick for each part says what goes in.',
-      'Room presets: a room made from one gets all of it. The cost page comes in whole when the room has none, keeping the room\'s own tax rate; a room with its own cost page gets only the preset\'s lines. Floor plan sheets come without their drawing images, which stay with the room they came from.',
+      'File menu: Save Room as Preset saves the whole room as a room type: the AV flow, racks, floor plan sheets, cabling sheet layout, cost page, control schematic layout and the switcher inputs and outputs. The window sets its name, description, estate sheet name and jack prefix, and a tick for each part says what goes in.',
+      'Room presets: a room made from one gets all of it. The cost page comes in whole when the room has none, keeping the room\'s own tax rate. A room with its own cost page gets only the preset\'s lines. Floor plan sheets come without their drawing images, which stay with the room they came from.',
       'App Config, Shared lists: the room and cost presets on the shared folder are listed, with what each holds and who saved it, a button to open each folder, and a delete button.',
-      'Cost, Other items: a line off the catalog shows the catalog\'s price behind its unit price box and in Extended, the same as the equipment rows. It read blank and \$0.00 before while the total still charged it. A price typed is this room\'s price for the line.',
-      'Catalog: an entry can have no connectors. Deleting its POWER connector sets Power to None, so saving no longer puts it back; a part added to the catalog from Other items starts with none.',
-      'Add equipment, cable, rack hardware and other items: All catalog items searches the whole catalog, says where each part goes, and files what you pick by its category - Equipment, Rack hardware, Cabling or Other items.',
+      'Cost, Other items: a line off the catalog shows the catalog\'s price behind its unit price box and in Extended, the same as the equipment rows. It used to read blank and \$0.00 while the total still charged it. A price you type is this room\'s price for the line.',
+      'Catalog: an entry can have no connectors. Deleting its POWER connector sets Power to None, so saving no longer puts it back. A part added to the catalog from Other items starts with none.',
+      'Add equipment, cable, rack hardware and other items: All catalog items searches the whole catalog, says where each part goes, and files what you pick by its category: Equipment, Rack hardware, Cabling or Other items.',
     ],
   ),
   ChangelogEntry(
@@ -2174,11 +2183,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 15, 2026',
     title: 'Pick what to copy between rooms, and catalog autosave',
     changes: [
-      'App Config, Autosave and recovery: Save the catalog automatically saves the device catalog on the same clock when it has changes. It merges with what others have saved, the same as Save, and waits while a changed entry has no category. Off until turned on.',
+      'App Config, Autosave and recovery: Save the catalog automatically saves the device catalog on the same clock when it has changes. It merges with what others have saved, the same as Save, and waits while a changed entry has no category. It\'s off until you turn it on.',
       'Text boxes: Up and Down move a line in boxes on the Cost page, such as Scope of Work and Estimate Notes. They did nothing there before.',
-      'Compare: tick the parts to copy, and copy either way - into this room, or into the other room, which is written to its cost file. A part the other room already has cannot be ticked, and Tick all picks every missing part.',
-      'Compare: devices drawn on a room\'s diagram - projectors, switchers, speakers - and its counted cable runs can now be copied. They go onto the other room\'s quote as added lines, under the same catalog model, quantity and room price.',
-      'Cost items: Copy from another room opens the comparison ready to tick. Copying and applying a cost preset now list what is being added by category, add without replacing anything, skip what the room already has, and Undo removes them.',
+      'Compare: tick the parts to copy, and copy either way: into this room, or into the other room, which is written to its cost file. A part the other room already has can\'t be ticked, and Tick all picks every missing part.',
+      'Compare: you can now copy devices drawn on a room\'s diagram (projectors, switchers, speakers) and its counted cable runs. They go onto the other room\'s quote as added lines, under the same catalog model, quantity and room price.',
+      'Cost items: Copy from another room opens the comparison ready to tick. Copying and applying a cost preset now list what\'s being added by category, add without replacing anything, skip what the room already has, and Undo removes them.',
     ],
   ),
   ChangelogEntry(
@@ -2186,15 +2195,15 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 15, 2026',
     title: 'Compare room costs, cost presets and text-box keys',
     changes: [
-      'Catalog: saving a catalog entry that has no category asks for one, and says what each category limits the entry to - which lists offer it and how it is priced. Save without keeps it blank; Cancel stops the save.',
+      'Catalog: saving a catalog entry that has no category asks for one, and says what each category limits the entry to: which lists offer it and how it\'s priced. Save without keeps it blank. Cancel stops the save.',
       'Catalog: the Category box says under it what the chosen category limits the entry to, and each category in the picker says the same when you hover over it.',
-      'Keyboard shortcuts: a new In a text box section in App Config - Tab and Shift+Tab move between boxes, Up and Down move a line, and Home and End jump to the top and bottom of the box. Each can be changed like the other shortcuts.',
+      'Keyboard shortcuts: App Config has a new In a text box section. Tab and Shift+Tab move between boxes, Up and Down move a line, and Home and End jump to the top and bottom of the box. You can change each one like the other shortcuts.',
       'Narrow windows: the sideways scrollbar on the Cost page, and on any page wider than the window, now sits on the bottom edge instead of partway up the page.',
-      'Add equipment: devices filed under AV / Misc that have connectors - DTP extenders, speakers, network switches and the like - now show up in the search. Only AV / Misc entries with no connectors are treated as Other items.',
-      'Cost: equipment added while the table is sorted by manufacturer goes into its manufacturer\'s group in alphabetical order, not at the bottom of the table.',
-      'Cost image and PDF: prices print as money - the currency sign, commas and cents - so 11948 prints as \$11,948.00. Labor rates now show the currency sign too.',
-      'Cost: Compare puts this room beside another room from this project or any other - parts matched by part number, with what only one room has, quantities and prices that differ, and the section and grand totals side by side. "Differences only" hides the parts that match.',
-      'Cost: Cost items copies another room\'s added equipment, rack hardware, cable, other items, labor and fees into this room, with the prices typed on them. They can also be saved as a cost preset in the cost_presets folder under the Root Folder and applied to any room. Applying adds to what the room has - a fee it already has by name is skipped - and Undo takes it all back off.',
+      'Add equipment: devices filed under AV / Misc that have connectors (DTP extenders, speakers, network switches and the like) now show up in the search. Only AV / Misc entries with no connectors are treated as Other items.',
+      'Cost: equipment added while the table is sorted by manufacturer goes into its manufacturer\'s group in alphabetical order instead of landing at the bottom of the table.',
+      'Cost image and PDF: prices print as money, with the currency sign, commas and cents, so 11948 prints as \$11,948.00. Labor rates now show the currency sign too.',
+      'Cost: Compare puts this room beside another room from this project or any other. Parts are matched by part number, and you see what only one room has, quantities and prices that differ, and the section and grand totals side by side. "Differences only" hides the parts that match.',
+      'Cost: Cost items copies another room\'s added equipment, rack hardware, cable, other items, labor and fees into this room, with the prices typed on them. You can also save them as a cost preset in the cost_presets folder under the Root Folder and apply it to any room. Applying adds to what the room has (a fee it already has by name is skipped), and Undo takes it all back off.',
     ],
   ),
   ChangelogEntry(
@@ -2202,7 +2211,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 14, 2026',
     title: 'Team chat\'s X stays on top',
     changes: [
-      'Team chat: the X that closes the chat now stays above other pop-ups, the way the chat window does - a dialog opened while the chat was up used to cover it.',
+      'Team chat: the X that closes the chat now stays above other pop-ups, the way the chat window does. A dialog opened while the chat was up used to cover it.',
     ],
   ),
   ChangelogEntry(
@@ -2212,7 +2221,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'App Config: a blank Root Folder now means the shared Configurator_Files folder on the file server when it can be reached, else the app\'s own folder.',
       'App Config: a blank Class Schedule now reads the file from the Calendar folder on the file server when it can be reached, else from the Root Folder.',
-      'Find maintenance windows: At least has Other length... for any length to the minute, and Day from and to have Other time... for any clock time, not just the whole hours on the list.',
+      'Find maintenance windows: At least has Other length... for any length to the minute, and Day from and to have Other time... for any clock time, so you\'re not stuck with the whole hours on the list.',
       'Tax rate: the box is outlined in red when the rate is 0%, on the Project tab, the room\'s cost page and the default in App Config.',
     ],
   ),
@@ -2221,7 +2230,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 14, 2026',
     title: 'The chat count stands out',
     changes: [
-      'Team chat: the unread count on the chat button is the color opposite your accent color, with black or white numbers, whichever reads. Before it was a solid white pill that never changed, and hard to see on a light accent.',
+      'Team chat: the unread count on the chat button is the color opposite your accent color, with black or white numbers, whichever reads. It used to be a solid white pill that never changed, which was hard to see on a light accent.',
     ],
   ),
   ChangelogEntry(
@@ -2229,7 +2238,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 14, 2026',
     title: 'Paths wait for you to finish typing',
     changes: [
-      'App Config, Files and folders and Data files: a path is used once you stop typing for a moment, or press Enter, or click out of the box - not on every letter typed or deleted. Before, each keystroke went off to read a half-typed folder on the share, and the box was rebuilt under the cursor. A spinner shows in the box until the folder has been read.',
+      'App Config, Files and folders and Data files: a path is used once you stop typing for a moment, press Enter, or click out of the box. It used to fire on every letter typed or deleted: each keystroke went off to read a half-typed folder on the share, and the box was rebuilt under the cursor. A spinner shows in the box until the folder has been read.',
     ],
   ),
   ChangelogEntry(
@@ -2238,9 +2247,9 @@ const List<ChangelogEntry> kChangelog = [
     title: 'One tax rate for everyone on a job',
     changes: [
       'The tax rate is shared through the files. A job with no tax rate of its own takes the default of whoever opens or saves it with one, so the same job prices the same on every PC. Before, each person\'s own default was used, the totals came out different on each PC, and the job kept reporting its rooms as changed and asking to combine. A job set to 0% on purpose keeps 0%.',
-      'A room that follows the base rate keeps the rate it was last saved at. Somebody with no default tax rate set prices it at that rate instead of 0.',
-      'A new project made on a PC with no default tax rate is left unset rather than set to 0%, so a colleague\'s rate can fill it in.',
-      'Combine: a tax rate in somebody else\'s save is its own choice at the top of the window - use theirs or keep yours - and says plainly that using theirs overwrites your tax rate. Where you both changed it, the choice says the same.',
+      'A room that follows the base rate keeps the rate it was last saved at. If you have no default tax rate set, you price it at that rate instead of 0.',
+      'A new project made on a PC with no default tax rate is left unset, so a colleague\'s rate can fill it in. It used to be set to 0%.',
+      'Combine: a tax rate in someone else\'s save gets its own choice at the top of the window (use theirs or keep yours), and it says plainly that using theirs overwrites your tax rate. Where you both changed it, the choice says the same.',
       'Cost page, Edit in catalog: the List price and Education price boxes line up, and so do Category and Rack U. A helper line under one box used to push the other out of line.',
     ],
   ),
@@ -2249,12 +2258,12 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 14, 2026',
     title: 'Room photos, and a pull before every publish',
     changes: [
-      'New Photos tab for a room. Add photos and they are copied into a photos folder in the room\'s own folder, so they go wherever the room goes. They show as a grid; click one to see it large, zoom in, and use the Left and Right arrow keys to step through. Photos copied into the folder by hand show up too. HEIC photos from a phone are listed and open in the Windows viewer.',
-      'Online copy: Publish pulls the Google Sheet first and always asks before writing over it. If anything was typed into it, you see the changes first. If it could not be read (signed out, offline), it says so and asks before overwriting anyway. Before, a Sheet that could not be read was published over without a word.',
-      'Online copy on save: if the Google Sheet cannot be read first, the save leaves it alone and reports it as not updated, instead of writing over edits it could not check.',
-      'Lists on every page leave room at the bottom for the floating chat button, so you can scroll past the last row and click it - the line lists in the Schematic and AV Flow edit panels included.',
+      'New Photos tab for a room. Add photos and they\'re copied into a photos folder in the room\'s own folder, so they go wherever the room goes. They show as a grid. Click one to see it large, zoom in, and use the Left and Right arrow keys to step through. Photos copied into the folder by hand show up too. HEIC photos from a phone are listed and open in the Windows viewer.',
+      'Online copy: Publish pulls the Google Sheet first and always asks before writing over it. If anything was typed into it, you see the changes first. If it can\'t be read (signed out, offline), it says so and asks before overwriting anyway. Before, a Sheet that couldn\'t be read was published over without a word.',
+      'Online copy on save: if the Google Sheet can\'t be read first, the save leaves it alone and reports it as not updated, instead of writing over edits it couldn\'t check.',
+      'Lists on every page, including the line lists in the Schematic and AV Flow edit panels, leave room at the bottom for the floating chat button, so you can scroll past the last row and click it.',
       'AV Flow: the moving arrows on a clicked line show in the magnifier too, at the magnifier\'s zoom.',
-      'Schematic: zooms out much further. It used to stop once the drawing and a fixed margin around it filled the window, so a small schematic could barely be zoomed out at all.',
+      'Schematic: zooms out much further. It used to stop once the drawing and a fixed margin around it filled the window, so you could barely zoom out on a small schematic at all.',
     ],
   ),
   ChangelogEntry(
@@ -2262,10 +2271,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 14, 2026',
     title: 'Bundles find their module',
     changes: [
-      'Bundles and kits find their python module. A catalog model that is a driver\'s model with words added on the end - "ShareLink Pro 2000 Miracast & ShareNext US", "IN1808 IPCP SA LL", "SMP 351 - 80 GB SSD" - now counts as that model. Adding one to the room config from the Cost page puts it in the right device family with the module filled in, instead of saying no device family fits.',
+      'Bundles and kits find their python module. A catalog model that\'s a driver\'s model with words added on the end now counts as that model, for example "ShareLink Pro 2000 Miracast & ShareNext US", "IN1808 IPCP SA LL" or "SMP 351 - 80 GB SSD". Adding one to the room config from the Cost page puts it in the right device family with the module filled in. It used to say no device family fits.',
       'Cost page: a new "Tie to a Python module..." choice on an equipment line. Pick the driver that talks to the product and the model is added to that driver\'s list of models, then the line is added to the room config. Every room after that finds the module for it. The "no device family fits" message offers the same thing.',
       'Combine: the window names who saved and on which PC ("jsmith on PC-9") instead of "Someone else". Opening a job saves the room check straight away, and that save never said whose it was.',
-      'Combine: a job\'s rooms are shown by their name and id - "BSS 103" (room10) - instead of Room1, Room10.',
+      'Combine: a job\'s rooms are shown by their name and id, like "BSS 103" (room10), instead of Room1, Room10.',
     ],
   ),
   ChangelogEntry(
@@ -2281,12 +2290,12 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 14, 2026',
     title: 'Calmer highlights, a zoom bar, a magnifier that works, tidy schematic',
     changes: [
-      'AV Flow: a zoom bar over the drawing - zoom out, the zoom percentage, zoom in, fit the whole drawing on screen and actual size - like the screenshot tool. The mouse wheel now zooms all the way out too, and zooming after Fit to view behaves.',
+      'AV Flow: a zoom bar over the drawing, like the screenshot tool\'s, with zoom out, the zoom percentage, zoom in, fit the whole drawing on screen, and actual size. The mouse wheel now zooms all the way out too, and zooming after Fit to view behaves.',
       'AV Flow: the magnifier is a square that follows the pointer and shows that part of the drawing full size and sharp, with a minimap in its corner showing where in the room you are. It no longer turns the screen black.',
-      'Schematic: Tidy layout spaces everything out evenly - the processor in the middle and the devices round it in a full circle, grouped by how they connect. With more than 16 devices they are laid out as a table under the processor instead. One Undo puts it back.',
-      'Cost: the device names editor for a line of config devices says what kind each one is - Switcher device 1, Power device 2 - instead of SWITCHERDEVICE_1.',
-      'Project: Refresh re-reads the rooms in the background, keeping the figures on screen until the new ones are in, instead of freezing the window while thirty rooms are read off the share.',
-      'Rooms: locked, ready-to-approve and approved rooms are outlined again, in muted colors with a faint wash, instead of a solid fill. The outline eases in over a moment when the state changes and then stays still - no pulsing or glow. The colors still lean toward your accent color and read on light and dark themes.',
+      'Schematic: Tidy layout spaces everything out evenly, with the processor in the middle and the devices around it in a full circle, grouped by how they connect. With more than 16 devices they\'re laid out as a table under the processor instead. One Undo puts it back.',
+      'Cost: the device names editor for a line of config devices says what kind each one is (Switcher device 1, Power device 2) instead of SWITCHERDEVICE_1.',
+      'Project: Refresh re-reads the rooms in the background and keeps the figures on screen until the new ones are in. It used to freeze the window while thirty rooms were read off the share.',
+      'Rooms: locked, ready-to-approve and approved rooms are outlined again, in muted colors with a faint wash, instead of a solid fill. The outline eases in over a moment when the state changes and then stays still. No pulsing, no glow. The colors still lean toward your accent color and read on light and dark themes.',
     ],
   ),
   ChangelogEntry(
@@ -2294,10 +2303,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 14, 2026',
     title: 'Tidy layout, zoom out with a magnifier, cables not drawn',
     changes: [
-      'Rooms: locked, ready-to-approve and approved rooms are now a solid tinted row with a colored stripe down the left - no outline, no pulsing. The colors lean toward your accent color while staying four different colors, and the room button at the top becomes a solid pill in the color.',
-      'AV Flow: Tidy layout (always on the toolbar) lays the drawing out again so nothing overlaps - sources on the left, switching and processing in the middle, displays and projectors on the right. With more than six displays or projectors they are drawn as a table instead of one tall column. One press of Undo puts it back.',
+      'Rooms: locked, ready-to-approve and approved rooms are now a solid tinted row with a colored stripe down the left. No outline, no pulsing. The colors lean toward your accent color while staying four different colors, and the room button at the top becomes a solid pill in the color.',
+      'AV Flow: Tidy layout (always on the toolbar) lays the drawing out again so nothing overlaps: sources on the left, switching and processing in the middle, displays and projectors on the right. With more than six displays or projectors they\'re drawn as a table instead of one tall column. One press of Undo puts it back.',
       'AV Flow: zoom out as far as you like, and Fit to view now fits any room however small that makes it. Turn on Magnifier and a lens follows the pointer showing that part of the drawing full size.',
-      'Cost: the cabling table has a Not drawn column for cable the job needs that is not a run on the diagram. Add cable puts its count there, and Spares are now their own count on top of it.',
+      'Cost: the cabling table has a Not drawn column for cable the job needs that isn\'t a run on the diagram. Add cable puts its count there, and Spares are now their own count on top of it.',
     ],
   ),
   ChangelogEntry(
@@ -2305,7 +2314,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 13, 2026',
     title: 'Room colors you can see, smoother syncing',
     changes: [
-      'Rooms: the lock and review colors are checked against what they sit on - the page, the menu or the title bar - and darkened or lightened until they stand out, in light and dark mode and with any accent color. Once a room\'s outline has pulsed it settles to a quiet line and a light wash instead of glowing.',
+      'Rooms: the lock and review colors are checked against what they sit on (the page, the menu or the title bar) and darkened or lightened until they stand out, in light and dark mode and with any accent color. Once a room\'s outline has pulsed it settles to a quiet line and a light wash instead of glowing.',
       'Speed: when someone else saves the room or project you have open, the copy on the share is now read in the background instead of holding up the window, and History reads the other rooms\' and jobs\' logs in the background too.',
     ],
   ),
@@ -2314,8 +2323,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 13, 2026',
     title: 'Locked rooms stand out',
     changes: [
-      'Rooms: a room you are working on shows the same lock as one someone else has, in green instead of red, and says "Locked by you". The lock and editing badges are larger.',
-      'Rooms: the room list on the Project page, the room drop-down, the room button at the top and the Priorities list outline each room in its state - red when someone else has it locked, green when you do, amber when it is ready to approve, blue when it is approved and ready to order. The outline pulses a few times when the state changes, then stays lit.',
+      'Rooms: a room you\'re working on shows the same lock as one someone else has, in green instead of red, and says "Locked by you". The lock and editing badges are larger.',
+      'Rooms: the room list on the Project page, the room drop-down, the room button at the top and the Priorities list outline each room in its state: red when someone else has it locked, green when you do, amber when it\'s ready to approve, blue when it\'s approved and ready to order. The outline pulses a few times when the state changes, then stays lit.',
       'Save: when someone else has the open room locked, a red lock and the word Locked sit beside the Save button. Pressing it asks whether to take them off the room, as Save does.',
       'Profile: your picture is much larger in Your profile, and your avatar in the top-right corner grows while the pointer is on it.',
       'Team chat: the hovering chat button is now your accent color, and its unread count is shown in the inverse colors.',
@@ -2335,12 +2344,12 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Hovering chat, combine details, typed cable lengths',
     changes: [
       'Team chat: the chat button now hovers in the bottom-right corner of the page, as in the CTS Dashboard, and fades back when the pointer is away. The chat icon at the top right is gone.',
-      'Rooms: the editing and locked badges on a person\'s picture are larger, and the Priorities list on the Project page shows who is working on each room.',
+      'Rooms: the editing and locked badges on a person\'s picture are larger, and the Priorities list on the Project page shows who\'s working on each room.',
       'Working together: a save made while another copy was checking the file (still being written, or held by the share) no longer loses its "saved the room - Combine" message. The check tries the file again for a few seconds instead of skipping that save.',
-      'AV Flow and Cost: a cable length can be typed in feet as well as picked from the list - on the cable dialog, the Cable lengths list and the cost sheet\'s Add cable.',
-      'AV Flow: a newly added device no longer lands on top of another; it moves down until it is clear.',
-      'Combine: the message, the button and the review window now name the room, project and campus (for example "jsmith saved BSS 103 on Bessey Hall"), and the window lists the file and when the save was noticed. Changes are grouped under what they belong to; open any line for its file, its place in the file and the whole value before and after. Rooms on a job are named by their folder rather than "room10".',
-      'History: What has been changed now also shows other people\'s changes to every other room on the job (Other rooms) and, for a job on a campus, every other job there and its rooms (Campus). Each line says the job and room it was made in, and opening it shows the file it is kept in.',
+      'AV Flow and Cost: you can type a cable length in feet as well as pick it from the list. That works on the cable dialog, the Cable lengths list and the cost sheet\'s Add cable.',
+      'AV Flow: a newly added device no longer lands on top of another. It moves down until it\'s clear.',
+      'Combine: the message, the button and the review window now name the room, project and campus (for example "jsmith saved BSS 103 on Bessey Hall"), and the window lists the file and when the save was noticed. Changes are grouped under what they belong to. Open any line for its file, its place in the file and the whole value before and after. Rooms on a job go by their folder name instead of "room10".',
+      'History: What has been changed now also shows other people\'s changes to every other room on the job (Other rooms) and, for a job on a campus, every other job there and its rooms (Campus). Each line says the job and room it was made in, and opening it shows the file it\'s kept in.',
     ],
   ),
   ChangelogEntry(
@@ -2348,7 +2357,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 12, 2026',
     title: 'Cost estimate readable in portrait',
     changes: [
-      'Cost estimate: on a narrow or portrait window the page now scrolls sideways (scroll bar along the bottom) instead of squeezing the Device and Model columns until they cannot be read.',
+      'Cost estimate: on a narrow or portrait window the page now scrolls sideways (scroll bar along the bottom) instead of squeezing the Device and Model columns until you can\'t read them.',
     ],
   ),
   ChangelogEntry(
@@ -2356,10 +2365,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 11, 2026',
     title: 'Chat opens on the newest message; favorite threads; who is working on what',
     changes: [
-      'Team chat: every channel and thread now opens on its newest message - the chat used to stop partway up a long thread.',
+      'Team chat: every channel and thread now opens on its newest message. The chat used to stop partway up a long thread.',
       'Team chat: star a channel, room thread, project or direct message (the star beside its name at the top, or Add to favorites in its ... menu) and it moves to a new Favorites section at the top of the list. Star it again to put it back.',
-      'Team page: a Working on list shows what everyone is tagged on - tickets and rooms - and which app each tag was made in (Dashboard, Builder or Instructor). Tags you placed have an x, and Clear the tags I placed takes them all off at once.',
-      'Team: an app whose online note could not be replaced on the share (another PC had it open) no longer looks offline to everyone else; it writes the note in place instead.',
+      'Team page: a Working on list shows what everyone is tagged on (tickets and rooms) and which app each tag was made in (Dashboard, Builder or Instructor). Tags you placed have an x, and Clear the tags I placed takes them all off at once.',
+      'Team: an app whose online note couldn\'t be replaced on the share (another PC had it open) no longer looks offline to everyone else. It writes the note in place instead.',
     ],
   ),
   ChangelogEntry(
@@ -2368,7 +2377,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Typed quantities that go down, and part of a line from stock',
     changes: [
       'Cost estimate: typing a lower Qty on a drawn line now takes the extra units off the diagram, like the minus button, once you press Enter or click away. Cabled units and units in the room config stay, and the quote keeps the number you typed.',
-      'Cost estimate: part of a line can come from stock (or anyone else) and the rest be bought. On the furnished button of a line pick "Only some of them..." and type how many - only the bought ones are added to the total, and the quote notes how many are furnished.',
+      'Cost estimate: part of a line can come from stock (or anyone else) while you buy the rest. Pick "Only some of them..." on the line\'s furnished button and type how many. Only the bought ones are added to the total, and the quote notes how many are furnished.',
     ],
   ),
   ChangelogEntry(
@@ -2376,7 +2385,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 10, 2026',
     title: 'Crop on the screenshot tool',
     changes: [
-      'Screenshots: the annotation editor has a Crop tool (beside the hand). Draw a box round the part to keep and press Apply crop - Copy and Save PNG then take only that part. The box shows its size in pixels while it is drawn, the marks stay editable, and Reset crop brings the whole picture back.',
+      'Screenshots: the annotation editor has a Crop tool (beside the hand). Draw a box around the part to keep and press Apply crop. Copy and Save PNG then take only that part. The box shows its size in pixels while you draw it, the marks stay editable, and Reset crop brings the whole picture back.',
     ],
   ),
   ChangelogEntry(
@@ -2384,8 +2393,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 10, 2026',
     title: 'Settings the same in every CTS app, and light or dark at first start',
     changes: [
-      'Application Configuration: Application updates (shortcuts, checking for a new version, the release folder) is now always the first card and Application logs the second, as in every CTS app; the rest follow in alphabetical order.',
-      'Application logs: View logs, Open log folder and "Show log times in" - read the logs in this computer\'s time zone, UTC or a fixed offset - with the log folder setting under them.',
+      'Application Configuration: Application updates (shortcuts, checking for a new version, the release folder) is now always the first card and Application logs the second, as in every CTS app. The rest follow in alphabetical order.',
+      'Application logs: View logs, Open log folder and "Show log times in" (read the logs in this computer\'s time zone, UTC or a fixed offset), with the log folder setting under them.',
       'First-Time Setup asks light or dark as well as the accent color, starting on whatever Windows is set to.',
       'Log viewer: opens at the newest line straight away, even on a very long log.',
     ],
@@ -2395,8 +2404,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 10, 2026',
     title: 'Team chat sections fold, and room threads reopen in a click',
     changes: [
-      'Team chat: each section of the chat list (Channels, Room threads, Projects, Direct messages, Online now) folds to its heading with a click. The Room Config Builder remembers its own folds, apart from the other CTS apps. A folded section still shows the thread you have open, and its heading counts what is unread in it.',
-      'Team chat: under Room threads, "Reopen a room thread" lists every room thread that is closed or was never opened here - click one to bring it back. With more than six there is a box to find a room.',
+      'Team chat: each section of the chat list (Channels, Room threads, Projects, Direct messages, Online now) folds to its heading with a click. The Room Config Builder remembers its own folds, apart from the other CTS apps. A folded section still shows the thread you have open, and its heading counts what\'s unread in it.',
+      'Team chat: under Room threads, "Reopen a room thread" lists every room thread that\'s closed or was never opened here. Click one to bring it back. With more than six there\'s a box to find a room.',
     ],
   ),
   ChangelogEntry(
@@ -2404,7 +2413,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 10, 2026',
     title: 'No more save prompts for untouched rooms, and faster job loading',
     changes: [
-      'Rooms: opening a room no longer marks it as changed when nothing was. A box on the AV Flow titled differently from its device in the config takes the config name as the room opens, and that used to count as an unsaved edit - so switching away asked to save. It happened on 14 of the 30 rooms on the 600k refresh job.',
+      'Rooms: opening a room no longer marks it as changed when nothing was. A box on the AV Flow titled differently from its device in the config takes the config name as the room opens. That used to count as an unsaved edit, so switching away asked you to save. It happened on 14 of the 30 rooms on the 600k refresh job.',
       'Projects: opening a job reads six rooms at a time instead of one after another, so a big job on the shared folder loads several times faster.',
     ],
   ),
@@ -2413,8 +2422,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 10, 2026',
     title: 'Tabs back to how they were, and quicker room switching',
     changes: [
-      'Tabs: pages are no longer kept loaded after you leave them. It used about twice the memory and did not speed up switching rooms, so each tab is built fresh when you open it again, as before. A new tab now zooms in slightly as it fades in.',
-      'Rooms: switching rooms shows the new room as soon as it is loaded. Checking the job for rooms changed on other computers carries on in the background instead of holding up the switch.',
+      'Tabs: pages are no longer kept loaded after you leave them. It used about twice the memory and didn\'t speed up switching rooms, so each tab is built fresh when you open it again, as before. A new tab now zooms in slightly as it fades in.',
+      'Rooms: switching rooms shows the new room as soon as it\'s loaded. Checking the job for rooms changed on other computers carries on in the background instead of holding up the switch.',
     ],
   ),
   ChangelogEntry(
@@ -2422,9 +2431,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'No more freezing when opening a room',
     changes: [
-      'Opening a room on a project no longer freezes the window while the shared folder is slow. Checking the job\'s other rooms for changes used to happen one file at a time with the window stopped - half a minute on a 30-room job tonight. It now checks them all at once in the background, and the window keeps drawing.',
-      'Typing no longer waits on the shared folder: the title bar and banner checked it on every keystroke (whether there was a save to undo, whether the campus sheet was there).',
-      'Combining saves no longer holds up the save after it - the combine history is written in the background - and a big combine puts at most 25 lines on the room\'s own history, with the rest under History > Combines, so it cannot push out older entries.',
+      'Opening a room on a project no longer freezes the window while the shared folder is slow. Checking the job\'s other rooms for changes used to happen one file at a time with the window stopped. That took half a minute on a 30-room job tonight. Now it checks them all at once in the background, and the window keeps drawing.',
+      'Typing no longer waits on the shared folder. The title bar and banner checked it on every keystroke (whether there was a save to undo, whether the campus sheet was there).',
+      'Combining saves no longer holds up the save after it, since the combine history is written in the background. A big combine puts at most 25 lines on the room\'s own history, with the rest under History > Combines, so it can\'t push out older entries.',
     ],
   ),
   ChangelogEntry(
@@ -2440,9 +2449,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Who is on each room, and zooming tabs',
     changes: [
-      'Project: each room on the Rooms list shows who is on it, as their picture with a small badge - editing it now, working on it (a lock when it is locked for you), ready to approve, or approved and ready to order - with the words beside it. The room menu in the title bar shows the same pictures.',
+      'Project: each room on the Rooms list shows who\'s on it, as their picture with a small badge and the words beside it. The badge shows editing it now, working on it (a lock when it\'s locked for you), ready to approve, or approved and ready to order. The room menu in the title bar shows the same pictures.',
       'Rooms: the review marks are now called Ready to approve and Approved - ready to order.',
-      'Tabs: changing tabs zooms - the new page grows in over the old one, which grows on and fades away.',
+      'Tabs: changing tabs zooms. The new page grows in over the old one, which keeps growing and fades away.',
       'Tabs: the Schema editor stays ready once visited too, and measures the new template if the template setting was changed while you were away from it.',
     ],
   ),
@@ -2459,7 +2468,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Wizard, Devices and System stay ready too',
     changes: [
-      'Tabs: the Wizard, Devices and System pages now stay ready once visited, like the drawing and cost pages. If the room was changed on another tab while you were away from one, it is rebuilt when you come back, so its fields always show the room as it is.',
+      'Tabs: the Wizard, Devices and System pages now stay ready once visited, like the drawing and cost pages. If the room was changed on another tab while you were away from one, it\'s rebuilt when you come back, so its fields always show the room as it is.',
     ],
   ),
   ChangelogEntry(
@@ -2467,9 +2476,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Faster tab switching, and quiet while away',
     changes: [
-      'Tabs: the AV Flow, Floor Plan, Cabling, Racks, Schematic, Cost, Lifecycle and Project pages stay ready once visited, so going back to one is instant and keeps its scroll and selection. They are rebuilt fresh when another room is opened.',
-      'Tabs: each page fades in as it is shown.',
-      'While the PC is locked or the window is minimized, the app stops checking the shared folder for chat, "working on" tags and other people\'s saves, and stops all animations. It still shows as open to colleagues, and catches up the moment you are back.',
+      'Tabs: the AV Flow, Floor Plan, Cabling, Racks, Schematic, Cost, Lifecycle and Project pages stay ready once visited, so going back to one is instant and keeps its scroll and selection. They\'re rebuilt fresh when another room is opened.',
+      'Tabs: each page fades in as it\'s shown.',
+      'While the PC is locked or the window is minimized, the app stops checking the shared folder for chat, "working on" tags and other people\'s saves, and stops all animations. It still shows as open to colleagues, and catches up the moment you\'re back.',
     ],
   ),
   ChangelogEntry(
@@ -2477,10 +2486,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Room locks, reviews, and choosing what to combine',
     changes: [
-      'Rooms: while someone else is tagged as working on a room, it is locked - Save asks whether to take them off the room first, and saves only once they are off. Tag yourself on the room to save alongside them.',
-      'Rooms: mark a room Ready for review, then Review complete once it has been checked, from the review button beside "working on" in the title bar or on the room\'s row on the Project page. Marking it ready again starts a new review.',
-      'Rooms: the room menu in the title bar and the Rooms list on the Project page show an icon for someone working on a room (a lock when it is locked for you), ready for review, and review complete. Hover an icon for who and when.',
-      'Combining saves: each change from the other person\'s save has its own box. Untick any you do not want - your copy keeps what it had there. Approve all and Approve none tick or clear the lot.',
+      'Rooms: while someone else is tagged as working on a room, it\'s locked. Save asks whether to take them off the room first, and saves only once they\'re off. Tag yourself on the room to save alongside them.',
+      'Rooms: mark a room Ready for review, then Review complete once it\'s been checked, from the review button beside "working on" in the title bar or on the room\'s row on the Project page. Marking it ready again starts a new review.',
+      'Rooms: the room menu in the title bar and the Rooms list on the Project page show an icon for someone working on a room (a lock when it\'s locked for you), ready for review, and review complete. Hover an icon for who and when.',
+      'Combining saves: each change from the other person\'s save has its own box. Untick any you don\'t want, and your copy keeps what it had there. Approve all and Approve none tick or clear the lot.',
       'History: a new Combines tab lists every combine per room, per project or per campus, with the time, who combined whose save, and each line approved or left out when expanded. A copy of the file is kept, timestamped, before each combine.',
       'History: the combine log is saved with a backup and timestamped copies. The Combines tab says whether the backup matches the log, and Combine them merges the two when they differ.',
     ],
@@ -2490,7 +2499,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Add-on counts per room, and a tidier funding card',
     changes: [
-      'Cost: a priority add-on, like a projector mount, takes the quantity set on a room\'s Cost tab - the plus or a number typed in the box - so a room with two projectors can buy two mounts. Clear the box to go back to the priority\'s count. The project total follows.',
+      'Cost: a priority add-on, like a projector mount, takes the quantity set on a room\'s Cost tab (the plus, or a number typed in the box), so a room with two projectors can buy two mounts. Clear the box to go back to the priority\'s count. The project total follows.',
       'Project: on Priorities and funding, the budget figures and each priority\'s rooms fold away, and the rooms sort by name, budget or room total. Each room shows its total beside its budget, red when it comes to more, and each priority shows the rooms\' total under its budget. A room\'s name opens it on its Cost tab.',
     ],
   ),
@@ -2499,7 +2508,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Project note readable in every theme',
     changes: [
-      'Cost: the project note at the top of a room\'s Cost tab has its colors measured against the theme in use, so its text and buttons read in Classic and Auris, light and dark, whatever accent is picked. Purchased - quote the whole room is a solid button that stands out from the note.',
+      'Cost: the project note at the top of a room\'s Cost tab has its colors measured against the theme in use, so its text and buttons read in Classic and Auris, light and dark, whatever accent you pick. Purchased - quote the whole room is a solid button that stands out from the note.',
     ],
   ),
   ChangelogEntry(
@@ -2507,7 +2516,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Easier to read project note',
     changes: [
-      'Cost: the buttons on the project note at the top of a room\'s Cost tab - Show the whole room, and Purchased - quote the whole room - are drawn in the note\'s own dark ink, so they read clearly against it.',
+      'Cost: the buttons on the project note at the top of a room\'s Cost tab (Show the whole room, and Purchased - quote the whole room) are drawn in the note\'s own dark ink, so they read clearly against it.',
     ],
   ),
   ChangelogEntry(
@@ -2515,8 +2524,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Rooms priced the way the project buys them',
     changes: [
-      'Cost: a room opened from a project whose priority buys only part of a room - "Replaces only Projector" - is priced the way the project buys it, with a note saying so and how many lines are left off as existing. Show the whole room switches to everything in the room and back.',
-      'Cost and projects: Purchased - quote the whole room breaks a room off from its priority, so a requote prices the complete room rather than only the projector it already has. Back to what the priority buys puts it back. The project\'s quote follows it too.',
+      'Cost: a room opened from a project whose priority buys only part of a room ("Replaces only Projector") is priced the way the project buys it, with a note saying so and how many lines are left off as existing. Show the whole room switches to everything in the room and back.',
+      'Cost and projects: Purchased - quote the whole room breaks a room off from its priority, so a requote prices the complete room instead of only the projector it already has. Back to what the priority buys puts it back. The project\'s quote follows it too.',
     ],
   ),
   ChangelogEntry(
@@ -2524,11 +2533,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 9, 2026',
     title: 'Room to work on the floor plan',
     changes: [
-      'Floor plan: zooms out as far as it takes to see a large sheet whole - the old limit stopped short once the sheet filled the window.',
+      'Floor plan: zooms out as far as it takes to see a large sheet whole. The old limit stopped short once the sheet filled the window.',
       'Floor plan: each group of the toolbar folds away to its name, and the button by the Floor Plan title folds the whole toolbar, for room to work on the sheet.',
       'Floor plan: a screen or display\'s color now colors its working area, and Throws and angles sets a color for each of its contrast ranges (7:1, 15:1, 50:1, 80:1).',
-      'Floor plan: a screen or display\'s Reach sets how far back its working area is drawn. Six image heights is where it starts.',
-      'Floor plan: clicking a slider\'s number opens it as shown - 12\' 5" rather than 12.42 - and leaving it unchanged changes nothing.',
+      'Floor plan: a screen or display\'s Reach sets how far back its working area is drawn. It starts at six image heights.',
+      'Floor plan: clicking a slider\'s number opens it as shown, so you get 12\' 5" instead of 12.42. Leaving it unchanged changes nothing.',
     ],
   ),
   ChangelogEntry(
@@ -2537,10 +2546,10 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Room light that adds up',
     changes: [
       'Floor plan and projection calculator: room light on a screen is now worked out from how much light the screen sends back, not its gain. A gain screen used to bounce back more room light as well as more picture, so it never helped and its working area was always narrower. Now a higher-gain screen holds contrast better straight on, as it does in a real room.',
-      'Floor plan: a screen or display\'s working area shows a band for each content type it reaches - passive viewing, basic decisions, analytical decisions, full-motion video - so more room light narrows it a step at a time instead of it vanishing. Green is the content you picked and above, amber is what it falls back to.',
+      'Floor plan: a screen or display\'s working area shows a band for each content type it reaches (passive viewing, basic decisions, analytical decisions, full-motion video), so more room light narrows it a step at a time instead of making it vanish. Green is the content you picked and above. Amber is what it falls back to.',
       'Floor plan: when a screen is too dim for the content, it says what contrast it does reach straight on, and draws how far the next one down still works.',
       'Projection calculator: starts from the room light set on the floor plan, and names the content type the contrast is good for.',
-      'Catalog: 82 classroom projectors added from projectorcentral.com - every Sharp/NEC, Panasonic, Epson and Sony classroom model still in production that the catalog did not have, and other makers\' classroom models released in 2026 - with list price, brightness, throw, lens shift, power and connectors.',
+      'Catalog: 82 classroom projectors added from projectorcentral.com, with list price, brightness, throw, lens shift, power and connectors. That\'s every Sharp/NEC, Panasonic, Epson and Sony classroom model still in production that the catalog didn\'t have, plus other makers\' classroom models released in 2026.',
     ],
   ),
   ChangelogEntry(
@@ -2548,11 +2557,11 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 8, 2026',
     title: 'Throws matched to the screen',
     changes: [
-      'Floor plan: a projector and its screen stay matched to one image. A longer or shorter reach, or a wider or narrower throw, resizes the screen to the image it lands, and the screen\'s brightness and viewing distance follow. A screen made wider zooms its projector to fill it.',
+      'Floor plan: a projector and its screen stay matched to one image. A longer or shorter reach, or a wider or narrower throw, resizes the screen to the image it lands, and the screen\'s brightness and viewing distance follow. Make a screen wider and its projector zooms to fill it.',
       'Floor plan: the end of a projector\'s throw draws the image, labeled with its width, diagonal, throw ratio and brightness. It turns red when the lens can\'t zoom that far.',
       'Floor plan: Throw to screen sets a projector\'s reach to its screen and zooms it to fill the screen.',
-      'Floor plan: click any number beside a slider - facing, angle, reach, width, line weight, and the calculator\'s zoom - to type it in. Lengths take feet and inches (12\' 6", 12 6 or 150"), and a typed reach or width can go past the slider\'s end.',
-      'Floor plan: each throw, cone and viewing angle can have its own color - click the dot beside it in the device bar - and the key shows it. Throws and angles lists every one on the sheet to show, hide or recolor each, or all at once.',
+      'Floor plan: click any number beside a slider (facing, angle, reach, width, line weight, and the calculator\'s zoom) to type it in. Lengths take feet and inches (12\' 6", 12 6 or 150"), and a typed reach or width can go past the slider\'s end.',
+      'Floor plan: each throw, cone and viewing angle can have its own color (click the dot beside it in the device bar), and the key shows it. Throws and angles lists every one on the sheet so you can show, hide or recolor each, or all at once.',
     ],
   ),
   ChangelogEntry(
@@ -2563,8 +2572,8 @@ const List<ChangelogEntry> kChangelog = [
       'Catalog: projectors keep their resolution, aspect, contrast, light source and life, zoom, lens shift, weight and noise, from projectorcentral.com, and the Device Editor shows them. Picking a projector in the projection calculator fills in its lens shift.',
       'Catalog: 209 projectors filled in from projectorcentral.com, with the power draw of 90 that had none.',
       'Sequential names start at 1 with the first unit of a series, and devices added on the AV Flow carry on the numbering of those already in the room instead of starting again.',
-      'Numbers already on units are kept - "Screen 4" and "Screen 5" stay 4 and 5 rather than turning into a second Screen 1 and 2 - and a new unit goes on the end. Taking the other of a pair off leaves the one left without a lone "1".',
-      'Floor plan: while Measure or Set scale is on, clicks only measure - devices, places and labels on the sheet can\'t be picked up by accident.',
+      'Numbers already on units are kept. "Screen 4" and "Screen 5" stay 4 and 5 instead of turning into a second Screen 1 and 2, and a new unit goes on the end. Taking the other of a pair off leaves the one left without a lone "1".',
+      'Floor plan: while Measure or Set scale is on, clicks only measure. You can\'t pick up devices, places or labels on the sheet by accident.',
       'Floor plan: a Viewing angles switch hides or shows the cones, throws and viewing angles on screen. The export still offers a copy with or without them.',
       'Cost: the equipment table is sorted by manufacturer unless a room picks another order.',
     ],
@@ -2574,8 +2583,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 8, 2026',
     title: 'Units numbered in sequence',
     changes: [
-      'Cost: raising the quantity of a device on the AV Flow adds the extra units to the AV Flow, named on in sequence - 12 "Network PDU TV" and one more gives "Network PDU TV 13" - so each one can be placed on the floor plan and the racks. One fewer takes the highest-numbered unit off when nothing is cabled to it; otherwise only the quote\'s count comes down.',
-      'Cost: several units on one line are named in sequence after the line\'s name, or after the name they share - "Computer Monitor 1", "Computer Monitor 2". A unit given a name of its own keeps it.',
+      'Cost: raising the quantity of a device on the AV Flow adds the extra units to the AV Flow, named on in sequence, so each one can be placed on the floor plan and the racks. 12 "Network PDU TV" and one more gives "Network PDU TV 13". One fewer takes the highest-numbered unit off when nothing is cabled to it. Otherwise only the quote\'s count comes down.',
+      'Cost: several units on one line are named in sequence after the line\'s name, or after the name they share: "Computer Monitor 1", "Computer Monitor 2". A unit given a name of its own keeps it.',
     ],
   ),
   ChangelogEntry(
@@ -2583,7 +2592,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 8, 2026',
     title: 'Model search waits for a pick',
     changes: [
-      'Devices page: the Model box works like the Python Module box - typing only searches the list, and the model applies when one is picked (Enter picks the top match) or when you leave the box. Before, a pause in typing saved it and threw the cursor out of the box.',
+      'Devices page: the Model box works like the Python Module box. Typing only searches the list, and the model applies when you pick one (Enter picks the top match) or leave the box. Before, a pause in typing saved it and threw the cursor out of the box.',
     ],
   ),
   ChangelogEntry(
@@ -2591,9 +2600,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 8, 2026',
     title: 'Module search waits for a pick',
     changes: [
-      'Emoji picker: the emoji under the mouse moves - in the full list and in search results - and is shown large with its name at the bottom of the picker, so you can see how it will look before picking it.',
-      'Team chat, with the style codes hidden (the eye): Backspace and Delete step over the hidden codes and take the letters you can see, and erasing a styled word takes its codes with it - no more half codes left behind.',
-      'Devices page: typing in the Python Module box only searches the list. A module applies when one is picked from the list or Browse (Enter picks the top match), or - for a name typed by hand - when you leave the box. Applying a module reads its .py file and defaults, which was too much to do on every letter.',
+      'Emoji picker: the emoji under the mouse moves (in the full list and in search results) and is shown large with its name at the bottom of the picker, so you can see how it\'ll look before picking it.',
+      'Team chat, with the style codes hidden (the eye): Backspace and Delete step over the hidden codes and take the letters you can see, and erasing a styled word takes its codes with it. No more half codes left behind.',
+      'Devices page: typing in the Python Module box only searches the list. A module applies when you pick one from the list or Browse (Enter picks the top match), or when you leave the box if you typed the name by hand. Applying a module reads its .py file and defaults, which was too much to do on every letter.',
     ],
   ),
   ChangelogEntry(
@@ -2601,7 +2610,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 8, 2026',
     title: 'Typing a model no longer lags',
     changes: [
-      'Devices page: the Model, Module and Input boxes write what is typed once typing pauses, instead of on every key - a model is looked up in the catalog and carried to the AV Flow, the floor plans and the estimate, so typing or erasing one lagged badly. Picking from the list still applies at once.',
+      'Devices page: the Model, Module and Input boxes write what you type once typing pauses, instead of on every key. A model is looked up in the catalog and carried to the AV Flow, the floor plans and the estimate, so typing or erasing one lagged badly. Picking from the list still applies at once.',
     ],
   ),
   ChangelogEntry(
@@ -2609,15 +2618,15 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 8, 2026',
     title: 'The project chat joins the team chat',
     changes: [
-      'Smoother editing: the words boxes of the config form (names, labels, notes) are written when typing pauses, or on clicking away, instead of on every letter - each letter used to redraw the whole app.',
-      'Estimate: the equipment rows stay where they are while a device is renamed. They are put in order again when you come back to the page, or pick from the Sort menu.',
-      'Editing together: "saved changes to this room" (and its merge button) only comes up when their save holds something your copy does not have.',
-      'The project chat is now the project\'s thread in the team chat - the same chat as the CTS Dashboard and Instructor Contact, saved in the team folder, so it can be read and answered from any of them. There is one chat button now, the team chat\'s: its sidebar lists every project\'s thread under Projects, and a button at the top of the chat goes to the project open here.',
-      'A project\'s older chat (its <project>_chat folder beside the project file) and the old Everyone chat are copied in the first time they are opened here, under the people who wrote them. The old folders are left as they were.',
+      'Smoother editing: the words boxes of the config form (names, labels, notes) are written when typing pauses, or when you click away, instead of on every letter. Each letter used to redraw the whole app.',
+      'Estimate: the equipment rows stay where they are while you rename a device. They\'re put in order again when you come back to the page, or pick from the Sort menu.',
+      'Editing together: "saved changes to this room" (and its merge button) only comes up when their save holds something your copy doesn\'t have.',
+      'The project chat is now the project\'s thread in the team chat. It\'s the same chat as the CTS Dashboard and Instructor Contact, saved in the team folder, so you can read and answer it from any of them. There\'s one chat button now, the team chat\'s. Its sidebar lists every project\'s thread under Projects, and a button at the top of the chat goes to the project open here.',
+      'A project\'s older chat (its <project>_chat folder beside the project file) and the old Everyone chat are copied in the first time they\'re opened here, under the people who wrote them. The old folders are left as they were.',
       'Search every project (the magnifier in the top right) lists every project on the share, each with a Chat button for its thread, and searches what was said in the project threads.',
-      'Settings > Working together has a switch for the team features - off for a copy used on its own, away from the file share: no chat, no project threads, nothing written to the share.',
-      'Renaming a device in the config form no longer lags: the name is written when typing pauses (or on clicking away) instead of on every letter, which redrew the AV Flow, the floor plans and the estimate each time.',
-      'Text effects: pick a different effect for the next word and each word keeps its own; the preview plays both, and half-deleted codes no longer show in it.',
+      'Settings > Working together has a switch for the team features. Turn it off for a copy used on its own, away from the file share: no chat, no project threads, nothing written to the share.',
+      'Renaming a device in the config form no longer lags. The name is written when typing pauses (or when you click away) instead of on every letter, which redrew the AV Flow, the floor plans and the estimate each time.',
+      'Text effects: pick a different effect for the next word and each word keeps its own. The preview plays both, and half-deleted codes no longer show in it.',
       'The team page is as wide as the window allows, so every app\'s full name fits.',
     ],
   ),
@@ -2626,8 +2635,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 8, 2026',
     title: 'Team chat fits the window; every emoji; #word threads',
     changes: [
-      'Emoji: the picker has every emoji (about 1,500), with a search box - type part of a name ("thumbs", "flamingo") and Enter picks the first one found. The common ones stay at the top.',
-      'Start a thread by typing #word at the start of a message: "#lunch anyone?" posts "anyone?" in #lunch, starting it if it is new, and every CTS app sees it. The box says where the message will go before you send.',
+      'Emoji: the picker has every emoji (about 1,500), with a search box. Type part of a name ("thumbs", "flamingo") and Enter picks the first one found. The common ones stay at the top.',
+      'Start a thread by typing #word at the start of a message: "#lunch anyone?" posts "anyone?" in #lunch, starting it if it\'s new, and every CTS app sees it. The box says where the message will go before you send.',
       'With the codes hidden (the eye on the formatting bar), a message with a text effect is shown above the box as it will look, the effect playing.',
       'A long phrase with a text effect wraps instead of running off the side of the chat.',
       'The floating team chat shrinks to fit a smaller window and stays wholly on screen. It goes back to the size you left it when the window grows.',
@@ -2641,21 +2650,21 @@ const List<ChangelogEntry> kChangelog = [
       'Floor Plan: adding a drawing to a sheet that already has devices, '
           'markers or notes on it enlarges the drawing (keeping its shape) '
           'until it covers all of them, so nothing ends up past the edge '
-          'where it cannot be reached.',
+          'where you can\'t reach it.',
       'A sheet with things past the edge of its drawing says so, with an '
           'Enlarge to fit button. Floor plan settings has a Drawing size: '
           '- 10%, + 10% and Enlarge to fit everything. A calibrated scale '
           'follows the drawing.',
-      'Team chat: a new "All CTS apps" conversation, seen in every app, sits first in the list. Under it is this app\'s own conversation (the dashboard\'s "Everyone" is now "CTS Dashboard", with all its history), and the other apps\' conversations can be opened from the list too.',
+      'Team chat: a new "All CTS apps" conversation, seen in every app, sits first in the list. Under it is this app\'s own conversation (the dashboard\'s "Everyone" is now "CTS Dashboard", with all its history), and you can open the other apps\' conversations from the list too.',
       "Who is online shows the version of the app each person has open, on the team chart and in the chat's Online now list.",
-      'Animated emoji come from the team folder on the share (the whole set is kept there), then this PC, and the internet only when the share cannot be reached or the app runs on its own.',
-      'Floor Plan: the device, screen, projector, camera and settings boxes can be dragged out of the way of the sheet. So can the projection calculator, color pickers and cable colors.',
-      'Projection calculator: a picture of the throw from the side at an angle - the projector, its throw distance, and the screen with its width, height, diagonal and how far the bottom of the image is above or below the lens. Drag the projector closer or farther and the image grows or shrinks with it. Outlines mark the zoom\'s telephoto and wide ends. Drawn for light and dark mode.',
+      'Animated emoji come from the team folder on the share (the whole set is kept there), then this PC, and the internet only when the share can\'t be reached or the app runs on its own.',
+      'Floor Plan: you can drag the device, screen, projector, camera and settings boxes out of the way of the sheet. The same goes for the projection calculator, color pickers and cable colors.',
+      'Projection calculator: a picture of the throw from the side at an angle. It shows the projector, its throw distance, and the screen with its width, height, diagonal and how far the bottom of the image is above or below the lens. Drag the projector closer or farther and the image grows or shrinks with it. Outlines mark the zoom\'s telephoto and wide ends. Drawn for light and dark mode.',
       'Projection calculator: a Units button (as on ProjectorCentral): throw distance and image size each in feet, inches, centimeters or meters, and brightness in foot-lamberts or nits. The boxes, results, tables and picture all follow, and the choice is kept for the next calculator until the app is closed.',
       'Projection calculator: a brightness gauge with what kind of room the image suits, and how far the lens shift can move the image up, down and to the sides.',
-      'Devices on the floor plan are tied to their box on the AV Flow, not to the name on the estimate. Renaming a device or swapping its model no longer frees it to be placed again; each unit is placed once, under its own name, and the name follows it everywhere. Devices placed before this are tied up the first time the room opens.',
+      'Devices on the floor plan are tied to their box on the AV Flow, not to the name on the estimate. Renaming a device or swapping its model no longer frees it to be placed again. Each unit is placed once, under its own name, and the name follows it everywhere. Devices placed before this are tied up the first time the room opens.',
       'Renaming a device on the floor plan renames it on the AV Flow, the config and the estimate.',
-      'Floor Plan: a projector or screen box has the pairing menu too, to choose which projector goes with which screen.',
+      'Floor Plan: a projector or screen box has the pairing menu too, so you can choose which projector goes with which screen.',
       'Cost: the name on a line of one device renames that device everywhere. A line of several has a dropdown of each one\'s name and an Edit names box.',
       'Catalog: displays have a viewing angle and cameras a field of view. A display, camera or projector placed on the floor plan starts with its cone from the catalog (a projector\'s from its throw ratio, reaching the room\'s throw distance), and the device box has a Catalog button to put it back.',
     ],
@@ -2665,10 +2674,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 7, 2026',
     title: 'Team chat effects, moving emoji and a who-is-where chart',
     changes: [
-      'Team chat style buttons switch: pressing a style that is on takes it off, and a new colour, font, size or effect replaces the old one - switching styles no longer leaves underline or strikethrough lines behind.',
-      'Effects (the sparkle button on the formatting bar): Big, Small, Shake, Nod, Ripple, Bloom, Jitter and Explode, like an iPhone. They play when the message appears; click the words to play them again.',
-      "Emoji move, like in Teams (Google's animated Noto Emoji, kept on this PC after the first time); a message of only emoji shows them large. Both can be switched off in the Effects menu.",
-      'Who is online: each app has its own colour (Dashboard blue, Room Config Builder purple, Instructor Contact teal) in light and dark mode. The team page is a chart - a row per person, a column per app, with the page and room in each. In the chat, someone with several apps open is one row with a dropdown of their apps.',
+      'Team chat style buttons switch: pressing a style that\'s on takes it off, and a new color, font, size or effect replaces the old one. Switching styles no longer leaves underline or strikethrough lines behind.',
+      'Effects (the sparkle button on the formatting bar): Big, Small, Shake, Nod, Ripple, Bloom, Jitter and Explode, like an iPhone. They play when the message appears. Click the words to play them again.',
+      "Emoji move, like in Teams (Google's animated Noto Emoji, kept on this PC after the first time), and a message of only emoji shows them large. You can switch both off in the Effects menu.",
+      'Who is online: each app has its own color (Dashboard blue, Room Config Builder purple, Instructor Contact teal) in light and dark mode. The team page is a chart: a row per person, a column per app, with the page and room in each. In the chat, someone with several apps open is one row with a dropdown of their apps.',
     ],
   ),
   ChangelogEntry(
@@ -2678,17 +2687,17 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'The team chat from the CTS Dashboard is here too (the speech bubble '
           'with people beside the project chat): direct messages, groups, '
-          'room threads, topics, formatting, pictures and GIFs. It is the '
+          'room threads, topics, formatting, pictures and GIFs. It\'s the '
           'same chat as the dashboard and Instructor Contact, and each '
           'message says which app it came from.',
       'Who is online shows everyone in any CTS app, which app, and the room '
-          'they are looking at.',
+          'they\'re looking at.',
       'The open room has a "working on" button in the title bar: tag '
           'yourself or a colleague (they get a message). The CTS Dashboard '
           'shows the same tag on the room.',
       'Settings: Team Folder (blank uses the dashboard\'s), and Shared Rooms '
-          'Folder - Save Room As starts there, and each save leaves a copy '
-          'of the room there (switch it off below).',
+          'Folder. Save Room As starts in the shared rooms folder, and each '
+          'save leaves a copy of the room there (switch it off below).',
     ],
   ),
   ChangelogEntry(
@@ -2696,7 +2705,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 7, 2026',
     title: 'Descriptions in Check Defaults',
     changes: [
-      'Check Defaults shows an (i) next to each key it can add back; hover '
+      'Check Defaults shows an (i) next to each key it can add back. Hover '
           'it to see what the key is for.',
     ],
   ),
@@ -2719,14 +2728,14 @@ const List<ChangelogEntry> kChangelog = [
     title: 'GIF search works out of the box',
     changes: [
       'GIF search in the chat now uses KLIPY, with a key built into the app, '
-          'so it works with nothing to set up. A key of your own can still '
-          'be set under Application Configuration > Working together.',
+          'so it works with nothing to set up. You can still set a key of '
+          'your own under Application Configuration > Working together.',
       'With no GIF key at all, the GIF button takes a link to a GIF and '
           'sends that.',
       'The log now notes when the screen stops drawing and when it comes '
           'back, very slow frames, the window being hidden or moved to '
           'another screen, and the key pressed just before the window '
-          'closed - to help track down freezes and black screens.',
+          'closed. It\'s there to help track down freezes and black screens.',
     ],
   ),
   ChangelogEntry(
@@ -2736,7 +2745,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'A projection screen on the signal flow gets its motor control wired '
           'automatically: to a screen controller, a relay on the control '
-          'processor, or a wall switch placed beside it - whichever is free '
+          'processor, or a wall switch placed beside it, whichever is free '
           'first. The order, and which of the three are allowed, are set on '
           'the Flow Rules tab under Projection screens.',
       'In the published workbook and Google Sheet, every other figure follows '
@@ -2744,7 +2753,7 @@ const List<ChangelogEntry> kChangelog = [
           'Items, Parts by Room and Core Components all read it.',
       'Pull brings room quantities back: change a Qty on a room\'s tab, set '
           'it to 0 or delete the row, and the room\'s estimate follows. A '
-          'line added by hand changes or comes off; a device counted off the '
+          'line added by hand changes or comes off. A device counted off the '
           'drawing takes the typed count, staying on the drawing at 0. Other '
           'edits on a room\'s tab are still listed in the history file.',
       'The Keyboard shortcuts section is one line per shortcut with its keys '
@@ -2754,8 +2763,8 @@ const List<ChangelogEntry> kChangelog = [
           'for every project. The chat is laid out more cleanly, with the '
           'window choices in one Layout menu and messages from one person '
           'grouped.',
-      'Chat messages can be edited after posting, and say (edited) for '
-          'everybody once they have been.',
+      'You can edit chat messages after posting, and they say (edited) for '
+          'everyone once you have.',
       'Emoji reactions on chat messages: point at a message for quick ones '
           'or the full set, and click a reaction to add or take back yours.',
       'Pictures and GIFs in the chat. Paste a screenshot straight into the '
@@ -2774,12 +2783,12 @@ const List<ChangelogEntry> kChangelog = [
           'zoom range and where lens shift lets the lens sit, and a top view. '
           'The ceiling height is a new field.',
       'The calculator\'s screen size can be typed in feet as well as inches.',
-      'Typing in the Catalog search no longer stutters: the list catches up '
+      'Typing in the Catalog search no longer stutters. The list catches up '
           'when you pause.',
       'Boxes on the cabling drawing grow to show all of their text. Select '
-          'one and drag its corner to resize it; right-click and Fit to text '
+          'one and drag its corner to resize it. Right-click and Fit to text '
           'sizes it to the text again.',
-      'Keyboard shortcuts for what is selected on a drawing: Delete removes '
+      'Keyboard shortcuts for what\'s selected on a drawing: Delete removes '
           'it and the arrows move it (Shift for a bigger step) on the floor '
           'plan, the signal flow in Edit mode, the cabling drawing and a '
           'picked-up rack device, which moves a U at a time. Esc lets go.',
@@ -2788,7 +2797,7 @@ const List<ChangelogEntry> kChangelog = [
           'reaches further or less with = and -, and shows or hides the cone '
           'with V.',
       'Keyboard shortcuts in Application Configuration lists every shortcut '
-          'and what it does, and any of them can be changed: click the keys '
+          'and what it does, and you can change any of them: click the keys '
           'and press new ones.',
     ],
   ),
@@ -2799,7 +2808,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'The shared catalog has Extron\'s current list and education prices '
           'for 339 products, read off extron.com. Most went up about 10 '
-          'percent; 32 products gained an education price they did not '
+          'percent. 32 products gained an education price they didn\'t '
           'have, and two list prices that were typed wrong are corrected.',
       '206 Extron products that Extron has retired are now marked retired, '
           'so they drop out of the pickers. Rooms that already use them keep '
@@ -2820,7 +2829,7 @@ const List<ChangelogEntry> kChangelog = [
           'screens and what the content needs, from passive viewing to '
           'full-motion video. Screens and displays then show where the '
           'picture holds that contrast, out to six image heights, or say '
-          'when it is too dim.',
+          'when it\'s too dim.',
       'Displays on a floor plan are drawn as wide as the panel, sized from '
           'the model on a scaled sheet, with the viewing area flaring from '
           'their edges like a screen. The calculator also sets a screen\'s '
@@ -2850,8 +2859,8 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Projection calculator and measuring',
     changes: [
       'The Floor Plan toolbar is grouped: the sheet and its look on the '
-          'first line, with the exports at the right; the drawing tools, the '
-          'lists and the measuring tools on the second. Sheet, label and '
+          'first line, with the exports at the right, and the drawing tools, '
+          'the lists and the measuring tools on the second. Sheet, label and '
           'cable colors share one Colors menu.',
       'Projection calculator: throw distance from the screen size, or the '
           'image size from the distance, with brightness in foot-lamberts '
@@ -2859,7 +2868,7 @@ const List<ChangelogEntry> kChangelog = [
           'brightness over distance and how it falls off to the side.',
       'The calculator takes the throw ratio and lumens off the catalog. '
           'Projectors and lenses have Throw ratio and Brightness fields in '
-          'the Device Editor, and fall back to what their notes say; a lens '
+          'the Device Editor, and fall back to what their notes say. A lens '
           'on the estimate is offered for the projector beside it.',
       'Each room has a throw distance: set it with Throw distance on the '
           'Floor Plan toolbar, or save it from the calculator. The calculator '
@@ -2867,7 +2876,7 @@ const List<ChangelogEntry> kChangelog = [
       'Projection screens on a floor plan are drawn as wide as the screen, '
           'and can show a viewing area that flares out from both edges, '
           'shaded brighter toward the middle.',
-      'A projector\'s throw is shaded by distance; on a scaled sheet it '
+      'A projector\'s throw is shaded by distance. On a scaled sheet it '
           'carries rings giving the distance and how bright the image would '
           'be there.',
       'Select a projector or screen to see how far the projector sits off '
@@ -2945,7 +2954,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'When the top bar fills up, colleagues who have the file open show as '
           'just their picture. Hover over one to see their name, which room '
-          'they are in and whether they have unsaved changes.',
+          'they\'re in and whether they\'ve got unsaved changes.',
     ],
   ),
   ChangelogEntry(
@@ -2954,7 +2963,7 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Quieter about the catalog',
     changes: [
       'Starting the app no longer says a colleague has the catalog open just '
-          'because they have the app running. It speaks up when they are '
+          'because they have the app running. It only speaks up once they\'re '
           'actually editing it.',
     ],
   ),
@@ -2979,9 +2988,9 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 5, 2026',
     title: 'Rooms no longer open as changed',
     changes: [
-      'Opening a room no longer marks it as changed when you have not '
+      'Opening a room no longer marks it as changed when you haven\'t '
           'touched it. Leads and boxes the config calls for are still drawn '
-          'in on open, and are saved with your next save.',
+          'in when it opens, and they\'re saved with your next save.',
     ],
   ),
   ChangelogEntry(
@@ -2995,11 +3004,11 @@ const List<ChangelogEntry> kChangelog = [
           'that moment. Both are fixed.',
       'In the separate chat window, accented letters and symbols no longer '
           'turn into garbage characters now and then.',
-      'A chat message that could not be sent is put back in the box instead '
+      'A chat message that couldn\'t be sent is put back in the box instead '
           'of being lost.',
       'The chat stays where you scrolled to while you read back; it only '
           'jumps to the bottom for a new message or another channel.',
-      'The chat does less work while it is closed.',
+      'The chat does less work while it\'s closed.',
       'Hyflex room type: the matrix and the DSP are joined on their DMP '
           'expansion sockets (the lead used to land on the DSP\'s audio '
           'output), and the power controller has all eight outlets, so the '
@@ -3012,8 +3021,8 @@ const List<ChangelogEntry> kChangelog = [
           'ones.',
       'In the Auris style, dialogs, menus, tooltips and messages lift off '
           'the page with a soft glow in dark mode and a soft shadow in light.',
-      'When the device info editor cannot write a driver because its '
-          'folder is read-only, it says so and how to fix it.',
+      'When the device info editor can\'t write a driver because its '
+          'folder is read-only, it says so and tells you how to fix it.',
     ],
   ),
   ChangelogEntry(
@@ -3034,7 +3043,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 3, 2026',
     title: 'A New File button in the side menu',
     changes: [
-      'While no room is open, the side menu starts with New File - the page '
+      'While no room is open, the side menu starts with New File, the page '
           'for a new file, a new project or a campus. It folds away when a '
           'room is opened, as the room tabs drop in.',
     ],
@@ -3044,14 +3053,14 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 3, 2026',
     title: 'Tabs in the built-in browser; the chat docks at the top or bottom',
     changes: [
-      'The built-in browser has tabs: a link opened while it is up becomes a '
+      'The built-in browser has tabs: a link opened while it\'s up becomes a '
           'new tab, + opens an empty one (type an address or something to '
           'search for), and each tab closes on its own. Tabs not in front '
           'keep their pages.',
       'A docked browser takes its share of the window and the rest of the '
           'app makes room for it, so scroll bars reach their last rows.',
       'The chat can be docked across the top or the bottom of the window '
-          'too - the buttons in its title bar, or App Config > Working '
+          'too. Use the buttons in its title bar, or App Config > Working '
           'together. Drag its inner edge to make it taller; the page makes '
           'room for it.',
     ],
@@ -3064,29 +3073,29 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'The built-in browser sits in the same layer as dialogs and menus, so '
           'its "where this window sits" menu opens by its button, docking to '
-          'a side works at any interface size, and a docked browser is made '
+          'a side works at any interface size, and you make a docked browser '
           'larger by dragging its inner edge. A resize shows an outline and '
-          'is applied when the mouse is let go, which takes away the lag.',
+          'only applies when you let go of the mouse, so there\'s no lag.',
       'File > Deployment target: the X that clears the target is inside the '
-          'search field, where it reads as clearing the field rather than '
+          'search field, so it reads as clearing the field, not '
           'closing the window.',
 
       'The side menu: Cost, Lifecycle, Wizard, Devices, System, Raw JSON, '
           'Schematic, AV Flow, Floor Plan, Cabling and Racks stay folded away '
           'until a room is open or a new one started, then drop in one after '
           'another.',
-      'Combining the changes a colleague saved always shows first what will '
-          'be added - each change, where it is and what it was - and waits '
+      'Combining the changes a colleague saved always shows you first what '
+          'will be added (each change, where it is and what it was) and waits '
           'for you to confirm. Places you both changed are still asked about '
           'after.',
-      'Somebody else editing is shown by their picture at the top - dimmed '
-          'while they are only looking - with the Combine button beside it. '
-          'The message that they opened the file shows once, and a waiting '
-          'save is announced once rather than at every autosave.',
-      'Chat: delete your own messages (the bin by the time), add a picture '
-          'with the picture button by Send - click it to see it full size - '
-          'and each message shows the picture of whoever wrote it beside '
-          'the name.',
+      'When somebody else is editing, their picture shows at the top '
+          '(dimmed while they\'re only looking) with the Combine button beside '
+          'it. The message that they opened the file shows once, and a waiting '
+          'save is announced once instead of at every autosave.',
+      'Chat: you can delete your own messages (the bin by the time) and add '
+          'a picture with the picture button by Send. Click a picture to see '
+          'it full size. Each message shows the picture of whoever wrote it '
+          'beside the name.',
     ],
   ),
   ChangelogEntry(
@@ -3096,19 +3105,19 @@ const List<ChangelogEntry> kChangelog = [
         'older rooms show their data again',
     changes: [
       'An Everyone channel for anybody who uses the app, kept in the chat '
-          'folder in the Root Folder on the share. It is there with or without '
-          'a project open; @ names anybody who has opened the app.',
+          'folder in the Root Folder on the share. It\'s there with or without '
+          'a project open, and @ names anybody who has opened the app.',
       'Search every chat and every project: the search button on the title '
           'bar, or in the chat. Projects are found by name anywhere under the '
           'Root Folder, messages by what was said, who said it or the room. '
-          'Clicking one opens it - the project first when it is not open.',
-      'The chat slide-out is made wider by dragging its left edge. Its fill '
+          'Click one to open it. If its project isn\'t open, that opens first.',
+      'Drag the chat slide-out\'s left edge to make it wider. Its fill '
           'the screen button puts the chat in one half and the search in the '
           'other.',
       'Rooms whose files were named for config.json by an older version '
           '(config_cost.json and the rest, beside config.json or in a config '
-          'folder) show their data again, and are moved into room_files '
-          'under the name of the room when opened.',
+          'folder) show their data again, and they\'re moved into room_files '
+          'under the room\'s name when you open them.',
     ],
   ),
   ChangelogEntry(
@@ -3141,9 +3150,9 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Smoother dragging of the browser and the chat',
     changes: [
       'Dragging the built-in browser window or the floating chat panel '
-          'now follows the pointer smoothly: the window is moved as it '
-          'stands instead of being redrawn on every movement, and it '
-          'starts moving the moment the button goes down.',
+          'now follows the pointer smoothly: the window moves as it is '
+          'instead of being redrawn on every movement, and it starts '
+          'moving the moment you press the mouse button.',
     ],
   ),
   ChangelogEntry(
@@ -3154,7 +3163,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Project chat: a conversation kept with the job, in a '
           '"<project>_chat" folder beside the project file, so everybody who '
-          'opens it sees the same thing - no server needed. General, a '
+          'opens it sees the same thing. No server needed. There\'s General, a '
           'channel per room, and one per tab people talk about. Open it from '
           'the chat button in the top right or the hover button in the lower '
           'left, as a slide-out, a floating panel you can drag, or a window '
@@ -3178,7 +3187,7 @@ const List<ChangelogEntry> kChangelog = [
           'Sign in with Google button that covers both the workbook upload '
           'and the live Google Sheet. The OAuth client is built into the app '
           '(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in secrets.json), so '
-          'nobody needs a JSON file. Your own client still works, under '
+          'you don\'t need a JSON file. Your own client still works, under '
           'Advanced.',
       'Smoother typing in a room: the unsaved dot on Save is checked a '
           'quarter of a second after the keys pause instead of on every '
@@ -3191,14 +3200,14 @@ const List<ChangelogEntry> kChangelog = [
           'publish: only the cells that changed are written, so the Sheet\'s '
           'own version history shows what actually changed.',
       'Pull updates shows the whole picture first: every change that will '
-          'be merged into the job, and every edit that will be dropped - '
-          'typed in a tab the app cannot read back, or a cell it could not '
-          'read - each listed in full.',
+          'be merged into the job, and every edit that will be dropped '
+          '(typed in a tab the app can\'t read back, or a cell it couldn\'t '
+          'read), each listed in full.',
       'A built-in browser: Google Sheets open in a floating window inside '
           'the app that can be dragged, resized or made to fill the screen. '
           'App Config > Working together turns it off.',
       'Updates are one click: the notice offers Close and Update, which '
-          'installs straight away - no second Update to press.',
+          'installs straight away. There\'s no second Update to press.',
     ],
   ),
   ChangelogEntry(
@@ -3207,8 +3216,8 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Room files named for the room; best match first in building '
         'search; the Excel workbook checked tab by tab; avatars show at once',
     changes: [
-      'A room loaded from the processor layout - rooms\\SCI248\\code\\'
-          'upload_to_root\\config.json - names its AV flow, cabling, cost, '
+      'A room loaded from the processor layout (rooms\\SCI248\\code\\'
+          'upload_to_root\\config.json) names its AV flow, cabling, cost, '
           'floor plan, history and racks files for the room '
           '(SCI248_cost.json), not for the folder (upload_to_root_cost.json). '
           'Files already named for upload_to_root are renamed when the room '
@@ -3223,7 +3232,7 @@ const List<ChangelogEntry> kChangelog = [
           'Google Sheet. Edits to a room\'s tab are listed before a save or a '
           'publish writes over them, and kept in the history file. Formula '
           'cells are compared as formulas, so a total that moved because a '
-          'quantity changed is not listed as an edit of its own; a formula '
+          'quantity changed isn\'t listed as an edit of its own; a formula '
           'typed over with a figure is.',
       'Avatars are drawn from a copy on this computer, so they show as soon '
           'as the app opens. The copy is checked against the file share in '
@@ -3238,19 +3247,20 @@ const List<ChangelogEntry> kChangelog = [
         'updates are noticed while you work',
     changes: [
       'Every tab of a project\'s live Google Sheet is now compared with '
-          'what was last published, cell by cell - not only Core Components, '
-          'Deliveries and Purchase Orders. A row changed in a room\'s tab '
-          'used to be found by no pull and written over by the next save.',
+          'what was last published, cell by cell. It used to check only Core '
+          'Components, Deliveries and Purchase Orders, so a row changed in a '
+          'room\'s tab was missed by every pull and written over by the next '
+          'save.',
       'Those edits are listed with the rest whenever you pull, and before '
-          'every publish - on save and from the Online copy box - saying the '
+          'every publish (on save and from the Online copy box), saying the '
           'tab, the row, the column, and what it said before and now. The '
-          'app cannot bring an edit to a report tab back into the room, so '
-          'they are marked to make by hand, and the whole list is kept in '
+          'app can\'t bring an edit on a report tab back into the room, so '
+          'those are marked for you to make by hand, and the whole list is kept in '
           'the project\'s .online_history.txt file before the Sheet is '
           'written over.',
       'Publish in the Online copy box now checks for edits first, the same '
           'as a save does. It used to write straight over them.',
-      'Edits typed before this version\'s first publish cannot be found: '
+      'Edits typed before this version\'s first publish can\'t be found: '
           'the comparison starts from the next publish.',
       'A new release is offered within half an hour of landing, the same as '
           'the CTS Dashboard. The check used to wait until nothing was '
@@ -3264,15 +3274,15 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Closing a project leaves the Project page; online edits are '
         'kept in a history file',
     changes: [
-      'Changes brought in from a project\'s Online copy - the workbook in '
-          'the synced folder or the live Google Sheet - are also listed in a '
+      'Changes brought in from a project\'s Online copy (the workbook in '
+          'the synced folder or the live Google Sheet) are also listed in a '
           'history file beside the project, named after it and ending '
           '.online_history.txt: when, who, where they came from, and each '
           'change as the review showed it.',
       'Closing a project always goes to the Cost tab. With a room open that '
           'is the room\'s cost; with none it is the start screen, with the '
-          'recent files. It could stay on the closed project\'s page, or go '
-          'to Settings or the catalog.',
+          'recent files. Before, it could stay on the closed project\'s page, '
+          'or go to Settings or the catalog.',
     ],
   ),
   ChangelogEntry(
@@ -3300,8 +3310,8 @@ const List<ChangelogEntry> kChangelog = [
           'Combine button on every tab, naming which file they saved.',
       'The Catalog tab shows a sync icon beside Reload when somebody else '
           'saves the catalog. Pressing it brings their changes in.',
-      'Saving a room or a project no longer offers to open the file - it '
-          'is the one already open. Open folder is still offered.',
+      'Saving a room or a project no longer offers to open the file. It\'s '
+          'the one you already have open. Open folder is still offered.',
       'Picking a room from the title bar while on the Project tab goes to '
           'that room\'s Cost tab. On any room tab, the tab stays and shows '
           'the room picked.',
@@ -3326,8 +3336,8 @@ const List<ChangelogEntry> kChangelog = [
     title: 'DTP power toggle buttons',
     changes: [
       'System settings have a dtp_power_toggle_1 key for the panel button '
-          'that turns DTP power off and on at an IN1808 port. It is a '
-          'dropdown of the ports that can do it - 7, 8 or 1B - and blank '
+          'that turns DTP power off and on at an IN1808 port. It\'s a '
+          'dropdown of the ports that can do it (7, 8 or 1B), and blank '
           'means no button.',
     ],
   ),
@@ -3336,10 +3346,10 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 2, 2026',
     title: 'Manufacturer and part number editable on the Cost page',
     changes: [
-      'The manufacturer and part number of a line on the Cost page can be '
-          'edited by clicking its Model cell. An edited line leaves the '
-          'catalog - a warning says so, its price is kept as a room price, '
-          'and a broken-link icon marks it. It can be restored from the same '
+      'Click a line\'s Model cell on the Cost page to edit its '
+          'manufacturer and part number. An edited line leaves the '
+          'catalog: a warning says so, its price is kept as a room price, '
+          'and a broken-link icon marks it. You can restore it from the same '
           'box.',
     ],
   ),
@@ -3348,15 +3358,15 @@ const List<ChangelogEntry> kChangelog = [
     date: 'October 1, 2026',
     title: 'Settings moved to the profile and the File menu',
     changes: [
-      'The gear button is gone from the title bar - Application '
-          'Configuration opens from the profile menu.',
+      'The gear button is gone from the title bar. Application '
+          'Configuration opens from the profile menu now.',
       'The deployment target is on the File menu, which names the room '
           'that is set.',
       'Theme, colors, interface and text size, and the Estimate PDF settings '
           'are in your profile instead of Application Configuration.',
-      'The box shown when hovering over someone editing has a solid '
+      'The box that shows when you hover over someone editing has a solid '
           'background.',
-      'Names in the +N list of editors are in normal text instead of grey.',
+      'Names in the +N list of editors are in normal text instead of gray.',
     ],
   ),
   ChangelogEntry(
@@ -3373,8 +3383,8 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Calendar invites easier to find',
     changes: [
       'Every open To-do shows "Calendar invite" beside its date, on the To do '
-          'list and on the timeline\'s job list - add it to your calendar or '
-          'email it as an invite.',
+          'list and on the timeline\'s job list. Use it to add the to-do to '
+          'your calendar or email it as an invite.',
     ],
   ),
   ChangelogEntry(
@@ -3383,8 +3393,8 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Settings errors fixed, and up to five people editing at once',
     changes: [
       'Fixed: opening and shutting a Settings section, then scrolling, made '
-          'the text boxes in it fail - a stream of errors, and boxes that '
-          'could not be clicked or typed in.',
+          'the text boxes in it fail: a stream of errors, and boxes you '
+          'couldn\'t click or type in.',
       'Each room on the procurement log folds to its heading, with Collapse '
           'all and Expand all.',
       'The profile holds your name, email and avatar; the theme, colors and '
@@ -3394,8 +3404,8 @@ const List<ChangelogEntry> kChangelog = [
           'server can be reached, and Set to file server only works when it '
           'can.',
       'Combining saves no longer treats the defaults a room is given when it '
-          'opens as somebody\'s edit, and never joins two short values such as '
-          'room numbers - only notes and other text are kept side by side.',
+          'opens as somebody\'s edit, and it never joins two short values such '
+          'as room numbers. Only notes and other text are kept side by side.',
       'History, completed and deleted notes are signed with the same name as '
           'the editing chips.',
       'With more than three people editing, the top bar shows three and a '
@@ -3451,8 +3461,8 @@ const List<ChangelogEntry> kChangelog = [
           'notes, lines or rooms added at the same time are both kept, where '
           'one of them used to be lost.',
       'The combine window says in plain words what was changed, and keeps '
-          'both versions wherever it can. Where it cannot, each one has to be '
-          'chosen before Combine - nobody\'s work is thrown away by default.',
+          'both versions wherever it can. Where it can\'t, you have to choose '
+          'each one before Combine. Nobody\'s work is thrown away by default.',
       'The history has a Finished tasks tab: every completed or deleted '
           'job-list note, grouped by who finished it, with a filter for one '
           'person.',
@@ -3462,8 +3472,8 @@ const List<ChangelogEntry> kChangelog = [
           'a spreadsheet, a list (copied or saved) or a picture.',
       'App Config has Your avatar: a picture shown instead of your initials '
           'when others have the same file open. It is kept in the Root '
-          'Folder\'s assets\\avatars - on the file share when that is the '
-          'root.',
+          'Folder\'s assets\\avatars (on the file share when that\'s the '
+          'root).',
       'The Root Folder starts with av_flow_rules.json (blank, or the one '
           'installed with the app) and the devices and documentation '
           'folders, filled from the installed copies.',
@@ -3538,8 +3548,8 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Faster typing on the Cost tab; search and sorting for parts and deliveries',
     changes: [
       'Typing a name, description, manufacturer, part number or note on the '
-          'Cost tab no longer lags. The change is taken when the typing '
-          'pauses, on Enter, or on clicking away, rather than on every key.',
+          'Cost tab no longer lags. The change goes in when you pause, '
+          'press Enter or click away, instead of on every key.',
       'On the Cost tab, a room on its project\'s tax rate shows the rate: '
           '"Project rate: 9.25%" above the box, and the rate in the box.',
       'The Deliveries page has a search box that finds deliveries and '
@@ -3562,23 +3572,23 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'The procurement log follows the rooms. Every piece of equipment and '
           'hardware on a room is on the log, and a line shows the name the '
-          'room has for it now - rename or swap a part and the log, its '
+          'room has for it now. Rename or swap a part and the log, its '
           'spreadsheet and its picture change with it. A line whose item has '
-          'left the room is flagged rather than dropped.',
+          'left the room is flagged, not dropped.',
       'A whole room section can be removed from the procurement log, and '
           'removed lines can be put back from the toolbar.',
-      'Column widths on the Procurement and Responsibility pages can be '
-          'dragged by the right-hand edge of a heading. The width is kept '
+      'On the Procurement and Responsibility pages, drag the right-hand '
+          'edge of a heading to set the column width. The width is kept '
           'with the project; double-click the edge to put it back.',
       'On the Cost tab, a line that is quoted but not drawn can have spares, '
           'the same as a drawn one.',
       'On the Cost tab, the name of every equipment, rack hardware and cable '
-          'line can be edited, including lines counted off the diagram - a '
-          'row of twelve boxes can be given one title instead of twelve '
+          'line can be edited, including lines counted off the diagram, so a '
+          'row of twelve boxes can have one title instead of twelve '
           'names. Cleared, it goes back. Any text on the page can be '
           'selected and copied.',
-      'On the Cost tab, where the tax rate comes from - the project, the '
-          'default, or this room - is said above the Tax rate box.',
+      'On the Cost tab, the line above the Tax rate box says where the '
+          'rate comes from: the project, the default, or this room.',
       'On the Project Rooms page the Equipment, Labor, Room total, Notes and '
           'buttons line up from row to row.',
       'Install windows are now called maintenance windows.',
@@ -3592,9 +3602,9 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Opening a room no longer marks it as changed. A room on its '
           "project's tax rate was reading as edited the moment it opened.",
-      'The name of somebody else with a file open is shown only once they '
-          'have changed it - unsaved work, or a save since they opened it - '
-          'rather than whenever they have it open.',
+      'Somebody else with a file open is named only once they\'ve '
+          'changed it (unsaved work, or a save since they opened it), not the '
+          'whole time they have it open.',
       'On the Cost tab the Model heading sits directly over the model text.',
     ],
   ),
@@ -3650,7 +3660,7 @@ const List<ChangelogEntry> kChangelog = [
           'The Model column sits a little clear of the name beside it.',
       'Warnings say a part is "missing pricing" and an item is "missing a '
           'vendor and will not be tracked". A job with no spares says so once '
-          'on the workbook rather than twice.',
+          'on the workbook instead of twice.',
       'The Packages page describes vendors as the companies that will be '
           'sent a quote for equipment related to the current project.',
     ],
@@ -3662,8 +3672,8 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'On the Procurement page, press a column heading to give it a color of '
           'its own, or put it back to its default. The colors are kept with '
-          'the project, and the spreadsheet - on its own or in the project '
-          'workbook - colors its headings to match.',
+          'the project, and the spreadsheet (on its own or in the project '
+          'workbook) colors its headings to match.',
       'The Procurement page has an Image button: the whole log as a '
           'picture, in the column colors, to save as a PNG, copy, or '
           'annotate.',
@@ -3674,8 +3684,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'September 30, 2026',
     title: 'Manufacturer and part number on every cost line',
     changes: [
-      'Every table on the Cost tab - equipment, rack hardware, cabling and '
-          'other items - shows each line\'s manufacturer, model and part '
+      'Every table on the Cost tab (equipment, rack hardware, cabling and '
+          'other items) shows each line\'s manufacturer, model and part '
           'number. A line added by hand, with no catalog part behind it, has '
           'its own manufacturer and part number to type, in the Add dialog '
           'and on the line. The room exports carry a Manufacturer column.',
@@ -3716,7 +3726,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'September 30, 2026',
     title: 'Procurement log; a project tax rate; frozen room column',
     changes: [
-      'Workbook sheets keep column A - the room or item name - in view when '
+      'Workbook sheets keep column A (the room or item name) in view when '
           'scrolling right, in Excel and in Google Sheets. The title wraps in '
           'column A instead of being merged across, and a note or a long '
           'sentence is labeled in column A with its text across the rest of '
@@ -3780,8 +3790,8 @@ const List<ChangelogEntry> kChangelog = [
     date: 'September 29, 2026',
     title: 'New rooms come drawn',
     changes: [
-      'A room saved for the first time - a new room, or one built from a '
-          'project line item - gets its AV Flow file in room_files straight '
+      'A room saved for the first time (a new room, or one built from a '
+          'project line item) gets its AV Flow file in room_files straight '
           'away, with its devices placed and the routing drawn from the '
           'config, as the AV Flow tab would on first opening.',
     ],
@@ -3808,8 +3818,8 @@ const List<ChangelogEntry> kChangelog = [
       'System Settings has Startup/Shutdown Audio Input and Output: a '
           'switcher input tied to the room audio at startup and shutdown. '
           'Both are blank in the default config.',
-      'Each room is saved in a folder named for it, as config.json - the '
-          'name the processor reads - with its signal flow, racks, floor '
+      'Each room is saved in a folder named for it, as config.json (the '
+          'name the processor reads), with its signal flow, racks, floor '
           'plans, cabling, cost, history and backups in a room_files folder '
           'beside it. A room saved the old way is moved into this layout the '
           'next time it is opened, and the project follows it; save the '
@@ -3822,14 +3832,14 @@ const List<ChangelogEntry> kChangelog = [
     title: 'One shared folder, edited together',
     changes: [
       'The Root Folder defaults to the shared Configurator_Files folder on '
-          'doit-files. Anything that folder does not carry - the modules, '
-          'manuals, template and buildings list - still comes from the '
+          'doit-files. Anything that folder doesn\'t carry (the modules, '
+          'manuals, template and buildings list) still comes from the '
           'app\'s own folder.',
       'Several people can have the catalog and the other shared files open '
           'and save at the same time. Each save waits its turn and keeps what '
           'others saved since you opened the file, instead of writing over '
           'it. A save held up for a moment by another person or a virus scan '
-          'is retried rather than failing.',
+          'is retried instead of failing.',
       'Catalog entries, and items in the other shared lists, record who '
           'added them and who last changed them, and when. The Device Editor '
           'shows it above each entry.',
@@ -3843,8 +3853,8 @@ const List<ChangelogEntry> kChangelog = [
           'not close properly, and a memory reading every minute. Settings '
           'has a Log Folder.',
       'Long sessions: the catalog\'s undo no longer copies the whole catalog '
-          'on every change anywhere in the app, and keeps 20 steps rather '
-          'than 60. A network drop is logged once rather than every few '
+          'on every change anywhere in the app, and keeps 20 steps instead '
+          'of 60. A network drop is logged once, not every few '
           'seconds.',
       'Updated to the latest components, including the standalone Material '
           'library. Some light-theme text on colored panels is slightly '
@@ -3866,7 +3876,7 @@ const List<ChangelogEntry> kChangelog = [
           'control module are on the Control Gaps sheet.',
       'Pulling the online copy back finds a part even after the catalog has '
           'given it a part number or model since the copy was published. A '
-          'row it still cannot match is listed, not passed over as '
+          'row it still can\'t match is listed, not passed over as '
           'unchanged.',
       'Device Editor: typing in an entry no longer lags. The page remembers '
           'the open entry, search, filters, scroll position and unsaved '
@@ -3887,15 +3897,15 @@ const List<ChangelogEntry> kChangelog = [
       'Online copy: pulling it back now reads Core Components too. A '
           'changed unit price becomes this job\'s price for that part in '
           'every room that has it, a changed name renames those devices, and '
-          'a changed model is swapped in across the job. You are then asked '
-          'whether to also update the catalog (price, part number, or a new '
+          'a changed model is swapped in across the job. Then you\'re asked '
+          'whether to update the catalog too (price, part number, or a new '
           'model).',
       'Publish-on-save no longer writes over a workbook whose Core '
           'Components has edits nobody has pulled; it holds and asks, as it '
           'already did for deliveries and purchase orders.',
       'Priorities: Replaces only can name items as well as categories, and '
           'take anything from the catalog. Add-ons quote extra items for '
-          'every room at a priority - two speakers per room, say - on the '
+          'every room at a priority (two speakers per room, say) on the '
           'project quote, without changing the room files.',
       'A cost line whose devices share a name shows it once, not once per '
           'device.',
@@ -3929,9 +3939,9 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Workbook totals as formulas, and editable quantities',
     changes: [
       'Project workbook: each room\'s part names, models and part numbers '
-          'also read from Core Components, and every total is a formula - '
-          'the room totals, fees, tax, Parts total and the All Items room '
-          'totals - so an edit on Core Components carries all the way '
+          'also read from Core Components, and every total is a formula '
+          '(the room totals, fees, tax, Parts total and the All Items room '
+          'totals), so an edit on Core Components carries all the way '
           'through.',
       'Cost tab: Qty can be typed on every line, drawn ones included. The '
           'drawing keeps its own count, shown in the box until a quantity is '
@@ -4071,7 +4081,7 @@ const List<ChangelogEntry> kChangelog = [
       'Find install windows has a screenshot button and an Export menu at '
           'the top right.',
       'The screenshot is the whole timeline, every room and every day in '
-          'the range rather than just what is on screen, ready to copy or to '
+          'the range, not just what\'s on screen, ready to copy or to '
           'annotate and save as a PNG. It is titled with the job and the '
           'dates, and carries no how-to text.',
       'Export saves the timeline as Excel (.xlsx) or plain text, or copies '
@@ -4115,7 +4125,7 @@ const List<ChangelogEntry> kChangelog = [
       'Project > Timeline has an Install windows card. Find install windows '
           'reads the Facilities class schedule export (the same '
           'FacilitiesLinkClassScheduleDaily.csv the CTS-Dashboard uses) and '
-          'lists, for each room on the job, when it is free: the stretches '
+          'lists, for each room on the job, when it\'s free: the stretches '
           'between classes and the whole days with nothing booked (breaks, '
           'the weeks between terms).',
       'Choose the date range, how long a window has to be, the working day, '
@@ -4158,9 +4168,9 @@ const List<ChangelogEntry> kChangelog = [
       'Download and Upload in the File menu are now Download Config and '
           'Upload Config.',
       'Opening a room picks its deployment processor automatically when the '
-          'processors list has exactly one for it - matched on the building '
-          'code and room number (AGYM 129), or failing that the file name. '
-          'Two processors with the same name are never guessed between.',
+          'processors list has exactly one for it. It matches on the building '
+          'code and room number (AGYM 129), or failing that the file name, '
+          'and never guesses between two processors with the same name.',
     ],
   ),
   ChangelogEntry(
@@ -4176,8 +4186,8 @@ const List<ChangelogEntry> kChangelog = [
           'the far-right button, with Help just left of it, and the '
           'screenshot beside the light/dark toggle.',
       'Save is in the right-hand corner of the second row, beside Convert.',
-      'Export floats in the lower right and lists what is open - the room, '
-          'the project, the campus - each once. The workbook is no longer '
+      'Export floats in the lower right and lists what\'s open (the room, '
+          'the project, the campus), each once. The workbook is no longer '
           'offered twice (the Project tab\'s and AV Flow\'s own workbook '
           'buttons are gone, and on the Cost tab the estimate is listed once).',
       'Two tests that failed on Linux/macOS pass everywhere now. The older '
@@ -4196,8 +4206,8 @@ const List<ChangelogEntry> kChangelog = [
           'changes). When one of them saves, a "<name> saved - Merge" button '
           'brings their changes in; anything you both changed is listed for '
           'you to pick. Save merges first too, so the second person to save '
-          'never erases the first. Can be turned off in App Config.',
-      'The files stay JSON - that is what makes the merge work on any shared '
+          'never erases the first. You can turn it off in App Config.',
+      'The files stay JSON. That\'s what makes the merge work on any shared '
           'or synced folder. config.json is exported exactly as before.',
       'Title bar: Save is now at the far left, with Undo, Redo and History '
           'beside it. Export, the light/dark toggle, Settings and Help are at '
@@ -4220,7 +4230,7 @@ const List<ChangelogEntry> kChangelog = [
           'As.',
       'Updates install in one click: the update notice and App Config both '
           'have Close and Update, which closes the app, installs and opens it '
-          'again (you are still asked about unsaved work first). Options... '
+          'again (you\'re still asked about unsaved work first). Options... '
           'on the notice is the old step that also offers shortcuts.',
     ],
   ),
@@ -4236,8 +4246,8 @@ const List<ChangelogEntry> kChangelog = [
       'The log, and logs copied or exported from the log viewer, name '
           'Windows 11 correctly, with its release and build (for example '
           '"Windows 11 Enterprise 25H2 (build 26200.6899)"). Windows tells '
-          'apps that every Windows 11 machine is Windows 10, so the log said '
-          'Windows 10.',
+          'apps that every Windows 11 machine is Windows 10, so the log used '
+          'to say Windows 10.',
     ],
   ),
   ChangelogEntry(
@@ -4245,7 +4255,7 @@ const List<ChangelogEntry> kChangelog = [
     date: 'September 23, 2026',
     title: 'A log viewer, and help that can fill the window',
     changes: [
-      'App Config - View logs opens the log viewer: '
+      'App Config > View logs opens the log viewer: '
           'the recent log files, newest first with this session\'s marked, '
           'and a search and Problems only to '
           'find the part that matters. The expand button makes it fill the '
@@ -4268,12 +4278,12 @@ const List<ChangelogEntry> kChangelog = [
     date: 'September 22, 2026',
     title: 'Estimate PDF options, shipping and search',
     changes: [
-      'The estimate PDF title can be changed on the Cost tab - "CTS '
+      'You can change the estimate PDF title on the Cost tab to "CTS '
           'Estimate", "Audio Visual Estimate" or anything else. Left blank it '
           'still says Estimate.',
       'PDF subtitle, beside the title, changes the line printed under it. '
           'Left blank it shows the room name, as before.',
-      'PDF wording lets you rename the other fixed words on the PDF - the '
+      'PDF wording lets you rename the other fixed words on the PDF: the '
           'section headings, Project, Date, Prepared by, Shipping, Subtotal '
           'and Total. Reset all puts them back.',
       'Add text or list sections to the Cost tab, each with its own title. '
@@ -4291,14 +4301,14 @@ const List<ChangelogEntry> kChangelog = [
           'so you can click any spot on it to use that color, or choose from '
           'its main colors.',
       'Shipping per item: turn on Shipping on the Equipment card and every '
-          'table - equipment, rack hardware, cabling and other items - gets a '
+          'table (equipment, rack hardware, cabling and other items) gets a '
           'shipping-per-unit box, for a display or lectern that ships at its '
           'own price. '
           'It shows as its own line in the totals, on the PDF and in the '
           'exports. Tax shipping decides whether tax is charged on it.',
       'Labor now shows crew hours and total hours on the Cost tab, the PDF, '
           'the Excel and text exports and the project totals.',
-      'Search boxes have an X to clear them - the catalog, the pickers for '
+      'Search boxes have an X to clear them: the catalog, the pickers for '
           'devices, parts, processors and rates, and the building search.',
       'Catalog search: when a match is hidden by the category, "My entries '
           'only" or retired filter, the list says so and offers Show all '
@@ -4317,14 +4327,14 @@ const List<ChangelogEntry> kChangelog = [
       'When you press Update, the "Update to version …?" notice now offers to '
           'add a Desktop shortcut and a Start menu shortcut. Each box only '
           'appears when the app does not have that shortcut yet, and both '
-          'start unticked - nothing is added unless you tick it.',
-      'App Config - App Updates has the same thing as buttons under '
+          'start unticked. Nothing is added unless you tick it.',
+      'App Config > App Updates has the same thing as buttons under '
           'Shortcuts, so a shortcut can be added at any time without waiting '
           'for an update. Once a shortcut is there the button says so.',
       'Any shortcut that opens this copy of the app counts, whatever it is '
           'called. New ones are named Room Config Builder and go in your own '
           'Desktop and Start menu, so they need no administrator permission. '
-          'A shortcut that cannot be made never stops the update.',
+          'If a shortcut can\'t be made, the update still goes ahead.',
     ],
   ),
   ChangelogEntry(
@@ -4334,8 +4344,8 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Opening a room that is already in the current format no longer says '
           'it needs converting, or puts a count of 0 on the Convert button. '
-          'Notes about the file - a key the default template does not have, '
-          'a module to set by hand, a device count that looks too low - were '
+          'Notes about the file (a key the default template doesn\'t have, '
+          'a module to set by hand, a device count that looks too low) were '
           'being counted as changes.',
       'Those notes can still be read: when a file has notes but nothing to '
           'convert, the Convert button opens them without showing a count.',
@@ -4345,7 +4355,7 @@ const List<ChangelogEntry> kChangelog = [
           'their AV flow, schematic and cost files, projects, campuses, App '
           'Config and the price, labor, vendor and delivery lists are now '
           'written to a new file first and swapped in once it is complete.',
-      'A room file that will not open now says why instead of doing '
+      'A room file that won\'t open now says why instead of doing '
           'nothing. An empty file names the _previous.json backup beside it, '
           'which holds the room as it was before the last save.',
     ],
@@ -4356,11 +4366,11 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Estimate PDF logo corner and accent color',
     changes: [
       'The logo on the estimate PDF can print in the top left or top right '
-          'corner - App Config - Estimate PDF - Logo corner. With the logo on '
+          'corner (App Config > Estimate PDF > Logo corner). With the logo on '
           'the left, the Estimate title and the building and room number move '
           'to the right. Right is still the default.',
-      'The estimate PDF\'s accent color - the headings, rules and total band '
-          '- can be changed in App Config - Estimate PDF. Pick one of the '
+      'You can change the estimate PDF\'s accent color (the headings, rules '
+          'and total band) in App Config > Estimate PDF. Pick one of the '
           'swatches, any color off the color wheel, or Default for the navy '
           'it has always printed in.',
       'The theme accent and secondary color pickers in App Config have a '
@@ -4377,7 +4387,7 @@ const List<ChangelogEntry> kChangelog = [
           'product selection, availability, shipping and tax; what the '
           'miscellaneous materials allowance covers; and that work beyond the '
           'scope described may cost more. Edit or delete them like any other '
-          'text - they are only ever put in when the box is empty.',
+          'text. They only go in when the box is empty.',
       'Every page of the estimate PDF is now footed with "Estimate for" and '
           'the building and room number, so a page read on its own says which '
           'room it belongs to. Who prepared it is still printed on the first '
@@ -4391,7 +4401,7 @@ const List<ChangelogEntry> kChangelog = [
           'out of the catalog is recognized as the room\'s laptop whatever it '
           'was named.',
       'The release folder the app watches for updates can be set in App '
-          'Config - App Updates: type or paste a path, or press Browse, then '
+          'Config > App Updates: type or paste a path, or press Browse, then '
           'Save. The line under the box says whether the folder can be seen '
           'from this computer, the choice is remembered and survives an '
           'update, and Use default folder puts it back.',
@@ -4509,7 +4519,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Room presets, with defaults for modules and devices.',
       'Automatic routing and connection lines on the AV flow, drawn so '
-          'overlapping runs separate rather than sitting on each other.',
+          'overlapping runs pull apart instead of sitting on each other.',
       'Snap to grid, grid lines that do not export, and a blank background '
           'page for drawing floor plans on.',
       'Editors for the UI schema and the signal flow rules.',
@@ -4583,7 +4593,7 @@ const List<ChangelogEntry> kChangelog = [
       'Module documentation with a built-in PDF viewer and annotations.',
       'More model detail on the device info fields, and modules and '
           'documents assigned to the configurator builder.',
-      'Excel export by column, with GUI fields tied to the touch panel - '
+      'Excel export by column, with GUI fields tied to the touch panel, so '
           'removing one removes the panel entry.',
       'A Deny button on the startup prompt, and a toggle for deleting '
           'without being asked.',
@@ -4597,8 +4607,8 @@ const List<ChangelogEntry> kChangelog = [
     title: 'Schema-driven configs',
     changes: [
       'The whole app is driven by the UI schema, with key mapping for older '
-          'configs, so devices and settings are set from the JSON rather than '
-          'from anything hard-coded.',
+          'configs, so devices and settings are set from the JSON instead of '
+          'anything hard-coded.',
       'The backup is named from the room in the file, and is written after '
           'key mapping so the name matches what the file actually contains.',
       'Model naming and key matching reworked, with more red flags for '

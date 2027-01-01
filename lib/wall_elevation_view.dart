@@ -649,7 +649,7 @@ class _WallElevationViewState extends State<WallElevationView> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         duration: const Duration(seconds: 3),
-        content: Text('Measuring to $name - the distances are under '
+        content: Text('Measuring to $name. The distances are under '
             'Measure to.'),
       ));
   }
@@ -1834,7 +1834,7 @@ class _ItemEditor extends StatelessWidget {
               if (d.upDown != null) 'Up and down: ${inchesLabel(d.upDown!)}',
               if (d.across == null && d.upDown == null)
                 'One is an up and down line, the other a level one, so '
-                    'there is no distance between them. Pick a point, such '
+                    'there\'s no distance between them. Pick a point, such '
                     'as a single hole or a center, to measure to either.',
             ].join('\n'),
             key: const ValueKey('wall_mark_result'),
@@ -2153,8 +2153,8 @@ class _ItemEditor extends StatelessWidget {
               Expanded(
                 child: Text(
                   i.locked
-                      ? 'Under ${guards.name}, locked where it is: it does '
-                          'not follow ${guards.name} while locked.'
+                      ? 'Under ${guards.name}, locked where it is. It doesn\'t '
+                          'follow ${guards.name} while locked.'
                       : 'Follows ${guards.name}: as wide, and out to within '
                           '4" of its face (CBC 11B-307.2). Keep its bottom '
                           'at 27" or lower. Lock it, or move or size it '

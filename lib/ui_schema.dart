@@ -1378,7 +1378,7 @@ class UiSchema {
         expectCondition: 'gui_usb_or_vga=VGA',
         flag: const ['gui_usb_or_vga', 'gui_inputs'],
         message: 'Sources include VGA (gui_tab_type is "{gui_tab_type}") but '
-            'gui_usb_or_vga is "{gui_usb_or_vga}" - set it to VGA, or pick a '
+            'gui_usb_or_vga is "{gui_usb_or_vga}". Set it to VGA, or pick a '
             'USB sources option.',
       ),
       ConsistencyRule(
@@ -1386,7 +1386,7 @@ class UiSchema {
         expectCondition: 'gui_usb_or_vga=USB',
         flag: const ['gui_usb_or_vga', 'gui_inputs'],
         message: 'Sources include USB (gui_tab_type is "{gui_tab_type}") but '
-            'gui_usb_or_vga is "{gui_usb_or_vga}" - set it to USB, or pick a '
+            'gui_usb_or_vga is "{gui_usb_or_vga}". Set it to USB, or pick a '
             'VGA sources option.',
       ),
     ]);

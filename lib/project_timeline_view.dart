@@ -97,10 +97,10 @@ List<Widget> _lifecycleSlivers(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
         child: Text(
-          'This building is on the plan and not yet drawn, so there is nothing '
+          'This building is on the plan but isn\'t drawn yet, so there\'s nothing '
           'to order and no lead times to work back from. What it does have is '
-          'a year per room. Set the phases below to break the refresh up; the '
-          'order dates appear as rooms get built.',
+          'a year per room. Set the phases below to break the refresh up. The '
+          'order dates show up as rooms get built.',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -152,8 +152,8 @@ List<Widget> _lifecycleSlivers(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
           child: Text(
             '$undated room${undated == 1 ? '' : 's'} on this job '
-            '${undated == 1 ? 'has' : 'have'} no date, so nothing can be said '
-            'about when ${undated == 1 ? 'it falls' : 'they fall'} due. Put a '
+            '${undated == 1 ? 'has' : 'have'} no date, so there\'s no telling '
+            'when ${undated == 1 ? 'it falls' : 'they fall'} due. Put a '
             'last-done date on the line item and it lands on a year here.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -502,7 +502,7 @@ List<Widget> timelineSlivers(BuildContext context, ProjectEstimate estimate) {
               padding: EdgeInsets.all(24),
               child: Text(
                 'Nothing to schedule yet.\n\n'
-                'The timeline is built from the Equipment list - add '
+                'The timeline is built from the Equipment list. Add '
                 'rooms that have equipment on them, or add line items on the '
                 'Rooms pane and this becomes the replacement calendar.',
                 textAlign: TextAlign.center,
@@ -566,8 +566,8 @@ List<Widget> timelineSlivers(BuildContext context, ProjectEstimate estimate) {
               child: Text(
                 'No deadline yet.\n\n'
                 'Set the delivery deadline in the header, then put a lead '
-                'time on the parts that matter - the Equipment list has '
-                'a Lead time column. Anything that has to arrive earlier than '
+                'time on the parts that matter (the Equipment list has '
+                'a Lead time column). Anything that has to arrive earlier than '
                 'the rest (screens, mounts, floor boxes) gets its own date on '
                 'the same editor.',
                 style: theme.textTheme.bodyMedium,
@@ -1218,8 +1218,8 @@ class _PlacedOrderCard extends StatelessWidget {
               row.parts == 0
                   ? 'Nothing on the job points at this PO yet. Open it to tick '
                         'the equipment it bought.'
-                  : '${row.parts} part${row.parts == 1 ? '' : 's'} bought on it '
-                        '- ${row.received} marked arrived.',
+                  : '${row.parts} part${row.parts == 1 ? '' : 's'} bought on it, '
+                        '${row.received} marked arrived.',
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
             const SizedBox(height: 6),
@@ -1350,7 +1350,7 @@ Future<void> exportOrderReminders(
       messenger,
       const SnackBar(
         content: Text(
-          'Nothing has an order date yet - set a delivery deadline and some '
+          'Nothing has an order date yet. Set a delivery deadline and some '
           'lead times first.',
         ),
       ),
@@ -1374,7 +1374,7 @@ Future<void> exportOrderReminders(
     showTimedSnackBar(
       messenger,
       SnackBar(
-        content: Text('The calendar could not be written: $e'),
+        content: Text('Couldn\'t write the calendar: $e'),
         backgroundColor: snackErrorFillOn(messenger),
       ),
     );
@@ -1394,7 +1394,7 @@ Future<void> exportOrderReminders(
         : '${export.events} order date'
               '${export.events == 1 ? '' : 's'} '
               '(${export.skipped.length} part'
-              '${export.skipped.length == 1 ? '' : 's'} could not be dated)',
+              '${export.skipped.length == 1 ? '' : 's'} couldn\'t be dated)',
     target,
   );
 }
@@ -1564,7 +1564,7 @@ class _OrderBlockState extends State<_OrderBlock> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               'Arrived ${formatScheduleDate(order.receivedOn!)}. This part is '
-              'finished with - it is off the order schedule.',
+              'done. It\'s off the order schedule.',
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           )
@@ -1576,8 +1576,8 @@ class _OrderBlockState extends State<_OrderBlock> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'The vendor is promising it AFTER the day it is needed. It '
-                  'is bought - but the room will not have it in time.',
+                  'The vendor is promising it after the day it\'s needed. It\'s '
+                  'bought, but the room won\'t have it in time.',
                   key: const ValueKey('part_arriving_late'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: alarm,
@@ -4206,7 +4206,7 @@ class _UnknownLeadTimes extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'These cannot be scheduled until somebody asks the vendor how '
+                'These can\'t be scheduled until somebody asks the vendor how '
                 'long they take. Set it in the Lead time column on Core '
                 'Components.',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -4381,8 +4381,8 @@ class _PartScheduleDialogState extends State<_PartScheduleDialog> {
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: 'Lead time (calendar days)',
-                hintText: 'blank = nobody has asked the vendor yet',
-                helperText: '0 means it is on the shelf. 42 is six weeks.',
+                hintText: 'leave blank if nobody has asked the vendor yet',
+                helperText: '0 means it\'s on the shelf. 42 is six weeks.',
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
@@ -4465,7 +4465,7 @@ class _PartScheduleDialogState extends State<_PartScheduleDialog> {
             const SizedBox(height: 4),
             Text(
               'Leave this on the job deadline unless the part has to arrive '
-              'earlier than everything else - a screen or a mount that goes '
+              'earlier than everything else, like a screen or a mount that goes '
               'in before the walls close.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,

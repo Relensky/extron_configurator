@@ -928,10 +928,10 @@ class FlowRules {
   Map<String, dynamic> toJson() => {
         '__readme':
             'AV flow rules for the Room Config Builder: which box each config '
-                'key means, what goes between two ends that do not take the '
-                'same cable - a DTP receiver for the distance, a format '
-                'converter for a VGA or USB-C source on an HDMI input - and '
-                'what hangs off a USB switcher. Edited on the Flow Rules tab. '
+                'key means, what goes between two ends that don\'t take the '
+                'same cable (a DTP receiver for the distance, a format '
+                'converter for a VGA or USB-C source on an HDMI input), and '
+                'what hangs off a USB switcher. You edit them on the Flow Rules tab. '
                 "A family left out of this file keeps the app's built-in "
                 'rules.',
         // Which edition of the rule book wrote this - see [kFlowRulesVersion].

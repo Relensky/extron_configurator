@@ -368,9 +368,9 @@ class _ProjectSetupDialogState extends State<_ProjectSetupDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Everything here can be changed afterwards, and none of it is '
-                'required - but a job that answers these on day one is a job '
-                'whose schedule and spares checks work from day one.',
+                'You can change all of this later, and none of it is required. '
+                'But if you answer these on day one, the schedule and spares '
+                'checks work from day one.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -462,9 +462,9 @@ class _ProjectSetupDialogState extends State<_ProjectSetupDialog> {
                                   : 'No room configs within '
                                       '${widget.scanDepth} folder'
                                       '${widget.scanDepth == 1 ? '' : 's'} of '
-                                      'that one. If they sit deeper - in a '
+                                      'that one. If they sit deeper (in a '
                                       'code/upload_to_root under each room, '
-                                      'say - raise "How deep to look for room '
+                                      'say), raise "How deep to look for room '
                                       'configs" in App Config.'
                               : '$chosen of ${_rooms.length} going on the job',
                       style: theme.textTheme.bodySmall?.copyWith(

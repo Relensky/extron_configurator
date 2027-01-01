@@ -201,8 +201,8 @@ Future<int> showTieInSequenceDialog(
                   toConn != null &&
                   fromConn!.signal != toConn!.signal)
                 Text(
-                  'The two connectors carry different signals; an adapter '
-                  'sits in each run.',
+                  'The two connectors carry different signals, so each run '
+                  'gets an adapter.',
                   style: TextStyle(color: scheme.error, fontSize: 12),
                 ),
               const Divider(),

@@ -114,9 +114,9 @@ class _LaborRatesDialogState extends State<_LaborRatesDialog> {
           children: [
             Text(
               'One rate per job type. A room stores its own techs and hours '
-              'and references the job type, so changing a rate here re-costs '
-              'every estimate that uses it. A rate of 0 is reported as "not '
-              'set" rather than costing the work at nothing.',
+              'and points at the job type, so changing a rate here re-costs '
+              'every estimate that uses it. A rate of 0 shows up as "not '
+              'set" instead of costing the work at nothing.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -124,7 +124,7 @@ class _LaborRatesDialogState extends State<_LaborRatesDialog> {
               controller: _search,
               decoration: InputDecoration(
                 labelText: 'Search',
-                hintText: 'name, class number, or shorthand - "tss", '
+                hintText: 'name, class number or shorthand, like "tss", '
                     '"tssIII", "electrician"',
                 prefixIcon: const Icon(Icons.search, size: 20),
                 isDense: true,
@@ -313,7 +313,7 @@ class _LaborRatesDialogState extends State<_LaborRatesDialog> {
           onPressed: () async {
             final saved = await provider.saveLaborRates();
             if (saved.isEmpty) {
-              _snack('Could not save the rate card.', error: true);
+              _snack('Couldn\'t save the rate card.', error: true);
               return;
             }
             setState(() => _dirty = false);
@@ -357,7 +357,7 @@ class _LaborRatesDialogState extends State<_LaborRatesDialog> {
     final saved = await provider.laborRates.save(toPath: output);
     if (!mounted) return;
     if (saved.isEmpty) {
-      _snack('Could not write the rate card.', error: true);
+      _snack('Couldn\'t write the rate card.', error: true);
       return;
     }
     setState(() => _dirty = false);

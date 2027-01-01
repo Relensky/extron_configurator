@@ -29,9 +29,9 @@ Future<void> showSaveRoomPresetDialog(
   final written = saveRoomPreset(provider.effectiveRootFolder, result);
   messenger.showSnackBar(SnackBar(
     content: Text(written.isEmpty
-        ? 'The preset could not be written - see the log.'
-        : 'Saved "${result.name}" - ${result.summary}. It is offered when a '
-              'room is created.'),
+        ? 'Couldn\'t write the preset. See the log.'
+        : 'Saved "${result.name}" (${result.summary}). You\'ll see it when '
+              'you create a room.'),
   ));
 }
 
@@ -115,7 +115,7 @@ class _SaveRoomPresetDialogState extends State<_SaveRoomPresetDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Saves this room as a room type anybody can start a room '
+                'Saves this room as a room type anyone can start a new room '
                 'from. The room number, building, addresses and control '
                 'config stay with this room.',
                 style: theme.textTheme.bodySmall,

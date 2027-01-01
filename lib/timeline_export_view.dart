@@ -69,7 +69,7 @@ class TimelineExportBar extends StatelessWidget {
     } catch (e) {
       showTimedSnackBar(
         messenger,
-        SnackBar(content: Text('The timeline could not be written: $e')),
+        SnackBar(content: Text('Couldn\'t write the timeline: $e')),
       );
     }
   }
@@ -106,7 +106,7 @@ class TimelineExportBar extends StatelessWidget {
     } catch (e) {
       showTimedSnackBar(
         messenger,
-        SnackBar(content: Text('The list could not be written: $e')),
+        SnackBar(content: Text('Couldn\'t write the list: $e')),
       );
     }
   }
@@ -197,7 +197,7 @@ class _TimelinePictureDialogState extends State<_TimelinePictureDialog> {
 
   void _failed() => showTimedSnackBar(
     ScaffoldMessenger.of(context),
-    const SnackBar(content: Text('The timeline could not be captured.')),
+    const SnackBar(content: Text('Couldn\'t capture the timeline.')),
   );
 
   Future<void> _save() async {
@@ -223,7 +223,7 @@ class _TimelinePictureDialogState extends State<_TimelinePictureDialog> {
       if (mounted) {
         showTimedSnackBar(
           ScaffoldMessenger.of(context),
-          SnackBar(content: Text('The picture could not be written: $e')),
+          SnackBar(content: Text('Couldn\'t write the picture: $e')),
         );
       }
     }

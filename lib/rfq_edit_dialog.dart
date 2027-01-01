@@ -103,7 +103,7 @@ Future<void> exportQuoteRequests(
       const SnackBar(
         duration: Duration(seconds: 5),
         content: Text(
-          'Nothing to quote - every part here is already in the room, in '
+          'Nothing to quote. Every part here is already in the room, in '
           'kind or furnished by others.',
         ),
       ),
@@ -424,8 +424,8 @@ class _RfqEditDialogState extends State<_RfqEditDialog> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
                     child: Text(
-                      'Untick any item or room that should not be on the '
-                      'request. Preview shows it as it will go out.',
+                      'Untick any item or room that shouldn\'t be on the '
+                      'request. Preview shows it exactly as it\'ll go out.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
@@ -667,8 +667,8 @@ class _RfqEditDialogState extends State<_RfqEditDialog> {
             dense: true,
             title: const Text('Show pricing'),
             subtitle: const Text(
-              'Our unit and extended prices, and the estimated total. Off: '
-              'unit counts only.',
+              'Our unit and extended prices, and the estimated total. Turn '
+              'it off to send unit counts only.',
             ),
             value: _showPricing[p.id]!,
             onChanged: (v) => setState(() => _showPricing[p.id] = v),

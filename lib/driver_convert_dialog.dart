@@ -118,7 +118,7 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
     } catch (e, stack) {
       AppLogger.logError('Driver conversion: could not unpack the converter',
           e, stack);
-      _say(['The converter could not be unpacked: $e']);
+      _say(['The converter couldn\'t be unpacked: $e']);
       return null;
     }
   }
@@ -185,9 +185,9 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
       }
     });
     if (info == null) {
-      _say(['${path.basename(donor)} could not be read.', ...run.lines]);
+      _say(['${path.basename(donor)} couldn\'t be read.', ...run.lines]);
     } else if (_donorScripts.isEmpty) {
-      _say(['${path.basename(donor)} carries no Python script to replace.']);
+      _say(['${path.basename(donor)} has no Python script to replace.']);
     }
   }
 
@@ -336,8 +336,8 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
     if (!mounted) return;
     setState(() => _saved = values);
     if (values.isEmpty) {
-      _say(['These are outside the Python Modules folder, so the app does '
-          'not offer them on this page.']);
+      _say(['These are outside the Python Modules folder, so the app '
+          'doesn\'t offer them on this page.']);
     }
   }
 
@@ -448,8 +448,8 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Added to each model name',
-              helperText: 'IN1608 xi becomes "IN1608 xi Custom", so it is '
-                  'never mistaken for the original.',
+              helperText: 'IN1608 xi becomes "IN1608 xi Custom", so nobody '
+                  'mistakes it for the original.',
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -524,14 +524,14 @@ class _DriverConvertDialogState extends State<_DriverConvertDialog> {
                       'of its commands with their values and qualifiers, laid '
                       'out like Extron\'s module sheets, under the module\'s '
                       'name so the Module manual button opens it. The comm '
-                      'sheet the driver carries is saved beside it as '
+                      'sheet that comes with the driver is saved beside it as '
                       '<module>_comm_sheet.pdf.'
                   : 'Makes a new driver from the original with your edited '
-                      'copy of its own script (a ControlScript module cannot '
-                      'go into a .pkp). It gets a driver number not used '
+                      'copy of its own script (a ControlScript module can\'t '
+                      'go into a .pkp). It gets a driver number that isn\'t used '
                       'here or in Global Configurator\'s library, the model '
                       'names above at version 1.0, and its manual PDF beside '
-                      'it. The original is not changed.',
+                      'it. The original stays as it is.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 8),

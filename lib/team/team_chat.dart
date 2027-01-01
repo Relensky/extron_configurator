@@ -920,7 +920,7 @@ class TeamChat extends ChangeNotifier {
   /// Adds this person's [emoji] to message [id], or takes it off again.
   Future<String> toggleReaction(String id, String emoji) async {
     final store = _store;
-    if (store == null) return 'The team folder cannot be reached.';
+    if (store == null) return 'Can\'t reach the team folder.';
     final i = _messages.indexWhere((m) => m.id == id);
     if (i < 0) return '';
     final mine = _reactions[id]?[emoji]?[me.user.toLowerCase()];
@@ -939,7 +939,7 @@ class TeamChat extends ChangeNotifier {
     try {
       await store.append(me, line);
     } catch (e) {
-      return 'The reaction could not be saved: $e';
+      return 'Couldn\'t save the reaction: $e';
     }
     _takeReaction(line);
     notifyListeners();
@@ -956,10 +956,10 @@ class TeamChat extends ChangeNotifier {
     final body = text.trim();
     if (body == m.text) return '';
     if (body.isEmpty && m.attachments.isEmpty) {
-      return 'A message needs some words. Delete it instead.';
+      return 'A message needs some words. If you want it gone, delete it.';
     }
     final store = _store;
-    if (store == null) return 'The team folder cannot be reached.';
+    if (store == null) return 'Can\'t reach the team folder.';
     final now = DateTime.now();
     final line = TeamMessage(
       id: '${me.fileStem}-${now.microsecondsSinceEpoch}-e',
@@ -974,7 +974,7 @@ class TeamChat extends ChangeNotifier {
     try {
       await store.append(me, line);
     } catch (e) {
-      return 'The change could not be saved: $e';
+      return 'Couldn\'t save the change: $e';
     }
     _takeEdit(line);
     notifyListeners();
@@ -1004,7 +1004,7 @@ class TeamChat extends ChangeNotifier {
       {String? to, List<ChatAttachment> attachments = const []}) async {
     final store = _store;
     final body = text.trim();
-    if (store == null) return 'The team folder cannot be reached.';
+    if (store == null) return 'Can\'t reach the team folder.';
     if (body.isEmpty && attachments.isEmpty) return '';
     if (body.contains('@')) {
       try {
@@ -1029,7 +1029,7 @@ class TeamChat extends ChangeNotifier {
     try {
       await store.append(me, m);
     } catch (e) {
-      return 'The message could not be saved to the team folder: $e';
+      return 'Couldn\'t save the message to the team folder: $e';
     }
     if (_ids.add(m.id)) _messages.add(m);
     _markRead(m.channel);
@@ -1080,7 +1080,7 @@ class TeamChat extends ChangeNotifier {
     final m = _messages[i];
     if (!_isMine(m)) return 'Only the person who wrote a message can delete it.';
     final store = _store;
-    if (store == null) return 'The team folder cannot be reached.';
+    if (store == null) return 'Can\'t reach the team folder.';
     final now = DateTime.now();
     try {
       await store.append(
@@ -1095,7 +1095,7 @@ class TeamChat extends ChangeNotifier {
             deletes: id,
           ));
     } catch (e) {
-      return 'The message could not be deleted: $e';
+      return 'Couldn\'t delete the message: $e';
     }
     _deleted.add(_deleteKey(me.user, id));
     _messages.removeAt(i);
@@ -1207,7 +1207,7 @@ class TeamChat extends ChangeNotifier {
   /// and opens it. Returns what went wrong, or ''.
   Future<String> createGroup(String name, List<String> members) async {
     final store = _store;
-    if (store == null) return 'The team folder cannot be reached.';
+    if (store == null) return 'Can\'t reach the team folder.';
     final people = <String>{me.user.toLowerCase()};
     final list = <String>[me.user];
     for (final m in members) {
@@ -1225,7 +1225,7 @@ class TeamChat extends ChangeNotifier {
     try {
       await store.writeGroup(g);
     } catch (e) {
-      return 'The group could not be saved to the team folder: $e';
+      return 'Couldn\'t save the group to the team folder: $e';
     }
     _groups[g.id] = g;
     selectChannel(groupChannel(g.id));

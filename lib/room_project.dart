@@ -480,7 +480,7 @@ List<ProjectProblem> projectProblems(
   final primary = p.system('primary_device_alias');
   if (!aliases.contains(primary)) {
     out.add(ProjectProblem(
-        'The primary device "$primary" is not one of the devices'));
+        'The primary device "$primary" isn\'t one of the devices'));
   }
   if (p.system('name').isEmpty) {
     out.add(const ProjectProblem('The system has no name'));
@@ -555,7 +555,7 @@ List<ProjectProblem> projectProblems(
       out.add(ProjectProblem('${pn.alias} has no layout file'));
     } else if (!layoutFiles(files).contains(pn.layout)) {
       out.add(ProjectProblem(
-          '${pn.alias}\'s layout ${pn.layout} is not in the room\'s or the '
+          '${pn.alias}\'s layout ${pn.layout} isn\'t in the room\'s or the '
           'template\'s layout folder'));
     }
     if (whereUsed && sheets[pn.alias] == null) {

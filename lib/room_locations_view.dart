@@ -49,11 +49,10 @@ Future<RoomLocation?> showLocationEditor(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Set locations for cabling to run to for the run schedule '
-                'report and cabling tabs. You can add locations as '
-                'intermediaries such as a pull box or cable tray. Reports will '
-                'count jacks and cable runs by grouping them by mounting '
-                'surface.',
+                'Set the places cabling runs to, for the run schedule '
+                'report and the cabling tabs. You can add in-between points '
+                'like a pull box or cable tray too. Reports count jacks and '
+                'cable runs grouped by mounting surface.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
@@ -206,10 +205,10 @@ class _LocationManagerDialogState extends State<_LocationManagerDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Set locations for cabling to run to for the run schedule report '
-              'and cabling tabs. You can add locations as intermediaries such '
-              'as a pull box or cable tray. Reports will count jacks and cable '
-              'runs by grouping them by mounting surface.',
+              'Set the places cabling runs to, for the run schedule report '
+              'and the cabling tabs. You can add in-between points like a pull '
+              'box or cable tray too. Reports count jacks and cable runs '
+              'grouped by mounting surface.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
@@ -319,8 +318,8 @@ class _LocationManagerDialogState extends State<_LocationManagerDialog> {
                         content: Text(
                           '$using item${using == 1 ? '' : 's'} '
                           '${using == 1 ? 'is' : 'are'} recorded here. '
-                          '${using == 1 ? 'It' : 'They'} will be left with no '
-                          'location rather than being deleted.',
+                          '${using == 1 ? 'It' : 'They'} won\'t be deleted, '
+                          'just left with no location.',
                         ),
                         actions: [
                           TextButton(
@@ -427,8 +426,9 @@ Future<bool> showScreenSwitchEditor(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Add low voltage or other runs to document for contractors, '
-                  'or internal use. Lines added transfer to the cabling tab.',
+                  'Add low voltage or other runs you want documented, for '
+                  'contractors or for us. Anything you add here carries over to '
+                  'the cabling tab.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -694,8 +694,8 @@ class _RunVia extends StatelessWidget {
           ],
         ),
         Text(
-          'Add a route point such as a pull box or secondary location that '
-          'the cables will pull through.'
+          'Add a route point, like a pull box or secondary location, that '
+          'the cables pull through.'
           '${via.isEmpty ? '' : ' One leg per point on the cabling sheet, in this order.'}',
           style: theme.textTheme.bodySmall,
         ),

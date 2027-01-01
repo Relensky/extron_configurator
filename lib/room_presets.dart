@@ -230,8 +230,8 @@ class RoomPreset {
   Map<String, dynamic> toJson() => {
     '__readme':
         'A room type for the Room Config Builder. Applying it puts this '
-        'equipment, these locations and this jack numbering into a room; the '
-        'room number, building and control config are left alone.',
+        'equipment, these locations and this jack numbering into a room. The '
+        'room number, building and control config stay as they are.',
     'name': name,
     if (description.isNotEmpty) 'description': description,
     if (builtIn) 'builtIn': true,
@@ -1322,7 +1322,7 @@ RoomPreset _hyflexClassroom() {
         'DTP CrossPoint 84 and a DMP 64 in the rack, an Epson PowerLite '
         'L630U, instructor and audience cameras, a ceiling mic array, an AV '
         'Bridge 2x1 capture feed through an Inogeni Toggle, a VIA GO2 and a '
-        'networked DaLite screen controller - all on an APC AP7900B.',
+        'networked DaLite screen controller, all on an APC AP7900B.',
     builtIn: true,
     jackPrefix: kPresetJackPrefix,
     // Read off the cabling below. The projector hangs off DTP OUT 3B, which

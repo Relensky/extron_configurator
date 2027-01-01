@@ -573,10 +573,10 @@ class GoogleLiveSheet {
       }
     } catch (_) {}
     return switch (status) {
-      403 => 'Google refused ($said) - the Sheet has to be shared with you as '
-          'an editor, and the Google Sheets API enabled for the client',
-      404 => 'that Sheet was not found - check the link',
-      429 => 'Google is limiting requests - try again in a minute',
+      403 => 'Google refused ($said). The Sheet has to be shared with you as '
+          'an editor, and the Google Sheets API has to be enabled for the client',
+      404 => 'that Sheet wasn\'t found. Check the link',
+      429 => 'Google is limiting requests. Try again in a minute',
       _ => 'Google Sheets answered $status: $said',
     };
   }

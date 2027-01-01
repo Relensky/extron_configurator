@@ -464,7 +464,7 @@ class _PasteRoomListDialogState extends State<_PasteRoomListDialog> {
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
             hintText: 'ARTS 111\t1 Projector\tCentral\t\$19,049',
-            helperText: 'One room per line - type one or paste a list. '
+            helperText: 'One room per line. Type one or paste a list. '
                 'Spreadsheet columns can add the room type, Central or Dept, '
                 'and a target price. Each building code joins the job.',
             helperMaxLines: 3,
@@ -639,10 +639,10 @@ class ManualRoomLinesHeading extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'A date, how many years it is good for and what it costs to do '
+          'A date, how many years it\'s good for and what it costs to do '
           'again. They age and fall due on the replacement plan like a drawn '
-          'room, and nothing here is priced from parts or ordered. Swap one '
-          'for its room config once somebody has drawn it.',
+          'room, but nothing here is priced from parts or ordered. Swap one '
+          'for its room config once someone\'s drawn it.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

@@ -83,9 +83,9 @@ TeamTagTarget teamTagTargetOf({
     file: '',
     project: '',
     note: 'This $what is open from a copy on this $_here and $roomId has no '
-        'shared copy in the Projects folder, so a tag will not link to it '
-        'for anyone else. It still marks $roomId as being worked on for '
-        'everyone, and they cannot save it until you are taken off.',
+        'shared copy in the Projects folder, so a tag won\'t link to it '
+        'for anyone else. It still tells everyone $roomId is being worked '
+        'on, and they cannot save it until you\'re taken off.',
   );
 }
 

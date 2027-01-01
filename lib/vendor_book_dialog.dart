@@ -122,7 +122,7 @@ class _VendorBookDialogState extends State<VendorBookDialog> {
             Text(
               'The companies this shop asks to quote. A new job starts with '
               'these on its Quotes tab, and an older job can take any of '
-              'them from the same tab. Editing a vendor on a job does not '
+              'them from the same tab. Editing a vendor on a job doesn\'t '
               'change this list.',
               style: theme.textTheme.bodySmall,
             ),
@@ -157,8 +157,8 @@ class _VendorBookDialogState extends State<VendorBookDialog> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Text(
                         'No vendors saved yet. Add the companies the shop asks '
-                        'to quote, and every new job starts with them instead '
-                        'of the directory being retyped per building.',
+                        'to quote, and every new job starts with them, so nobody '
+                        'retypes the directory for each building.',
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
@@ -292,7 +292,7 @@ class _VendorBookDialogState extends State<VendorBookDialog> {
           onPressed: () async {
             final saved = await provider.saveVendorBook();
             if (saved.isEmpty) {
-              _snack('Could not save the vendor list.', error: true);
+              _snack('Couldn\'t save the vendor list.', error: true);
               return;
             }
             setState(() => _dirty = false);
@@ -330,7 +330,7 @@ class _VendorBookDialogState extends State<VendorBookDialog> {
     final saved = await provider.vendorBook.save(toPath: output);
     if (!mounted) return;
     if (saved.isEmpty) {
-      _snack('Could not write the vendor list.', error: true);
+      _snack('Couldn\'t write the vendor list.', error: true);
       return;
     }
     setState(() => _dirty = false);

@@ -451,13 +451,13 @@
       "when": "gui_tab_type~VGA",
       "expect": "gui_usb_or_vga=VGA",
       "flag": ["gui_usb_or_vga", "gui_inputs"],
-      "message": "Sources include VGA (gui_tab_type is \"{gui_tab_type}\") but gui_usb_or_vga is \"{gui_usb_or_vga}\" - set it to VGA, or pick a USB sources option."
+      "message": "Sources include VGA (gui_tab_type is \"{gui_tab_type}\") but gui_usb_or_vga is \"{gui_usb_or_vga}\". Set it to VGA, or pick a USB sources option."
     },
     {
       "when": "gui_tab_type~USB",
       "expect": "gui_usb_or_vga=USB",
       "flag": ["gui_usb_or_vga", "gui_inputs"],
-      "message": "Sources include USB (gui_tab_type is \"{gui_tab_type}\") but gui_usb_or_vga is \"{gui_usb_or_vga}\" - set it to USB, or pick a VGA sources option."
+      "message": "Sources include USB (gui_tab_type is \"{gui_tab_type}\") but gui_usb_or_vga is \"{gui_usb_or_vga}\". Set it to USB, or pick a VGA sources option."
     }
   ],
   "device_defaults": {
@@ -570,36 +570,36 @@
         "label": "Panel Alias (alias)",
         "addIfMissing": true,
         "helperText": "Must match the device alias in the room's GC project",
-        "description": "The panel's device alias, and its whole address - a button panel has no IP and no COM port, it is a UI device on the AV LAN built alongside the touch panels. This is also how the processor tells the panels apart: every NBP carries the SAME element ids, burned into the hardware rather than drawn in a layout, so every command is sent with tps=<alias> and every press is traced back through the alias it arrived on. Two panels sharing an alias means one of them silently drives the other."
+        "description": "The panel's device alias, and it's the panel's whole address. A button panel has no IP and no COM port; it's a UI device on the AV LAN, built alongside the touch panels. The alias is also how the processor tells the panels apart. Every NBP carries the same element ids, burned into the hardware instead of drawn in a layout, so every command goes out with tps=<alias> and every press is traced back through the alias it came in on. If two panels share an alias, one of them will quietly drive the other."
       },
       "display": {
         "type": "int",
         "label": "Display Driven (display)",
         "addIfMissing": true,
         "helperText": "The PROJECTORDEVICE_n number this panel owns",
-        "description": "Which display this panel controls, as the number in its PROJECTORDEVICE_n block. The panel owns that display outright - power, source and volume - with no involvement from the room's switcher or the main touch panel, so the display it names should be one the room source never routes: set 'source_follow' false on that block. A display number with no handler behind it lights the panel up and controls nothing, and the processor says so at startup."
+        "description": "Which display this panel controls, as the number in its PROJECTORDEVICE_n block. The panel owns that display completely (power, source and volume), and neither the room's switcher nor the main touch panel gets involved. So pick a display the room source never routes, and set 'source_follow' false on that block. Give it a display number with no handler behind it and the panel lights up and controls nothing. The processor says so at startup."
       },
       "sources": {
         "type": "hidden",
-        "description": "The panel's source buttons, in order, as a list of {\"label\", \"input\"} pairs - the text on the button and the input to select. The 'input' values are whatever the DISPLAY's own module calls them ('HDMI 1'), not switcher numbers, because this routes on the display rather than through a matrix. Three buttons by default; a panel with more needs matching element_ids. Edited on the Raw JSON tab: it is a list of objects, and a text box would turn it into a string.",
+        "description": "The panel's source buttons, in order, as a list of {\"label\", \"input\"} pairs: the text on the button and the input it selects. The 'input' values are whatever the display's own module calls them ('HDMI 1'), not switcher numbers, because this routes on the display instead of through a matrix. You get three buttons by default; a panel with more needs matching element_ids. Edit it on the Raw JSON tab. It's a list of objects, and a text box would turn it into a string.",
         "__comment": "Hidden because the device tab renders scalars. Described here so the info button and the device report still have the text."
       },
       "element_ids": {
         "type": "hidden",
-        "description": "Per-room overrides for the panel's button and knob ids, as {\"power_on\": 60021, ...}. Empty is the normal case: the ids are burned into the NBP hardware and the template already knows the defaults (power_on/power_off, source_1..3, mute, knob_volume, level_volume). Fill it in only for a panel model whose ids differ, or one with more than three source buttons. Edited on the Raw JSON tab.",
+        "description": "Per-room overrides for the panel's button and knob ids, as {\"power_on\": 60021, ...}. Normally it's empty. The ids are burned into the NBP hardware and the template already knows the defaults (power_on/power_off, source_1..3, mute, knob_volume, level_volume). Only fill it in for a panel model whose ids are different, or one with more than three source buttons. Edit it on the Raw JSON tab.",
         "__comment": "Hidden for the same reason as 'sources' - it is an object, not a scalar."
       },
       "volume_default": {
         "type": "int",
         "addIfMissing": true,
         "label": "Startup Volume (volume_default)",
-        "description": "The level the panel's display is set to when the room comes up. In the display's own volume scale, not dB - see volume_min and volume_max."
+        "description": "The level the panel's display is set to when the room comes up. It's in the display's own volume scale, not dB. See volume_min and volume_max."
       },
       "volume_min": {
         "type": "int",
         "addIfMissing": true,
         "label": "Minimum Volume (volume_min)",
-        "description": "The bottom of the panel's volume knob, in the display's own scale (usually 0). The floor a user can turn down to, not a mute - the panel has its own mute button."
+        "description": "The bottom of the panel's volume knob, in the display's own scale (usually 0). It's the lowest you can turn it down to. It isn't a mute; the panel has its own mute button."
       },
       "volume_max": {
         "type": "int",
@@ -612,7 +612,7 @@
         "addIfMissing": true,
         "label": "Volume Step (volume_step)",
         "helperText": "How far one click of the knob moves the level",
-        "description": "How much one detent of the panel's volume knob changes the level. 5 on a 0-100 scale gives twenty clicks end to end."
+        "description": "How much one detent of the panel's volume knob changes the level. 5 on a 0-100 scale gives you twenty clicks end to end."
       }
     },
     "CAMERADEVICE_*": {
@@ -621,14 +621,14 @@
         "label": "Warm Up Time (warm_up_time)",
         "addIfMissing": true,
         "helperText": "Seconds. Blank/absent = ask this model's python module",
-        "description": "How long THIS camera takes to come up, in seconds, overriding the WarmUpTime in its python module - the seconds the panel holds its 'camera starting' message before the controls are live. The module's figure is a manufacturer's number for a family of devices rather than a measurement of the one on the wall, and correcting it used to mean editing a vendor driver the next module refresh overwrites. Left blank the module answers, and a module with nothing to say falls back to 45s. Note that 0 is a real answer here and means 'no wait at all' - clear the key (trash button) rather than typing 0 if you want the module's figure back."
+        "description": "How long this camera takes to come up, in seconds. It overrides the WarmUpTime in its python module, and it's how long the panel holds its 'camera starting' message before the controls go live. The module's figure is the manufacturer's number for a whole family of devices, not a measurement of the one on the wall, and fixing it used to mean editing a vendor driver that the next module refresh overwrites. Leave it blank and the module answers. If the module has nothing to say, it falls back to 45s. 0 is a real answer here and means 'no wait at all'. If you want the module's figure back, clear the key (trash button) instead of typing 0."
       },
       "cool_down_time": {
         "type": "int",
         "label": "Cool Down Time (cool_down_time)",
         "addIfMissing": true,
         "helperText": "Seconds. Blank/absent = ask this model's python module",
-        "description": "How long THIS camera takes to go down, in seconds, overriding the CoolDownTime in its python module. The same rule as warm_up_time in every respect: config first, then the module, then 10s. 0 means 'no wait at all' rather than 'unset' - clear the key to get the module's figure back."
+        "description": "How long this camera takes to go down, in seconds. It overrides the CoolDownTime in its python module and works just like warm_up_time: config first, then the module, then 10s. 0 means 'no wait at all', not 'unset'. Clear the key to get the module's figure back."
       },
       "camera_pages": {
         "type": "dropdown",
@@ -648,22 +648,22 @@
             "label": "audience (plain PTZ: Menu_Audience_Cam / Menu_Aud_Cam_* pages)"
           }
         ],
-        "helperText": "Which set of touch panel camera pages controls THIS camera",
-        "description": "The panel has two complete sets of camera pages: the presenter set, built around a tracking camera (auto/manual tracking, tracking size, switch presenter), and the audience set, a plain PTZ page with focus, PIP and the Cam570 tracking modes. This picks which set controls this camera, whichever slot it is in - a PTZOptics on CAMERADEVICE_1 belongs on the audience pages, because the presenter pages would be a page of tracking buttons it cannot answer. The slot keeps its own nav button, power button, power prompts and connection label; only the camera control pages move. Picking a model writes the driver's own answer here. Left blank the processor asks the python module, then falls back to the slot (camera 1 presenter, camera 2 audience). There is one set of each, so two cameras cannot share one: if both ask for the same set, the explicit one wins and the other gets the remaining set, with an error in the processor log."
+        "helperText": "Which set of touch panel camera pages controls this camera",
+        "description": "The panel has two complete sets of camera pages. The presenter set is built around a tracking camera (auto/manual tracking, tracking size, switch presenter). The audience set is a plain PTZ page with focus, PIP and the Cam570 tracking modes. This picks which set controls this camera, whatever slot it's in. A PTZOptics on CAMERADEVICE_1 belongs on the audience pages, because the presenter pages would give it a page of tracking buttons it can't answer. The slot keeps its own nav button, power button, power prompts and connection label; only the camera control pages move. Picking a model writes the driver's own answer here. Leave it blank and the processor asks the python module, then falls back to the slot (camera 1 presenter, camera 2 audience). There's only one set of each, so two cameras can't share one. If both ask for the same set, the explicit one wins, the other gets the remaining set, and the processor log shows an error."
       },
       "ptz_speeds": {
         "type": "text",
         "label": "PTZ Speeds (ptz_speeds)",
         "addIfMissing": true,
         "helperText": "Seven pan/tilt speeds, slowest to fastest, e.g. 3,5,7,9,11,13,15. Blank = ask the python module",
-        "description": "The pan/tilt speed sent to the camera at each step of the speed button on its page - 1x through 7x, seven whole numbers separated by commas. The range is the CAMERA's, not the page's: a CAM570 accepts 0-15, a TR311 1-24, a PTZOptics 24 across but only 20 up and down. The same number goes out for pan and tilt, so keep the last one inside BOTH ranges or the fastest step is refused by the driver. Picking a model writes the driver's own scale here. Left blank the processor asks the python module, then falls back to the scale of the pages the camera is on. Anything that is not exactly seven numbers is logged on the processor and ignored."
+        "description": "The pan/tilt speed sent to the camera at each step of the speed button on its page: 1x through 7x, as seven whole numbers separated by commas. The range belongs to the camera, not the page. A CAM570 accepts 0-15, a TR311 1-24, and a PTZOptics 24 across but only 20 up and down. The same number goes out for pan and tilt, so keep the last one inside both ranges or the driver refuses the fastest step. Picking a model writes the driver's own scale here. Leave it blank and the processor asks the python module, then falls back to the scale of the pages the camera is on. Anything that isn't exactly seven numbers gets logged on the processor and ignored."
       },
       "ptz_default_speed": {
         "type": "int",
         "label": "PTZ Default Speed (ptz_default_speed)",
         "addIfMissing": true,
         "helperText": "1-7. The speed step the button starts on and returns to on a camera reset. Blank = ask the python module",
-        "description": "Which step of ptz_speeds (1 = slowest, 7 = fastest) the camera's speed button starts on when the program loads, and goes back to whenever the camera is reset. Picking a model writes the driver's own choice here. Left blank the processor asks the python module, then falls back to the pages the camera is on (3 on the presenter pages, 7 on the audience pages). A value outside 1-7 is logged on the processor and ignored."
+        "description": "Which step of ptz_speeds (1 = slowest, 7 = fastest) the camera's speed button starts on when the program loads. It goes back to this step whenever the camera is reset. Picking a model writes the driver's own choice here. Leave it blank and the processor asks the python module, then falls back to the pages the camera is on (3 on the presenter pages, 7 on the audience pages). A value outside 1-7 gets logged on the processor and ignored."
       }
     },
     "PROJECTORDEVICE_*": {
@@ -672,26 +672,26 @@
       "label": "Warm Up Time (warm_up_time)",
       "addIfMissing": true,
       "helperText": "Seconds. Blank/absent = ask this model's python module",
-      "description": "How long THIS screen takes to come up, in seconds, overriding the figure in its python module. The module's WarmUpTime is the manufacturer's number for a family of devices, not a measurement of the one hanging in this room: a lamp projector at the end of its life is slower than the datasheet and a laser panel is usually faster, and neither could be corrected without editing a vendor driver the next module refresh overwrites. Left blank the module answers, and a module with nothing to say falls back to 30s for a projector and 10s for a flat panel (device_role decides which). Note that 0 is a real answer here and means 'no wait at all' - clear the key (trash button) rather than typing 0 if you want the module's figure back. This is also the number the room's own startup animation is built from - see SYSTEM_SETUP startup_time."
+      "description": "How long THIS screen takes to come up, in seconds. It overrides the figure in its python module. The module's WarmUpTime is the manufacturer's number for a whole family of devices, not a measurement of the one hanging in this room. A lamp projector near the end of its life is slower than the datasheet, and a laser panel is usually faster, and you couldn't correct either one without editing a vendor driver that the next module refresh overwrites. Leave it blank and the module answers. If the module has nothing to say, it falls back to 30s for a projector and 10s for a flat panel (device_role decides which). 0 is a real answer here and means 'no wait at all'. If you want the module's figure back, clear the key (trash button) instead of typing 0. This is also the number the room's startup animation is built from; see SYSTEM_SETUP startup_time."
     },
     "cool_down_time": {
       "type": "int",
       "label": "Cool Down Time (cool_down_time)",
       "addIfMissing": true,
       "helperText": "Seconds. Blank/absent = ask this model's python module",
-      "description": "How long THIS screen takes to go down, in seconds, overriding the CoolDownTime in its python module. The same rule as warm_up_time in every respect: config first, then the module, then 10s for a projector and 5s for a flat panel. 0 means 'no wait at all' rather than 'unset' - clear the key to get the module's figure back. It is also what the room's shutdown animation is built from - see SYSTEM_SETUP shutdown_time."
+      "description": "How long this screen takes to go down, in seconds. It overrides the CoolDownTime in its python module and works just like warm_up_time: config first, then the module, then 10s for a projector and 5s for a flat panel. 0 means 'no wait at all', not 'unset'. Clear the key to get the module's figure back. It's also what the room's shutdown animation is built from; see SYSTEM_SETUP shutdown_time."
     },
       "use_device_mute": {
         "type": "bool",
         "addIfMissing": true,
-        "description": "Whether pressing Video Mute also mutes the PICTURE at this display itself. Only asked here: PROJECTORDEVICE_* is the family that covers both projectors and flat panels (see device_role), and nothing else in a room has a picture of its own to blank. Not to be confused with speaker_mute, which is the same idea for the display's SPEAKERS."
+        "description": "Whether pressing Video Mute also mutes the picture at this display itself. It's only asked here because PROJECTORDEVICE_* is the family that covers both projectors and flat panels (see device_role), and nothing else in a room has a picture of its own to blank. Don't confuse it with speaker_mute, which is the same idea for the display's speakers."
       },
       "input": {
         "type": "module_states",
         "moduleCommand": "Input",
         "label": "Input",
         "addIfMissing": true,
-        "description": "Input the projector subscribe status follows. The options are read live from the selected Python module's 'Input' command dictionary, so only states that module actually supports are offered (manual typing still allowed). In a share room this is the COMBINED-mode input - the leg of the room's distribution that reaches this screen - and input_individual is what it shows in individual mode."
+        "description": "The input the projector's subscribe status follows. The options are read live from the selected Python module's 'Input' command dictionary, so you only see states that module actually supports (you can still type one in). In a share room this is the combined-mode input, the leg of the room's distribution that reaches this screen. input_individual is what it shows in individual mode."
       },
       "aspect_ratio": {
         "type": "module_states",
@@ -699,7 +699,7 @@
         "label": "Aspect Ratio (aspect_ratio)",
         "addIfMissing": true,
         "helperText": "Blank/absent = leave the device's aspect alone",
-        "description": "Aspect ratio the processor sets on THIS display every time it reports On, followed by an AspectRatio update so the reply is logged. The options are read live from the selected Python module's 'AspectRatio' command, so only states that driver supports are offered - e.g. 'Dot by Dot [PC]' on the Sharp LC series. Left blank the processor never touches the aspect. A module with no AspectRatio set command, or a value it does not list, is logged on the processor and skipped rather than guessed at."
+        "description": "The aspect ratio the processor sets on this display every time it reports On. It follows up with an AspectRatio update so the reply gets logged. The options are read live from the selected Python module's 'AspectRatio' command, so you only see states that driver supports, e.g. 'Dot by Dot [PC]' on the Sharp LC series. Leave it blank and the processor never touches the aspect. If the module has no AspectRatio set command, or doesn't list the value, the processor logs it and skips it instead of guessing."
       },
       "device_role": {
         "type": "dropdown",
@@ -711,14 +711,14 @@
           { "value": "display", "label": "display (flat panel - no lamp hours, no relay)" }
         ],
         "helperText": "Blank falls back to the processor's display-model list",
-        "description": "Whether this slot is a flat panel or a lamp projector. The processor asks that question in three places - whether to read lamp hours, whether to build a box-power relay, and whether the panel says 'Display' or 'Projector' - and this key answers all three at once. Left blank it falls back to the processor's display-model list, which is demonstrably incomplete (the Sharp PN-C603D and PN-LE601 are panels and are not on it), so set it explicitly on anything the list gets wrong. An unrecognised value is logged and falls back to the list."
+        "description": "Whether this slot is a flat panel or a lamp projector. The processor asks that in three places: whether to read lamp hours, whether to build a box-power relay, and whether the panel says 'Display' or 'Projector'. This key answers all three at once. Left blank, it falls back to the processor's display-model list, and that list is incomplete (the Sharp PN-C603D and PN-LE601 are panels and aren't on it). So set it on anything the list gets wrong. An unrecognized value is logged and falls back to the list."
       },
       "relay_port": {
         "type": "text",
         "label": "Relay Port (relay_port)",
         "addIfMissing": true,
         "helperText": "Blank means RLY1 for projector 1, RLY2 for projector 2, and so on",
-        "description": "Which port on the relay host switches this projector's box power. Leave it blank and projector <n> drives RLY<n> - the wiring every room had before this key existed. Name a port here for a room whose relay boxes are not landed in projector order, so the config says which one this projector is on instead of the box being re-wired to match. Only read when Relay Power Control (dev_relay_power) is on, and never for a slot that is a flat panel: a panel has no box to switch, so the processor builds it no relay at all.",
+        "description": "Which port on the relay host switches this projector's box power. Leave it blank and projector <n> drives RLY<n>, which is how every room was wired before this key existed. Name a port here when a room's relay boxes aren't landed in projector order, so the config says which port this projector is on and nobody has to rewire the box to match. It's only read when Relay Power Control (dev_relay_power) is on, and never for a slot that's a flat panel. A panel has no box to switch, so the processor doesn't build it a relay at all.",
         "__comment": "Free text rather than a dropdown: how many relay ports a room has is a property of the host box (the screen relays already reach RLY6), and the schema is not told which processor is in the rack."
       },
       "__source_rules_note": {
@@ -737,21 +737,21 @@
         "label": "Follows the room's source buttons (source_follow)",
         "addIfMissing": true,
         "helperText": "Off: this screen ignores the room's source buttons",
-        "description": "Leave this on for any screen that shows whatever the room has selected - that is nearly every screen, and it is what a room built before this setting existed already does. Turn it off for a screen that is not part of source selection: one that always shows the same thing, or one a button panel drives from its own inputs. With this off and no pinned source, the screen is never routed at all, which is exactly what an annex display fed from its own wall plates wants."
+        "description": "Leave this on for any screen that shows whatever the room has selected. That's nearly every screen, and it's what rooms built before this setting already do. Turn it off for a screen that isn't part of source selection: one that always shows the same thing, or one a button panel drives from its own inputs. With this off and no pinned source, the screen never gets routed at all. That's exactly what you want for an annex display fed from its own wall plates."
       },
       "source_fixed": {
         "type": "room_sources",
         "label": "Always shows this source (source_fixed)",
         "addIfMissing": true,
         "helperText": "Only used when the setting above is off. Blank = not routed",
-        "description": "The one source this screen always shows, whatever the room has selected - the confidence monitor that stays on the PC, the overflow projector parked on the extended desktop. The list is this room's own sources, read off the input_ keys on the System tab. Only used when \"Follows the room's source buttons\" is off. Leave it blank to take the screen out of routing altogether rather than pin it to anything. On a scaler main switcher with sub_switch_sources set, pc_extended here keeps the sub switcher on input_pc_extended for every source that is not itself on the sub switcher; a sub-switched source still takes the sub switcher over while it is up."
+        "description": "The one source this screen always shows, whatever the room has selected. Think of the confidence monitor that stays on the PC, or the overflow projector parked on the extended desktop. The list is this room's own sources, read off the input_ keys on the System tab. It's only used when \"Follows the room's source buttons\" is off. Leave it blank to take the screen out of routing altogether instead of pinning it to anything. On a scaler main switcher with sub_switch_sources set, pc_extended here keeps the sub switcher on input_pc_extended for every source that isn't itself on the sub switcher. A sub-switched source still takes over the sub switcher while it's up."
       },
       "source_overrides": {
         "type": "source_map",
         "label": "Source Substitutions (source_overrides)",
         "addIfMissing": true,
         "helperText": "No rows: this screen shows whatever the room selected",
-        "description": "Source substitutions for this screen: while the room is on the source named on the left, route the one on the right here instead. The confidence monitor that mirrors the extended desktop whenever the PC is up and follows the room normally for everything else is one row - pc shows pc_extended - and nothing else about the screen changes. Both sides are this room's own sources, read off the input_ keys on the System tab, and the processor matches them lower-case. A screen with no rows follows the room's source buttons exactly as it always did. On a matrix the rows are routed as ties, and the pc row is read at startup too: it decides which input the screen comes up on, ahead of the old rule that put the extended desktop on screens 2 and 4 in Extended mode. A scaler main switcher has only one output, so there a substitution can only happen on a sub switcher: with sub_switch_sources set, the pc -> pc_extended row on the screen the sub switcher drives moves the sub switcher to input_pc_extended whenever PC is pressed and at startup (BSS249's Projector 2). Any other row on a scaler only changes which routing button lights. Presenter Mode ignores every row here for as long as it is running.",
+        "description": "Source substitutions for this screen. While the room is on the source named on the left, this screen gets the one on the right instead. Say you want the confidence monitor to mirror the extended desktop whenever the PC is up, and follow the room normally for everything else. That's one row (pc shows pc_extended), and nothing else about the screen changes. Both sides are this room's own sources, read off the input_ keys on the System tab, and the processor matches them in lower case. A screen with no rows follows the room's source buttons exactly as it always did. On a matrix the rows are routed as ties, and the pc row is also read at startup. It decides which input the screen comes up on, ahead of the old rule that put the extended desktop on screens 2 and 4 in Extended mode. A scaler main switcher has only one output, so there a substitution can only happen on a sub switcher. With sub_switch_sources set, the pc -> pc_extended row on the screen the sub switcher drives moves the sub switcher to input_pc_extended whenever PC is pressed and at startup (BSS249's Projector 2). Any other row on a scaler only changes which routing button lights. Presenter Mode ignores every row here for as long as it's running.",
         "__comment": "A map, not a scalar: 'source_map' draws one room-source -> room-source row per entry, so the object never has to be typed on the Raw JSON tab."
       },
       "presenter_follow": {
@@ -759,22 +759,22 @@
         "label": "Included in Presenter Mode (presenter_follow)",
         "addIfMissing": true,
         "helperText": "Off: Presenter Mode leaves this screen alone",
-        "description": "Presenter Mode is the one button that throws the selected source onto every screen at once. Leave this on and this screen joins in, ignoring its own pinned source and substitutions for as long as the mode is running. Turn it off for a screen the room's switcher does not drive at all - otherwise Presenter Mode tries to route an output that is not there. Turn off \"Follows the room's source buttons\" for that screen too."
+        "description": "Presenter Mode is the one button that throws the selected source onto every screen at once. Leave this on and this screen joins in, ignoring its own pinned source and substitutions while the mode runs. Turn it off for a screen the room's switcher doesn't drive at all. Otherwise Presenter Mode tries to route an output that isn't there. Turn off \"Follows the room's source buttons\" for that screen too."
       },
       "input_individual": {
         "type": "module_states",
         "moduleCommand": "Input",
         "label": "Individual-Mode Input (input_individual)",
         "addIfMissing": true,
-        "helperText": "SHARE ROOMS ONLY - leave blank and this screen is not a station",
-        "description": "The station's own local input (usually HDMI 1), shown when a share room is switched to individual mode; 'input' is what the same screen shows in combined mode. Setting this is what MAKES a screen a station: leave it blank and the screen keeps one configured input and holds it, exactly as every non-share room's displays already do. The room-wide Combined/Individual toggle on the grid page drives every station at once, and share_room_default_mode picks which one the room starts in."
+        "helperText": "Share rooms only. Leave it blank and this screen isn't a station",
+        "description": "The station's own local input (usually HDMI 1), shown when a share room is switched to individual mode. 'input' is what the same screen shows in combined mode. Setting this is what makes a screen a station. Leave it blank and the screen keeps one configured input and holds it, just like the displays in every non-share room. The room-wide Combined/Individual toggle on the grid page drives every station at once, and share_room_default_mode picks which mode the room starts in."
       },
       "speaker_mute": {
         "type": "bool",
         "label": "Mute Device Speakers (speaker_mute)",
         "addIfMissing": true,
-        "helperText": "Absent from a config the processor treats as ON - turn it off to leave this display's audio alone",
-        "description": "Whether the room's audio mute also silences THIS display's own speakers. On (the processor's default when the key is absent) it mutes them with the display's own commands - the mute state, or a volume of 0, whichever speaker_mute_method selects. Turn it OFF for a display that IS the room's audio output, or for a room whose audio is routed and controlled at the switcher/DSP instead, where the program mute already happens on that device and the display should be left alone. Not the same as use_device_mute, which hands VIDEO muting to the display's AV mute / shutter; this key is only ever about its speakers."
+        "helperText": "If the key's absent, the processor treats it as on. Turn it off to leave this display's audio alone",
+        "description": "Whether the room's audio mute also silences this display's own speakers. When it's on (the processor's default when the key is absent), the processor mutes them with the display's own commands: the mute state, or a volume of 0, whichever speaker_mute_method selects. Turn it off for a display that is the room's audio output, or for a room whose audio is routed and controlled at the switcher/DSP. There the program mute already happens on that device, and the display should be left alone. This isn't use_device_mute, which hands video muting to the display's AV mute / shutter. This key is only ever about the speakers."
       },
       "speaker_mute_method": {
         "type": "dropdown",
@@ -785,14 +785,14 @@
           { "value": "mute", "label": "mute (send the device's mute state)" }
         ],
         "helperText": "Ignored when speaker_mute is off",
-        "description": "How the display's speakers are silenced. 'volume' (default) calls the module's volume command with 0; 'mute' sends the module's mute state (AudioMute / SpeakerMute / Mute - whichever that driver exposes). Volume is the default because a muted display usually parks a MUTE banner on screen and leaves it there. A module with no volume command falls back to its mute command on its own, and one with neither is skipped rather than guessed at."
+        "description": "How the display's speakers get silenced. 'volume' (the default) calls the module's volume command with 0. 'mute' sends the module's mute state (AudioMute / SpeakerMute / Mute, whichever that driver exposes). Volume is the default because a muted display usually parks a MUTE banner on screen and leaves it there. A module with no volume command falls back to its mute command by itself, and one with neither gets skipped instead of guessed at."
       },
       "speaker_unmute_volume": {
         "type": "int",
         "label": "Speaker Unmute Volume (speaker_unmute_volume)",
         "addIfMissing": true,
         "helperText": "Only read when the method is 'volume'. Blank/absent = unmute with the mute command instead",
-        "description": "The level restored when unmuting a display that was silenced by volume: setting a volume to 0 does not record what it replaced, so there is nothing to go back to without this. Left unset, the processor unmutes with the module's mute command rather than pick a number that could be far too loud in an empty room. Note that 0 is a real level here and would leave the room silent - clear the key (trash button) instead of typing 0 if you want the fallback."
+        "description": "The level restored when you unmute a display that was silenced by volume. Setting a volume to 0 doesn't record what it replaced, so without this there's nothing to go back to. Left unset, the processor unmutes with the module's mute command instead of picking a number that could be far too loud in an empty room. 0 is a real level here and would leave the room silent. If you want the fallback, clear the key (trash button) instead of typing 0."
       }
     },
     "USBDEVICE_*": {
@@ -805,7 +805,7 @@
           { "value": "2", "label": "2 (the laptop plate / second host)" }
         ],
         "helperText": "The input the room sits on. The morning restart toggles away from it and back",
-        "description": "Which host the USB switcher hands the room's camera and microphone to when nobody has chosen. The processor drives this input once at startup, and the morning restart toggles to the OTHER input and back to force the USB devices to re-enumerate - so this is what the room comes up on every day. Only 1 and 2 are accepted: these are two-input switchers, and the processor logs a warning and falls back to 1 for anything else. Set it to 2 in a room wired with the laptop plate on the first port."
+        "description": "Which host the USB switcher hands the room's camera and microphone to when nobody has picked one. The processor drives this input once at startup. The morning restart toggles to the other input and back to force the USB devices to re-enumerate, so this is what the room comes up on every day. Only 1 and 2 are accepted. These are two-input switchers, and for anything else the processor logs a warning and falls back to 1. Set it to 2 in a room wired with the laptop plate on the first port."
       }
     },
     "__mic_shutdown_note": {
@@ -826,15 +826,15 @@
         "type": "bool",
         "label": "Mute Ceiling Mics at Shutdown (shutdown_mute_ceiling_mics)",
         "addIfMissing": true,
-        "helperText": "Absent from a config the processor treats as ON - turn it off to leave the ceiling array as it was",
-        "description": "Whether shutting the room down mutes the ceiling microphone array. On (the processor's default when the key is absent) the array is closed as the room powers off, so nothing is left live overnight. It has a switch of its own because a room can want one and not the other - the ceiling array closed while the handhelds are left exactly as the instructor set them, or the reverse. Startup reads the same key, so an array this room does not mute at shutdown is not unmuted at startup either: the setting leaves it alone in both directions. Not to be confused with VoiceLift, which is always muted at shutdown and has no switch - an empty room amplifying itself is nothing any room wants."
+        "helperText": "If the key's absent, the processor treats it as on. Turn it off to leave the ceiling array as it was",
+        "description": "Whether shutting the room down mutes the ceiling microphone array. When it's on (the processor's default when the key is absent), the array closes as the room powers off, so nothing's left live overnight. It has its own switch because a room might want one and not the other: the ceiling array closed while the handhelds stay exactly as the instructor set them, or the reverse. Startup reads the same key, so if this room doesn't mute the array at shutdown, it won't unmute it at startup either. The setting leaves it alone both ways. Don't confuse this with VoiceLift. VoiceLift is always muted at shutdown and has no switch, because no room wants an empty room amplifying itself."
       },
       "shutdown_mute_mics": {
         "type": "bool",
         "label": "Mute Microphones at Shutdown (shutdown_mute_mics)",
         "addIfMissing": true,
-        "helperText": "Absent from a config the processor treats as ON - turn it off to leave the mics as the instructor set them",
-        "description": "Whether shutting the room down mutes the room's microphones - the master mic group, and the mic slider on the panel with it. On (the processor's default when the key is absent) every handheld and lav is closed as the room powers off. Turn it OFF for a room whose mic levels are set once and left where somebody put them, or one whose microphones are managed outside this system. Startup reads the same key, so a room that does not mute at shutdown is not unmuted at startup either. The ceiling array follows its own key next to this one."
+        "helperText": "If the key's absent, the processor treats it as on. Turn it off to leave the mics as the instructor set them",
+        "description": "Whether shutting the room down mutes the room's microphones: the master mic group, and the mic slider on the panel along with it. When it's on (the processor's default when the key is absent), every handheld and lav closes as the room powers off. Turn it off for a room whose mic levels are set once and left where somebody put them, or one whose microphones are managed outside this system. Startup reads the same key, so a room that doesn't mute at shutdown won't unmute at startup either. The ceiling array has its own key next to this one."
       }
     },
     "SWITCHERDEVICE_1": {
@@ -842,15 +842,15 @@
         "type": "bool",
         "label": "Mute Ceiling Mics at Shutdown (shutdown_mute_ceiling_mics)",
         "addIfMissing": true,
-        "helperText": "Only read in a room with no DSP - absent from a config the processor treats as ON",
-        "description": "Whether shutting the room down mutes the ceiling microphone array. On (the processor's default when the key is absent) the array is closed as the room powers off, so nothing is left live overnight. It has a switch of its own because a room can want one and not the other - the ceiling array closed while the handhelds are left exactly as the instructor set them, or the reverse. Startup reads the same key, so an array this room does not mute at shutdown is not unmuted at startup either: the setting leaves it alone in both directions. Not to be confused with VoiceLift, which is always muted at shutdown and has no switch - an empty room amplifying itself is nothing any room wants. Read off the switcher only in a room with NO DSP: the key lives on whichever device block carries this room's mic groups, and a room with a DSP answers from DSPDEVICE_1 instead."
+        "helperText": "Only read in a room with no DSP. If the key's absent, the processor treats it as on",
+        "description": "Whether shutting the room down mutes the ceiling microphone array. When it's on (the processor's default when the key is absent), the array closes as the room powers off, so nothing's left live overnight. It has its own switch because a room might want one and not the other: the ceiling array closed while the handhelds stay exactly as the instructor set them, or the reverse. Startup reads the same key, so if this room doesn't mute the array at shutdown, it won't unmute it at startup either. The setting leaves it alone both ways. Don't confuse this with VoiceLift. VoiceLift is always muted at shutdown and has no switch, because no room wants an empty room amplifying itself. This is only read off the switcher in a room with no DSP. The key lives on whichever device block carries this room's mic groups, and a room with a DSP answers from DSPDEVICE_1 instead."
       },
       "shutdown_mute_mics": {
         "type": "bool",
         "label": "Mute Microphones at Shutdown (shutdown_mute_mics)",
         "addIfMissing": true,
-        "helperText": "Only read in a room with no DSP - absent from a config the processor treats as ON",
-        "description": "Whether shutting the room down mutes the room's microphones - the master mic group, and the mic slider on the panel with it. On (the processor's default when the key is absent) every handheld and lav is closed as the room powers off. Turn it OFF for a room whose mic levels are set once and left where somebody put them, or one whose microphones are managed outside this system. Startup reads the same key, so a room that does not mute at shutdown is not unmuted at startup either. The ceiling array follows its own key next to this one. Read off the switcher only in a room with NO DSP: the key lives on whichever device block carries this room's mic groups, and a room with a DSP answers from DSPDEVICE_1 instead."
+        "helperText": "Only read in a room with no DSP. If the key's absent, the processor treats it as on",
+        "description": "Whether shutting the room down mutes the room's microphones: the master mic group, and the mic slider on the panel along with it. When it's on (the processor's default when the key is absent), every handheld and lav closes as the room powers off. Turn it off for a room whose mic levels are set once and left where somebody put them, or one whose microphones are managed outside this system. Startup reads the same key, so a room that doesn't mute at shutdown won't unmute at startup either. The ceiling array has its own key next to this one. This is only read off the switcher in a room with no DSP. The key lives on whichever device block carries this room's mic groups, and a room with a DSP answers from DSPDEVICE_1 instead."
       }
     }
   },
@@ -868,49 +868,49 @@
       "enabled": {
         "type": "bool",
         "label": "Metrics Enabled (enabled)",
-        "helperText": "Needs a URI and a bearer token before it is turned on",
-        "description": "Start the python metrics client (modules/project/metrics_client.py) on the processor. When false, a no-op DummyMetrics stands in and nothing is sent. WARNING: with this true and 'bearer' blank, the processor raises at startup - fill in the URI and token first."
+        "helperText": "Needs a URI and a bearer token before you turn it on",
+        "description": "Starts the python metrics client (modules/project/metrics_client.py) on the processor. When it's false, a no-op DummyMetrics stands in and nothing gets sent. Watch out: if this is true and 'bearer' is blank, the processor raises at startup. Fill in the URI and token first."
       },
       "keylogger": {
         "type": "bool",
         "label": "Log UI Events (keylogger)",
-        "description": "Send a metric for most touch panel events (button presses and the like) on top of the system's own metrics. Button releases and slider drags are skipped by the processor for performance."
+        "description": "Sends a metric for most touch panel events (button presses and the like), on top of the system's own metrics. The processor skips button releases and slider drags for performance."
       },
       "uri": {
         "label": "Metrics Ingest URI (uri)",
-        "description": "Full URL the processor POSTs batched metrics to, e.g. http://cts-metrics1:41796/metrics. Points at the AV-System-Metrics ingest service."
+        "description": "The full URL the processor POSTs batched metrics to, e.g. http://cts-metrics1:41796/metrics. It points at the AV-System-Metrics ingest service."
       },
       "bearer": {
         "label": "Bearer Token (bearer)",
-        "description": "Secret sent as the 'Authorization: Bearer ...' header on every metrics POST. The ingest service rejects the batch without it, and the client refuses to start when it is blank."
+        "description": "The secret sent as the 'Authorization: Bearer ...' header on every metrics POST. Without it the ingest service rejects the batch, and the client won't start if it's blank."
       },
       "batch_size": {
         "type": "int",
-        "description": "OPTIONAL. Metrics are sent once this many are queued (processor default 20). Also the maximum number sent per request."
+        "description": "Optional. Metrics go out once this many are queued (processor default 20). It's also the most that get sent in one request."
       },
       "flush_interval": {
         "type": "int",
-        "description": "OPTIONAL. Seconds to wait before sending a partial batch (processor default 10), so a quiet room still reports."
+        "description": "Optional. Seconds to wait before sending a partial batch (processor default 10), so a quiet room still reports."
       },
       "max_cache_size": {
         "type": "int",
-        "description": "OPTIONAL. Most metrics held in memory while the ingest server is unreachable (processor default 250). Must be >= batch_size. Oldest entries are dropped only once the failure thresholds below are passed."
+        "description": "Optional. The most metrics held in memory while the ingest server can't be reached (processor default 250). It must be >= batch_size. The oldest entries only get dropped once the failure thresholds below are passed."
       },
       "failure_drop_message_threshold": {
         "type": "int",
-        "description": "OPTIONAL. Failed messages tolerated before the cache is allowed to drop its oldest entries (processor default 100)."
+        "description": "Optional. How many failed messages are tolerated before the cache may drop its oldest entries (processor default 100)."
       },
       "failure_drop_time_threshold": {
         "type": "int",
-        "description": "OPTIONAL. Seconds of continuous send failures before the cache is allowed to drop its oldest entries (processor default 300)."
+        "description": "Optional. Seconds of continuous send failures before the cache may drop its oldest entries (processor default 300)."
       },
       "request_timeout": {
         "type": "double",
-        "description": "OPTIONAL. Seconds to wait on the HTTP POST before treating it as failed (processor default 10)."
+        "description": "Optional. Seconds to wait on the HTTP POST before treating it as failed (processor default 10)."
       },
       "send_heartbeat": {
         "type": "bool",
-        "description": "OPTIONAL. Send the periodic 'Heartbeat' metric used to track room uptime (processor default true)."
+        "description": "Optional. Sends the periodic 'Heartbeat' metric used to track room uptime (processor default true)."
       }
     },
     "ENVIRONMENT": {
@@ -921,50 +921,50 @@
           "pro",
           "xi"
         ],
-        "description": "Which ControlScript build the processor runs: 'pro' for an IPCP Pro, 'xi' for an Xi. Every converted room gets 'pro' - switch it here when the room is on Xi hardware, since the processor reads this to pick the right runtime behavior."
+        "description": "Which ControlScript build the processor runs: 'pro' for an IPCP Pro, 'xi' for an Xi. Every converted room gets 'pro'. Switch it here when the room is on Xi hardware, since the processor reads this to pick the right runtime behavior."
       },
       "traceback_allowed": {
         "type": "bool",
         "label": "Allow Tracebacks (traceback_allowed)",
-        "description": "Let the processor report full Python tracebacks when something raises, instead of swallowing the detail. Opt-in per room: a conversion never adds it, and the device report calls the setting out whenever the room does carry it."
+        "description": "Lets the processor report full Python tracebacks when something raises, instead of swallowing the detail. It's opt-in per room. A conversion never adds it, and the device report calls the setting out whenever the room does have it."
       }
     },
     "BUILD": {
       "device_modules_pruned": {
         "type": "hidden",
         "label": "Drivers Pruned (device_modules_pruned)",
-        "helperText": "Written by the build - do not edit",
-        "description": "True when local_build.py shipped only the device drivers this room's config names (--prune-modules); false for a build with every driver (--all-modules). The build writes it; do not edit it by hand. While it is true the touch panel's config editor refuses to change a device's model or module, or the dev_ counts, since the driver a new model needs may not be on the processor."
+        "helperText": "Written by the build. Don't edit it",
+        "description": "True when local_build.py shipped only the device drivers this room's config names (--prune-modules); false for a build with every driver (--all-modules). The build writes it, so do not edit it by hand. While it's true, the touch panel's config editor won't change a device's model or module, or the dev_ counts, since the driver a new model needs might not be on the processor."
       },
       "device_modules": {
         "type": "hidden",
         "label": "Drivers Shipped (device_modules)",
-        "helperText": "Written by the build - do not edit",
-        "description": "The device drivers the build actually put on the processor, by name without 'modules.device.' (e.g. avr_TR311). Empty when every driver was shipped. The build writes it; do not edit it by hand. The touch panel uses it to tell which devices it can still configure."
+        "helperText": "Written by the build. Don't edit it",
+        "description": "The device drivers the build actually put on the processor, by name without 'modules.device.' (e.g. avr_TR311). It's empty when every driver was shipped. The build writes it, so do not edit it by hand. The touch panel uses it to tell which devices it can still configure."
       },
       "built_at": {
         "type": "hidden",
         "label": "Built At (built_at)",
-        "helperText": "Written by the build - do not edit",
-        "description": "When local_build.py built this copy, as local time YYYY-MM-DDTHH:MM:SS. Blank in a config that has never been built. The build writes it; do not edit it by hand."
+        "helperText": "Written by the build. Don't edit it",
+        "description": "When local_build.py built this copy, as local time YYYY-MM-DDTHH:MM:SS. It's blank in a config that has never been built. The build writes it, so do not edit it by hand."
       },
       "built_by": {
         "type": "hidden",
         "label": "Built By (built_by)",
-        "helperText": "Written by the build - do not edit",
-        "description": "What wrote this section, normally local_build.py. Blank in a config that has never been built. The build writes it; do not edit it by hand."
+        "helperText": "Written by the build. Don't edit it",
+        "description": "What wrote this section, normally local_build.py. It's blank in a config that has never been built. The build writes it, so do not edit it by hand."
       }
     },
     "ROOM_SCHEDULE": {
       "building": {
         "label": "Astra Building (building)",
         "helperText": "Blank = gve_bldg",
-        "description": "Astra's BuildingCode for this room, e.g. SCI. Blank uses gve_bldg from System Settings."
+        "description": "Astra's BuildingCode for this room, e.g. SCI. Leave it blank to use gve_bldg from System Settings."
       },
       "room": {
         "label": "Astra Room (room)",
         "helperText": "Blank = gve_room",
-        "description": "Astra's RoomNumber for this room, e.g. 124. Blank uses gve_room from System Settings."
+        "description": "Astra's RoomNumber for this room, e.g. 124. Leave it blank to use gve_room from System Settings."
       },
       "transport": {
         "type": "dropdown",
@@ -976,51 +976,51 @@
           "tls",
           "relay"
         ],
-        "description": "files: the processor reads its room's file from a campus web server (files_url, plain HTTP, any processor). scripts/astra_room_files.py writes the files on the GVE server from the CTS Dashboard's shared Astra copy, so no processor holds the Astra password. With api_user/api_password set, Astra itself is used when the file is missing or older than files_max_age_minutes. direct: HTTPS with urllib and api_user/api_password (Xi). tls: HTTPS in plain Python (pure_tls.py) with api_user/api_password, for a Pro processor, which has no ssl. The certificate is checked up to a pinned Amazon root. relay: plain HTTP to relay_url. auto: files when files_url is set, else direct on an Xi, else relay when relay_url is set, else tls."
+        "description": "files: the processor reads its room's file from a campus web server (files_url, plain HTTP, any processor). scripts/astra_room_files.py writes the files on the GVE server from the CTS Dashboard's shared Astra copy, so no processor ever holds the Astra password. With api_user/api_password set, the processor goes to Astra itself when the file is missing or older than files_max_age_minutes. direct: HTTPS with urllib and api_user/api_password (Xi). tls: HTTPS in plain Python (pure_tls.py) with api_user/api_password, for a Pro processor, which has no ssl. The certificate is checked up to a pinned Amazon root. relay: plain HTTP to relay_url. auto: files when files_url is set, else direct on an Xi, else relay when relay_url is set, else tls."
       },
       "base_url": {
         "label": "Astra Address (base_url)",
-        "description": "The campus Astra site, e.g. https://www.aaiscloud.com/CAStateUChico. Used by direct only; the relay has its own."
+        "description": "The campus Astra site, e.g. https://www.aaiscloud.com/CAStateUChico. Only direct uses it; the relay has its own."
       },
       "api_user": {
         "label": "Astra API Account (api_user)",
-        "helperText": "Direct or tls (also the fallback for files) - leave blank to use only files or the relay",
-        "description": "Direct or tls (also the fallback for files): the Astra API account the processor signs in with. Leave blank to use only files or the relay."
+        "helperText": "Direct or tls (also the fallback for files). Leave it blank to use only files or the relay",
+        "description": "Direct or tls (also the fallback for files): the Astra API account the processor signs in with. Leave it blank to use only files or the relay."
       },
       "api_password": {
         "label": "Astra API Password (api_password)",
         "secret": true,
-        "helperText": "Direct or tls (also the fallback for files) - leave blank to use only files or the relay",
-        "description": "Direct or tls (also the fallback for files): the password for api_user. It is stored in the room's config.json, which anyone who can read the processor's files can see, so prefer files or the relay, which keep the account off the processor."
+        "helperText": "Direct or tls (also the fallback for files). Leave it blank to use only files or the relay",
+        "description": "Direct or tls (also the fallback for files): the password for api_user. It's stored in the room's config.json, and anyone who can read the processor's files can see it. Use files or the relay if you can; they keep the account off the processor."
       },
       "relay_url": {
         "label": "Relay Address (relay_url)",
         "helperText": "e.g. http://relay-host:8765/astra",
-        "description": "Plain HTTP address of the schedule relay, ending in its path prefix (default /astra). An Xi processor signs in itself with api_user/api_password. A Pro processor can use files_url or tls instead. An Xi can use the relay too and keep the Astra account out of config.json."
+        "description": "The plain HTTP address of the schedule relay, ending in its path prefix (default /astra). An Xi processor signs in itself with api_user/api_password. A Pro processor can use files_url or tls instead. An Xi can use the relay too, which keeps the Astra account out of config.json."
       },
       "relay_token": {
         "label": "Relay Token (relay_token)",
-        "description": "Shared secret sent to the relay as X-Relay-Token. Must match the relay's RELAY_TOKEN; blank when the relay has none."
+        "description": "Shared secret sent to the relay as X-Relay-Token. It has to match the relay's RELAY_TOKEN. Leave it blank when the relay doesn't use one."
       },
       "files_url": {
         "label": "Room Files Address (files_url)",
         "helperText": "e.g. http://gve-server/astra (the panel reads <files_url>/<BUILDING>/<ROOM>.json)",
-        "description": "Plain HTTP address of the folder of room files on a campus web server (the GVE server), written every few minutes by scripts/astra_room_files.py. Works on Pro and Xi, and no Astra account is needed on the processor."
+        "description": "The plain HTTP address of the folder of room files on a campus web server (the GVE server). scripts/astra_room_files.py writes them every few minutes. It works on Pro and Xi, and the processor doesn't need an Astra account."
       },
       "files_max_age_minutes": {
         "type": "int",
         "label": "Room File Max Age (files_max_age_minutes)",
         "helperText": "Minutes (default 120)",
-        "description": "A room file whose Astra data is older than this counts as missing. Astra itself is then used if api_user/api_password are set, otherwise the panel says the check failed. 0 accepts any age."
+        "description": "A room file whose Astra data is older than this counts as missing. The processor then goes to Astra itself if api_user/api_password are set; otherwise the panel says the check failed. 0 accepts any age."
       },
       "tls_probe": {
         "type": "bool",
         "label": "TLS Probe at Startup (tls_probe)",
-        "description": "For testing on a spare Pro processor: 20 s after startup the program times the plain-Python HTTPS (X25519, RSA, AES) and tries Astra without signing in. It also reads the room file when files_url is set. The results go to the program log as lines starting 'TLS probe'. Leave it off in rooms."
+        "description": "For testing on a spare Pro processor. 20 s after startup, the program times the plain-Python HTTPS (X25519, RSA, AES) and tries Astra without signing in. It also reads the room file when files_url is set. The results go to the program log as lines starting 'TLS probe'. Leave it off in real rooms."
       },
       "boot_delay_minutes": {
         "type": "hidden",
-        "description": "Minutes after startup to wait before the first check, one picked at random so rooms do not all call Astra at once. Default [5, 10, 15, 20, 25, 30]; each is kept between 5 and 30. Edit in the Raw JSON tab."
+        "description": "How many minutes after startup to wait before the first check. One is picked at random so rooms don't all call Astra at once. Default [5, 10, 15, 20, 25, 30]; each one is kept between 5 and 30. Edit it in the Raw JSON tab."
       },
       "request_timeout": {
         "type": "int",
@@ -1100,29 +1100,29 @@
   "fields": {
     "morning_power_on_time": {
       "label": "Morning Power-On Time (morning_power_on_time)",
-      "description": "Set by the PROCESSOR, not by hand: the time it next brings the room up, written back into config.json as the schedule shifts. Shown here for reference - editing it is overwritten on the next cycle."
+      "description": "Set by the PROCESSOR, not by you. It's the time the processor next brings the room up, written back into config.json as the schedule shifts. It's shown here for reference; anything you type gets overwritten on the next cycle."
     },
     "nightly_shutdown_time": {
       "label": "Nightly Shutdown Time (nightly_shutdown_time)",
-      "description": "Set by the PROCESSOR, not by hand: the time it next shuts the room down, written back into config.json as the schedule shifts. Shown here for reference - editing it is overwritten on the next cycle."
+      "description": "Set by the PROCESSOR, not by you. It's the time the processor next shuts the room down, written back into config.json as the schedule shifts. It's shown here for reference; anything you type gets overwritten on the next cycle."
     },
     "startup_time": {
       "type": "int",
       "label": "System Startup Time (startup_time)",
       "helperText": "Seconds the startup animation runs. Blank = work it out from the projectors",
-      "description": "How long the room's STARTUP animation runs, in seconds - the loading bar the panel shows while everything comes up. Left blank the processor works it out: the longest warm_up_time of the room's PROJECTORS (cameras and everything else are not in the running), floored at 5 seconds and capped at 10. Setting a number here answers outright and the cap does not apply, which is the point - a room whose projector genuinely takes 25 seconds was being held to 10 and dropping the user onto a panel in front of a screen that had not lit yet. Nothing to do with morning_power_on_time or nightly_shutdown_time, which are the power SCHEDULE and are written by the processor."
+      "description": "How long the room's startup animation runs, in seconds. That's the loading bar the panel shows while everything comes up. Leave it blank and the processor works it out: the longest warm_up_time of the room's projectors (cameras and everything else don't count), with a floor of 5 seconds and a cap of 10. A number here is used as is, and the cap doesn't apply. That's the point. A room whose projector really takes 25 seconds was being held to 10, which left the person at the panel looking at a screen that hadn't lit yet. This has nothing to do with morning_power_on_time or nightly_shutdown_time. Those are the power schedule, and the processor writes them."
     },
     "shutdown_time": {
       "type": "int",
       "label": "System Shutdown Time (shutdown_time)",
       "helperText": "Seconds the shutdown animation runs. Blank = work it out from the projectors",
-      "description": "How long the room's SHUTDOWN animation runs, in seconds. The same rule as startup_time in every respect: blank means the longest cool_down_time of the room's PROJECTORS, floored at 5 seconds and capped at 20, and a number here answers outright with no cap. Not to be confused with nightly_shutdown_time, which is the CLOCK TIME the processor next powers the room down and is written by the processor rather than set here."
+      "description": "How long the room's shutdown animation runs, in seconds. It works just like startup_time: blank means the longest cool_down_time of the room's projectors, with a floor of 5 seconds and a cap of 20, and a number here is used as is with no cap. Don't confuse it with nightly_shutdown_time. That's the clock time the processor next powers the room down, and the processor writes it; you don't set it here."
     },
     "btn_name": {
-      "description": "GUI object name for the connection status that has two states. Usually represented as a red dot when disconnected."
+      "description": "The GUI object name for the two-state connection status. It's usually shown as a red dot when disconnected."
     },
     "com_type": {
-      "description": "Type of connection as a string. 'Serial' opens a COM port on the host processor/spdevice (the only one that reads serial_port and baud); 'SerialOverEthernet' and 'Network' both reach the device by ip_address + net_port; 'HTTP' posts to it over ip_address + net_port with the user/password credentials; 'SPI' reaches the device over the Extron SP bus, where the host alias IS the address and there is nothing else to give.",
+      "description": "Type of connection, as a string. 'Serial' opens a COM port on the host processor/spdevice, and it's the only one that reads serial_port and baud. 'SerialOverEthernet' and 'Network' both reach the device by ip_address + net_port. 'HTTP' posts to it over ip_address + net_port with the user/password credentials. 'SPI' reaches the device over the Extron SP bus, where the host alias is the address and there's nothing else to give.",
       "type": "dropdown",
       "options": [
         "Serial",
@@ -1133,10 +1133,10 @@
       ]
     },
     "host": {
-      "description": "The processor or spdevice in use for serial connections. On an SPI device it is the whole address: 'host' has to name an spdevice<n> alias from SYSTEM_SETUP, and the processor logs a warning and falls back to processor1 for anything else."
+      "description": "The processor or spdevice used for serial connections. On an SPI device it's the whole address: 'host' has to name an spdevice<n> alias from SYSTEM_SETUP, and for anything else the processor logs a warning and falls back to processor1."
     },
     "relay_host": {
-      "description": "The processor in use for the relay power control."
+      "description": "The processor used for relay power control."
     },
     "__connection_note": {
       "__comment": [
@@ -1157,51 +1157,51 @@
       ]
     },
     "device_id": {
-      "description": "The ID to be sent to the device if it is required. Shown where a block already carries one, or where the model's driver asks for one - not offered on every device, because almost none of them need it."
+      "description": "The ID sent to the device, if it needs one. It shows up where a block already carries one, or where the model's driver asks for one. It isn't offered on every device, because almost none of them need it."
     },
     "gve_id": {
-      "description": "String that identifies the device in GVE. Needs to be created when you add the room devices to GVE."
+      "description": "The string that identifies the device in GVE. You create it when you add the room's devices to GVE."
     },
     "input": {
-      "description": "Input for the device. The subscribe status will change to this input. (Examples: HDBaseT, HDMI 1, Digital Link)."
+      "description": "The device's input. The subscribe status changes to this input. (Examples: HDBaseT, HDMI 1, Digital Link.)"
     },
     "ip_address": {
       "addIfMissing": true,
       "hideWhen": [ "com_type=Serial", "com_type=SPI" ],
-      "description": "IP address for the device as a string. Network, SerialOverEthernet and HTTP all reach the device through it; a Serial device is wired to a COM port on its host instead and does not carry the key, and an SPI device is addressed by its spdevice alias alone."
+      "description": "The device's IP address, as a string. Network, SerialOverEthernet and HTTP all reach the device through it. A Serial device is wired to a COM port on its host and doesn't carry the key, and an SPI device is addressed by its spdevice alias alone."
     },
     "keep_alive_command": {
-      "description": "Command as a string to send to the device once connected. Chosen from the dictionary of commands in the module."
+      "description": "The command, as a string, to send to the device once it's connected. You pick it from the module's dictionary of commands."
     },
     "keep_alive_interval": {
-      "description": "Timing for sending the keep_alive_command as an integer.",
+      "description": "How often to send the keep_alive_command, as an integer.",
       "type": "int"
     },
     "keep_alive_qualifier": {
       "addIfMissing": true,
-      "description": "Only needed if the command requires a qualifier (Example checking an audio group such as '1' as the qualifier)."
+      "description": "Only needed if the command takes a qualifier (for example, checking an audio group with '1' as the qualifier)."
     },
     "lbl_name": {
       "addIfMissing": true,
-      "description": "Name for the GUI object that will be written for connection status."
+      "description": "The name of the GUI object the connection status gets written to."
     },
     "manual_disconnect": {
       "type": "bool",
       "addIfMissing": true,
-      "description": "Flag to disconnect the item. Used if a projector or item is temporarily removed from a room."
+      "description": "Flag that disconnects the item. Use it when a projector or other item is temporarily removed from a room."
     },
     "model": {
       "addIfMissing": true,
-      "description": "Model of the device. Picking a model from the dropdown switches 'module' to that model's default python file and applies the module's DEVICE_INFO connection + standard defaults (protocol, port, keep-alive, input, ...). The list is built from each module's DEVICE_INFO \"models\" list (falling back to its self.Models keys) and is filtered to this tab's device family via DEVICE_INFO \"device_type\"; the browse dialog can show all types."
+      "description": "The device's model. Picking one from the dropdown switches 'module' to that model's default python file and applies the module's DEVICE_INFO connection + standard defaults (protocol, port, keep-alive, input, ...). The list is built from each module's DEVICE_INFO \"models\" list (falling back to its self.Models keys) and filtered to this tab's device family via DEVICE_INFO \"device_type\". The browse dialog can show all types."
     },
     "keep_alive_trigger": {
       "addIfMissing": true,
-      "description": "Delay the keep_alive_command until the trigger is received such as the APC needing to complete the login before polling."
+      "description": "Holds back the keep_alive_command until the trigger is received. For example, an APC has to finish logging in before polling starts."
     },
     "default_cc_aud_cam": {
       "label": "Start on the Audience Camera (default_cc_aud_cam)",
       "type": "bool",
-      "description": "In a two-camera room, start with the AUDIENCE camera selected as the capture-card source instead of the instructor camera - what the far end of a call sees when the room comes up. Ignored in a room with fewer than two cameras."
+      "description": "In a two-camera room, start with the audience camera selected as the capture-card source instead of the instructor camera. That's what the far end of a call sees when the room comes up. It's ignored in a room with fewer than two cameras."
     },
     "gui_capture_source_available": {
       "label": "Capture Source Page (gui_capture_source_available)",
@@ -1210,7 +1210,7 @@
         "Yes",
         "No"
       ],
-      "description": "Whether the panel offers a capture-source page at all - the controls that pick what gets sent to the capture card / USB interface for a Zoom or Teams call. 'No' hides them, for a room whose capture feed is fixed or that has no capture card."
+      "description": "Whether the panel offers a capture-source page at all. Those are the controls that pick what goes to the capture card / USB interface for a Zoom or Teams call. 'No' hides them, for a room whose capture feed is fixed or that has no capture card."
     },
     "gui_usb_or_vga": {
       "label": "USB or VGA Room (gui_usb_or_vga)",
@@ -1219,51 +1219,51 @@
         "USB",
         "VGA"
       ],
-      "description": "Set the GUI and metrics to send over the USB or VGA depending on the age of the room."
+      "description": "Sets whether the GUI and metrics send over USB or VGA, depending on how old the room is."
     },
     "gui_usb_button_text": {
       "label": "USB Routing Button Text (gui_usb_button_text)",
       "type": "text",
       "helperText": "Blank = USB-C / VGA. e.g. Micro",
-      "description": "Replaces the label on the USB input's routing buttons (Proj 1-4, Capture 1-2, Audio on the routing page) for a room whose USB input carries something else - e.g. 'Micro' in SCI248, where it is a wireless microscope. Blank keeps the default: 'USB-C', or 'VGA' when gui_usb_or_vga is VGA. Keep it short enough for the button; write \\r for a line break, as in the other gui_ text keys."
+      "description": "Replaces the label on the USB input's routing buttons (Proj 1-4, Capture 1-2, Audio on the routing page) for a room whose USB input carries something else. In SCI248, for example, it's 'Micro', because that input is a wireless microscope. Blank keeps the default: 'USB-C', or 'VGA' when gui_usb_or_vga is VGA. Keep it short enough to fit the button. Write \\r for a line break, as in the other gui_ text keys."
     },
     "ntp_primary": {
       "label": "Time Server (primary) (ntp_primary)",
-      "description": "Network Time Protocol (NTP) primary server address in use for the processor."
+      "description": "The processor's primary Network Time Protocol (NTP) server address."
     },
     "ntp_secondary": {
       "label": "Time Server (secondary) (ntp_secondary)",
-      "description": "Network Time Protocol (NTP) secondary server address in use for the processor."
+      "description": "The processor's secondary Network Time Protocol (NTP) server address."
     },
     "output_audio_ald": {
-      "description": "Switcher output feeding the Assisted Listening system. It gets the same audio tie as output_audio on every source change and at startup, so the ALD hears whatever the room hears. Blank in a room without one. Non-digits are stripped, so '4A' reaches the switcher as 4."
+      "description": "The switcher output feeding the Assisted Listening system. It gets the same audio tie as output_audio on every source change and at startup, so the ALD hears whatever the room hears. Leave it blank in a room without one. Non-digits are stripped, so '4A' reaches the switcher as 4."
     },
     "power_audio_input": {
       "label": "Startup/Shutdown Audio Input (power_audio_input)",
       "helperText": "Blank = off. Matrix switchers only.",
-      "description": "Switcher input that is always tied to audio at system startup and shutdown, whatever source the panel lands on. Sent as an Audio-only tie to power_audio_output (or output_audio when that is blank). At startup it is sent after the default PC selection, so it wins over the PC audio tie; the next source button pressed re-ties the audio output as normal. Not sent on a restore after a power outage. Skipped with a log warning on a scaler or a display-routed room. Non-digits are stripped, so '5A' reaches the switcher as 5."
+      "description": "A switcher input that's always tied to audio at system startup and shutdown, whatever source the panel lands on. It goes out as an Audio-only tie to power_audio_output (or output_audio when that's blank). At startup it's sent after the default PC selection, so it wins over the PC audio tie; the next source button pressed re-ties the audio output as usual. It isn't sent on a restore after a power outage. On a scaler or a display-routed room it's skipped with a log warning. Non-digits are stripped, so '5A' reaches the switcher as 5."
     },
     "power_audio_output": {
       "label": "Startup/Shutdown Audio Output (power_audio_output)",
       "helperText": "Blank = use output_audio.",
-      "description": "Switcher output that power_audio_input is tied to at startup and shutdown. Leave it blank to use the room's program audio output (output_audio). Only read when power_audio_input is set. Non-digits are stripped, so '4A' reaches the switcher as 4."
+      "description": "The switcher output that power_audio_input is tied to at startup and shutdown. Leave it blank to use the room's program audio output (output_audio). It's only read when power_audio_input is set. Non-digits are stripped, so '4A' reaches the switcher as 4."
     },
     "gui_demo_mode": {
       "label": "Demo Mode (every device faked) (gui_demo_mode)",
       "type": "bool",
-      "description": "Bring the room up with every device faked: each one gets a dummy connection handler, so the panel is fully usable while nothing is actually talked to. For demonstrating or exercising a panel off the hardware. Leave it false in a live room - no command reaches a device while it is on."
+      "description": "Brings the room up with every device faked. Each one gets a dummy connection handler, so the panel is fully usable while nothing is actually being talked to. It's for demonstrating or exercising a panel away from the hardware. Leave it false in a live room: while it's on, no command reaches a device."
     },
     "module": {
-      "description": "File path to the module as a string."
+      "description": "The file path to the module, as a string."
     },
     "name": {
-      "description": "Name of the device as it will appear in the logger."
+      "description": "The device's name as it appears in the logger."
     },
     "net_port": {
       "type": "int",
       "addIfMissing": true,
       "hideWhen": [ "com_type=Serial", "com_type=SPI" ],
-      "description": "Network Port used to send communications on network connected devices. Not carried by a Serial device, which talks over serial_port at the baud rate instead, nor by an SPI device, which has no socket at all."
+      "description": "The network port used to talk to network-connected devices. A Serial device doesn't carry it, since it talks over serial_port at the baud rate, and neither does an SPI device, which has no socket at all."
     },
     "protocol": {
       "type": "dropdown",
@@ -1274,7 +1274,7 @@
         "SSH",
         "UDP"
       ],
-      "description": "Protocol in use for network connections (TCP, SSH, or UDP). SSH is what makes the processor send user + password as credentials on connect. Not carried by a Serial or SPI device."
+      "description": "The protocol used for network connections (TCP, SSH, or UDP). SSH is what makes the processor send user + password as credentials on connect. Serial and SPI devices don't carry it."
     },
     "serial_port": {
       "type": "com_port",
@@ -1286,8 +1286,8 @@
         "com_type=HTTP",
         "com_type=SPI"
       ],
-      "helperText": "Serial connections only. Type the port NUMBER - 3 is saved as COM3",
-      "description": "Serial port in use if using Serial as the com type (e.g. COM1). The editor asks for the number alone and writes the COM itself, so 3 becomes COM3. Only the Serial connection opens a port on the host - a Network or SerialOverEthernet device reaches its hardware by ip_address + net_port, and an SPI device by its spdevice alias, so the field is not offered and the key is not written for those."
+      "helperText": "Serial connections only. Type just the port number; 3 is saved as COM3",
+      "description": "The serial port to use when the com type is Serial (e.g. COM1). The editor asks for just the number and writes the COM itself, so 3 becomes COM3. Only a Serial connection opens a port on the host. A Network or SerialOverEthernet device reaches its hardware by ip_address + net_port, and an SPI device by its spdevice alias, so for those the field isn't offered and the key isn't written."
     },
     "baud": {
       "type": "int",
@@ -1300,27 +1300,27 @@
         "com_type=SPI"
       ],
       "helperText": "Serial connections only. Processor default 9600",
-      "description": "Line speed of the serial connection, passed to the processor's SerialInterface when the port is opened (default 9600). Match whatever the device's own RS-232 settings say. Serial-only, like serial_port."
+      "description": "The serial connection's line speed, passed to the processor's SerialInterface when the port opens (default 9600). Match whatever the device's own RS-232 settings say. Serial only, like serial_port."
     },
     "service_port": {
       "type": "int",
       "addIfMissing": true,
       "hideWhen": [ "com_type=Serial", "com_type=SPI" ],
-      "description": "Port for the response from the device. 0 is automatically assigned by the processor. Not carried by a Serial or SPI device - the processor has no service port to open for a COM line or an SP bus."
+      "description": "The port for the device's response. 0 lets the processor assign one. Serial and SPI devices don't carry it, because the processor has no service port to open for a COM line or an SP bus."
     },
     "use_device_mute": {
       "type": "bool",
-      "description": "Whether pressing Video Mute also mutes the PICTURE at this display itself - the processor sends the module's AV mute / video mute / shutter command on top of muting the switcher output feeding it. Turn it on for a display that must black out even when it isn't fed from the switcher, or one whose own blanking is cleaner than dropping the signal. Not to be confused with speaker_mute, which is the same idea for the display's SPEAKERS."
+      "description": "Whether pressing Video Mute also mutes the picture at this display itself. The processor sends the module's AV mute / video mute / shutter command on top of muting the switcher output feeding it. Turn it on for a display that has to black out even when it isn't fed from the switcher, or one whose own blanking looks cleaner than dropping the signal. Don't confuse it with speaker_mute, which is the same idea for the display's speakers."
     },
     "user": {
       "addIfMissing": true,
       "hideWhen": [ "com_type=Serial", "com_type=SPI" ],
-      "description": "Username for the device when using a network connection. Sent as a credential on an SSH or HTTP connection, and pushed into the module's deviceUsername on a plain TCP/UDP one when the driver has that field. Not carried by a Serial or SPI device."
+      "description": "The device's username for a network connection. It's sent as a credential on an SSH or HTTP connection, and on a plain TCP/UDP one it's pushed into the module's deviceUsername when the driver has that field. Serial and SPI devices don't carry it."
     },
     "password": {
       "addIfMissing": true,
       "hideWhen": [ "com_type=Serial", "com_type=SPI" ],
-      "description": "Password in use while using a network connection that requires authentication. Paired with 'user' - see that key for how each connection sends it. Not carried by a Serial or SPI device."
+      "description": "The password for a network connection that needs authentication. It's paired with 'user'; see that key for how each connection sends it. Serial and SPI devices don't carry it."
     },
     "__group_keys_note": {
       "__comment": [
@@ -1332,30 +1332,30 @@
     },
     "processor1": {
       "label": "Processor 1 Alias (processor1)",
-      "description": "Device alias for import from the room's Extron json file. These can be used to set the host on serial devices."
+      "description": "A device alias imported from the room's Extron json file. You can use these to set the host on serial devices."
     },
     "processor2": {
       "label": "Processor 2 Alias (processor2)",
-      "description": "Device alias for import from the room's Extron json file. These can be used to set the host on serial devices."
+      "description": "A device alias imported from the room's Extron json file. You can use these to set the host on serial devices."
     },
     "spdevice1": {
       "label": "SP Device 1 Alias (spdevice1)",
-      "description": "Device alias for import from the room's Extron json file. These can be used to set the host on serial devices."
+      "description": "A device alias imported from the room's Extron json file. You can use these to set the host on serial devices."
     },
     "spdevice2": {
       "label": "SP Device 2 Alias (spdevice2)",
-      "description": "Device alias for import from the room's Extron json file. These can be used to set the host on serial devices."
+      "description": "A device alias imported from the room's Extron json file. You can use these to set the host on serial devices."
     },
     "spdevice*": {
       "label": "SP Device {n} Alias (spdevice{n})",
-      "helperText": "Blank = the alias is not in this room; the processor skips it",
-      "description": "Device alias for an Extron SP device (an SP bus expander, a NAVigator, an eBUS panel), matching the name in the room's Extron json file. A device names one of these in its 'host' to say which box its COM port is on - a share room's station displays are each on COM1 of their own SP device, which is why the aliases run past spdevice2. It is also the whole address of a com_type 'SPI' device. A blank alias is skipped by the processor rather than built, so the unused ones cost nothing.",
+      "helperText": "Blank = the alias isn't in this room; the processor skips it",
+      "description": "The alias for an Extron SP device (an SP bus expander, a NAVigator, an eBUS panel), matching the name in the room's Extron json file. A device names one of these in its 'host' to say which box its COM port is on. In a share room each station display is on COM1 of its own SP device, which is why the aliases run past spdevice2. It's also the whole address of a com_type 'SPI' device. The processor skips a blank alias instead of building it, so the unused ones cost nothing.",
       "__comment": "Wildcard fallback covering spdevice3 upward; the exact spdevice1/spdevice2 entries above still win."
     },
     "active_debug_server": {
       "label": "Debug Server (active_debug_server)",
       "type": "bool",
-      "description": "Run the processor's debug server, so a debug client can attach to the running room and watch its logs live. Nothing to do with the inactivity timer. The reboot listener (active_reboot_listener) is separate and works with this switched off."
+      "description": "Runs the processor's debug server, so a debug client can attach to the running room and watch its logs live. It has nothing to do with the inactivity timer. The reboot listener (active_reboot_listener) is separate and works with this switched off."
     },
     "active_event_space": {
       "type": "dropdown",
@@ -1374,40 +1374,40 @@
           "label": "Test (2min)"
         }
       ],
-      "description": "Which inactivity timer the room runs: false is the normal 3 hours before it shuts itself down, true is the EVENT timer (6 hours) for a room that regularly hosts long sessions with no touch panel activity, and \"test\" shows the shutdown warning after 2 minutes so the warning and countdown can be checked quickly - set it back to false afterwards. The room's Timer button cycles normal / event / disabled / test and writes the choice back into config.json on the processor; disable_inactivity_timer (25hrs) outranks this setting."
+      "description": "Which inactivity timer the room runs. false is the normal 3 hours before the room shuts itself down. true is the event timer (6 hours), for a room that regularly hosts long sessions with no touch panel activity. \"test\" shows the shutdown warning after 2 minutes so you can check the warning and countdown quickly; set it back to false afterwards. The room's Timer button cycles normal / event / disabled / test and writes the choice back into config.json on the processor. disable_inactivity_timer (25hrs) outranks this setting."
     },
     "active_notifications": {
       "label": "Teams Notifications (active_notifications)",
       "type": "bool",
-      "description": "Send the room's Teams notifications (device offline, system errors) to the teams_webhook URL. The panel can toggle this at runtime and the processor saves the new value back into config.json."
+      "description": "Sends the room's Teams notifications (device offline, system errors) to the teams_webhook URL. The panel can toggle this while the room runs, and the processor saves the new value back into config.json."
     },
     "save_program_logs": {
       "type": "bool",
       "label": "Save Program Logs (save_program_logs)",
       "helperText": "Logs are kept on the processor for 30 days",
-      "description": "Write the room's program log to storage on the processor, where it is kept for 30 days, instead of only living in memory until the next restart. Leave it true so a fault that happened last week can still be read back off the box; false keeps nothing on disk. Separate from active_debug_server, which is about watching the log live while the room runs - this one is about what is still there afterwards."
+      "description": "Writes the room's program log to storage on the processor, where it's kept for 30 days, instead of leaving it in memory until the next restart. Leave it true so you can still read last week's fault off the box. false keeps nothing on disk. This is separate from active_debug_server, which is for watching the log live while the room runs. This one is about what's still there afterwards."
     },
     "disable_inactivity_timer": {
       "type": "bool",
       "label": "Disable Inactivity Timer (disable_inactivity_timer)",
-      "helperText": "Not a true disable - it pushes the shutdown out to 25hrs",
-      "description": "Selects the 'disabled' inactivity mode: the warning/shutdown timers move out past a full day (25hrs) so a multi-day event is never shut down on the presenter. Works with active_event_space (normal 3hr / event 6hr / disabled 25hr / test 2min); this flag wins. The room's Timer button cycles the modes and saves both flags back into config.json on the processor."
+      "helperText": "Doesn't truly disable it. It pushes the shutdown out to 25hrs",
+      "description": "Selects the 'disabled' inactivity mode. The warning/shutdown timers move out past a full day (25hrs), so a multi-day event never gets shut down on the presenter. It works with active_event_space (normal 3hr / event 6hr / disabled 25hr / test 2min), and this flag wins. The room's Timer button cycles the modes and saves both flags back into config.json on the processor."
     },
     "use_qos": {
       "type": "bool",
       "label": "Use QoS Scheduler (use_qos)",
-      "description": "Route device Set/Update traffic through the quality of service scheduler (modules/project/quality_of_service.py) instead of firing every command the moment it is raised. Commands are queued by priority (high / low / lossy) and drained on a 100ms tick, so bursts of polling cannot starve what the user just pressed. False sends everything immediately, as older systems did."
+      "description": "Routes device Set/Update traffic through the quality of service scheduler (modules/project/quality_of_service.py) instead of firing every command the moment it's raised. Commands are queued by priority (high / low / lossy) and drained on a 100ms tick, so bursts of polling can't starve what someone just pressed. false sends everything immediately, the way older systems did."
     },
     "active_reboot_listener": {
       "type": "bool",
       "label": "Reboot Listener (active_reboot_listener)",
-      "description": "Run the standalone TCP reboot listener (modules/project/reboot_listener.py) so the CTS Dashboard - or anything that can open a socket - can reboot the processor and the touch panels. Independent of active_debug_server: it has its own port and runs with the debug server switched off. False skips the listener entirely and the room can only be rebooted on site."
+      "description": "Runs the standalone TCP reboot listener (modules/project/reboot_listener.py), so the CTS Dashboard, or anything that can open a socket, can reboot the processor and the touch panels. It's independent of active_debug_server: it has its own port and runs with the debug server switched off. false skips the listener entirely, and the room can only be rebooted on site."
     },
     "reboot_listener_port": {
       "type": "int",
       "label": "Reboot Listener Port (reboot_listener_port)",
       "helperText": "Default 3510",
-      "description": "TCP port the reboot listener binds. Must not collide with the debug server or any other service on the processor. The CTS Dashboard has to be pointed at this port."
+      "description": "The TCP port the reboot listener binds. It can't collide with the debug server or any other service on the processor. Point the CTS Dashboard at this port."
     },
     "reboot_listener_interface": {
       "type": "dropdown",
@@ -1422,30 +1422,30 @@
     "reboot_listener_token": {
       "label": "Reboot Listener Token (reboot_listener_token)",
       "helperText": "Blank = no token check; set one for anything off a trusted VLAN",
-      "description": "Shared secret required in front of every plain-text command line (e.g. '<token> reboot processor'), and required somewhere in a debug client's handshake. Blank disables the check, which leaves the listener open to anyone who can reach the port."
+      "description": "A shared secret required in front of every plain-text command line (e.g. '<token> reboot processor'), and somewhere in a debug client's handshake. Blank turns the check off, which leaves the listener open to anyone who can reach the port."
     },
     "reboot_listener_client_password": {
       "label": "Reboot Listener Debug Password (reboot_listener_client_password)",
       "helperText": "Blank = the stock debug password shipped with the template",
-      "description": "Handshake password for the debug-client protocol on the reboot listener's port - the part that makes the debugger's Reboot buttons work by changing only the port. Blank means the processor falls back to the stock DebugServer password, which is a constant in the template source, so set this AND a token for anything reachable off a trusted VLAN."
+      "description": "The handshake password for the debug-client protocol on the reboot listener's port. It's what makes the debugger's Reboot buttons work by changing only the port. Blank means the processor falls back to the stock DebugServer password, which is a constant in the template source. So set this and a token for anything reachable off a trusted VLAN."
     },
     "lookup_benchmark": {
       "type": "bool",
       "label": "Lookup Benchmark (lookup_benchmark)",
-      "helperText": "Diagnostics only - runs once 20s after boot, results in the program log",
-      "description": "One-off startup timing test (modules/project/lookup_benchmark.py). When true, the processor waits 20s after boot, then times attribute lookups (getattr, hasattr, setattr, fast_getattr, attrgetter and a real device handler) and writes the results to the program log as lines starting [LookupBenchmark]. It takes a few seconds and the room keeps running. The log always says whether the flag was on or off. Turn it back off after reading the log. It can also be run on demand, without a reboot, with the reboot listener command 'action lookup-benchmark'. Leave false for normal rooms."
+      "helperText": "Diagnostics only. Runs once 20s after boot; results go to the program log",
+      "description": "A one-off startup timing test (modules/project/lookup_benchmark.py). When it's true, the processor waits 20s after boot, times attribute lookups (getattr, hasattr, setattr, fast_getattr, attrgetter and a real device handler), and writes the results to the program log as lines starting [LookupBenchmark]. It takes a few seconds and the room keeps running. The log always says whether the flag was on or off. Turn it back off once you've read the log. You can also run it on demand, without a reboot, with the reboot listener command 'action lookup-benchmark'. Leave it false in normal rooms."
     },
     "astra_schedule": {
       "type": "bool",
       "label": "Astra Room Schedule (astra_schedule)",
       "helperText": "Checks Astra for this room's bookings; set up under Room Schedule",
-      "description": "Shows this week's Astra bookings for the room on the touch panel's hidden page (Room Schedule: Day, Week and Timeline views, modules/project/room_schedule.py). When true, the processor checks Astra once, a random 5-30 minutes after it starts (it restarts every morning), and again whenever someone presses Check Now. How it reaches Astra is the Room Schedule group: an Xi processor signs in itself with api_user/api_password; a Pro processor uses files_url (room files on the GVE server), signs in itself with tls, or uses relay_url. When false or missing, the room never calls Astra and the page says the schedule is off."
+      "description": "Shows this week's Astra bookings for the room on the touch panel's hidden page (Room Schedule: Day, Week and Timeline views, modules/project/room_schedule.py). When it's true, the processor checks Astra once, a random 5-30 minutes after it starts (it restarts every morning), and again whenever someone presses Check Now. You set how it reaches Astra in the Room Schedule group. An Xi processor signs in itself with api_user/api_password. A Pro processor uses files_url (room files on the GVE server), signs in itself with tls, or uses relay_url. When it's false or missing, the room never calls Astra and the page says the schedule is off."
     },
     "active_share_room": {
       "type": "bool",
       "label": "Share Room (active_share_room)",
       "helperText": "Swaps the projector pages for one grid of up to 13 screens",
-      "description": "Drive the room's screens from a single grid page instead of the four projector detail pages. The screens are still PROJECTORDEVICE_n blocks counted by dev_projectors - what this changes is which manager runs them: the DisplayManager gives every slot one power button with a name under it (display_name_n) and polls one screen per 5s tick instead of all of them at once, which is what a wall of 8-13 panels needs. Slots 1-4 keep their detail page when they are projectors. Turn it on for a divisible/share space; leave it off and a normal room behaves exactly as before."
+      "description": "Drives the room's screens from a single grid page instead of the four projector detail pages. The screens are still PROJECTORDEVICE_n blocks counted by dev_projectors. What changes is which manager runs them. The DisplayManager gives every slot one power button with a name under it (display_name_n) and polls one screen per 5s tick instead of all of them at once, which is what a wall of 8-13 panels needs. Slots 1-4 keep their detail page when they're projectors. Turn it on for a divisible/share space. Leave it off and a normal room behaves exactly as before."
     },
     "share_room_default_mode": {
       "type": "dropdown",
@@ -1454,22 +1454,22 @@
         { "value": "combined", "label": "combined (every station shows the room's source)" },
         { "value": "individual", "label": "individual (every station shows its own local input)" }
       ],
-      "helperText": "Only read when a screen carries input_individual - see the projector tabs",
-      "description": "Which mode a share room comes up in. 'combined' (the default) puts every station on the room's source - the 'input' set on each PROJECTORDEVICE block; 'individual' puts each one on its own local input (input_individual). The panel's Combined/Individual toggle switches every station at once from then on. A room where no screen has an input_individual has no stations and ignores this."
+      "helperText": "Only read when a screen has input_individual (see the projector tabs)",
+      "description": "Which mode a share room comes up in. 'combined' (the default) puts every station on the room's source, the 'input' set on each PROJECTORDEVICE block. 'individual' puts each one on its own local input (input_individual). From then on, the panel's Combined/Individual toggle switches every station at once. If no screen in the room has an input_individual, there are no stations and this is ignored."
     },
     "display_name_*": {
-      "helperText": "Share room grid button label - \\r starts a new line",
-      "description": "Label under screen n's button on the share room grid page (display_name_1 ... display_name_13). Falls back to PROJECTORDEVICE_n's 'name' when it is absent, and then to 'Display n' / 'Projector n', so it only needs setting where the logger name is not what should be printed on the button. A \\r puts the rest on a second line.",
+      "helperText": "Share room grid button label. \\r starts a new line",
+      "description": "The label under screen n's button on the share room grid page (display_name_1 ... display_name_13). When it's absent, the button falls back to PROJECTORDEVICE_n's 'name', then to 'Display n' / 'Projector n'. So you only need to set it where the logger name isn't what should be printed on the button. A \\r puts the rest on a second line.",
       "__comment": "Share rooms only (active_share_room). Not in the template - absent means 'use the device name'."
     },
     "input_sub_switcher": {
-      "helperText": "The MAIN switcher input the sub switcher feeds",
-      "description": "Switcher input the sub switcher is plugged into on the MAIN switcher - the input the main switcher parks on while the sub switcher does the source picking. Required whenever sub_switch_sources names anything: without it the processor logs an error and turns sub-switching off, because there is no input to park on. The sub switcher's output may also drive a screen of its own (BSS249's Projector 2); that is set up with input_pc_extended and the screen's Source Substitutions, not here. Nothing to do with sub_switch_CC, which is a separate feature."
+      "helperText": "The main switcher input the sub switcher feeds",
+      "description": "The input on the main switcher that the sub switcher is plugged into. The main switcher parks on this input while the sub switcher does the source picking. You need it whenever sub_switch_sources names anything. Without it the processor logs an error and turns sub-switching off, because there's no input to park on. The sub switcher's output can also drive a screen of its own (BSS249's Projector 2); you set that up with input_pc_extended and the screen's Source Substitutions, not here. It has nothing to do with sub_switch_CC, which is a separate feature."
     },
     "sub_switch_sources": {
       "label": "Sources on the Sub Switcher (sub_switch_sources)",
       "helperText": "Comma-separated source names, e.g. \"pc,hdmi,usb\". Blank = off",
-      "description": "Sources that arrive through a SECOND switcher hanging off one input of the first (OCNL346's DTP T USW 333 feeding input 8 of an IN1608). For every source named here, the matching input_<name> is the SUB switcher's input number rather than the main one, and pressing that source drives both boxes: the sub switcher picks the source, the main switcher stays on input_sub_switcher. List only sources wired to the sub switcher that should reach the main switcher through that feed - leave pc off when the PC is wired straight to the main switcher, or pressing PC parks the main screens on the feed. Names match the panel's own source names - pc, hdmi, usb, doc_cam and so on; an unrecognised name is logged and ignored. Never list pc_extended: the extended desktop rides on input_pc_extended plus a pc -> pc_extended substitution on the screen the sub switcher drives. That case is a scaler main switcher whose sub switcher's output also drives a screen of its own - BSS249: two IN1804s, Switcher 2 carrying the PC extended desktop, Wireless and HDMI to Projector 2 and into input 4 of Switcher 1, set as \"hdmi,wireless\". There, PC puts Switcher 1 on the PC and Switcher 2 on the extended desktop; HDMI or Wireless puts both projectors on that source. In a Conference room this setting also sends the Projector 2 routing buttons to the sub switcher, which can only route the sources listed here and pc_extended. Blank or absent turns the whole feature off and every input_* means what it always did. Not the same as sub_switch_CC, which only diverts capture-card routing; the two can be used together.",
+      "description": "Sources that arrive through a second switcher hanging off one input of the first (OCNL346's DTP T USW 333 feeding input 8 of an IN1608). For every source named here, the matching input_<name> is the sub switcher's input number, not the main one, and pressing that source drives both boxes: the sub switcher picks the source and the main switcher stays on input_sub_switcher. Only list sources that are wired to the sub switcher and should reach the main switcher through that feed. Leave pc off when the PC is wired straight to the main switcher, or pressing PC parks the main screens on the feed. Names match the panel's own source names: pc, hdmi, usb, doc_cam and so on. An unrecognized name is logged and ignored. Never list pc_extended. The extended desktop rides on input_pc_extended plus a pc -> pc_extended substitution on the screen the sub switcher drives. That's the case of a scaler main switcher whose sub switcher's output also drives a screen of its own. Take BSS249: two IN1804s, with Switcher 2 carrying the PC extended desktop, Wireless and HDMI to Projector 2 and into input 4 of Switcher 1, set as \"hdmi,wireless\". There, PC puts Switcher 1 on the PC and Switcher 2 on the extended desktop, and HDMI or Wireless puts both projectors on that source. In a Conference room this setting also sends the Projector 2 routing buttons to the sub switcher, which can only route the sources listed here and pc_extended. Blank or absent turns the whole feature off, and every input_* means what it always did. This isn't sub_switch_CC, which only diverts capture-card routing. You can use the two together.",
       "__comment": "The processor also accepts a JSON list here; the comma string is what this app writes."
     },
     "sub_switch_switcher": {
@@ -1480,7 +1480,7 @@
         { "value": "3", "label": "3 - SWITCHERDEVICE_3" }
       ],
       "helperText": "Which switcher block is the sub switcher (default 2)",
-      "description": "Which switcher handler is the sub switcher: SWITCHERDEVICE_2 or SWITCHERDEVICE_3. Defaults to 2. It picks the sources named in sub_switch_sources, moves to input_pc_extended when PC is pressed and a screen substitutes pc_extended, and takes the Projector 2 routing buttons in a Conference room with a scaler main switcher. Only read when sub_switch_sources names at least one source, and the chosen block has to exist - check dev_switchers covers it."
+      "description": "Which switcher handler is the sub switcher: SWITCHERDEVICE_2 or SWITCHERDEVICE_3. It defaults to 2. It picks the sources named in sub_switch_sources, moves to input_pc_extended when PC is pressed and a screen substitutes pc_extended, and takes the Projector 2 routing buttons in a Conference room with a scaler main switcher. It's only read when sub_switch_sources names at least one source, and the block you pick has to exist, so check that dev_switchers covers it."
     },
     "__nav_share_note": {
       "__comment": [
@@ -1513,90 +1513,90 @@
         { "value": "nav", "label": "nav - student stations over AV-over-IP (NavShareManager)" }
       ],
       "helperText": "Only read while active_share_room is on. Absent = display",
-      "description": "Which of the two share rooms this is - see the note above. 'display' is the processor's default when the key is absent, so an existing OCNL346-style room keeps working untouched; 'nav' swaps in the whole station page and needs a NAVDEVICE block, a STATIONDEVICE block per station, and the share_* keys below. Anything else is logged and treated as 'display'."
+      "description": "Which of the two kinds of share room this is (see the note above). 'display' is the processor's default when the key is absent, so an existing OCNL346-style room keeps working untouched. 'nav' swaps in the whole station page and needs a NAVDEVICE block, a STATIONDEVICE block per station, and the share_* keys below. Anything else is logged and treated as 'display'."
     },
     "share_nav_device": {
       "label": "Share: NAVigator Device (share_nav_device)",
       "helperText": "Which NAVDEVICE_n is the matrix (default 1)",
-      "description": "Which NAVDEVICE_n block is the NAVigator the stations are tied on. Defaults to 1, and a value that is not a device number is logged and falls back to NAVDEVICE_1. Only matters in a room with more than one NAV stream manager."
+      "description": "Which NAVDEVICE_n block is the NAVigator the stations are tied on. It defaults to 1, and a value that isn't a device number is logged and falls back to NAVDEVICE_1. It only matters in a room with more than one NAV stream manager."
     },
     "input_station_*": {
       "helperText": "NAV encoder input for station n's room feed",
-      "description": "Encoder input carrying station n's normal picture - the room feed it shows when nothing is being shared. Read by NavShareManager when it ties a station onto the instructor's confidence monitor (Preview) or onto every screen (Share). NAV share rooms only."
+      "description": "The encoder input carrying station n's normal picture, the room feed it shows when nothing's being shared. NavShareManager reads it when it ties a station onto the instructor's confidence monitor (Preview) or onto every screen (Share). NAV share rooms only."
     },
     "input_station_*_laptop": {
-      "helperText": "The station's OWN laptop encoder input - blank means it has none",
-      "description": "Encoder input carrying the laptop plugged in AT station n. A station without one can never be switched to 'HDMI' on the share page and its signal lamp stays dark, which is the correct behavior for a station with no plate - so leave it blank rather than pointing it at something else.",
+      "helperText": "The station's own laptop encoder input. Blank means it has none",
+      "description": "The encoder input carrying the laptop plugged in at station n. A station without one can never be switched to 'HDMI' on the share page, and its signal lamp stays dark. That's correct for a station with no plate, so leave it blank instead of pointing it at something else.",
       "__comment": "Listed after input_station_* so the more specific pattern wins (patterns match in reverse file order)."
     },
     "output_station_*": {
       "helperText": "NAV decoder output feeding station n's display",
-      "description": "Decoder output the station n display hangs off. Everything the share page does to a station - putting the room on it, putting it back on its own picture, handing its USB over - lands on this output. NAV share rooms only."
+      "description": "The decoder output station n's display hangs off. Everything the share page does to a station lands on this output: putting the room on it, putting it back on its own picture, handing its USB over. NAV share rooms only."
     },
     "share_station_*_name": {
       "label": "Share: Station {n} Name (share_station_{n}_name)",
-      "helperText": "Panel button text - defaults to \"Station n\"",
-      "description": "What the share page calls station n. Only needs setting where the stations have real names (a pod letter, a table number) rather than being counted."
+      "helperText": "Panel button text. Defaults to \"Station n\"",
+      "description": "What the share page calls station n. You only need to set it where the stations have real names (a pod letter, a table number) instead of numbers."
     },
     "share_instructor_name": {
       "label": "Share: Instructor Name (share_instructor_name)",
       "helperText": "Defaults to \"Instructor Station\"",
-      "description": "What the share page calls the instructor position. The instructor is a station on that page in every way except that it has no laptop input, no display of its own and no USB to take."
+      "description": "What the share page calls the instructor position. On that page the instructor is a station in every way, except it has no laptop input, no display of its own and no USB to take."
     },
     "share_instructor_input": {
       "label": "Share: Instructor Encoder (share_instructor_input)",
       "helperText": "The instructor's own encoder input",
-      "description": "Encoder input carrying the instructor position - what Share sends to the room when 'Instructor' is picked, and what the confidence monitor goes back to when Preview is left (unless share_preview_idle_input says otherwise)."
+      "description": "The encoder input carrying the instructor position. It's what Share sends to the room when 'Instructor' is picked, and what the confidence monitor goes back to when you leave Preview (unless share_preview_idle_input says otherwise)."
     },
     "share_instructor_wireless_input": {
       "label": "Share: Instructor Wireless Encoder (share_instructor_wireless_input)",
-      "helperText": "Optional - the encoder the wireless receiver arrives on",
-      "description": "Encoder carrying the wireless receiver. Sharing 'Instructor' while the room is on its wireless source shares THIS instead, because the instructor position is showing wireless and that is a different encoder. Leave it blank in a room whose wireless does not reach the NAV."
+      "helperText": "Optional. The encoder the wireless receiver comes in on",
+      "description": "The encoder carrying the wireless receiver. If you share 'Instructor' while the room is on its wireless source, this is what gets shared, because the instructor position is showing wireless and that's a different encoder. Leave it blank in a room whose wireless doesn't reach the NAV."
     },
     "share_room_outputs": {
       "label": "Share: Room Outputs (share_room_outputs)",
       "helperText": "Comma-separated decoder outputs, e.g. \"201,202,205\"",
-      "description": "The decoder outputs that follow the shared source - the room's projectors and the instructor monitor. These are what a station lands on when it is shared, and what share_stop_ties puts back when sharing stops."
+      "description": "The decoder outputs that follow the shared source: the room's projectors and the instructor monitor. A shared station lands on these, and share_stop_ties puts them back when sharing stops."
     },
     "share_stop_ties": {
       "label": "Share: Ties When Sharing Stops (share_stop_ties)",
-      "helperText": "\"output:input\" pairs, comma separated - e.g. \"201:1,202:2\"",
-      "description": "What to re-tie on the share_room_outputs when sharing stops. Sharing displaces whatever the room was showing, and an instructor who stops sharing expects the room back on its source, not black - so this is the room's normal picture written down. Every output named in share_room_outputs should appear here."
+      "helperText": "\"output:input\" pairs, comma separated, e.g. \"201:1,202:2\"",
+      "description": "What to re-tie on the share_room_outputs when sharing stops. Sharing replaces whatever the room was showing, and an instructor who stops sharing expects the room to go back to its source, not to black. So this is the room's normal picture, written down. Every output named in share_room_outputs should appear here."
     },
     "share_stop_ties_wireless": {
       "label": "Share: Ties When Sharing Stops (wireless) (share_stop_ties_wireless)",
-      "helperText": "Optional - the same pairs, for when the room is on wireless",
-      "description": "share_stop_ties for a room whose selected source is wireless, which arrives on a different encoder. Optional: absent, the plain share_stop_ties are used and a wireless room comes back on the wrong input."
+      "helperText": "Optional. The same pairs, for when the room is on wireless",
+      "description": "share_stop_ties for a room whose selected source is wireless, which arrives on a different encoder. It's optional, but if it's absent the plain share_stop_ties are used and a wireless room comes back on the wrong input."
     },
     "share_preview_output": {
       "label": "Share: Preview Output (share_preview_output)",
       "helperText": "Decoder output feeding the instructor's confidence monitor",
-      "description": "The output Preview mode puts a station on - the instructor sees that station and nobody else's screen changes. A room without this key has no Preview mode, and the processor says so in the log once rather than on every press."
+      "description": "The output Preview mode puts a station on. The instructor sees that station, and nobody else's screen changes. A room without this key has no Preview mode, and the processor says so in the log once, not on every press."
     },
     "share_preview_idle_input": {
       "label": "Share: Preview Idle Source (share_preview_idle_input)",
       "helperText": "Defaults to share_instructor_input",
-      "description": "What to put back on the preview output when Preview is left. Defaults to the instructor's own encoder, which is what the confidence monitor normally shows."
+      "description": "What goes back on the preview output when you leave Preview. It defaults to the instructor's own encoder, which is what the confidence monitor normally shows."
     },
     "share_usb_device_output": {
       "label": "Share: Instructor USB Device (share_usb_device_output)",
       "helperText": "The instructor's USB device number on the NAV",
-      "description": "USB device number the instructor's peripherals hang off. Control mode ties a station's USB - its touch overlay, mainly - to this, so the instructor can drive that station from the front of the room."
+      "description": "The USB device number the instructor's peripherals hang off. Control mode ties a station's USB (mainly its touch overlay) to this, so the instructor can drive that station from the front of the room."
     },
     "share_usb_station_offset": {
       "label": "Share: Station USB Offset (share_usb_station_offset)",
       "helperText": "Station n's USB device is offset + n. Default 100",
-      "description": "How a station's USB device number is derived from its station number: device = offset + n. The default 100 gives 101, 102, ... which is also what each station's USB is tied back to when the instructor releases Control."
+      "description": "How a station's USB device number comes from its station number: device = offset + n. The default 100 gives 101, 102, ..., which is also what each station's USB is tied back to when the instructor releases Control."
     },
     "share_audio_switcher": {
       "label": "Share: Audio Switcher (share_audio_switcher)",
-      "helperText": "Optional - omit it and sharing makes no audio tie",
-      "description": "Which SWITCHERDEVICE_n carries room audio while a station is being shared. A station's audio only exists on the NAV, so it has to come back into the room through a switcher input - see share_audio_nav_input. Leave it blank in a room where sharing is video only."
+      "helperText": "Optional. Leave it out and sharing makes no audio tie",
+      "description": "Which SWITCHERDEVICE_n carries room audio while a station is being shared. A station's audio only exists on the NAV, so it has to come back into the room through a switcher input (see share_audio_nav_input). Leave it blank in a room where sharing is video only."
     },
     "share_audio_output": {
       "label": "Share: Room Audio Output (share_audio_output)",
       "helperText": "That switcher's audio output",
-      "description": "The output on share_audio_switcher that room audio is tied to while sharing. Normally the same output as output_audio."
+      "description": "The output on share_audio_switcher that room audio is tied to while sharing. It's normally the same output as output_audio."
     },
     "share_audio_nav_input": {
       "label": "Share: NAV Audio Return Input (share_audio_nav_input)",
@@ -1604,58 +1604,58 @@
       "description": "The input on share_audio_switcher that the NAVigator's audio return is wired to. Room audio comes back through here whenever a station is being shared."
     },
     "dev_nav_switchers": {
-      "description": "How many NAV stream managers (NAVigators) the room has. Sets how many NAVDEVICE_n blocks exist. Deliberately not counted in dev_switchers: a NAVigator is a matrix of encoders and decoders that only the share page knows how to tie, and the switcher pages would send it commands it does not answer. Dropping this to 0 also clears the room-wide share_* keys, since they configure nothing without a NAV behind them."
+      "description": "How many NAV stream managers (NAVigators) the room has. It sets how many NAVDEVICE_n blocks exist. They're kept out of dev_switchers on purpose. A NAVigator is a matrix of encoders and decoders that only the share page knows how to tie, and the switcher pages would send it commands it doesn't answer. Dropping this to 0 also clears the room-wide share_* keys, since they configure nothing without a NAV behind them."
     },
     "dev_share_stations": {
-      "description": "How many student stations a NAV share room has. Sets how many STATIONDEVICE_n blocks exist and how many station buttons the share page draws. Dropping it to 0 also clears the per-station input_station_*, output_station_* and share_station_* keys. Needs active_share_room on and share_room_type \"nav\" to mean anything."
+      "description": "How many student stations a NAV share room has. It sets how many STATIONDEVICE_n blocks exist and how many station buttons the share page draws. Dropping it to 0 also clears the per-station input_station_*, output_station_* and share_station_* keys. It only means something with active_share_room on and share_room_type \"nav\"."
     },
     "dev_encoders": {
-      "description": "How many streaming media encoders (SME) the room drives. Sets how many ENCODERDEVICE_n blocks exist. Kept out of dev_switchers: an encoder takes no ties. Its stream_url is what a decoder plays to show it."
+      "description": "How many streaming media encoders (SME) the room drives. It sets how many ENCODERDEVICE_n blocks exist. They're kept out of dev_switchers because an encoder takes no ties. A decoder shows an encoder by playing its stream_url."
     },
     "dev_decoders": {
-      "description": "How many streaming media decoders (SMD) the room drives. Sets how many DECODERDEVICE_n blocks exist. A decoder is tied to an encoder by loading that encoder's stream_url, which only a room's own code does."
+      "description": "How many streaming media decoders (SMD) the room drives. It sets how many DECODERDEVICE_n blocks exist. A decoder is tied to an encoder by loading that encoder's stream_url, and only a room's own code does that."
     },
     "stream_url": {
-      "description": "The address a decoder loads to play this encoder, e.g. rtsp://10.0.0.5/extron1. Copy it from the encoder's web page (Stream Setup). Blank leaves the encoder off every decoder's source list."
+      "description": "The address a decoder loads to play this encoder, e.g. rtsp://10.0.0.5/extron1. Copy it from the encoder's web page (Stream Setup). Leave it blank and the encoder stays off every decoder's source list."
     },
     "dev_nbps": {
-      "description": "How many Extron network button panels the room has. Sets how many NBPDEVICE_n blocks exist. A button panel is a wall plate in a space the touch panel does not cover - an annex, a divisible half, an overflow room - and it owns one display outright: power, source and volume, with no involvement from the room's switcher. Unlike every other family here the panels have no module and no connection to open; they are built as UI devices on the AV LAN alongside the touch panels."
+      "description": "How many Extron network button panels the room has. It sets how many NBPDEVICE_n blocks exist. A button panel is a wall plate in a space the touch panel doesn't cover (an annex, a divisible half, an overflow room), and it owns one display completely: power, source and volume, with the room's switcher left out of it. Unlike every other family here, the panels have no module and no connection to open. They're built as UI devices on the AV LAN alongside the touch panels."
     },
     "gui_presenter_mode_available": {
       "type": "dropdown",
       "label": "Presenter Mode button on the panel (gui_presenter_mode_available)",
       "options": [ "Yes", "No" ],
       "helperText": "For BSS 237, 238, 241, and 375. Needs Btn_Presenter_Mode (ID 151), the _Presenter footer popups and more than one display",
-      "description": "Whether the panel gets a Presenter Mode button. Pressing it puts the selected source on every screen at once, ignoring what each screen was set to follow, pin or substitute; pressing it again puts the room back the way it was. The button appears only when this is Yes and the room has more than one display, since there is nothing to mirror onto a single screen."
+      "description": "Whether the panel gets a Presenter Mode button. Pressing it puts the selected source on every screen at once, ignoring what each screen was set to follow, pin or substitute. Pressing it again puts the room back the way it was. The button only appears when this is Yes and the room has more than one display, since there's nothing to mirror onto a single screen."
     },
     "gui_conf_display_available": {
       "type": "dropdown",
       "label": "Conference Display 1 / 2 buttons (gui_conf_display_available)",
       "options": [ "Yes", "No" ],
       "helperText": "Conference rooms only. No for BSS 249, whose second switcher is not a conference switcher",
-      "description": "Whether a Conference room shows Btn_Route_CC_Display_1 and Btn_Route_CC_Display_2, the buttons that pick conf_display_1 / conf_display_2 on the conference switcher (SWITCHERDEVICE_3). They only ever appear when gui_routing_mode is Conference and the room has more than one switcher; this turns them off in a room like that whose second switcher does something else - BSS249, where Switcher 2 is the sub switcher carrying the PC extended desktop, Wireless and HDMI to Projector 2. Yes, or the key missing, keeps them as before."
+      "description": "Whether a Conference room shows Btn_Route_CC_Display_1 and Btn_Route_CC_Display_2, the buttons that pick conf_display_1 / conf_display_2 on the conference switcher (SWITCHERDEVICE_3). They only ever appear when gui_routing_mode is Conference and the room has more than one switcher. This turns them off in a room like that whose second switcher does something else. BSS249 is one: there Switcher 2 is the sub switcher carrying the PC extended desktop, Wireless and HDMI to Projector 2. Yes, or a missing key, keeps them as before."
     },
     "gui_annex_mute_available": {
       "type": "dropdown",
       "label": "Annex Mute Button (gui_annex_mute_available)",
       "options": [ "Yes", "No" ],
       "helperText": "For BSS 375. Needs Btn_Annex_Mute (ID 20258) and a switcher whose module has AnalogMute",
-      "description": "Whether the panel offers the Annex Mute button - one switcher analog output muted on its own, so the instructor can drop the audio feeding an annex, an overflow room or a lobby without changing anything the room itself hears. Only linked when switcher 1's module exposes an AnalogMute command, which today is the DTP CrossPoint family; checked once at link time rather than on every press."
+      "description": "Whether the panel offers the Annex Mute button. It mutes one switcher analog output on its own, so the instructor can drop the audio feeding an annex, an overflow room or a lobby without changing anything the room itself hears. It's only linked when switcher 1's module exposes an AnalogMute command, which today means the DTP CrossPoint family. That's checked once at link time, not on every press."
     },
     "annex_mute_label": {
       "label": "Annex Mute Button Label (annex_mute_label)",
-      "helperText": "Panel button text - \"Annex\" reads \"Annex\\rMute\" / \"Annex\\rMuted\"",
-      "description": "What the space being muted is called on the button. The processor writes the button text itself as '<label>\\rMute' when it is open and '<label>\\rMuted' when it is muted, so this is the only half that needs setting. Defaults to 'Annex'."
+      "helperText": "Panel button text. \"Annex\" reads \"Annex\\rMute\" / \"Annex\\rMuted\"",
+      "description": "What the button calls the space being muted. The processor writes the button text itself, as '<label>\\rMute' when it's open and '<label>\\rMuted' when it's muted, so this is the only half you need to set. Defaults to 'Annex'."
     },
     "annex_mute_output": {
       "label": "Annex Mute Audio Output (annex_mute_output)",
-      "helperText": "A switcher ANALOG output number. Default 1",
-      "description": "Which of the switcher's analog audio outputs feeds the annex. This is the only output Annex Mute touches - program audio, the ALD feed and everything else are left alone, which is the whole point of having a separate button for it."
+      "helperText": "A switcher analog output number. Default 1",
+      "description": "Which of the switcher's analog audio outputs feeds the annex. Annex Mute only touches this output. Program audio, the ALD feed and everything else are left alone, and that's the whole reason it has its own button."
     },
     "annex_mute_channels": {
       "label": "Annex Mute Channels (annex_mute_channels)",
-      "helperText": "Comma separated - \"Left,Right\" for a stereo feed",
-      "description": "Which sides of the annex output are muted, comma separated. 'Left,Right' (the default) is a stereo feed; a mono feed names just the side it is actually wired to, so the mute does not report an error on a channel that carries nothing."
+      "helperText": "Comma separated. \"Left,Right\" for a stereo feed",
+      "description": "Which sides of the annex output get muted, comma separated. 'Left,Right' (the default) is a stereo feed. For a mono feed, name just the side it's actually wired to, so the mute doesn't report an error on a channel that carries nothing."
     },
     "dtp_power_toggle_*": {
       "label": "DTP Power Toggle {n} Port (dtp_power_toggle_{n})",
@@ -1667,7 +1667,7 @@
         { "value": "1B", "label": "1B - DTP output 1B" }
       ],
       "helperText": "IN1808 only. Needs Btn_DTP_Power_Toggle_<n> on the panel. Blank = button hidden",
-      "description": "The switcher port that Btn_DTP_Power_Toggle_<n> controls. An IN1808 can feed 12 VDC up the twisted pair to the DTP transmitter on input 7 or 8, or to the receiver on output 1B; the button turns that power off and back on, which reboots a hung endpoint without a trip to the floor box. Blank or absent means no button of that number: the template layouts draw Btn_DTP_Power_Toggle_1 (ID 132) on the laptop page, and the processor hides it at startup unless dtp_power_toggle_1 is 7, 8 or 1B. Only linked when switcher 1's module has a RemotePower command, and only ever sends 12 V - the 48 V DTP2 setting is left to be set by hand on the switcher.",
+      "description": "The switcher port that Btn_DTP_Power_Toggle_<n> controls. An IN1808 can send 12 VDC up the twisted pair to the DTP transmitter on input 7 or 8, or to the receiver on output 1B. The button turns that power off and back on, which reboots a hung endpoint without a trip to the floor box. Blank or absent means there's no button with that number. The template layouts draw Btn_DTP_Power_Toggle_1 (ID 132) on the laptop page, and the processor hides it at startup unless dtp_power_toggle_1 is 7, 8 or 1B. It's only linked when switcher 1's module has a RemotePower command, and it only ever sends 12 V. You have to set the 48 V DTP2 setting by hand on the switcher.",
       "__comment": "One wildcard entry covers dtp_power_toggle_1, _2, ... - add a key per button."
     },
     "dev_source_control": {
@@ -1679,7 +1679,7 @@
         { "value": "Display", "label": "Display - source buttons drive the display's own input" }
       ],
       "helperText": "Auto picks Display when dev_switchers is 0 and the room has a display",
-      "description": "Where a source button press actually goes. Most rooms here route through a switcher, and that is what Auto picks whenever the room has one. A huddle space does not work that way: one flat panel with a couple of things plugged straight into it, no switcher and no DSP, so the source buttons have to pick the DISPLAY's input. Before this key existed such a room got dead source buttons and no error at all. Spell it out as 'Display' when the room keeps a switcher for something other than routing, because Auto would otherwise pick the switcher."
+      "description": "Where a source button press actually goes. Most rooms here route through a switcher, and Auto picks that whenever the room has one. A huddle space doesn't work that way. It's one flat panel with a couple of things plugged straight into it, no switcher and no DSP, so the source buttons have to pick the display's input. Before this key existed, a room like that got dead source buttons and no error at all. Set it to 'Display' when the room keeps a switcher for something other than routing, because otherwise Auto picks the switcher."
     },
     "dev_volume_control": {
       "type": "dropdown",
@@ -1691,59 +1691,59 @@
         { "value": "Display", "label": "Display - levels drive the display's own volume" }
       ],
       "helperText": "Auto picks DSP, then Switcher, then Display, by what the room has",
-      "description": "Where the program volume slider sends its levels. Auto resolves from the counts the room already declares - DSP when dev_dsps is above zero, else the switcher when dev_switchers is, else the display - so an existing room needs neither this nor dev_source_control. Set it explicitly when the room is wired against its own device list. A room whose sources route on the display but whose volume goes to a switcher that is not there is not a configuration, it is a bug, which is why both keys live together."
+      "description": "Where the program volume slider sends its levels. Auto works it out from the counts the room already declares: DSP when dev_dsps is above zero, else the switcher when dev_switchers is, else the display. So an existing room needs neither this nor dev_source_control. Set it when the room is wired differently from what its own device list says. A room whose sources route on the display while its volume goes to a switcher that isn't there is a bug, and that's why both keys live together."
     },
     "display_min_volume": {
       "label": "Display Volume Minimum (display_min_volume)",
       "type": "int",
       "hideWhen": [ "dev_volume_control=DSP", "dev_volume_control=Switcher" ],
-      "helperText": "Bottom of the slider in the DISPLAY's own scale (default 0)",
-      "description": "The quietest the program slider can reach in a room whose volume lands on the display (dev_volume_control 'Display'). In the display's own volume scale - usually 0-100 - not dB, which is what switch_min_volume and the DSP use. Ignored in a room whose volume goes to a switcher or a DSP."
+      "helperText": "Bottom of the slider in the display's own scale (default 0)",
+      "description": "The quietest the program slider can go in a room whose volume lands on the display (dev_volume_control 'Display'). It's in the display's own volume scale, usually 0-100. switch_min_volume and the DSP use dB instead. It's ignored in a room whose volume goes to a switcher or a DSP."
     },
     "display_max_volume": {
       "label": "Display Volume Maximum (display_max_volume)",
       "type": "int",
       "hideWhen": [ "dev_volume_control=DSP", "dev_volume_control=Switcher" ],
-      "helperText": "Top of the slider in the DISPLAY's own scale (default 100)",
-      "description": "The loudest the program slider can reach in a room whose volume lands on the display. In the display's own volume scale, paired with display_min_volume; the switcher and DSP equivalents are switch_max_volume and the DSP's own groups."
+      "helperText": "Top of the slider in the display's own scale (default 100)",
+      "description": "The loudest the program slider can go in a room whose volume lands on the display. It's in the display's own volume scale and pairs with display_min_volume. The switcher and DSP equivalents are switch_max_volume and the DSP's own groups."
     },
     "METRICS_CONFIG": {
       "label": "Metrics (Python Metric Tracking)",
       "__comment": "Not a property - this names the METRICS_CONFIG group heading on the System tab. Its properties live under 'section_fields'.",
-      "description": "Metric tracking for the python side: the processor batches events (system start/stop, device connects, UI presses) and POSTs them to the ingest service. Converted rooms get it enabled with the bearer token already filled in."
+      "description": "Metric tracking for the python side. The processor batches events (system start/stop, device connects, UI presses) and POSTs them to the ingest service. Converted rooms get it turned on with the bearer token already filled in."
     },
     "BUILD": {
       "label": "Build (written by local_build.py)",
       "__comment": "Not a property - this names the BUILD group heading on the System tab. Its properties live under 'section_fields'. The System tab shows it as one read-only line.",
-      "description": "What the last build of this room shipped. local_build.py writes it into the built copy (dist/<Room>/upload_to_root/config.json), and Upload to Processor copies it from there. Do not edit it by hand. When the drivers were pruned, the touch panel's config editor will not change a device's model or module, or the dev_ counts, because the driver it would need may not be on the processor."
+      "description": "What the last build of this room shipped. local_build.py writes it into the built copy (dist/<Room>/upload_to_root/config.json), and Upload to Processor copies it from there. Don't edit it by hand. When the drivers were pruned, the touch panel's config editor won't change a device's model or module, or the dev_ counts, because the driver it would need might not be on the processor."
     },
     "ROOM_SCHEDULE": {
       "label": "Room Schedule (Astra)",
       "__comment": "Not a property - this names the ROOM_SCHEDULE group heading on the System tab. Its properties live under 'section_fields'.",
-      "description": "How the processor reaches Astra for the touch panel's Room Schedule page. Used only when astra_schedule is true in System Settings."
+      "description": "How the processor reaches Astra for the touch panel's Room Schedule page. It's only used when astra_schedule is true in System Settings."
     },
     "ENVIRONMENT": {
       "label": "Environment (Processor Runtime)",
       "__comment": "Not a property - this names the ENVIRONMENT group heading on the System tab. Its properties live under 'section_fields'.",
-      "description": "Runtime switches for the processor itself. Every converted room gets this block with controlscript_profile set to 'pro'; traceback_allowed stays opt-in and is only here when the room's own file asked for it."
+      "description": "Runtime switches for the processor itself. Every converted room gets this block with controlscript_profile set to 'pro'. traceback_allowed stays opt-in, and it's only here when the room's own file asked for it."
     },
     "dev_cameras": {
-      "description": "How many cameras the room has. Sets how many CAMERADEVICE_n blocks exist (edit them on the Devices tabs) and how many camera controls the panel shows. The processor also uses it to decide whether to route a camera to the capture card at all."
+      "description": "How many cameras the room has. It sets how many CAMERADEVICE_n blocks exist (you edit them on the Devices tabs) and how many camera controls the panel shows. The processor also uses it to decide whether to route a camera to the capture card at all."
     },
     "dev_dsps": {
-      "description": "How many DSPs the room has. Sets how many DSPDEVICE_n blocks exist. Any count above 0 puts the room in 'DSP system' mode, where volume and mute go to the DSP's audio groups instead of the switcher's."
+      "description": "How many DSPs the room has. It sets how many DSPDEVICE_n blocks exist. Any count above 0 puts the room in 'DSP system' mode, where volume and mute go to the DSP's audio groups instead of the switcher's."
     },
     "dev_media_ports": {
-      "description": "How many MediaPort USB interfaces the room has. Sets how many MEDIAPORTDEVICE_n blocks exist."
+      "description": "How many MediaPort USB interfaces the room has. It sets how many MEDIAPORTDEVICE_n blocks exist."
     },
     "dev_power_controllers": {
-      "description": "How many power controllers (APC) the room has. Sets how many POWERDEVICE_n blocks exist. Dropping it to 0 also clears the power1_outlet_* names, since a room with no controller has no outlets to label."
+      "description": "How many power controllers (APC) the room has. It sets how many POWERDEVICE_n blocks exist. Dropping it to 0 also clears the power1_outlet_* names, since a room with no controller has no outlets to label."
     },
     "dev_projectors": {
-      "description": "How many projectors/displays the room has. Sets how many PROJECTORDEVICE_n blocks exist, how many power buttons the panel shows, and how many output_proj_n outputs the processor routes and video-mutes."
+      "description": "How many projectors/displays the room has. It sets how many PROJECTORDEVICE_n blocks exist, how many power buttons the panel shows, and how many output_proj_n outputs the processor routes and video-mutes."
     },
     "dev_recorders": {
-      "description": "How many recorders (AV Bridge and the like) the room has. Sets how many RECORDERDEVICE_n blocks exist."
+      "description": "How many recorders (AV Bridge and the like) the room has. It sets how many RECORDERDEVICE_n blocks exist."
     },
     "dev_relay_power": {
       "label": "Relay Power Control (dev_relay_power)",
@@ -1752,7 +1752,7 @@
         "Yes",
         "No"
       ],
-      "description": "Whether the room uses processor relay ports for power control (not a device count). Edited under Hardware Options in the Setup Wizard."
+      "description": "Whether the room uses processor relay ports for power control. It isn't a device count. You edit it under Hardware Options in the Setup Wizard."
     },
     "dev_screen_control": {
       "label": "Screen Control Method (dev_screen_control)",
@@ -1763,47 +1763,47 @@
         "Serial over Ethernet",
         "Network"
       ],
-      "description": "How the projection screens are controlled: 'Relay' (processor relay ports), 'Serial' (direct RS-232), 'Serial over Ethernet', or 'Network' (not a device count). Edited under Hardware Options in the Setup Wizard."
+      "description": "How the projection screens are controlled: 'Relay' (processor relay ports), 'Serial' (direct RS-232), 'Serial over Ethernet', or 'Network'. It isn't a device count. You edit it under Hardware Options in the Setup Wizard."
     },
     "dev_screens": {
-      "description": "How many projection screens the room has. Sets how many SCREENDEVICE_n blocks exist. How those screens are driven is dev_screen_control (relay ports, serial, or network)."
+      "description": "How many projection screens the room has. It sets how many SCREENDEVICE_n blocks exist. How those screens are driven is up to dev_screen_control (relay ports, serial, or network)."
     },
     "dev_switchers": {
-      "description": "How many switchers the room has. Sets how many SWITCHERDEVICE_n blocks exist. Switcher 1 is the main matrix/scaler every route goes through; switchers 2 and 3 are the sub-switchers used for capture-card routing (sub_switch_CC) and Conference mode (conf_display_1 / conf_display_2)."
+      "description": "How many switchers the room has. It sets how many SWITCHERDEVICE_n blocks exist. Switcher 1 is the main matrix/scaler every route goes through. Switchers 2 and 3 are the sub-switchers used for capture-card routing (sub_switch_CC) and Conference mode (conf_display_1 / conf_display_2)."
     },
     "dev_usb_switchers": {
-      "description": "How many USB switchers the room has. Sets how many USBDEVICE_n blocks exist - the device that hands the room's USB camera/mic over to the laptop or the room PC."
+      "description": "How many USB switchers the room has. It sets how many USBDEVICE_n blocks exist. A USB switcher hands the room's USB camera/mic over to the laptop or the room PC."
     },
     "dev_wireless": {
-      "description": "How many wireless presentation devices (ShareLink, VIA) the room has. Sets how many WIRELESSDEVICE_n blocks exist; the wireless source button also needs input_wireless set."
+      "description": "How many wireless presentation devices (ShareLink, VIA) the room has. It sets how many WIRELESSDEVICE_n blocks exist. The wireless source button also needs input_wireless set."
     },
     "gve_bldg": {
       "label": "Building Code (gve_bldg)",
-      "description": "Building CODE for GVE (e.g. 'MLIB' for Meriam Library), from buildings.json. The Setup Wizard stores the code here and generates gui_full_room_name from the full building name."
+      "description": "The building code for GVE (e.g. 'MLIB' for Meriam Library), from buildings.json. The Setup Wizard stores the code here and builds gui_full_room_name from the full building name."
     },
     "gve_room": {
       "label": "Room Number (gve_room)",
-      "description": "Room number as GVE knows it (e.g. '031'). Paired with gve_bldg it identifies the room to GVE, and the two together name the backup files this app writes (MLIB031_old_config.json)."
+      "description": "The room number as GVE knows it (e.g. '031'). Together with gve_bldg it identifies the room to GVE, and the two also name the backup files this app writes (MLIB031_old_config.json)."
     },
     "gve_id_processor": {
       "label": "GVE Processor ID (gve_id_processor)",
-      "description": "GVE device ID for the processor itself, copied from GVE after the room is created there. Carried in the config as the room's inventory record - device connection statuses are reported under each device block's own gve_id."
+      "description": "The GVE device ID for the processor itself, copied from GVE after the room is created there. It's carried in the config as the room's inventory record. Device connection statuses are reported under each device block's own gve_id."
     },
     "gve_id_room_1": {
       "label": "GVE Room ID (gve_id_room_1)",
-      "description": "GVE ROOM ID, copied from GVE after the room is created there. This is the one GVE sends room events to: a SystemOn or SystemOff addressed to this ID starts or shuts down the room, so a wrong value means GVE cannot power the room."
+      "description": "The GVE room ID, copied from GVE after the room is created there. GVE sends room events to this one: a SystemOn or SystemOff addressed to this ID starts or shuts down the room. If it's wrong, GVE can't power the room."
     },
     "gve_id_room_2": {
       "label": "GVE Room ID 2 (gve_id_room_2)",
-      "description": "GVE room ID for the second room of a divisible/paired space. Set it to N/A in a single room."
+      "description": "The GVE room ID for the second room of a divisible/paired space. Set it to N/A in a single room."
     },
     "gve_id_tlp_1": {
       "label": "GVE Touch Panel ID (gve_id_tlp_1)",
-      "description": "GVE device ID for the touch panel, copied from GVE. The processor reports the panel as Online under this ID at startup and whenever Force Online is pressed, so GVE shows the TLP as connected."
+      "description": "The GVE device ID for the touch panel, copied from GVE. The processor reports the panel as Online under this ID at startup and whenever Force Online is pressed, so GVE shows the TLP as connected."
     },
     "gve_ip": {
       "label": "GVE Server Address (gve_ip)",
-      "description": "DNS name or IP of the GVE server the processor connects to (port 5555). Example: gve.csuchico.edu. Every device status, source change and power event the room reports goes here."
+      "description": "The DNS name or IP of the GVE server the processor connects to (port 5555). Example: gve.csuchico.edu. Every device status, source change and power event the room reports goes here."
     },
     "__input_output_note": {
       "__comment": [
@@ -1817,74 +1817,74 @@
       ]
     },
     "input_aud_cam": {
-      "description": "Switcher input the audience camera is wired to. Routed to the second capture card (output_cc2) for the far end of a Zoom/Teams call. In a one-camera room, leave the camera you don't have blank - the panel keeps a single 'Camera' routing button and the processor falls back to whichever camera input IS set."
+      "description": "The switcher input the audience camera is wired to. It's routed to the second capture card (output_cc2) for the far end of a Zoom/Teams call. In a one-camera room, leave the camera you don't have blank. The panel keeps a single 'Camera' routing button, and the processor falls back to whichever camera input is set."
     },
     "input_blu_ray": {
-      "description": "Switcher input the Blu-ray player is wired to. Only reachable when the sources list (gui_inputs) includes BluRay."
+      "description": "The switcher input the Blu-ray player is wired to. You can only reach it when the sources list (gui_inputs) includes BluRay."
     },
     "input_doc_cam": {
-      "description": "Switcher input the document camera is wired to. Only reachable when the sources list (gui_inputs) includes a Doc Cam."
+      "description": "The switcher input the document camera is wired to. You can only reach it when the sources list (gui_inputs) includes a Doc Cam."
     },
     "input_dvd": {
-      "description": "Switcher input the DVD player is wired to. Only reachable when the sources list (gui_inputs) includes DVD."
+      "description": "The switcher input the DVD player is wired to. You can only reach it when the sources list (gui_inputs) includes DVD."
     },
     "input_hdmi": {
-      "description": "Switcher input for the room's HDMI connection - the laptop plate or cubby cable. Present on every sources layout."
+      "description": "The switcher input for the room's HDMI connection, the laptop plate or cubby cable. Every sources layout has it."
     },
     "input_inst_cam": {
-      "description": "Switcher input the instructor camera is wired to. Routed to the capture card (output_cc) for a Zoom/Teams call, and sent to LoopOut on switchers that have one (IN1806/IN1808, DTP2 CrossPoint 82). In a one-camera room the audience camera button falls back to this input."
+      "description": "The switcher input the instructor camera is wired to. It's routed to the capture card (output_cc) for a Zoom/Teams call, and sent to LoopOut on switchers that have one (IN1806/IN1808, DTP2 CrossPoint 82). In a one-camera room the audience camera button falls back to this input."
     },
     "input_pc": {
-      "description": "Switcher input the room PC is wired to - the input number to enter when the room has a PC. It is also the room's startup default: at power-on the processor ties it to program audio (output_audio), the ALD feed (output_audio_ald), the confidence monitor (output_monitor_1) and every projector output. Leave it blank in a room with no PC."
+      "description": "The switcher input the room PC is wired to. Enter the input number when the room has a PC. It's also the room's startup default: at power-on the processor ties it to program audio (output_audio), the ALD feed (output_audio_ald), the confidence monitor (output_monitor_1) and every projector output. Leave it blank in a room with no PC."
     },
     "input_pc_extended": {
-      "description": "Switcher input carrying the PC's SECOND display output (extended desktop). A screen gets it by naming pc_extended in its Source Substitutions (source_overrides) or Always-shows source (source_fixed), and output_monitor_2 is tied to it at startup so the lectern monitor can show a different picture from the projectors. Normally a MAIN switcher input. In a room with a scaler main switcher and sub_switch_sources set, where the extended desktop is wired to the SUB switcher instead (BSS249: Switcher 2 input 1), enter the SUB switcher's input number: pressing PC then moves the sub switcher here for the screen with a pc -> pc_extended substitution, it is where the sub switcher starts at power-on, and in a Conference room the Projector 2 PC Extended routing button selects it. Blank in a room whose PC has one output."
+      "description": "The switcher input carrying the PC's second display output (extended desktop). A screen gets it by naming pc_extended in its Source Substitutions (source_overrides) or Always-shows source (source_fixed). output_monitor_2 is tied to it at startup, so the lectern monitor can show a different picture from the projectors. It's normally a main switcher input. If the room has a scaler main switcher and sub_switch_sources set, and the extended desktop is wired to the sub switcher instead (BSS249: Switcher 2 input 1), enter the sub switcher's input number. Then pressing PC moves the sub switcher here for the screen with a pc -> pc_extended substitution, the sub switcher starts here at power-on, and in a Conference room the Projector 2 PC Extended routing button selects it. Leave it blank in a room whose PC has one output."
     },
     "input_usb": {
       "labelWhen": {
         "gui_usb_or_vga=VGA": "VGA"
       },
-      "description": "Switcher input for the room's USB-C plate - or the VGA plate in an older room, which is what gui_usb_or_vga selects. The key name stays input_usb either way; only the panel label and this field's label change."
+      "description": "The switcher input for the room's USB-C plate, or the VGA plate in an older room; gui_usb_or_vga picks which. The key name stays input_usb either way. Only the panel label and this field's label change."
     },
     "input_wireless": {
-      "description": "Switcher input the wireless presentation device (ShareLink, VIA) is wired to. Only reachable when the sources list (gui_inputs) includes Wireless."
+      "description": "The switcher input the wireless presentation device (ShareLink, VIA) is wired to. You can only reach it when the sources list (gui_inputs) includes Wireless."
     },
     "output_audio": {
-      "description": "Switcher output feeding the room's program audio. Every source selection ties the chosen input here as an Audio-only tie (Audio/Video on a DTP2, which cannot break audio out), so this is the output the volume slider and program mute act on. On a DTP2 CrossPoint 82 the processor forces the audio breakaway to output 2 regardless of this value."
+      "description": "The switcher output feeding the room's program audio. Every source selection ties the chosen input here as an Audio-only tie (Audio/Video on a DTP2, which can't break audio out), so this is the output the volume slider and program mute act on. On a DTP2 CrossPoint 82 the processor forces the audio breakaway to output 2, whatever this says."
     },
     "output_cc": {
-      "description": "Switcher output feeding the capture card / USB interface used for Zoom and Teams - what the far end sees. The instructor camera routes here by default; on a switcher with a LoopOut (IN1806/IN1808, DTP2 CrossPoint 82) the processor uses that instead of a matrix tie."
+      "description": "The switcher output feeding the capture card / USB interface used for Zoom and Teams. It's what the far end sees. The instructor camera routes here by default. On a switcher with a LoopOut (IN1806/IN1808, DTP2 CrossPoint 82) the processor uses that instead of a matrix tie."
     },
     "output_cc2": {
-      "description": "Switcher output feeding a SECOND capture card, used by the audience camera. Setting it is what gives the panel its CC2 routing row - a room without a second capture path leaves it blank."
+      "description": "The switcher output feeding a second capture card, used by the audience camera. Setting it is what gives the panel its CC2 routing row. A room without a second capture path leaves it blank."
     },
     "output_monitor_1": {
-      "description": "Switcher output feeding the lectern / confidence monitor. The room PC (input_pc) is tied here at startup as a Video-only tie, so the monitor keeps showing the PC while the projectors follow the source buttons."
+      "description": "The switcher output feeding the lectern / confidence monitor. The room PC (input_pc) is tied here at startup as a Video-only tie, so the monitor keeps showing the PC while the projectors follow the source buttons."
     },
     "output_monitor_2": {
-      "description": "Switcher output feeding a second lectern monitor, tied to the PC's extended desktop (input_pc_extended) at startup. Blank in a room with one monitor."
+      "description": "The switcher output feeding a second lectern monitor. It's tied to the PC's extended desktop (input_pc_extended) at startup. Leave it blank in a room with one monitor."
     },
     "output_proj_1": {
-      "description": "Switcher output feeding projector/display 1. Every source selection ties the chosen input here, and video mute is sent to this output. Non-digits are stripped by the processor, so '5B' (a DTP output's B connector) reaches the switcher as output 5. The literal string 'None' skips the mute for a display the switcher does not drive."
+      "description": "The switcher output feeding projector/display 1. Every source selection ties the chosen input here, and video mute goes to this output. The processor strips non-digits, so '5B' (a DTP output's B connector) reaches the switcher as output 5. The literal string 'None' skips the mute for a display the switcher doesn't drive."
     },
     "output_proj_2": {
-      "description": "Switcher output feeding projector/display 2 - see output_proj_1. Only read while dev_projectors is 2 or more."
+      "description": "The switcher output feeding projector/display 2 (see output_proj_1). It's only read while dev_projectors is 2 or more."
     },
     "output_proj_3": {
-      "description": "Switcher output feeding projector/display 3 - see output_proj_1. Only read while dev_projectors is 3 or more."
+      "description": "The switcher output feeding projector/display 3 (see output_proj_1). It's only read while dev_projectors is 3 or more."
     },
     "output_proj_4": {
-      "description": "Switcher output feeding projector/display 4 - see output_proj_1. Only read while dev_projectors is 4."
+      "description": "The switcher output feeding projector/display 4 (see output_proj_1). It's only read while dev_projectors is 4."
     },
     "conf_display_1": {
       "hideWhen": ["gui_routing_mode!=Conference"],
-      "helperText": "An INPUT on the conference switcher (Switcher 3), not an output",
-      "description": "Input number the conference switcher (SWITCHERDEVICE_3) is set to when 'Display 1' is pressed on the Conference routing page - the codec's first display feed. Read only while gui_routing_mode is Conference."
+      "helperText": "An input on the conference switcher (Switcher 3), not an output",
+      "description": "The input number the conference switcher (SWITCHERDEVICE_3) goes to when 'Display 1' is pressed on the Conference routing page. That's the codec's first display feed. It's only read while gui_routing_mode is Conference."
     },
     "conf_display_2": {
       "hideWhen": ["gui_routing_mode!=Conference"],
-      "helperText": "An INPUT on the conference switcher (Switcher 3), not an output",
-      "description": "Input number the conference switcher (SWITCHERDEVICE_3) is set to when 'Display 2' is pressed on the Conference routing page - the codec's second display feed. Read only while gui_routing_mode is Conference."
+      "helperText": "An input on the conference switcher (Switcher 3), not an output",
+      "description": "The input number the conference switcher (SWITCHERDEVICE_3) goes to when 'Display 2' is pressed on the Conference routing page. That's the codec's second display feed. It's only read while gui_routing_mode is Conference."
     },
     "gui_huddle_space": {
       "type": "dropdown",
@@ -1893,8 +1893,8 @@
         "Yes",
         "No"
       ],
-      "helperText": "Yes for a small meeting room - one display, no rack, no matrix",
-      "description": "Whether this room is a huddle space: a small meeting room with one display and no rack, where the sources plug straight into the screen and a meeting bar handles the call. 'Yes' marks the room as one so the panel and the paperwork describe it as a huddle space rather than a classroom; the room still has to be wired that way by the other keys - dev_source_control 'Display' for a room with no switcher, and gui_routing_available 'No'."
+      "helperText": "Yes for a small meeting room: one display, no rack, no matrix",
+      "description": "Whether this room is a huddle space: a small meeting room with one display and no rack, where the sources plug straight into the screen and a meeting bar handles the call. 'Yes' marks the room as one, so the panel and the paperwork call it a huddle space instead of a classroom. You still have to wire the room that way with the other keys: dev_source_control 'Display' for a room with no switcher, and gui_routing_available 'No'."
     },
     "gui_routing_mode": {
       "label": "Display Routing Mode (gui_routing_mode)",
@@ -1904,7 +1904,7 @@
         "Conference",
         "Extended"
       ],
-      "description": "How the room's displays are driven. 'Normal': every display follows the selected source. 'Extended': displays 2 and 4 show the PC's extended desktop (input_pc_extended) while 1 and 3 follow the source, and the routing pages switch to their Extended layouts. 'Conference': the room is built around a codec - the Conference routing page appears and drives the conference switcher with conf_display_1 / conf_display_2, and the camera pages change to match. Conference startup parks every switcher on Input 1; with a scaler main switcher and sub_switch_sources set, Projector 2's routing buttons drive the sub switcher, whose output feeds that projector."
+      "description": "How the room's displays are driven. 'Normal': every display follows the selected source. 'Extended': displays 2 and 4 show the PC's extended desktop (input_pc_extended) while 1 and 3 follow the source, and the routing pages switch to their Extended layouts. 'Conference': the room is built around a codec. The Conference routing page appears and drives the conference switcher with conf_display_1 / conf_display_2, and the camera pages change to match. Conference startup parks every switcher on Input 1. With a scaler main switcher and sub_switch_sources set, Projector 2's routing buttons drive the sub switcher, whose output feeds that projector."
     },
     "gui_tab": {
       "label": "Menu Tabs (gui_tab)",
@@ -1917,7 +1917,7 @@
         { "value": "4_Cams_Mic_Dev", "label": "Menu Tabs: 4 - Cameras, Mic, & Devices" },
         { "value": "Conference", "label": "Menu Tabs: 2 - Camera & Devices (subs the Camera2Handler - no instructor camera)" }
       ],
-      "description": "Which menu tabs the panel shows down the side of the main page, so a room only carries the controls it has: cameras, microphone, devices, or a combination. Pick the entry matching the room's hardware - the count in each option is how many tabs appear. 'Conference' is the 2-tab camera layout for a codec room and also substitutes the second camera handler, so there is no instructor camera."
+      "description": "Which menu tabs the panel shows down the side of the main page, so a room only has the controls it needs: cameras, microphone, devices, or a combination. Pick the entry that matches the room's hardware. The count in each option is how many tabs appear. 'Conference' is the 2-tab camera layout for a codec room, and it also swaps in the second camera handler, so there's no instructor camera."
     },
     "gui_routing_available": {
       "label": "Routing Pages (gui_routing_available)",
@@ -1926,7 +1926,7 @@
         "Yes",
         "No"
       ],
-      "description": "Whether the panel offers the routing pages - the video matrix button and the per-destination source picking. 'No' leaves the room on the plain source buttons, which is what most teaching rooms want; 'Yes' suits a room where someone needs to send different sources to different displays."
+      "description": "Whether the panel offers the routing pages: the video matrix button and per-destination source picking. 'No' leaves the room on the plain source buttons, which is what most teaching rooms want. 'Yes' suits a room where someone needs to send different sources to different displays."
     },
     "gui_inputs": {
       "type": "combo",
@@ -2049,13 +2049,13 @@
           "label": "6 Sources: PC, HDMI, DVD, Doc Cam, VGA, & Wireless"
         }
       ],
-      "description": "Used in conjunction with gui_tab_type to set the sources in the room for the source and routing pages."
+      "description": "Works with gui_tab_type to set the room's sources for the source and routing pages."
     },
     "gui_tab_type": {
       "label": "Menu Tab Type (gui_tab_type)",
       "type": "hidden",
       "__comment": "Written by the gui_inputs combo dropdown; never shown directly.",
-      "description": "Used in conjunction with gui_inputs to set the sources. (Examples: 3_WL, 4_DOC_USB, 6_DOC_DVD_VGA_WL, etc)."
+      "description": "Works with gui_inputs to set the sources. (Examples: 3_WL, 4_DOC_USB, 6_DOC_DVD_VGA_WL, etc.)"
     },
     "gui_mic_mix": {
       "label": "Microphone Page (gui_mic_mix)",
@@ -2074,56 +2074,56 @@
           "label": "Ceiling (Voicelift & Mute)"
         }
       ],
-      "description": "Specify the Microphone sub page: 'Yes' (Single Mic w/ Ducking), 'No' (Single Mic w/ Mute), 'Ceiling' (Ceiling Mic w/ Voicelift)."
+      "description": "Picks the Microphone sub page: 'Yes' (Single Mic w/ Ducking), 'No' (Single Mic w/ Mute), 'Ceiling' (Ceiling Mic w/ Voicelift)."
     },
     "gui_preset_name_aud_*": {
       "label": "Audience Camera Preset {n} Name (gui_preset_name_aud_{n})",
-      "helperText": "Panel button text - \\r starts a new line",
-      "description": "Button text for the audience camera's stored presets 1-4 (the camera holds the actual positions; this only names the buttons). Name them for what the shot is - 'Left', 'Wide', 'Whiteboard'. A \\r puts the rest on a second line, which is how a two-word name fits the button.",
+      "helperText": "Panel button text. \\r starts a new line",
+      "description": "Button text for the audience camera's stored presets 1-4. The camera holds the actual positions; this only names the buttons. Name them for the shot: 'Left', 'Wide', 'Whiteboard'. A \\r puts the rest on a second line, which is how a two-word name fits on the button.",
       "__comment": "One wildcard entry covers gui_preset_name_aud_1 through _4."
     },
     "gui_preset_name_inst_*": {
       "label": "Instructor Camera Preset {n} Name (gui_preset_name_inst_{n})",
-      "helperText": "Panel button text - \\r starts a new line",
-      "description": "Button text for the instructor camera's stored presets 1-4 (the camera holds the actual positions; this only names the buttons). Name them for what the shot is - 'Lectern', 'Wide', 'Whiteboard'. A \\r puts the rest on a second line, which is how a two-word name fits the button.",
+      "helperText": "Panel button text. \\r starts a new line",
+      "description": "Button text for the instructor camera's stored presets 1-4. The camera holds the actual positions; this only names the buttons. Name them for the shot: 'Lectern', 'Wide', 'Whiteboard'. A \\r puts the rest on a second line, which is how a two-word name fits on the button.",
       "__comment": "One wildcard entry covers gui_preset_name_inst_1 through _4."
     },
     "gui_full_room_name": {
       "label": "Full Room Name (gui_full_room_name)",
-      "description": "Room name printed across the panel's pages, e.g. 'Meriam Library 031'. Free text for people in the room to read - the Setup Wizard fills it in from the building name and room number, unlike gve_bldg/gve_room which are the codes GVE matches on."
+      "description": "The room name printed across the panel's pages, e.g. 'Meriam Library 031'. It's free text for people in the room to read. The Setup Wizard fills it in from the building name and room number. gve_bldg/gve_room are different: those are the codes GVE matches on."
     },
     "mic_max_volume": {
       "label": "Microphone Volume Maximum (mic_max_volume)",
-      "description": "Loudest the microphone slider can reach, in dB as the DSP/switcher reads it (processor default 0). With mic_min_volume it defines the range the panel's mic slider maps onto - so 0 to -10 means a full slider is 0 dB and the bottom is -10 dB, not 'off'.",
+      "description": "The loudest the microphone slider can go, in dB as the DSP/switcher reads it (processor default 0). Together with mic_min_volume it sets the range the panel's mic slider maps onto. So 0 to -10 means a full slider is 0 dB and the bottom is -10 dB, not 'off'.",
       "helperText": "dB at the top of the mic slider (default 0)",
       "type": "int"
     },
     "mic_min_volume": {
       "label": "Microphone Volume Minimum (mic_min_volume)",
-      "description": "Quietest the microphone slider can reach, in dB (processor default -10). Raise it (e.g. -6) in a room where the bottom of the slider still needs to be audible; lower it for finer control over a wider range.",
+      "description": "The quietest the microphone slider can go, in dB (processor default -10). Raise it (e.g. -6) in a room where the bottom of the slider still needs to be audible. Lower it for finer control over a wider range.",
       "helperText": "dB at the bottom of the mic slider (default -10)",
       "type": "int"
     },
     "switch_max_volume": {
       "label": "Switcher Volume Maximum (switch_max_volume)",
-      "description": "Loudest the program volume slider can reach, in dB (processor default 0). With switch_min_volume it defines the range the panel's program slider maps onto, whether the level lands on the switcher or the DSP.",
+      "description": "The loudest the program volume slider can go, in dB (processor default 0). Together with switch_min_volume it sets the range the panel's program slider maps onto, whether the level lands on the switcher or the DSP.",
       "helperText": "dB at the top of the program slider (default 0)",
       "type": "int"
     },
     "switch_min_volume": {
       "label": "Switcher Volume Minimum (switch_min_volume)",
-      "description": "Quietest the program volume slider can reach, in dB (processor default -40). This is the floor a user can drag to, not a mute - muting is a separate command.",
+      "description": "The quietest the program volume slider can go, in dB (processor default -40). It's the lowest you can drag to, not a mute. Muting is a separate command.",
       "helperText": "dB at the bottom of the program slider (default -40)",
       "type": "int"
     },
     "teams_webhook": {
       "label": "Teams Webhook URL (teams_webhook)",
-      "description": "Power Automate webhook URL the room posts its Teams notifications to (device offline, errors). Only used while active_notifications is true; blank it and the room reports nothing."
+      "description": "The Power Automate webhook URL the room posts its Teams notifications to (device offline, errors). It's only used while active_notifications is true. Blank it and the room reports nothing."
     },
     "sub_switch_CC": {
       "label": "Capture Cards on the Sub Switchers (sub_switch_CC)",
-      "helperText": "The string \"true\" turns it on - anything else is off",
-      "description": "Route the capture-card destinations through the SECONDARY switchers instead of the main one: CC1 goes to Switcher 2 and CC2 to Switcher 3, each set by input number rather than a matrix tie. For a room where the capture feeds hang off their own small switcher. Leave it null/false and CC routing stays on switcher 1."
+      "helperText": "The string \"true\" turns it on. Anything else is off",
+      "description": "Routes the capture-card destinations through the secondary switchers instead of the main one. CC1 goes to Switcher 2 and CC2 to Switcher 3, each set by input number rather than a matrix tie. It's for a room where the capture feeds hang off their own small switcher. Leave it null/false and CC routing stays on switcher 1."
     },
     "tv_videomute": {
       "label": "TV Video Mute (DTP2 CrossPoint 82) (tv_videomute)",
@@ -2132,42 +2132,42 @@
         "Yes",
         "No"
       ],
-      "description": "On a DTP2 CrossPoint 82 only: when video mute is pressed, DON'T mute switcher output 1 - the display on that output is muted by its own command instead, which keeps the HDBaseT link to the TV alive. Added for Arts 208; leave it 'No' in a room that doesn't need the exception (the other outputs mute normally either way)."
+      "description": "Only on a DTP2 CrossPoint 82. When video mute is pressed, don't mute switcher output 1. The display on that output gets muted by its own command instead, which keeps the HDBaseT link to the TV alive. It was added for Arts 208. Leave it 'No' in a room that doesn't need the exception (the other outputs mute normally either way)."
     },
     "power1_outlet_*": {
       "label": "Power Outlet {n} Name (power1_outlet_{n})",
-      "description": "Set the GUI names for the power controller (APC). 23 character limitation.",
+      "description": "Sets the GUI names for the power controller (APC). There's a 23 character limit.",
       "helperText": "Max 23 characters",
       "__comment": "One wildcard entry covers power1_outlet_1 through power1_outlet_8."
     },
     "power1_outlet_*_supports_reboot": {
       "label": "Power Outlet {n} Supports Reboot (power1_outlet_{n}_supports_reboot)",
       "type": "bool",
-      "description": "Whether this outlet's hardware can power-cycle on command. On by default: every outlet in the new-room template supports reboot, and a converted room gets true for each outlet it has. Set false for an outlet that must only be switched on or off (a screen relay, a device that dislikes a hard cycle).",
-      "helperText": "On by default - turn off for an outlet that must only switch on or off.",
+      "description": "Whether this outlet's hardware can power-cycle on command. It's on by default: every outlet in the new-room template supports reboot, and a converted room gets true for each outlet it has. Set it false for an outlet that should only be switched on or off (a screen relay, or a device that doesn't like a hard cycle).",
+      "helperText": "On by default. Turn it off for an outlet that should only switch on or off.",
       "__comment": "Listed after the generic power1_outlet_* entry: patterns are matched in reverse file order, so the more specific one wins."
     },
     "power1_outlet_*_reboot_only": {
       "label": "Power Outlet {n} Reboot Only (power1_outlet_{n}_reboot_only)",
       "type": "bool",
-      "description": "Whether reboot is the ONLY action this outlet offers - the GUI hides plain on/off for it. Optional; needs power1_outlet_N_supports_reboot to be true to mean anything.",
-      "helperText": "Optional. Reboot is the only action offered for this outlet.",
+      "description": "Whether reboot is the only action this outlet offers. The GUI hides plain on/off for it. It's optional, and it only means something when power1_outlet_N_supports_reboot is true.",
+      "helperText": "Optional. Reboot is the only action this outlet offers.",
       "__comment": "Listed after the generic power1_outlet_* entry: patterns are matched in reverse file order, so the more specific one wins."
     },
     "relay_port_*": {
-      "description": "Relay port on the processor used for screen control (e.g. RLY1). _up raises the screen, _down lowers it, _stop halts travel."
+      "description": "The relay port on the processor used for screen control (e.g. RLY1). _up raises the screen, _down lowers it, and _stop stops it moving."
     },
     "group_*": {
-      "description": "Audio group number on the switcher/DSP. Set these in DSP Configurator / PCS, or the third-party device's software (e.g. Yamaha MTX Editor).",
+      "description": "The audio group number on the switcher/DSP. Set these in DSP Configurator / PCS, or the third-party device's software (e.g. Yamaha MTX Editor).",
       "__comment": "Wildcard fallback: exact group_ entries above still win where defined."
     },
     "auto_reconnect": {
       "type": "bool",
-      "description": "Automatically re-establish the connection to the device (e.g. ShareLink) if it drops."
+      "description": "Reconnects to the device automatically (e.g. ShareLink) if the connection drops."
     },
     "startup_watchdog_stage": {
       "type": "int",
-      "description": "Top-level counter used by the processor's startup watchdog to track boot progress/retries. Managed by the running system - normally leave at 0."
+      "description": "A top-level counter the processor's startup watchdog uses to track boot progress/retries. The running system manages it, so normally leave it at 0."
     },
     "__example_new_key": {
       "__comment": [

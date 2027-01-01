@@ -102,7 +102,7 @@ Future<void> openVendorQuoteFile(
       messenger,
       SnackBar(
         content: Text(
-          '$vendorName\'s quote is not where the project says it '
+          '$vendorName\'s quote isn\'t where the project says it '
           'is${resolved.isEmpty ? '' : ' ($resolved)'}.',
         ),
       ),

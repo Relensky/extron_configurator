@@ -278,9 +278,9 @@ String logExportHeader(
     ..writeln('=' * 72)
     ..writeln('${config.appName} ${config.version} logs')
     ..writeln(platform.machineSummary())
-    ..writeln('Time zone: ${zone.label}. The times in this header are in it; '
-        'each log line keeps the stamp it was written with, which in '
-        'current versions ends in its own UTC offset.')
+    ..writeln('Time zone: ${zone.label}. Times in this header use it. Each '
+        'log line keeps the stamp it was written with, which in current '
+        'versions ends in its own UTC offset.')
     ..writeln('Exported: ${when(at)}');
   if (note != null) b.writeln(note);
   if (files.isNotEmpty) {
@@ -544,7 +544,7 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
       _say('Copied ${_size(text.length)}. Paste it into a ticket, an email '
           'or a message.');
     } catch (e) {
-      _say('Could not copy: $e', error: true);
+      _say('Couldn\'t copy: $e', error: true);
     }
   }
 
@@ -558,7 +558,7 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
       try {
         path = await choose(name);
       } catch (e) {
-        _say('Could not open the Save dialog: $e', error: true);
+        _say('Couldn\'t open the Save dialog: $e', error: true);
         return;
       }
       if (path == null) return; // cancelled
@@ -569,7 +569,7 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
     final String? error = platform.writeLogExport(path, _textFor(take));
     if (!mounted) return;
     if (error != null) {
-      _say('Could not save $path: $error', error: true);
+      _say('Couldn\'t save $path: $error', error: true);
     } else {
       _say('Saved to $path', exported: path);
     }
@@ -843,7 +843,7 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
           ),
         ),
         if (text?.error != null)
-          _notice(theme, 'This file could not be read: ${text!.error}',
+          _notice(theme, 'This file couldn\'t be read: ${text!.error}',
               error: true)
         else if (text != null &&
             _lines.isNotEmpty &&

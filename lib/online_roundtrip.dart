@@ -180,7 +180,7 @@ List<MasterEdit> readMasterEdits(
       } else if (rawPrice != 'not priced' && !rawPrice.contains('-')) {
         problems.add(
           '${line.description}: the unit price reads "$rawPrice", which is '
-          'not a number - left as it was.',
+          'not a number, so it\'s unchanged.',
         );
       }
     }
@@ -202,7 +202,7 @@ List<MasterEdit> readMasterEdits(
   if (unmatched.isNotEmpty) {
     problems.add(
       '${unmatched.length} row${unmatched.length == 1 ? '' : 's'} on '
-      '$kMasterSheet could not be matched to a part on this job, so '
+      '$kMasterSheet didn\'t match a part on this job, so '
       '${unmatched.length == 1 ? 'it was' : 'they were'} left alone: '
       '${unmatched.take(6).join(', ')}'
       '${unmatched.length > 6 ? ', and ${unmatched.length - 6} more' : ''}. '
@@ -312,10 +312,10 @@ XlsxSheet buildEditableDeliveriesSheet(
 
   final rows = <List<dynamic>>[
     ..._preamble(
-      'Deliveries you can edit - this sheet is read back into the app',
-      'Type over any cell. Leave the Row id alone. To log something new, '
-          'add a line and leave its Row id blank. Dates as 2026-04-20. '
-          'Deleting a line here does NOT remove it from the job.',
+      'Deliveries you can edit. The app reads this sheet back in',
+      'Type over any cell, but leave the Row id alone. To log something new, '
+          'add a line and leave its Row id blank. Write dates as 2026-04-20. '
+          'Deleting a line here won\'t remove it from the job.',
       header.length,
     ),
     header,
@@ -373,10 +373,10 @@ XlsxSheet buildEditablePosSheet(BuildingProject project) {
 
   final rows = <List<dynamic>>[
     ..._preamble(
-      'Purchase orders you can edit - this sheet is read back into the app',
-      'Type over any cell. Leave the Row id alone. To add a PO, add a line '
-          'and leave its Row id blank. Dates as 2026-04-20. Deleting a line '
-          'here does NOT remove it from the job.',
+      'Purchase orders you can edit. The app reads this sheet back in',
+      'Type over any cell, but leave the Row id alone. To add a PO, add a line '
+          'and leave its Row id blank. Write dates as 2026-04-20. Deleting a '
+          'line here won\'t remove it from the job.',
       header.length,
     ),
     header,
@@ -538,8 +538,8 @@ OnlineImport readOnlineEditsFromSheets(
     final parsed = parseIsoDate(raw.trim());
     if (parsed == null) {
       problems.add(
-        '$where: $column reads "$raw", which is not a date like 2026-04-20 - '
-        'left as it was.',
+        '$where: $column reads "$raw", which isn\'t a date like 2026-04-20, so '
+        'it\'s unchanged.',
       );
     }
     return parsed;
@@ -557,8 +557,8 @@ OnlineImport readOnlineEditsFromSheets(
       final existing = id.isEmpty ? null : against?.deliveryById(id);
       if (id.isNotEmpty && against != null && existing == null) {
         problems.add(
-          '$where is not a delivery on this job - it was probably removed '
-          'here after the copy went out. Skipped.',
+          '$where isn\'t a delivery on this job. It was probably removed '
+          'here after the copy went out, so it was skipped.',
         );
         continue;
       }
@@ -571,9 +571,9 @@ OnlineImport readOnlineEditsFromSheets(
         final match = _stateFromLabel(stateText);
         if (match == null) {
           problems.add(
-            '$where: "$stateText" is not one of '
-            '${DeliveryState.values.map((s) => s.label).join(', ')} - left as '
-            'it was.',
+            '$where: "$stateText" isn\'t one of '
+            '${DeliveryState.values.map((s) => s.label).join(', ')}, so it\'s '
+            'unchanged.',
           );
         } else {
           state = match;
@@ -588,8 +588,8 @@ OnlineImport readOnlineEditsFromSheets(
         final match = roomIdsByName[roomText.toLowerCase()];
         if (match == null) {
           problems.add(
-            '$where: there is no room called "$roomText" on this job - the '
-            'room was left as it was.',
+            '$where: there\'s no room called "$roomText" on this job, so '
+            'the room is unchanged.',
           );
         } else {
           roomId = match;
@@ -601,8 +601,8 @@ OnlineImport readOnlineEditsFromSheets(
       if (qtyText.isNotEmpty) {
         final parsed = double.tryParse(qtyText.replaceAll(',', ''));
         if (parsed == null) {
-          problems.add('$where: "$qtyText" is not a number of units - left as '
-              'it was.');
+          problems.add('$where: "$qtyText" isn\'t a number of units, so it\'s '
+              'unchanged.');
           qty = existing?.qty ?? 0;
         } else {
           qty = parsed;
@@ -641,8 +641,8 @@ OnlineImport readOnlineEditsFromSheets(
       final existing = id.isEmpty ? null : against?.poById(id);
       if (id.isNotEmpty && against != null && existing == null) {
         problems.add(
-          '$where is not a purchase order on this job - it was probably '
-          'removed here after the copy went out. Skipped.',
+          '$where isn\'t a purchase order on this job. It was probably '
+          'removed here after the copy went out, so it was skipped.',
         );
         continue;
       }
@@ -650,8 +650,8 @@ OnlineImport readOnlineEditsFromSheets(
       final number = (row['po'] ?? '').trim();
       if (number.isEmpty) {
         problems.add(
-          '$where has no PO number, and a purchase order is the number - '
-          'skipped.',
+          '$where has no PO number, and a purchase order is its number, so it '
+          'was skipped.',
         );
         continue;
       }

@@ -259,8 +259,8 @@ class _SignInPageState extends State<_SignInPage> {
                           padding: const EdgeInsets.only(top: 6),
                           child: Text(
                             'You can skip this and connect later from the '
-                            'cloud button in the top bar; the app works '
-                            'from its own files until then.',
+                            'cloud button in the top bar. Until then, the app '
+                            'works from its own files.',
                             style: TextStyle(
                               color: scheme.onSurfaceVariant,
                               fontSize: 13,
@@ -300,7 +300,7 @@ class _SignInPageState extends State<_SignInPage> {
                             _found!
                                 ? 'Found $login on the share.'
                                 : 'No one called $login has used the CTS apps '
-                                      'yet. Check the spelling - a new name '
+                                      'yet. Check the spelling. A new name '
                                       'starts with default settings.',
                             style: TextStyle(
                               color: _found!

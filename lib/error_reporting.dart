@@ -242,9 +242,9 @@ class _UndrawablePanel extends StatelessWidget {
           alignment: Alignment.topLeft,
           child: Text(
             'This part of the page could not be drawn.\n\n'
-            'What went wrong has been written to $logPath. Nothing has been '
-            'saved over, and the rest of the app is still working. Switching '
-            'tabs and coming back usually clears it.',
+            'The error is written to $logPath. Nothing\'s been saved over, '
+            'and the rest of the app still works. Switching tabs and coming '
+            'back usually clears it.',
             maxLines: 8,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(

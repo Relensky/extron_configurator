@@ -109,9 +109,9 @@ class _CustomCycleDialogState extends State<_CustomCycleDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Every position is restated as though it were replaced on '
-                'this cycle, whatever life is recorded against it. It is a '
-                'what-if: nothing is saved.',
+                'Every position is restated as if it were replaced on '
+                'this cycle, whatever life is recorded against it. It\'s a '
+                'what-if, so nothing is saved.',
               ),
               const SizedBox(height: 14),
               TextField(
@@ -174,7 +174,7 @@ class AssumedCycleControl extends StatelessWidget {
 
     return Tooltip(
       message: on
-          ? 'A what-if. The sheet is restated on a $assumed-year cycle; '
+          ? 'A what-if. The sheet is restated on a $assumed-year cycle, and '
                 'nothing is saved.'
           : 'See what this would cost on a different refresh cycle. Nothing '
                 'is saved.',

@@ -106,7 +106,7 @@ class _LifecycleViewState extends State<LifecycleView> {
           child: Text(
             'Nothing to age yet.\n\n'
             'The replacement plan is built from the equipment on the AV Flow '
-            'tab - add devices there and record when each of them went in.',
+            'tab. Add devices there and record when each one went in.',
             textAlign: TextAlign.center,
           ),
         ),
@@ -282,9 +282,8 @@ class _LifecycleViewState extends State<LifecycleView> {
                   padding: const EdgeInsets.all(24),
                   child: Text(
                     'Every item in this room is off the refresh cycle.\n\n'
-                    'Nothing here falls due, which is a real answer for a '
-                    'room of brackets and plates - and the toggle above '
-                    'shows them.',
+                    'Nothing here falls due. For a room of brackets and plates, '
+                    'that\'s a real answer, and the toggle above shows them.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
@@ -485,7 +484,7 @@ class _EquipmentLifeDialogState extends State<_EquipmentLifeDialog> {
                 labelText: 'Life',
                 suffixText: 'yrs',
                 border: const OutlineInputBorder(),
-                helperText: 'blank or 0 = follow the catalog '
+                helperText: 'Leave blank or 0 to follow the catalog '
                     '($kDefaultEquipmentLifeYears by default)',
                 errorText: typed == null ? 'A whole number of years, up to 100'
                     : null,
@@ -510,8 +509,8 @@ class _EquipmentLifeDialogState extends State<_EquipmentLifeDialog> {
                       style: theme.textTheme.bodyMedium,
                     ),
                     subtitle: Text(
-                      'A fact about this box in this room - it runs longer '
-                      'hours, it was used, or refurbished.',
+                      'A fact about this box in this room: it runs longer '
+                      'hours, or it was used or refurbished.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
@@ -804,7 +803,7 @@ class _RoomInstallDateDialogState extends State<_RoomInstallDateDialog> {
       SnackBar(
         content: Text(
           changed == 0
-              ? 'Nothing to change - every item already carries that date.'
+              ? 'Nothing to change. Every item already has that date.'
               : '$changed item${changed == 1 ? '' : 's'} dated '
                   '${formatEquipmentDate(_date)}.',
         ),
@@ -831,8 +830,8 @@ class _RoomInstallDateDialogState extends State<_RoomInstallDateDialog> {
           children: [
             Text(
               'Everything in a room that was refreshed together went in the '
-              'same week. Set that date once here rather than eleven times '
-              'down the list.',
+              'same week. Set that date once here and skip typing it eleven '
+              'times down the list.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -862,8 +861,8 @@ class _RoomInstallDateDialogState extends State<_RoomInstallDateDialog> {
                       style: theme.textTheme.bodyMedium,
                     ),
                     subtitle: Text(
-                      'Finishes the survey. Nothing already recorded is '
-                      'touched.',
+                      'Finishes the survey. Nothing already recorded '
+                      'changes.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
@@ -877,8 +876,8 @@ class _RoomInstallDateDialogState extends State<_RoomInstallDateDialog> {
                       style: theme.textTheme.bodyMedium,
                     ),
                     subtitle: Text(
-                      'The room was redone. This OVERWRITES dates that are '
-                      'already there - one press of Undo takes it back.',
+                      'The room was redone. This overwrites dates that are '
+                      'already there. One press of Undo takes it back.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
@@ -1112,12 +1111,12 @@ class LifecycleEverythingChunk extends StatelessWidget {
     return Tooltip(
       message:
           'What it would cost to replace every position in $scope at once, '
-          'whatever its age. Not a request - this is the figure a long-range '
-          'budget is sized against, and what "we cannot do it all at once" is '
-          'about.'
+          'whatever its age. Nobody expects to spend it. It\'s the figure a '
+          'long-range budget is sized against, and the number behind "we '
+          'can\'t do it all at once".'
           '${undated > 0 ? '\n\nCounts the $undated undated item'
                 '${undated == 1 ? '' : 's'} too: they have a price even '
-                'though they fall due in no year.' : ''}',
+                'though they don\'t fall due in any year.' : ''}',
       // A FIXED RULE RATHER THAN A STRETCHED ONE. This sits in a [Wrap], which
       // hands its children unbounded height - so a divider told to match its
       // siblings has nothing to match, and asking for the row's intrinsic
@@ -1547,11 +1546,11 @@ class _ItemRow extends StatelessWidget {
           child: Tooltip(
             message: item.replacedByAnother
                 ? '${item.node.model} is retired. This is what a '
-                      '${item.replacementModel} costs - which is what would '
+                      '${item.replacementModel} costs, since that\'s what would '
                       'actually be bought.'
                 : item.costIsEstimate
-                ? 'Typical price for its category - the catalog has no price '
-                      'for this model'
+                ? 'Typical price for its category (the catalog has no price '
+                      'for this model)'
                 : 'Catalog price for this model',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -1636,7 +1635,7 @@ class _ItemRow extends StatelessWidget {
         key: ValueKey('lifecycle_never_${item.node.id}'),
         tooltip: never
             ? 'Put this back on the refresh cycle'
-            : 'This never needs replacing - take it off the plan',
+            : 'This never needs replacing, so take it off the plan',
         iconSize: gridMetric(context, 20),
         constraints: BoxConstraints.tightFor(
           width: gridMetric(context, 40),

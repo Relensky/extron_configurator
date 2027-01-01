@@ -175,7 +175,7 @@ Future<bool> saveSheetPicture(
   if (bytes == null) {
     showTimedSnackBar(
       messenger,
-      const SnackBar(content: Text('The plan could not be captured.')),
+      const SnackBar(content: Text('Couldn\'t capture the plan.')),
     );
     return false;
   }
@@ -195,7 +195,7 @@ Future<bool> saveSheetPicture(
   } catch (e) {
     showTimedSnackBar(
       messenger,
-      SnackBar(content: Text('The picture could not be written: $e')),
+      SnackBar(content: Text('Couldn\'t write the picture: $e')),
     );
     return false;
   }
@@ -358,7 +358,7 @@ class _LifecyclePictureDialogState extends State<_LifecyclePictureDialog> {
         if (mounted) {
           showTimedSnackBar(
             ScaffoldMessenger.of(context),
-            const SnackBar(content: Text('The plan could not be captured.')),
+            const SnackBar(content: Text('Couldn\'t capture the plan.')),
           );
         }
         return;
@@ -556,7 +556,7 @@ Future<void> saveLifecycleWorkbook(
     showTimedSnackBar(
       messenger,
       SnackBar(
-        content: Text('Could not save ${path.basename(picked)}: $e'),
+        content: Text('Couldn\'t save ${path.basename(picked)}: $e'),
         backgroundColor: snackErrorFillOn(messenger),
       ),
     );

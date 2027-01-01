@@ -901,9 +901,9 @@ class _ProjectionCalculatorDialogState
       builder: (ctx) => AlertDialog(
         title: const Text('Lock in these numbers?'),
         content: Text(
-          'They are kept with this device as approved by '
-          '${name.isEmpty ? 'you' : name}, and nothing in the calculator or '
-          'on the floor plan can change them until they are unlocked.',
+          'They\'re kept with this device as approved by '
+          '${name.isEmpty ? 'you' : name}. Nothing in the calculator or '
+          'on the floor plan can change them until they\'re unlocked.',
         ),
         actions: [
           TextButton(
@@ -1610,7 +1610,7 @@ class _ProjectionCalculatorDialogState
                 'above the ceiling. Lower the image bottom or pick a smaller '
                 'screen.',
           if (lens.low > _ceilingFt - 0.5)
-            'The lens cannot sit below the ceiling at this image height, even '
+            'The lens can\'t sit below the ceiling at this image height, even '
                 'with the lens shift. Lower the image or use more shift.',
           if (widget.roomDepthFt > 0 && distance > widget.roomDepthFt + 0.01)
             'The throw is longer than the room is deep '
@@ -1682,7 +1682,7 @@ class _ProjectionCalculatorDialogState
             key: const ValueKey('projection_contrast'),
           ),
         Text(
-          'About 16 ft-L suits a dark room; 50 and up holds up with the '
+          'About 16 ft-L suits a dark room. 50 and up holds up with the '
           'lights on. Rated lumens drop as a lamp ages.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

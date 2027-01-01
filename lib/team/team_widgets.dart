@@ -161,7 +161,7 @@ class TeamAvatars extends ChangeNotifier {
     final dot = picture.lastIndexOf('.');
     final ext = dot < 0 ? '' : picture.substring(dot).toLowerCase();
     if (!types.contains(ext)) return 'Pick a PNG or JPEG picture.';
-    if (_folder.isEmpty) return 'There is no avatars folder to keep it in.';
+    if (_folder.isEmpty) return 'There\'s no avatars folder to keep it in.';
     try {
       await Directory(_folder).create(recursive: true);
       await _deletePictures(user);
@@ -171,7 +171,7 @@ class TeamAvatars extends ChangeNotifier {
       TeamHost.log('[TEAM] avatar set from $picture to $target');
       return '';
     } catch (e) {
-      return 'The picture could not be copied: $e';
+      return 'The picture couldn\'t be copied: $e';
     }
   }
 
@@ -305,8 +305,8 @@ class _TeamFeaturesSwitchState extends State<TeamFeaturesSwitch> {
         title: const Text('Team chat, who is online and working-on tags'),
         subtitle: const Text(
             'Shared with the other CTS apps through the team folder on the '
-            'file share. Turn off for a copy used on its own: the chat, '
-            'project threads and team buttons go away, and nothing is '
+            'file share. Turn it off for a copy you use on its own. The chat, '
+            'project threads and team buttons go away, and nothing gets '
             'written to the share.'),
         value: teamFeaturesOn,
         onChanged: (v) async {
@@ -516,7 +516,7 @@ class _TeamPage extends StatelessWidget {
     final presence = Team.presence;
     final theme = Theme.of(context);
     if (embedded && (presence == null || !presence.active)) {
-      return const Center(child: Text('The team folder is not set up.'));
+      return const Center(child: Text('The team folder isn\'t set up.'));
     }
     if (presence == null || !presence.active) {
       return AlertDialog(
@@ -529,7 +529,7 @@ class _TeamPage extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop()),
         ]),
         content: const Text(
-            'The team folder is not set up. Set the Team Folder in this '
+            'The team folder isn\'t set up. Set the Team Folder in this '
             "app's settings to the shared team folder first."),
       );
     }
@@ -566,9 +566,9 @@ class _TeamPage extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'Everyone online in any CTS app (and which one), the '
-                    'room they are looking at, what they have open to '
-                    'change, and what they are tagged as working on. '
-                    'Updates as soon as anyone moves.',
+                    'room they\'re looking at, what they have open to '
+                    'change, and what they\'re tagged as working on. '
+                    'It updates as soon as anyone moves.',
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: 8),
@@ -775,8 +775,8 @@ class RoomTeamStrip extends StatelessWidget {
               key: const ValueKey('room_chat_button'),
               visualDensity: VisualDensity.compact,
               tooltip: count == 0
-                  ? 'Team chat - go to or start the $room thread'
-                  : 'Team chat - $room thread: $count message${count == 1 ? '' : 's'}'
+                  ? 'Team chat: go to or start the $room thread'
+                  : 'Team chat, $room thread: $count message${count == 1 ? '' : 's'}'
                       '${unread > 0 ? ', $unread unread' : ''}',
               icon: Badge(
                 isLabelVisible: unread > 0 || count > 0,
@@ -876,8 +876,8 @@ class _TeamEditingScopeState extends State<TeamEditingScope> {
                             child: Text(
                               '${others.map((p) => p.label).join(', ')} '
                               '${others.length == 1 ? 'is' : 'are'} also editing '
-                              '${widget.label} - the last save wins, so agree '
-                              'who goes first.',
+                              '${widget.label}. The last save wins, so agree '
+                              'on who goes first.',
                               style:
                                   TextStyle(color: scheme.onTertiaryContainer),
                             ),
@@ -1726,7 +1726,7 @@ class _ChatBodyState extends State<_ChatBody> {
         attachments.add(await chat.savePicture(p.bytes, p.ext,
             width: p.width, height: p.height));
       } catch (e) {
-        problem = 'The picture could not be saved to the team folder: $e';
+        problem = 'The picture couldn\'t be saved to the team folder: $e';
         break;
       }
     }
@@ -1804,7 +1804,7 @@ class _ChatBodyState extends State<_ChatBody> {
         allowedExtensions: kChatPictureExtensions.toList(),
       );
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not open the file picker: $e');
+      if (mounted) setState(() => _error = 'Couldn\'t open the file picker: $e');
       return;
     }
     for (final f in files) {
@@ -1826,7 +1826,7 @@ class _ChatBodyState extends State<_ChatBody> {
             bytes, path.substring(dot + 1).toLowerCase(), size.$1, size.$2,
             name: f.name)));
       } catch (e) {
-        if (mounted) setState(() => _error = 'Could not read ${f.name}: $e');
+        if (mounted) setState(() => _error = 'Couldn\'t read ${f.name}: $e');
       }
     }
     _focus.requestFocus();
@@ -2005,8 +2005,8 @@ class _ChatBodyState extends State<_ChatBody> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Text('The team folder is not set up, so there is nowhere to '
-              'keep the chat. It is the "team" folder beside processors.json.'),
+          child: Text('The team folder isn\'t set up, so there\'s nowhere to '
+              'keep the chat. It\'s the "team" folder beside processors.json.'),
         ),
       );
     }
@@ -2818,7 +2818,7 @@ class _ChatBodyState extends State<_ChatBody> {
             key: const ValueKey('team_chat_favorite'),
             tooltip: _isFavorite(chat.channel)
                 ? 'Remove from favorites'
-                : 'Add to favorites - kept at the top of the list',
+                : 'Add to favorites (they stay at the top of the list)',
             icon: Icon(
                 _isFavorite(chat.channel)
                     ? Icons.star
@@ -2964,7 +2964,7 @@ class _ChatBodyState extends State<_ChatBody> {
             dense: true,
             leading: const Icon(Icons.add_comment_outlined, size: 20),
             title: Text(r),
-            subtitle: const Text('No thread yet - start one'),
+            subtitle: const Text('No thread yet. Start one'),
             onTap: () => _openThread(roomChannel(r)),
           ),
         if (q.isEmpty)
@@ -3744,7 +3744,7 @@ class _ChatBodyState extends State<_ChatBody> {
                 : Icons.visibility_outlined,
             tooltip: ChatFormatController.hideMarkers.value
                 ? 'Show the style codes'
-                : 'Hide the style codes - show only the styled words',
+                : 'Hide the style codes and show only the styled words',
             on: ChatFormatController.hideMarkers.value,
             size: 30,
             onPressed: () {
@@ -3988,7 +3988,7 @@ class _ChatBodyState extends State<_ChatBody> {
                     dense: true,
                     leading: const Icon(Icons.add_comment_outlined, size: 20),
                     title: Text(r),
-                    subtitle: const Text('No thread yet - start one'),
+                    subtitle: const Text('No thread yet. Start one'),
                     onTap: () => _openThread(roomChannel(r)),
                   ),
                 for (final p in projects)
@@ -3997,7 +3997,7 @@ class _ChatBodyState extends State<_ChatBody> {
                     dense: true,
                     leading: const Icon(Icons.work_outline, size: 20),
                     title: Text(p),
-                    subtitle: const Text('Project - no thread yet, start one'),
+                    subtitle: const Text('Project. No thread yet, so start one'),
                     onTap: () => _openThread(projectChannel(p)),
                   ),
                 if (everyone.isNotEmpty) label('MESSAGE SOMEONE'),
@@ -4968,7 +4968,7 @@ class _GifPickerState extends State<_GifPicker> {
         _loading = false;
         _problem = e is StateError
             ? e.message
-            : 'GIF search could not be reached ($e).';
+            : 'GIF search couldn\'t be reached ($e).';
       });
     }
   }
@@ -5329,7 +5329,7 @@ class _TeamChatStandaloneState extends State<TeamChatStandalone> {
 
   @override
   Widget build(BuildContext context) => widget.teamFolder.isEmpty
-      ? const Center(child: Text('No team folder - set one in the app settings.'))
+      ? const Center(child: Text('No team folder. Set one in the app settings.'))
       : _ChatBody(chat: _chat, draft: _draft);
 }
 

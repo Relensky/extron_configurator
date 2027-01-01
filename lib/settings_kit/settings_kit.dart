@@ -227,8 +227,8 @@ class _AppLogsSettingsSectionState extends State<AppLogsSettingsSection> {
     return SettingsSection(
       id: 'app_logs',
       title: 'Application logs',
-      summary: 'View logs, the time zone they are shown in, and where they '
-          'are kept',
+      summary: 'View logs, the time zone they\'re shown in, and where they\'re '
+          'kept',
       icon: Icons.receipt_long_outlined,
       children: [
         Wrap(
@@ -620,7 +620,7 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
                           : reachable
                               ? 'Reachable.'
                               : 'Not reachable from this computer. Set it '
-                                  'once you are on the network.',
+                                  'once you\'re on the network.',
                   style: small,
                 ),
               ],
@@ -727,9 +727,9 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
             children: [
               Text(widget.intro ??
                   'Check where the app reads its files and data from. Green '
-                      '= found, red = not found (you can still finish and '
-                      'set it later in Settings). Choices are saved at once, '
-                      'and this will not appear again once you finish.'),
+                      'means found and red means not found (you can still finish '
+                      'and set it later in Settings). Your choices save right '
+                      'away, and you won\'t see this again once you finish.'),
               if (widget.dataSource != null) ...[
                 const SizedBox(height: 14),
                 _dataSourceBox(widget.dataSource!),

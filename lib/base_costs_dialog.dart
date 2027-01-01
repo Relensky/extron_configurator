@@ -104,13 +104,13 @@ class _BaseCostsDialogState extends State<_BaseCostsDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'One typical unit price per category at each published tier, '
-              'used when a device on the diagram has no model chosen or the '
-              'catalog does not price the one it has. A price typed on the '
+              'One typical unit price per category at each published tier. '
+              'It\'s used when a device on the diagram has no model chosen, or '
+              'the catalog doesn\'t price the one it has. A price typed on the '
               'room, or a catalog price for the actual model, always wins. '
-              'A tier left blank falls back to the other one and the estimate '
-              'says so; both blank means "not set", and the line is reported '
-              'as unpriced rather than costed at nothing.',
+              'Leave a tier blank and it falls back to the other one, and the '
+              'estimate says so. Leave both blank and it\'s "not set": the '
+              'line shows as unpriced instead of costing nothing.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -304,7 +304,7 @@ class _BaseCostsDialogState extends State<_BaseCostsDialog> {
           onPressed: () async {
             final saved = await provider.saveBaseCosts();
             if (saved.isEmpty) {
-              _snack('Could not save the base costs.', error: true);
+              _snack('Couldn\'t save the base costs.', error: true);
               return;
             }
             setState(() => _dirty = false);
@@ -348,7 +348,7 @@ class _BaseCostsDialogState extends State<_BaseCostsDialog> {
     final saved = await provider.baseCosts.save(toPath: output);
     if (!mounted) return;
     if (saved.isEmpty) {
-      _snack('Could not write the base costs.', error: true);
+      _snack('Couldn\'t write the base costs.', error: true);
       return;
     }
     setState(() => _dirty = false);

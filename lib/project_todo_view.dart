@@ -114,10 +114,10 @@ List<Widget> todoSlivers(BuildContext context, ProjectEstimate estimate) {
           child: Center(
             child: Text(
               'Nothing on the list.\n\n'
-              'This is the job\'s own notebook - the change the client asked '
-              'for, the vendor to chase, the room whose scope is not settled. '
-              'It is saved with the project, so it is still here the next time '
-              'somebody opens it.',
+              'This is the job\'s own notebook: the change the client asked '
+              'for, the vendor to chase, the room whose scope isn\'t settled. '
+              'It\'s saved with the project, so it\'ll still be here the next '
+              'time you or anyone else opens it.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -863,7 +863,7 @@ class _TodoRow extends StatelessWidget {
               IconButton(
                 key: ValueKey('todo_block_${todo.id}'),
                 tooltip: blocked
-                    ? 'Back on the list - this can be picked up again'
+                    ? 'Back on the list, so it can be picked up again'
                     : 'Waiting on somebody else',
                 icon: Icon(
                   blocked ? Icons.play_circle_outline : Icons.pause_circle_outline,
@@ -944,11 +944,11 @@ class TodoReminderButton extends StatelessWidget {
       if (problem != null && email) {
         // No Outlook: show the file so it can be attached by hand.
         await provider.revealInFileManager(file);
-        problem = '$problem The reminder file is open in Explorer to attach '
-            'by hand.';
+        problem = '$problem The reminder file is open in Explorer so you can '
+            'attach it by hand.';
       }
     } catch (e) {
-      problem = 'The reminder could not be written: $e';
+      problem = 'Couldn\'t write the reminder: $e';
     }
     if (problem == null) {
       AppLogger.logAction(
@@ -968,7 +968,7 @@ class TodoReminderButton extends StatelessWidget {
           problem ??
               (email
                   ? 'A new email has the reminder attached.'
-                  : 'The reminder is open - save it in your calendar.'),
+                  : 'The reminder is open. Save it in your calendar.'),
         ),
       ),
     );
@@ -1126,7 +1126,7 @@ class _AttachmentChip extends StatelessWidget {
         title: Text('Remove ${p.basename(stored)}?'),
         content: const Text(
           'The file comes off this note and the project\'s copy of it is '
-          'deleted. The original you attached it from is not touched.',
+          'deleted. The original you attached it from stays where it is.',
         ),
         actions: [
           TextButton(
@@ -1348,7 +1348,7 @@ class _ImageViewerDialog extends StatelessWidget {
             child: Image.file(
               File(file),
               errorBuilder: (_, _, _) =>
-                  const Text('This picture could not be read.'),
+                  const Text('This picture can\'t be read.'),
             ),
           ),
         ),

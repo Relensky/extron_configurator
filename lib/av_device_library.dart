@@ -335,42 +335,43 @@ String categoryLimits(String category, {bool hasPorts = true}) {
   final c = category.trim();
   final lower = c.toLowerCase();
   if (c.isEmpty) {
-    return 'No category: offered as equipment, but never budgeted from a '
-        'base cost when it has no price, and left out of category totals '
+    return 'No category: it shows up as equipment, but it won\'t get a base '
+        'cost when it has no price, and it\'s left out of category totals '
         'and tidy-ups.';
   }
   if (lower == kCategoryCable.toLowerCase()) {
     return 'Cable: priced against the diagram\'s cable runs of its signal '
-        'type and offered in Add cable. Kept out of Add equipment and the '
-        'new-device wizard.';
+        'type, and you\'ll find it in Add cable. It stays out of Add '
+        'equipment and the new-device wizard.';
   }
   if (lower == kCategoryConsumable.toLowerCase()) {
-    return 'Consumable: kept out of Add equipment, the rack parts list and '
-        'the new-device wizard.';
+    return 'Consumable: it stays out of Add equipment, the rack parts list '
+        'and the new-device wizard.';
   }
   if (lower == kCategoryMisc.toLowerCase()) {
     return hasPorts
-        ? 'AV / Misc with connectors: treated as equipment. With no '
-              'connectors it becomes a billed line offered only in Other '
-              'items.'
+        ? 'AV / Misc with connectors: treated as equipment. Take the '
+              'connectors off and it becomes a billed line you\'ll find '
+              'only in Other items.'
         : 'AV / Misc with no connectors: a billed line (license, mount, '
-              'trip charge) offered only in Other items, never in Add '
-              'equipment.';
+              'trip charge) that shows up only in Other items. It won\'t '
+              'appear in Add equipment.';
   }
   if (kRackItemCategories.any((r) => r.toLowerCase() == lower)) {
-    return 'Rack part: offered on the rack editor\'s parts list and in Add '
-        'rack hardware. Kept out of Add equipment and the new-device wizard.';
+    return 'Rack part: it shows up on the rack editor\'s parts list and in Add '
+        'rack hardware. It stays out of Add equipment and the new-device wizard.';
   }
   if (kTrackedCategories.any((t) => t.toLowerCase() == lower)) {
-    return 'Equipment: offered in Add equipment and the new-device wizard, '
-        'and budgeted at the $c base cost when it has no price of its own.';
+    return 'Equipment: it shows up in Add equipment and the new-device wizard. '
+        'With no price of its own, it\'s budgeted at the $c base cost.';
   }
   if (lower == kCategoryStandaloneSwitch.toLowerCase()) {
-    return 'Network switch with no control module: offered in Add equipment, '
-        'but not tied to a config section or budgeted from a base cost.';
+    return 'Network switch with no control module: it shows up in Add '
+        'equipment, but it isn\'t tied to a config section and doesn\'t get '
+        'a base cost.';
   }
-  return 'Not a category the app tracks: offered as equipment, but never '
-      'budgeted from a base cost when it has no price.';
+  return 'Not a category the app tracks: it shows up as equipment, but it '
+      'won\'t get a base cost when it has no price.';
 }
 
 /// A model's connector set, and everything else about the box that the room
@@ -1903,11 +1904,11 @@ class AvDeviceLibrary {
           (e.osError?.errorCode == 5 ||
               (e.osError?.message.toLowerCase().contains('denied') ?? false));
       lastSaveError = denied
-          ? 'Windows will not let this account write to $target. Set the '
-              'Root Folder (or the catalog file) in Settings to a folder you '
-              'can write to, or reinstall this version, which opens up the '
+          ? 'Windows won\'t let this account write to $target. In Settings, '
+              'point the Root Folder (or the catalog file) at a folder you '
+              'can write to. Or reinstall this version, which opens up the '
               'install folder.'
-          : 'Could not write $target: '
+          : 'Couldn\'t write $target: '
               '${e is FileSystemException ? e.osError?.message ?? e.message : e}';
       return '';
     }

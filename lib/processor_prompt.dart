@@ -81,7 +81,7 @@ class NoProcessorPrompt extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'A processor from the catalog goes on the AV flow and the cost '
-                'estimate. A deployment processor is picked in App Config.',
+                'estimate. You pick a deployment processor in App Config.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

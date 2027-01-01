@@ -163,7 +163,7 @@ class _RoomProjectViewState extends State<RoomProjectView> {
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'This room\'s config is not in a ControlScript code folder '
+            'This room\'s config isn\'t in a ControlScript code folder '
             '(<Room>/code/upload_to_root/config.json), so it has no project '
             'JSON to make or edit here.',
             textAlign: TextAlign.center,
@@ -246,14 +246,14 @@ class _RoomProjectViewState extends State<RoomProjectView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${path.basename(files.projectFile)} does not exist yet.',
+              Text('${path.basename(files.projectFile)} doesn\'t exist yet.',
                   style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
               const Text(
-                'Start from another room\'s project - its settings, devices '
-                'and touch panel layouts, renamed for this room, with this '
-                'room\'s own LAN addresses left to fill in - or from a '
-                'processor and a touch panel.',
+                'Start from another room\'s project or from a processor and a '
+                'touch panel. Another room\'s project brings its settings, '
+                'devices and touch panel layouts, renamed for this room, and '
+                'leaves this room\'s own LAN addresses for you to fill in.',
               ),
               const SizedBox(height: 12),
               Wrap(

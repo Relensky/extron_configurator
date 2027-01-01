@@ -161,8 +161,8 @@ String onlineIndexJson(List<OnlineIndexEntry> entries, {DateTime? at}) {
   final ordered = sortOnlineIndex(entries);
   return const JsonEncoder.withIndent('    ').convert({
     '__readme':
-        'What is published in this folder and what belongs to what. Written '
-        'by Room Config Builder every time something is published here. '
+        'What\'s published in this folder and what goes with what. Room '
+        'Config Builder writes this every time something\'s published here. '
         'Documents are joined by "source", the path each was published from. '
         'Safe to delete: the next publish writes it again.',
     'generated': (at ?? DateTime.now()).toIso8601String(),

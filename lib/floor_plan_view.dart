@@ -404,7 +404,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
       viewportKey: _viewportKey,
       minScale: kPlanMinScale,
     );
-    if (!fitted) _snack('The plan is still drawing - try again.');
+    if (!fitted) _snack('The plan is still drawing. Try again in a moment.');
   }
 
   /// Zoom by [factor] about the middle of the view.
@@ -573,8 +573,8 @@ class _FloorPlanViewState extends State<FloorPlanView> {
           provider.removeAvLocationMarker(plan.id, id);
           setState(() => _selectedLocationId = '');
           _snack(
-            '$name taken off ${plan.name}. The location itself is '
-            'untouched - undo, or click the sheet again to put it back.',
+            '$name taken off ${plan.name}. The location itself isn\'t '
+            'touched. Undo, or click the sheet again to put it back.',
           );
           return KeyEventResult.handled;
         case Shortcut.deselect:
@@ -723,7 +723,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Some of what is placed on this sheet is past the edge of the '
+            'Some of what\'s placed on this sheet sits past the edge of the '
             'drawing. Enlarge the drawing (to ${(grow * 100).round()}%, same '
             'shape) to bring it all on.',
             style: TextStyle(color: scheme.onTertiaryContainer),
@@ -824,7 +824,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
     }
     if (!mounted) return;
     if (pictures.isEmpty) {
-      _snack('There is no picture on the clipboard to paste. Copy one '
+      _snack('There\'s no picture on the clipboard to paste. Copy one '
           '(a screenshot, or Copy image in a browser or PDF viewer) first.');
       return;
     }
@@ -1161,7 +1161,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
     final model = provider.avFlowModel;
     final sections = locationSections(model);
     if (sections.isEmpty) {
-      _snack('Nothing to report yet - no locations, runs or callouts.');
+      _snack('Nothing to report yet. There are no locations, runs or callouts.');
       return;
     }
     final title = model.roomTitle.isEmpty ? 'Floor plan' : model.roomTitle;
@@ -1177,7 +1177,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
     final model = provider.avFlowModel;
     final sections = locationSections(model);
     if (sections.isEmpty) {
-      _snack('Nothing to report yet - no locations, runs or callouts.');
+      _snack('Nothing to report yet. There are no locations, runs or callouts.');
       return;
     }
     await previewReportPdf(
@@ -1206,7 +1206,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
     final model = provider.avFlowModel;
     final sections = locationSections(model);
     if (sections.isEmpty) {
-      _snack('Nothing to report yet - no locations, runs or callouts.');
+      _snack('Nothing to report yet. There are no locations, runs or callouts.');
       return;
     }
     final title = model.roomTitle.isEmpty ? 'Floor plan' : model.roomTitle;
@@ -1864,8 +1864,8 @@ class _FloorPlanViewState extends State<FloorPlanView> {
         title: Text('Remove ${sheet.name}?'),
         content: Text(
           sheet.callouts.isEmpty && sheet.markers.isEmpty
-              ? 'The sheet goes; the drawing file it points at stays where it '
-                  'is.'
+              ? 'The sheet goes, but the drawing file it points at stays where '
+                  'it is.'
               : 'The sheet goes, and with it '
                   '${[
                     if (sheet.callouts.isNotEmpty)
@@ -1875,9 +1875,9 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                       '${sheet.markers.length} location marker'
                           '${sheet.markers.length == 1 ? '' : 's'}',
                   ].join(' and ')}. The drawing file it points at stays where '
-                  'it is, and the room\'s locations themselves are not touched '
-                  '- they belong to the room, and only where they are DRAWN '
-                  'belongs to this sheet.',
+                  'it is. The room\'s locations aren\'t touched either: they '
+                  'belong to the room, and only where they\'re drawn belongs '
+                  'to this sheet.',
         ),
         actions: [
           TextButton(
@@ -1922,19 +1922,19 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                 children: [
                   Text(
                     sheet.hasImage
-                        ? 'What sits behind the drawing. An architect export '
-                            'is black ink on nothing, so a scan that brings no '
-                            'background of its own wants one of the light '
+                        ? 'What sits behind the drawing. An architect\'s export '
+                            'is black ink on nothing, so if a scan has no '
+                            'background of its own, put one of the light '
                             'papers under it.'
-                        : 'This sheet has no drawing, so the color IS the '
+                        : 'This sheet has no drawing, so the color is the '
                             'sheet.',
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Everything printed on the sheet - run labels, the key - '
-                    'takes its ink from the paper, so every color here reads '
-                    'either way.',
+                    'Everything printed on the sheet, like run labels and the '
+                    'key, takes its ink from the paper, so every color here '
+                    'reads either way.',
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
@@ -2155,8 +2155,8 @@ class _FloorPlanViewState extends State<FloorPlanView> {
         FilterChip(
           avatar: const Icon(Icons.legend_toggle, size: 18),
           label: const Text('Key'),
-          tooltip: 'Draw the key on the sheet - it is part of the '
-              'exported image',
+          tooltip: 'Draw the key on the sheet. It\'s part of the '
+              'exported image.',
           selected: !plan.keyHidden,
           onSelected: (v) => provider.updateAvFloorPlan(
             plan.copyWith(keyHidden: !v),
@@ -2560,10 +2560,10 @@ class _FloorPlanViewState extends State<FloorPlanView> {
             width: 480,
             child: Text(
               'Import the room\'s plan, then drag its locations onto it. Every '
-              'device and jack field that names a location is placed with it, '
-              'so the plan stays worth keeping without dragging each box on '
-              'by hand.\n\nThe counts above and the location report work '
-              'whether or not a plan is imported.',
+              'device and jack field that names a location comes along with '
+              'it, so you don\'t have to drag each box on by hand.\n\nThe '
+              'counts above and the location report work whether or not '
+              'you\'ve imported a plan.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -2722,7 +2722,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                   : plan.hasImage
                       ? Center(
                           child: Text(
-                            'The plan image could not be found at\n'
+                            'Can\'t find the plan image at\n'
                             '$_imagePath',
                             textAlign: TextAlign.center,
                           ),
@@ -3244,7 +3244,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
   Widget _keyMore(bool dark, int hidden) => Padding(
     padding: const EdgeInsets.only(top: 1),
     child: Text(
-      '+$hidden more - see the location report',
+      '+$hidden more in the location report',
       style: TextStyle(
         fontSize: 8.5,
         fontStyle: FontStyle.italic,
@@ -3670,10 +3670,10 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'An architectural plan is a line drawing, and text dropped '
-                    'straight onto one lands on a wall. Every label is printed '
-                    'on a plate; this is what color that plate and the words '
-                    'on it are, on ${sheet.name}.',
+                    'An architectural plan is a line drawing, so text dropped '
+                    'straight onto one lands on a wall. That\'s why every label '
+                    'is printed on a plate. These are the colors of the plate '
+                    'and its words on ${sheet.name}.',
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: 14),
@@ -3925,10 +3925,10 @@ class _FloorPlanViewState extends State<FloorPlanView> {
             ),
           if (missing > 0)
             Tooltip(
-              message: 'At least one end of a run has to be on THIS sheet '
-                  'before it can be drawn - with one end placed it leaves the '
-                  'page as a squiggle. Turn on "Place locations" and click '
-                  'where the missing end goes.',
+              message: 'At least one end of a run has to be on this sheet '
+                  'before it can be drawn. Once one end is placed, the run '
+                  'leaves the page as a squiggle. Turn on "Place locations" '
+                  'and click where the missing end goes.',
               child: Text(
                 '$missing run${missing == 1 ? '' : 's'} not on this sheet',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -4829,9 +4829,9 @@ class _FloorPlanViewState extends State<FloorPlanView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'How much light lands on the screens with the room in use. '
-                  'Screens and displays showing their viewing angle then '
-                  'show where the picture holds the contrast below.',
+                  'How much light lands on the screens when the room\'s in use. '
+                  'Screens and displays that show their viewing angle will '
+                  'then show where the picture holds the contrast below.',
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -5028,7 +5028,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'The projected image, for a screen whose model is not '
+                    'The projected image, for a screen whose model isn\'t '
                     'known.',
                   ),
                   const SizedBox(height: 12),
@@ -5615,7 +5615,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
         title: Text('Lock in ${device.label}?'),
         content: Text(
           'Its angle, reach and size are kept as approved by '
-          '${name.isEmpty ? 'you' : name}, and cannot be changed until it is '
+          '${name.isEmpty ? 'you' : name}, and can\'t be changed until it\'s '
           'unlocked.',
         ),
         actions: [
@@ -6194,8 +6194,8 @@ class _FloorPlanViewState extends State<FloorPlanView> {
       if (check != null) ...[
         PopupMenuButton<ReadingContent>(
           key: const ValueKey('plan_device_readable_content'),
-          tooltip: 'What is on the image: the plan shades where it reads, '
-              'and marks where each other kind of content stops reading',
+          tooltip: 'What\'s on the image. The plan shades where it reads '
+              'and marks where each other kind of content stops reading.',
           initialValue: _readingContent,
           onSelected: (c) => setState(() => _readingContent = c),
           itemBuilder: (_) => [
@@ -6651,7 +6651,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
             label: Text(device.locked ? 'Locked' : 'Lock'),
             tooltip: device.locked
                 ? 'Unlock so it can be dragged again'
-                : 'Lock it in place so it cannot be dragged or nudged',
+                : 'Lock it in place so it can\'t be dragged or nudged',
             selected: device.locked,
             onSelected: (v) => provider.updateAvPlanDevice(
               plan.id,
@@ -7104,7 +7104,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
         _scaleStart = null;
         _scaleHover = null;
       });
-      _snack('That line is too short - click two points further apart.');
+      _snack('That line is too short. Click two points further apart.');
       return;
     }
     final feetField = TextEditingController();
@@ -7504,8 +7504,8 @@ class _FloorPlanViewState extends State<FloorPlanView> {
               List<Offset>.from(bends)..removeAt(i),
             ),
             child: Tooltip(
-              message: 'Drag to route this run - it snaps square with the '
-                  'bends either side · double-click to drop it',
+              message: 'Drag to route this run (it snaps square with the '
+                  'bends either side) · double-click to drop it',
               child: Container(
                 width: r * 2,
                 height: r * 2,
@@ -7678,8 +7678,8 @@ class _FloorPlanViewState extends State<FloorPlanView> {
           ],
         ),
         Text(
-          'Add low voltage or other runs to document for contractors, or '
-          'internal use. Lines added transfer to the cabling tab.',
+          'Add low voltage or other runs to document for contractors or '
+          'for internal use. Lines you add carry over to the cabling tab.',
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 6),
@@ -7819,7 +7819,7 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                   controller: scaleController,
                   decoration: const InputDecoration(
                     labelText: 'Scale (plan pixels per foot)',
-                    helperText: 'Leave blank if the plan is not to scale, '
+                    helperText: 'Leave blank if the plan isn\'t to scale, '
                         'or use Set scale to draw it',
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
@@ -7833,10 +7833,10 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                 Text(
                   'An architectural export draws all the way to its border, so '
                   'the key, the callout list and the notes end up on top of the '
-                  'walls. This is paper added round the plan for them to sit '
-                  'on. It is part of the sheet, so it is in the exported image '
-                  'and in the workbook - and everything already drawn moves '
-                  'with the plan rather than sliding off it.',
+                  'walls. This adds paper around the plan for them to sit on. '
+                  'It\'s part of the sheet, so it shows up in the exported '
+                  'image and in the workbook. Everything already drawn moves '
+                  'with the plan instead of sliding off it.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
@@ -8009,8 +8009,8 @@ class _FloorPlanViewState extends State<FloorPlanView> {
                 children: [
                   Text(
                     'A marker on the plan and the thing it points at. The name '
-                    'is resolved from the room, so renaming a rack cannot '
-                    'leave the plan pointing at a name that no longer exists.',
+                    'comes from the room, so renaming a rack can\'t leave the '
+                    'plan pointing at a name that no longer exists.',
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
@@ -8741,8 +8741,8 @@ class _CountStrip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Text(
           model.locations.isEmpty
-              ? 'No locations yet - add some under "Locations" and set them on '
-                    'each device, and the jack and cable counts appear here.'
+              ? 'No locations yet. Add some under "Locations" and set them on '
+                    'each device, and the jack and cable counts show up here.'
               : 'Nothing is recorded at any location yet.',
           style: theme.textTheme.bodySmall,
         ),

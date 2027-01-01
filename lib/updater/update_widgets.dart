@@ -144,8 +144,8 @@ class _UpdateCardState extends State<_UpdateCard> {
       } else {
         icon = Icons.error_outline;
         iconColor = scheme.error;
-        title = 'The update was not installed';
-        body = '${outcome.message}\n\nYou are still on version '
+        title = 'The update wasn\'t installed';
+        body = '${outcome.message}\n\nYou\'re still on version '
             '${u.currentVersion ?? outcome.fromVersion}.';
       }
       actions = [
@@ -154,7 +154,7 @@ class _UpdateCardState extends State<_UpdateCard> {
     } else if (u.installFailed) {
       icon = Icons.error_outline;
       iconColor = scheme.error;
-      title = 'The update was not installed';
+      title = 'The update wasn\'t installed';
       body = u.errorMessage ?? 'Something went wrong.';
       actions = [
         TextButton(onPressed: u.dismissNotice, child: const Text('Dismiss')),
@@ -482,7 +482,7 @@ class _UpdateSettingsSectionState extends State<UpdateSettingsSection> {
                         ? 'Set by the ${FolderUpdater.folderEnvironmentVariable} '
                             'environment variable, which wins over this setting.'
                         : 'Where this app looks for a newer release. Leave it '
-                            'on the default unless you have been told '
+                            'on the default unless you\'ve been told '
                             'otherwise.',
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant),
@@ -506,8 +506,8 @@ class _UpdateSettingsSectionState extends State<UpdateSettingsSection> {
                                     ? 'Found. Not the default folder.'
                                     : 'Found.')
                                 : "Can't see this folder from this computer "
-                                    'right now - check the path, or that you '
-                                    'are on the network.',
+                                    'right now. Check the path, and that '
+                                    "you're on the network.",
                             helperMaxLines: 3,
                           ),
                           onChanged: (_) => setState(() {}),

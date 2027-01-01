@@ -148,7 +148,7 @@ Uint8List buildRoomWorkbookBytes({
         cablingSections(av),
         'Cabling',
         'No cabling drawing for this room yet. It builds itself from where '
-            'things are: name the places in the room, say which place each '
+            'things are. Name the places in the room, say which place each '
             'device is in, and the runs between them are counted off the '
             'signal flow.',
       ),

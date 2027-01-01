@@ -118,9 +118,9 @@ class ModelStandardsPane extends StatelessWidget {
         child: Text(
           'Nothing in this $scope has a category on it yet.\n\n'
           'A position gets one from the catalog entry for its model, or from '
-          'what it does in the room. Put the models into the catalog and every '
-          'kind of thing this $scope holds is listed here with what it is '
-          'budgeted at.',
+          'what it does in the room. Put the models into the catalog and '
+          'you\'ll see every kind of thing this $scope holds here, with what '
+          'it\'s budgeted at.',
           style: theme.textTheme.bodyMedium,
         ),
       );
@@ -162,12 +162,12 @@ class ModelStandardsPane extends StatelessWidget {
                   'Every kind of thing this $scope holds, what the plan '
                   'budgets it at, and what the same $scope would come to at a '
                   'model chosen out of the catalog today. Setting one writes '
-                  'the figure onto the base cost card - the same card the '
-                  'room cost page and both reports already price from - along '
-                  'with which model it was priced on and when, and it is one '
-                  'card for the whole app rather than one per $scope. The '
-                  'cycle restates what each of them comes to A YEAR, which is '
-                  'the figure a budget is written in.',
+                  'the figure onto the base cost card, along with the model it '
+                  'was priced on and when. That\'s the same card the room cost '
+                  'page and both reports already price from, and there\'s one '
+                  'for the whole app, not one per $scope. The cycle restates '
+                  'what each comes to a year, since that\'s the figure a '
+                  'budget is written in.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -516,12 +516,12 @@ class _StandardCardState extends State<_StandardCard> {
     final String text;
     if (card == null || !card.isSet) {
       text = 'The base cost card has no figure for this, so every position '
-          'with no catalog price of its own is reported as unpriced.';
+          'with no catalog price of its own shows as unpriced.';
     } else if (row.standard == null && card.standardModel.trim().isEmpty) {
-      text = 'A typed figure with no model behind it. Nobody can say what it '
-          'assumes.';
+      text = 'A typed figure with no model behind it, so there\'s no telling '
+          'what it assumes.';
     } else if (row.standard == null) {
-      text = 'Benchmarked on "${card.standardModel.trim()}", which is not in '
+      text = 'Benchmarked on "${card.standardModel.trim()}", which isn\'t in '
           'the catalog any more.';
     } else {
       text = 'Benchmarked on ${row.standard!.model}'
@@ -551,7 +551,7 @@ class _StandardCardState extends State<_StandardCard> {
   ) {
     if (unit <= 0) {
       return Text(
-        '${candidate.model} has no price in the catalog, so there is nothing '
+        '${candidate.model} has no price in the catalog, so there\'s nothing '
         'to compare. Put a price on the entry and it can be the benchmark.',
         style: theme.textTheme.bodySmall?.copyWith(
           color: errorTextOn(theme.colorScheme, theme.cardColor),
@@ -641,8 +641,8 @@ class _StandardCardState extends State<_StandardCard> {
       title: 'What is this year\'s ${row.category.toLowerCase()}?',
       actionLabel: 'Price it on this',
       currentModel: row.standard?.model,
-      note: 'Nothing is saved yet - the comparison against what the plan '
-          'budgets comes up first.',
+      note: 'Nothing\'s saved yet. You\'ll see how it compares with what the '
+          'plan budgets first.',
       only: inCategory.isEmpty ? null : inCategory,
     );
     if (picked == null) return;
@@ -690,7 +690,7 @@ class _StandardCardState extends State<_StandardCard> {
                     '(${formatMoney(unit, widget.currency)}). Every room, '
                     'report and plan that has no price of its own uses it.'
               : '${row.category} is now priced on ${model.model}, but the base '
-                    'cost card could not be written: $saved',
+                    'cost card couldn\'t be written: $saved',
         ),
       ),
     );

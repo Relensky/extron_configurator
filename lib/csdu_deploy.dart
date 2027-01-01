@@ -47,33 +47,33 @@ enum CsduDeployStatus {
   deployed('Deployed', true),
   loaded('Loaded in CSDU, not deployed (dry run)', true),
   failed('CSDU reported the deployment failed', false),
-  needsInput('CSDU is waiting for input - finish it in CSDU', false),
+  needsInput('CSDU is waiting for input. Finish it in CSDU', false),
   timedOut('No result from CSDU in time', false),
   stalled(
     'CSDU went quiet partway through the deployment, so the room was '
-    'stopped; it may need deploying again',
+    'stopped. It may need deploying again',
     false,
   ),
-  notRun('Could not drive CSDU', false),
+  notRun('Couldn\'t drive CSDU', false),
   noProject('No built project to deploy', false),
   wrongSystem(
-    'CSDU started deploying a different system - the queue was stopped; '
-    'check CSDU',
+    'CSDU started deploying a different system, so the queue was '
+    'stopped. Check CSDU',
     false,
   ),
   csduOpen(
-    'CSDU is open on your desktop - close it to deploy in the background, '
+    'CSDU is open on your desktop. Close it to deploy in the background, '
     'or turn off Run in the background',
     false,
   ),
   busy(
-    'CSDU was busy with another deployment (one left running?) - close it '
+    'CSDU was busy with another deployment (one left running?). Close it '
     'and deploy again',
     false,
   ),
   pushFailed(
-    'Could not send config.json and the WhereUsed sheet to the processor; '
-    'not deployed',
+    'Couldn\'t send config.json and the WhereUsed sheet to the processor, '
+    'so it wasn\'t deployed',
     false,
   ),
   stopped('Stopped', false),

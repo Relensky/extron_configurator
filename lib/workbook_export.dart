@@ -103,7 +103,7 @@ Future<void> exportRoomWorkbook(
       messenger,
       SnackBar(
         duration: const Duration(seconds: 6),
-        content: Text('Failed to save the workbook: $e'),
+        content: Text('Couldn\'t save the workbook: $e'),
         backgroundColor: snackErrorFillOn(messenger),
       ),
     );
@@ -174,9 +174,9 @@ Future<WorkbookScope?> askWorkbookScope(
                 roomFolderName(provider).replaceAll('_', ' '),
               ),
               subtitle: const Text(
-                'This room on its own: control, signal flow, locations, '
-                'cabling, racks, the estimate and the replacement plan, each '
-                'sheet illustrated with its own drawing.',
+                'Just this room: control, signal flow, locations, cabling, '
+                'racks, the estimate and the replacement plan. Each sheet '
+                'comes with its own drawing.',
               ),
               onTap: () => Navigator.of(ctx).pop(WorkbookScope.room),
             ),
@@ -232,7 +232,7 @@ Future<void> exportProjectWorkbook(
     showTimedSnackBar(
       messenger,
       const SnackBar(
-        content: Text('Add some rooms first - there is nothing to write.'),
+        content: Text('Add some rooms first. There\'s nothing to write yet.'),
       ),
     );
     return;
@@ -276,7 +276,7 @@ Future<void> exportProjectWorkbook(
       messenger,
       SnackBar(
         duration: const Duration(seconds: 6),
-        content: Text('The workbook could not be written: $e'),
+        content: Text('Couldn\'t write the workbook: $e'),
         backgroundColor: snackErrorFillOn(messenger),
       ),
     );
@@ -342,11 +342,11 @@ Future<void> exportWorkbookToGoogleSheets(
         content: const SizedBox(
           width: 480,
           child: Text(
-            'This copy has no Google sign-in built in. One can be set up '
+            'This copy has no Google sign-in built in. You can set one up '
             'under App Config > Working together > Advanced.\n\n'
             'Without one, the workbook is saved as an .xlsx and Google Sheets '
-            'opens in your browser: choose Open (the folder icon) > Upload and '
-            'drop the file in. Google converts it to a Sheet with every tab '
+            'opens in your browser. Choose Open (the folder icon) > Upload and '
+            'drop the file in, and Google turns it into a Sheet with every tab '
             'intact.',
           ),
         ),
@@ -405,7 +405,7 @@ Future<void> exportWorkbookToGoogleSheets(
         showTimedSnackBar(
           messenger,
           const SnackBar(
-            content: Text('Add some rooms first - there is nothing to write.'),
+            content: Text('Add some rooms first. There\'s nothing to write yet.'),
           ),
         );
         return;
@@ -433,7 +433,7 @@ Future<void> exportWorkbookToGoogleSheets(
       messenger,
       SnackBar(
         duration: const Duration(seconds: 6),
-        content: Text('Uploaded to Google Sheets as "$title" - it is open in '
+        content: Text('Uploaded to Google Sheets as "$title". It\'s open in '
             'your browser.'),
       ),
     );
@@ -490,7 +490,7 @@ Future<void> _publishToLiveSheet(
     SnackBar(
       duration: const Duration(seconds: 10),
       content: Text(
-        'The Google Sheet could not be updated: '
+        'Couldn\'t update the Google Sheet: '
         '${(sheetFailed.isEmpty ? result.failed : sheetFailed).join('; ')}',
       ),
       backgroundColor: snackErrorFillOn(messenger),

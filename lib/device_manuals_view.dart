@@ -37,7 +37,7 @@ Future<void> openManualDocument(BuildContext context, AppStateProvider provider,
     return;
   }
   if (!await openWebLink(context, uri.toString(), title: doc.title)) {
-    messenger.showSnackBar(SnackBar(content: Text('Could not open $uri')));
+    messenger.showSnackBar(SnackBar(content: Text('Couldn\'t open $uri')));
   }
 }
 
@@ -50,7 +50,7 @@ IconData _docIcon(ManualDocument d) =>
 String? _noCatalogText(AppStateProvider provider, ManualsCatalog? catalog) =>
     catalog != null && catalog.models.isNotEmpty
         ? null
-        : 'No manuals found in ${provider.effectiveManualsFolder}. Please add '
+        : 'No manuals found in ${provider.effectiveManualsFolder}. Add '
             'manuals to the folder (catalog\\manuals.json and files\\), or '
             'set App Config > Manuals Folder.';
 
@@ -79,8 +79,8 @@ Future<void> showDeviceManualsDialog(
             }
             final entry = catalog!.forModel(model);
             if (entry == null) {
-              return Text('"$model" is not in the manuals catalog yet. '
-                  'Running the Manuals tool\'s sync adds models GVE reports.');
+              return Text('"$model" isn\'t in the manuals catalog yet. '
+                  'Run the Manuals tool\'s sync to add the models GVE reports.');
             }
             if (!entry.hasDocuments) {
               return Text('${entry.displayName} is in the catalog, but no '

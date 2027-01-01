@@ -307,9 +307,9 @@ Future<void> _addOneOfEach(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Every part this job installs and holds none of gets one, on '
+              'Every part this job installs that has no spare gets one, on '
               'the shelf for the building. Parts that already have a spare '
-              'are left alone.',
+              'stay as they are.',
               style: Theme.of(ctx).textTheme.bodyMedium,
             ),
             const SizedBox(height: 10),
@@ -490,8 +490,8 @@ class _CoverageLine extends StatelessWidget {
 
     if (coverage == null) {
       return Text(
-        '${trimNumber(shelf.qty)} on the shelf. No room on this job is having '
-        'this part, so there is nothing to cover.',
+        '${trimNumber(shelf.qty)} on the shelf. No room on this job is getting '
+        'this part, so there\'s nothing to cover.',
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
@@ -1028,10 +1028,10 @@ class _RecommendedNote extends StatelessWidget {
             ? 'This job aims for $aim. All $parts '
                 '${parts == 1 ? 'part is' : 'parts are'} at or above it.'
             : 'This job aims for $aim. $under of $parts '
-                '${parts == 1 ? 'part is' : 'parts are'} under it - '
+                '${parts == 1 ? 'part is' : 'parts are'} under it, and '
                 '${trimNumber(units)} more ${units == 1 ? 'unit' : 'units'} '
-                'across the job would meet it. An aim, not a rule: only a part '
-                'with no spare at all is flagged.',
+                'across the job would meet it. It\'s an aim, so only a part '
+                'with no spare at all gets flagged.',
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
@@ -1179,7 +1179,7 @@ Future<void> showAddSpareDialog(
     messenger.showSnackBar(
       const SnackBar(
         content: Text(
-          'There is nothing to spare yet. Add rooms with equipment on them '
+          'There\'s nothing to spare yet. Add rooms with equipment on them '
           'first.',
         ),
       ),
@@ -1315,7 +1315,7 @@ class _AddSpareDialogState extends State<_AddSpareDialog> {
     final installed = _line.drawnQty;
     final typed = double.tryParse(_qty.text.trim()) ?? 0;
     if (installed <= 0) {
-      return 'No room on this job installs this part, so there is no share to '
+      return 'No room on this job installs this part, so there\'s no share to '
           'measure it against.';
     }
     if (typed <= 0) {

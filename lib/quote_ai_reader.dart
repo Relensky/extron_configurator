@@ -26,7 +26,7 @@ bool get quoteAiAvailable => _key.trim().isNotEmpty && _endpoint.trim().isNotEmp
 
 /// Why the AI reader is not offered, for a tooltip.
 const String quoteAiMissing =
-    'AI reading is not set up in this build (no Azure OpenAI key in '
+    'AI reading isn\'t set up in this build (no Azure OpenAI key in '
     'secrets.json).';
 
 const String _prompt = '''

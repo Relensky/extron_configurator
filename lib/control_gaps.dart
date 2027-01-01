@@ -183,7 +183,7 @@ List<ControlGap> controlGapsForRoom({
         qty: group.qty,
         fromConfig: true,
         kind: ControlGapKind.moduleUnset,
-        note: 'No module set on the device - $claimed matches this model',
+        note: 'No module set on the device, but $claimed matches this model',
         nodeId: node.id,
         costLineKey: group.key,
         sectionKey: node.id,
@@ -229,7 +229,7 @@ List<ControlGap> controlGapsForRoom({
       qty: 1,
       fromConfig: true,
       kind: ControlGapKind.notDrawn,
-      note: 'No module set on the device; not on the signal flow either',
+      note: 'No module set on the device, and it\'s not on the signal flow either',
     ));
   }
 

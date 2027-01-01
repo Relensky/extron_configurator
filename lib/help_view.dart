@@ -188,7 +188,7 @@ class _HelpBookState extends State<HelpBook> {
                   }),
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'Search every feature - "vendor", "RFQ", '
+                    hintText: 'Search every feature: "vendor", "RFQ", '
                         '"lead time", "who installs it"',
                     prefixIcon: const Icon(Icons.search, size: 20),
                     suffixIcon: _search.text.isEmpty
@@ -240,7 +240,7 @@ class _HelpBookState extends State<HelpBook> {
                         '${helpSections.length} parts of the app'
                   : hits.isEmpty
                   ? 'Nothing matches "${_search.text.trim()}". Every word has '
-                        'to appear somewhere - try one of them on its own.'
+                        'to appear somewhere, so try one of them on its own.'
                   : '${hits.length} '
                         '${hits.length == 1 ? 'feature' : 'features'} match '
                         '"${_search.text.trim()}"',
@@ -409,7 +409,7 @@ class _HelpBookState extends State<HelpBook> {
           child: Text(
             'Nothing matches that.\n\n'
             'Every word you type has to appear somewhere in a feature, so a '
-            'long phrase narrows fast. Try the word off the button you are '
+            'long phrase narrows fast. Try the word on the button you\'re '
             'looking at.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(

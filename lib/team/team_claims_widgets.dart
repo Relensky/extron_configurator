@@ -101,7 +101,7 @@ Future<String> teamSetTag({
   String project = '',
 }) async {
   final claims = Team.claims;
-  if (claims == null) return 'The team folder cannot be reached.';
+  if (claims == null) return 'Can\'t reach the team folder.';
   final me = claims.me.user;
   final others = [
     for (final c in claims.on(kind, id))
@@ -129,7 +129,7 @@ Future<String> teamSetTag({
     await chat.post(
         on
             ? '$byName tagged you as working on $what.'
-            : '$byName took you off $what - you are no longer tagged as '
+            : '$byName took you off $what. You\'re no longer tagged as '
                 'working on it.',
         to: dmChannel(me, who));
   } else if (on) {
@@ -181,7 +181,7 @@ String teamTakeOffWarning(TeamClaim c) {
           ? 'they tagged themselves'
           : '${c.byLabel} tagged them';
   return 'Take ${c.whoLabel} off ${c.label.isEmpty ? c.id : c.label}? '
-      '($placed ${teamAgo(c.at)}.) They get a message from you, and it is '
+      '($placed ${teamAgo(c.at)}.) They get a message from you, and it\'s '
       'kept in their tag history.';
 }
 
@@ -653,7 +653,7 @@ class _TeamWorkingOnListState extends State<TeamWorkingOnList> {
                 tooltip: c.who.toLowerCase() == me
                     ? 'Take this tag off'
                     : 'Take ${c.whoLabel} off this'
-                        '${mine ? '' : ' (asks first - they are told)'}',
+                        '${mine ? '' : ' (asks first, and they\'re told)'}',
                 visualDensity: VisualDensity.compact,
                 iconSize: 16,
                 icon: const Icon(Icons.close),

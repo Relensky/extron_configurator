@@ -159,14 +159,14 @@ class _ManualRoomEquipmentDialogState extends State<ManualRoomEquipmentDialog> {
           children: [
             Text(
               _items.isEmpty
-                  ? 'Nothing has been surveyed in this room. Add what is in '
-                        'there, or leave it: a line item with no survey is '
-                        'still a date, a life and a figure.'
+                  ? 'Nothing has been surveyed in this room. Add what\'s in '
+                        'there, or leave it. A line item with no survey still '
+                        'has a date, a life and a figure.'
                   : 'What the control system reports is installed, priced at '
-                        '${kPricingTierLabels[tier]?.toLowerCase()}. It is an '
-                        'inventory, not a drawing: no positions, no cabling, '
-                        'and nothing here is ordered. Correct anything the '
-                        'poll got wrong.',
+                        '${kPricingTierLabels[tier]?.toLowerCase()}. It\'s an '
+                        'inventory, so there are no positions or cabling, and '
+                        'nothing here gets ordered. Fix anything the poll got '
+                        'wrong.',
               style: muted,
             ),
             const SizedBox(height: 12),
@@ -512,9 +512,10 @@ class _Totals extends StatelessWidget {
         ),
         Text(
           total.estimated
-              ? 'To buy what is in there today. Some of it is priced off the '
-                    'base-cost card rather than the catalog, marked est.'
-              : 'To buy what is in there today.',
+              ? 'What it costs to buy what\'s in there today. Anything marked '
+                    'est. is priced off the base-cost card instead of the '
+                    'catalog.'
+              : 'What it costs to buy what\'s in there today.',
           style: muted,
         ),
         if (room.replacementCost > 0) ...[
@@ -535,9 +536,8 @@ class _Totals extends StatelessWidget {
           ),
           Text(
             'The estate\'s own figure, and the one the plan counts. It buys '
-            'a NEW room, gear and cabling and mounting and labor, so it is '
-            'not this list at today\'s prices and the difference is not '
-            'labor.',
+            'a new room: gear, cabling, mounting and labor. So it isn\'t this '
+            'list at today\'s prices, and the difference isn\'t just labor.',
             textAlign: TextAlign.right,
             style: muted,
           ),

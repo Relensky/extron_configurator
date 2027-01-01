@@ -492,8 +492,8 @@ ModuleScan scanModuleSource(String content, {required String fileName}) {
   // --- the models -----------------------------------------------------------
   draft.models = AppStateProvider.parseSelfModels(content)..sort();
   if (draft.models.isEmpty) {
-    notes.add('This driver has no self.Models dict, so it does not say which '
-        'models it covers. Type them in - without them the models never '
+    notes.add('This driver has no self.Models dict, so it doesn\'t say which '
+        'models it covers. Type them in. Without them, the models never '
         'reach the Model dropdown.');
   } else {
     notes.add('${draft.models.length} model'
@@ -514,8 +514,8 @@ ModuleScan scanModuleSource(String content, {required String fileName}) {
     }
   }
   if (draft.deviceTypes.isEmpty) {
-    notes.add('The file name does not say which device family this is. Pick '
-        'one - a driver with no device_type shows on no tab.');
+    notes.add('The file name doesn\'t say which device family this is. Pick '
+        'one. A driver with no device_type doesn\'t show on any tab.');
   }
   final family = draft.deviceTypes.isEmpty ? '' : draft.deviceTypes.first;
   final maker = tokens.isEmpty ? '' : (kModuleTokenMaker[tokens.first] ?? '');
@@ -559,8 +559,8 @@ ModuleScan scanModuleSource(String content, {required String fileName}) {
   if (spi != null) draft.comTypes['spi'] = {'host': 'spdevice1'};
 
   if (draft.comTypes.isEmpty) {
-    notes.add('No connection wrapper classes found at the bottom of this '
-        'file, so nothing could be read about how the box is reached.');
+    notes.add('There are no connection wrapper classes at the bottom of this '
+        'file, so there\'s nothing to read about how the box is reached.');
   } else {
     notes.add('Connection styles read from the wrapper classes: '
         '${draft.comTypes.keys.join(', ')}.');
@@ -604,8 +604,8 @@ ModuleScan scanModuleSource(String content, {required String fileName}) {
     // THE ONE THING A DRIVER NEVER DECLARES. IPPort is passed IN to every
     // wrapper class in the folder - the module is told which port to use and
     // has no opinion - so it is on the communication sheet and nowhere else.
-    notes.add('The network port is not in the file: every wrapper takes '
-        'IPPort as an argument rather than declaring one. Take it off the '
+    notes.add('The network port isn\'t in the file. Every wrapper takes '
+        'IPPort as an argument instead of declaring one. Take it off the '
         'module’s communication sheet.');
   }
 
@@ -613,8 +613,8 @@ ModuleScan scanModuleSource(String content, {required String fileName}) {
   final houseStyle = kDeviceInfoFamilyDefaults[family];
   if (houseStyle != null) {
     draft.defaults.addAll(houseStyle);
-    notes.add('Panel names, keep-alive and credentials seeded from what every '
-        'other $family driver in the folder uses. Check them.');
+    notes.add('Panel names, keep-alive and credentials are filled in from what '
+        'every other $family driver in the folder uses. Check them.');
   }
   // Present and empty rather than absent: a key the block carries is a slot
   // the device editor shows, and one it leaves out is a question nobody asks.

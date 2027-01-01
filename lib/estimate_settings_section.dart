@@ -41,7 +41,7 @@ class EstimateSettingsSection extends StatelessWidget {
       bytes = await File(logoPath).readAsBytes();
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not read the logo file.')),
+        const SnackBar(content: Text('Couldn\'t read the logo file.')),
       );
       return;
     }
@@ -50,7 +50,7 @@ class EstimateSettingsSection extends StatelessWidget {
     if (!context.mounted) return;
     if (image == null) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('The logo is not an image this can read.')),
+        const SnackBar(content: Text('The logo isn\'t an image the app can read.')),
       );
       return;
     }

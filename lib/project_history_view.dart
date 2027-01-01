@@ -56,9 +56,9 @@ List<Widget> historySlivers(BuildContext context, ProjectEstimate estimate) {
           child: Center(
             child: Text(
               'Nothing recorded yet.\n\n'
-              'Lead times, orders, vendor pins, dates, notes and the job list '
-              'are logged here as they are changed - with the login of '
-              'whoever changed them.',
+              'Changes to lead times, orders, vendor pins, dates, notes and '
+              'the job list show up here as they happen, with the login of '
+              'whoever made them.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
@@ -74,8 +74,7 @@ List<Widget> historySlivers(BuildContext context, ProjectEstimate estimate) {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
         child: Text(
           '${entries.length} change${entries.length == 1 ? '' : 's'}, newest '
-          'first. Every one is stamped with the Windows login it was made '
-          'under.',
+          'first. Each one carries the Windows login it was made under.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -311,7 +310,7 @@ class _EditDetails extends StatelessWidget {
             ),
           if (edit.name.isEmpty && edit.machine.isEmpty)
             Text(
-              'Recorded before names and computers were kept with each change.',
+              'Recorded before the app kept names and computers with each change.',
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: muted, fontStyle: FontStyle.italic),
             ),
@@ -916,11 +915,11 @@ class _HistoryDialogState extends State<_HistoryDialog> {
                   ? 'Nothing matches that search.'
                   : rows.isEmpty
                   ? 'Nothing recorded yet. Edits to this room and decisions on '
-                      'the job are logged here as they are made, with the '
+                      'the job show up here as they\'re made, with the '
                       'login of whoever made them.'
                   : '${rows.length} change${rows.length == 1 ? '' : 's'}, '
-                      'newest first, each stamped with the Windows login, '
-                      'name and computer it was made under. Click one for '
+                      'newest first. Each one carries the Windows login, '
+                      'name and computer it was made under. Click one to see '
                       'everything recorded about it.'
                       '${reading ? ' Reading the other rooms and jobs...' : ''}',
               style: theme.textTheme.bodySmall?.copyWith(
@@ -1086,7 +1085,7 @@ class _PeoplePane extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24),
       children: [
         Text(
-          'Everybody who has changed the job, its rooms or the campus, '
+          'Everyone who\'s changed the job, its rooms or the campus, '
           'most recent first. Press a name to see their changes.'
           '${reading ? ' Still reading the other rooms...' : ''}',
           style: theme.textTheme.bodySmall?.copyWith(color: muted),

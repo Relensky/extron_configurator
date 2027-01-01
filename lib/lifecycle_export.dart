@@ -247,16 +247,16 @@ List<ReportSection> campusLifecycleSections(CampusLifecycle campus) {
         if (campus.undated > 0)
           [
             'Not yet surveyed',
-            '${campus.undated} item${campus.undated == 1 ? '' : 's'} carry no '
-                'install date, so they fall due in no year here and are in '
-                'none of the figures above',
+            '${campus.undated} item${campus.undated == 1 ? '' : 's'} have no '
+                'install date, so they don\'t fall due in any year here and '
+                'aren\'t in any of the figures above',
           ],
         if (campus.failed.isNotEmpty)
           [
             'Could not be read',
             '${campus.failed.length} job'
-                '${campus.failed.length == 1 ? '' : 's'} - see the last table. '
-                'These are in none of the figures above.',
+                '${campus.failed.length == 1 ? '' : 's'} (see the last table). '
+                'These aren\'t in any of the figures above.',
           ],
       ],
     ),

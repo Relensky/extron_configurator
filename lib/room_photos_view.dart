@@ -69,8 +69,8 @@ class _RoomPhotosViewState extends State<RoomPhotosView> {
         content: Text(
           copied == sources.length
               ? '$copied photo${copied == 1 ? '' : 's'} added.'
-              : '$copied of ${sources.length} photos added - see the log '
-                    'for the rest.',
+              : '$copied of ${sources.length} photos added. The log says '
+                    'what happened to the rest.',
         ),
       ),
     );
@@ -103,7 +103,7 @@ class _RoomPhotosViewState extends State<RoomPhotosView> {
     if (_folder.isEmpty) {
       return const Center(
         child: Text(
-          'Save the room first - photos are kept in its folder.',
+          'Save the room first. Photos are kept in its folder.',
           textAlign: TextAlign.center,
         ),
       );
@@ -269,8 +269,8 @@ class _PhotoViewerState extends State<_PhotoViewer> {
       builder: (ctx) => AlertDialog(
         title: const Text('Delete this photo?'),
         content: Text(
-          '$name is deleted from the room folder for everyone. This cannot '
-          'be undone.',
+          'This deletes $name from the room folder for everyone. You can\'t '
+          'undo it.',
         ),
         actions: [
           TextButton(
@@ -288,7 +288,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
     if (!await provider.deleteRoomPhoto(_photo.path)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete $name.')),
+          SnackBar(content: Text('Couldn\'t delete $name.')),
         );
       }
       return;
@@ -376,7 +376,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                                     _photo,
                                     fit: BoxFit.contain,
                                     errorBuilder: (_, _, _) => const Text(
-                                      'This picture could not be read.',
+                                      'This picture couldn\'t be read.',
                                     ),
                                   ),
                                 ),

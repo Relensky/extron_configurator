@@ -784,7 +784,7 @@ class _AnnotationEditorState extends State<AnnotationEditor> {
     } catch (e) {
       showTimedSnackBar(
         messenger,
-        SnackBar(content: Text('Failed to save screenshot: $e')),
+        SnackBar(content: Text('Couldn\'t save the screenshot: $e')),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -1108,7 +1108,7 @@ class _AnnotationEditorState extends State<AnnotationEditor> {
                         key: const ValueKey('annotation_undo'),
                         icon: const Icon(Icons.undo, size: 20),
                         tooltip: _annotations.isEmpty
-                            ? 'Nothing to undo - no marks on this picture yet'
+                            ? 'Nothing to undo. There are no marks on this picture yet'
                             : 'Undo the last mark drawn on this picture (${shortcutText('Ctrl+Z')})',
                         onPressed:
                             _annotations.isEmpty ? null : _undoAnnotation,
@@ -1117,7 +1117,7 @@ class _AnnotationEditorState extends State<AnnotationEditor> {
                         key: const ValueKey('annotation_redo'),
                         icon: const Icon(Icons.redo, size: 20),
                         tooltip: _undoneAnnotations.isEmpty
-                            ? 'Nothing to redo - nothing has been undone'
+                            ? 'Nothing to redo. Nothing\'s been undone'
                             : 'Redo the mark that was undone (${shortcutText('Ctrl+Y')})',
                         onPressed:
                             _undoneAnnotations.isEmpty ? null : _redoAnnotation,
@@ -1715,14 +1715,14 @@ Future<String?> copyImageToClipboard(Uint8List png) async {
         if (await process.exitCode == 0) return null;
         trouble = '${tool.$1} failed';
       } catch (_) {
-        trouble = '${tool.$1} is not installed';
+        trouble = '${tool.$1} isn\'t installed';
       }
     }
     AppLogger.logInfo('Clipboard image copy failed on Linux: $trouble');
     return 'Copying a picture needs wl-copy or xclip installed.';
   } catch (e, stack) {
     AppLogger.logError('Could not copy a picture to the clipboard', e, stack);
-    return 'The picture could not be copied to the clipboard.';
+    return 'The picture couldn\'t be copied to the clipboard.';
   } finally {
     // The scratch file is a copy of something that may be commercially
     // sensitive; it does not get left behind in the temp folder.
@@ -1740,7 +1740,7 @@ String _clipboardFailure(String stderr) {
     'Clipboard image copy failed: '
     '${trimmed.isEmpty ? '(no output)' : trimmed}',
   );
-  return 'The picture could not be copied to the clipboard.';
+  return 'The picture couldn\'t be copied to the clipboard.';
 }
 
 /// Copies [png] and says so, in the one wording every screenshot uses.
@@ -1755,7 +1755,7 @@ Future<void> copyPictureToClipboard(
   if (png == null) {
     showTimedSnackBar(
       messenger,
-      SnackBar(content: Text('$what could not be captured.')),
+      SnackBar(content: Text('$what couldn\'t be captured.')),
     );
     return;
   }
@@ -1763,7 +1763,7 @@ Future<void> copyPictureToClipboard(
   showTimedSnackBar(
     messenger,
     SnackBar(
-      content: Text(failure ?? '$what is on the clipboard - paste it in.'),
+      content: Text(failure ?? '$what is on the clipboard. Paste it wherever you need it.'),
     ),
   );
 }
@@ -2279,7 +2279,7 @@ class _CapturedPictureDialogState extends State<_CapturedPictureDialog> {
     } catch (e) {
       showTimedSnackBar(
         messenger,
-        SnackBar(content: Text('The picture could not be written: $e')),
+        SnackBar(content: Text('The picture couldn\'t be written: $e')),
       );
     } finally {
       if (mounted) setState(() => _busy = false);

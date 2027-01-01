@@ -89,12 +89,12 @@ List<Widget> lifecycleSlivers(
               children: [
                 const Text(
                   'Nothing to age yet.\n\n'
-                  'The replacement plan is built from the equipment in each '
+                  'The replacement plan comes from the equipment in each '
                   'room and the date it went in. Open a room, go to its '
-                  'Lifecycle tab, and record the dates - they roll up here.\n\n'
-                  'Or put the building on the plan without drawing it: a line '
+                  'Lifecycle tab and record the dates. They roll up here.\n\n'
+                  'You can also put the building on the plan without drawing it. A line '
                   'item is a room name, when it was last done, how many years '
-                  'it is good for and what it costs to do again.',
+                  'it\'s good for and what it costs to do again.',
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
@@ -486,7 +486,7 @@ class _Summary extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 '$undated item${undated == 1 ? '' : 's'} across the job have '
-                'no install date, so nothing can be said about when they fall '
+                'no install date, so there\'s no telling when they fall '
                 'due. Record them on each room\'s Lifecycle tab.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -789,9 +789,9 @@ class LifecyclePlanSheet extends StatelessWidget {
             if (undated > 0) ...[
               const SizedBox(height: 6),
               Text(
-                '$undated item${undated == 1 ? '' : 's'} carry no install '
-                'date, so they fall due in no year on this sheet and are in '
-                'none of the figures above.',
+                '$undated item${undated == 1 ? '' : 's'} have no install '
+                'date, so they don\'t fall due in any year on this sheet and '
+                'aren\'t in any of the figures above.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -1309,11 +1309,11 @@ class _LifecycleYearGridState extends State<LifecycleYearGrid> {
             SizedBox(height: gap * 0.5),
           ],
           Text(
-            'A room row carries what the WHOLE room costs if it is brought up '
-            'to date in that year - this date plus anything still owed from an '
-            'earlier one. Under it, a line per replacement date shows what '
-            'that date adds on its own; the chevron beside a room name folds '
-            'them away. Hover any cell for what is in it, and click a line to '
+            'A room row shows what the whole room costs if it\'s brought up '
+            'to date in that year: this date plus anything still owed from an '
+            'earlier one. Under it, each replacement date gets a line showing what '
+            'that date adds on its own. The chevron beside a room name folds '
+            'them away. Hover any cell to see what\'s in it, and click a line to '
             'play it through, year by year.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -1696,7 +1696,7 @@ class _GridRow extends StatelessWidget {
             '${kEquipmentTimingLabels[timing]!}',
         footer: [
           if (carried > 0)
-            'Room total if it is all done in $year: '
+            'Room total if it\'s all done in $year: '
                 '${formatLifecycleMoney(room.costDueBy(year), currency)}'
                 '  ·  including '
                 '${formatLifecycleMoney(carried, currency)} still owed from '
@@ -2224,7 +2224,7 @@ Future<void> showRefreshWalkthrough(
       SnackBar(
         duration: const Duration(seconds: 4),
         content: Text(
-          '${room.roomName} has no install dates on it yet, so there is no '
+          '${room.roomName} has no install dates yet, so there\'s no '
           'plan to play. Record them on the room\'s Lifecycle tab.',
         ),
       ),
@@ -2810,7 +2810,7 @@ class _TotalFootnote extends StatelessWidget {
         )}',
       if (room.undated > 0)
         '${room.undated} item${room.undated == 1 ? '' : 's'} with no install '
-            'date fall due in no year here, and are in none of these figures',
+            'date don\'t fall due in any year here and aren\'t in these figures',
     ];
     if (parts.isEmpty) return const SizedBox.shrink();
 

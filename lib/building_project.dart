@@ -1185,14 +1185,14 @@ List<ProjectTrack> starterTracks(BuildingProject project) => [
   ProjectTrack(
     id: project.nextTrackId(),
     name: 'Infrastructure',
-    notes: 'Conduit, backboxes, mounts, floor boxes - contractor work, '
+    notes: 'Conduit, backboxes, mounts and floor boxes. It\'s contractor work, '
         'arranged through facilities, that goes in while the walls are '
         'open.',
   ),
   ProjectTrack(
     id: project.nextTrackId(),
     name: 'Tech install',
-    notes: 'Racks, switchers, displays, cameras - everything that lands after '
+    notes: 'Racks, switchers, displays and cameras: everything that lands after '
         'the room is closed up.',
   ),
 ];
@@ -5690,14 +5690,14 @@ class BuildingProject {
     final doc = jsonDecode(text);
     if (doc is! Map) {
       throw const FormatException(
-        'That file is not a project - its root is not an object.',
+        'That file isn\'t a project. Its root isn\'t an object.',
       );
     }
     final map = Map<String, dynamic>.from(doc);
     if (!map.containsKey('rooms')) {
       throw const FormatException(
-        'That file has no "rooms" list, so it is not a project file. A room '
-        'config is opened with Open Config instead.',
+        'That file has no "rooms" list, so it isn\'t a project file. To open '
+        'a room config, use Open Config instead.',
       );
     }
     return BuildingProject.fromJson(map);

@@ -959,7 +959,7 @@ class AppStateProvider extends ChangeNotifier {
     final holders = roomLockHolders;
     if (holders.isEmpty) return '';
     final names = holders.map((c) => c.whoLabel).join(', ');
-    return 'Error: $teamRoomId is locked - $names '
+    return 'Error: $teamRoomId is locked because $names '
         '${holders.length == 1 ? 'is' : 'are'} working on it. Take them off '
         'the room (or tag yourself) to save.';
   }
@@ -1768,7 +1768,7 @@ class AppStateProvider extends ChangeNotifier {
       return '';
     } catch (e, stack) {
       AppLogger.logError('Could not set the avatar', e, stack);
-      return 'The picture could not be copied: $e';
+      return 'Couldn\'t copy the picture: $e';
     }
   }
 
@@ -1828,7 +1828,7 @@ class AppStateProvider extends ChangeNotifier {
             const JsonEncoder.withIndent('    ').convert({
               '__readme':
                   'AV flow rules for the Room Config Builder. Blank: every '
-                  "family uses the app's built-in rules until it is edited "
+                  "family uses the app's built-in rules until it's edited "
                   'on the Flow Rules tab.',
               '__rulesVersion': kFlowRulesVersion,
             }),
@@ -2194,9 +2194,9 @@ class AppStateProvider extends ChangeNotifier {
   @visibleForTesting
   Map<String, dynamic> settingsAsJson() => {
       '__readme':
-          'Application settings for the Room Config Builder. File paths may '
-          'be edited by hand while the app is closed; blank paths fall back '
-          'to files in the Root Folder (blank root = the app folder).',
+          'Application settings for the Room Config Builder. You can edit '
+          'file paths by hand while the app is closed. Blank paths fall back '
+          'to files in the Root Folder (a blank root means the app folder).',
       'initialSetupComplete': _initialSetupComplete,
       'rootFolderPath': rootFolderPath,
       'modulesPath': modulesPath,
@@ -2864,7 +2864,7 @@ class AppStateProvider extends ChangeNotifier {
     imageCache.clearLiveImages();
     AppLogger.logInfo('Estimate logo set from $picture to ${shared ?? picture}.');
     return shared == null
-        ? 'The logo is set, but it could not be copied to the shared folder.'
+        ? 'The logo is set, but it couldn\'t be copied to the shared folder.'
         : '';
   }
 
@@ -4055,8 +4055,8 @@ class AppStateProvider extends ChangeNotifier {
   Map<String, dynamic> schematicLayoutAsJson() => {
         '__readme': 'Control Schematic tab layout for the Room Config '
             'Builder: dragged node positions, user-drawn connection lines, '
-            'and boxes added by hand for equipment the control system does '
-            'not talk to. (Before the tab was renamed this file was called '
+            'and boxes added by hand for equipment the control system doesn\'t '
+            'talk to. (Before the tab was renamed this file was called '
             '<config>_schematic.json.)',
         'positions':
             schematicPositions.map((id, p) => MapEntry(id, [p.dx, p.dy])),
@@ -8840,7 +8840,7 @@ class AppStateProvider extends ChangeNotifier {
     if (name.isEmpty) {
       return (
         ok: false,
-        message: 'This position has no model on it, so there is no catalog '
+        message: 'This position has no model on it, so there\'s no catalog '
             'entry to write a life onto. Give the device a model first.',
       );
     }
@@ -8862,7 +8862,7 @@ class AppStateProvider extends ChangeNotifier {
       return (
         ok: true,
         message: wanted == 0
-            ? '"$name" already carries no life in the catalog.'
+            ? '"$name" already has no life set in the catalog.'
             : '"$name" is already $wanted years in the catalog.',
       );
     }
@@ -8880,7 +8880,7 @@ class AppStateProvider extends ChangeNotifier {
     );
 
     final where = file.isEmpty
-        ? ' (in memory only - the catalog file could not be written)'
+        ? ' (in memory only, because the catalog file couldn\'t be written)'
         : ' and saved to $file';
     return (
       ok: file.isNotEmpty,
@@ -11009,8 +11009,8 @@ class AppStateProvider extends ChangeNotifier {
               "${buildChoice.build!.describe}.");
           if (buildChoice.missing.isNotEmpty) {
             onStatusUpdate("System Warning: this config names "
-                "${buildChoice.missing.join(', ')}, which the last build did "
-                "not ship. Build the room again before relying on it.");
+                "${buildChoice.missing.join(', ')}, which the last build did not "
+                "ship. Build the room again before relying on it.");
           }
         case UploadBuildSource.config:
           onStatusUpdate("System: BUILD as the config has it"
@@ -11072,7 +11072,7 @@ class AppStateProvider extends ChangeNotifier {
         } else {
           AppLogger.logError("Failed SFTP upload of $extraName to $ipAddress");
           onStatusUpdate(
-              "System Error: config.json uploaded, but $extraName FAILED. Retry the additional file.");
+              "System Error: config.json uploaded, but $extraName failed. Retry the additional file.");
           success = false;
         }
       }
@@ -11991,15 +11991,15 @@ class AppStateProvider extends ChangeNotifier {
               'room back.'
           : 'Look in the $folder folder beside it for a backup ending in '
               '_previous.json or _old_config.json.';
-      return '$name is empty - a save was probably cut off. $hint';
+      return '$name is empty. A save was probably cut off. $hint';
     }
     if (error is FormatException) {
       return '$name is not a valid room file: ${error.message}.';
     }
     if (error is FileSystemException) {
-      return 'Could not read $name: ${error.osError?.message ?? error.message}.';
+      return 'Couldn\'t read $name: ${error.osError?.message ?? error.message}.';
     }
-    return 'Could not open $name - see the error log.';
+    return 'Couldn\'t open $name. See the error log.';
   }
 
   /// Downloads /config.json from the processor's root folder over SFTP,
@@ -12077,7 +12077,7 @@ class AppStateProvider extends ChangeNotifier {
       return true;
     } catch (e, stack) {
       AppLogger.logError("Failed to download config from processor $ipAddress", e, stack);
-      onStatusUpdate('System Error: Failed to process downloaded config - $e');
+      onStatusUpdate('System Error: Failed to process downloaded config: $e');
       return false;
     } finally {
       try { if (tempDir != null && await tempDir.exists()) await tempDir.delete(recursive: true); } catch (_) {}
@@ -13131,7 +13131,7 @@ class AppStateProvider extends ChangeNotifier {
     if (name.isEmpty) {
       return (
         ok: false,
-        message: 'This line has no model on it, so there is no catalog entry '
+        message: 'This line has no model on it, so there\'s no catalog entry '
             'to mark. Give the device a model first.',
       );
     }
@@ -13175,8 +13175,8 @@ class AppStateProvider extends ChangeNotifier {
     if (file.isEmpty) {
       return (
         ok: false,
-        message: '"$name" was changed in memory, but the catalog file could '
-            'not be written - check the Catalog tab.',
+        message: '"$name" was changed in memory, but the catalog file couldn\'t '
+            'be written. Check the Catalog tab.',
       );
     }
     return (
@@ -13261,8 +13261,8 @@ class AppStateProvider extends ChangeNotifier {
     if (file.isEmpty) {
       return (
         ok: false,
-        message: '"$name" was changed in memory, but the catalog file could '
-            'not be written - check the Catalog tab.',
+        message: '"$name" was changed in memory, but the catalog file couldn\'t '
+            'be written. Check the Catalog tab.',
       );
     }
     return (
@@ -13643,9 +13643,9 @@ class AppStateProvider extends ChangeNotifier {
         ok: false,
         // The bundled drivers live under Program Files, which is read-only.
         message: e is FileSystemException && e.osError?.errorCode == 5
-            ? 'Could not write $path - that folder is read-only. Set Modules '
+            ? 'Couldn\'t write $path. That folder is read-only. Set Modules '
                 'Path in App Config to a folder you can edit.'
-            : 'Could not write $path - $e',
+            : 'Couldn\'t write $path: $e',
       );
     }
     AppLogger.logInfo("Added model '$name' to DEVICE_INFO in $path");
@@ -14958,7 +14958,7 @@ class AppStateProvider extends ChangeNotifier {
       // anything to say, and then it is where to find it in Files - not the
       // \\server\ path a PC would use, which is no help on an iPhone.
       if (await IosShare.openFolder(target)) return null;
-      return 'iOS could not open the folder. In the Files app it is '
+      return 'iOS couldn\'t open the folder. In the Files app it\'s at '
           '${IosShare.filesAppPath(target)}';
     }
     try {
@@ -14972,7 +14972,7 @@ class AppStateProvider extends ChangeNotifier {
       return null;
     } catch (e, stack) {
       AppLogger.logError('Failed to open $target', e, stack);
-      return 'Could not open $target';
+      return 'Couldn\'t open $target';
     }
   }
 
@@ -15008,7 +15008,7 @@ class AppStateProvider extends ChangeNotifier {
       return null;
     } catch (e, stack) {
       AppLogger.logError('Failed to reveal $filePath', e, stack);
-      return 'Could not open $folder';
+      return 'Couldn\'t open $folder';
     }
   }
 
@@ -17917,7 +17917,7 @@ class AppStateProvider extends ChangeNotifier {
           final sheet = await checkSheetForEdits();
           held = sheet.held;
           if (sheet.error.isNotEmpty) {
-            sheetBlocked = 'not updated: it could not be read first to check '
+            sheetBlocked = 'not updated: it couldn\'t be read first to check '
                 'for edits (${sheet.error})';
           }
         }
@@ -17965,7 +17965,7 @@ class AppStateProvider extends ChangeNotifier {
         'The project was closed or replaced while it was saving; nothing was '
         'written to $target.',
       );
-      return 'The project was closed while it was saving, so it was not '
+      return 'The project was closed while it was saving, so it wasn\'t '
           'saved.';
     }
     final blank = blankProjectOverJob(job, target);
@@ -18089,7 +18089,7 @@ class AppStateProvider extends ChangeNotifier {
       return '';
     } catch (e, stack) {
       AppLogger.logError('Failed to read the class schedule $file', e, stack);
-      return 'The class schedule could not be read: $e';
+      return 'Couldn\'t read the class schedule: $e';
     }
   }
 
@@ -18266,9 +18266,9 @@ class AppStateProvider extends ChangeNotifier {
           next > was &&
           total > project.budget + 0.005) {
         final free = project.budget - project.targetTotal;
-        return 'That is over the budget. '
-            '${formatMoney(free < 0 ? 0 : free, project.currency)} is free - '
-            'take it from another room first.';
+        return 'That\'s over the budget. '
+            '${formatMoney(free < 0 ? 0 : free, project.currency)} is free. '
+            'Take it from another room first.';
       }
       targetPrice = next;
     }
@@ -18409,7 +18409,7 @@ class AppStateProvider extends ChangeNotifier {
     if (configPath.isEmpty) return 'No file chosen.';
     final absolute = path.normalize(configPath);
     if (!File(absolute).existsSync()) {
-      return 'There is no file at $absolute.';
+      return 'There\'s no file at $absolute.';
     }
 
     for (final existing in project.rooms) {
@@ -18463,8 +18463,8 @@ class AppStateProvider extends ChangeNotifier {
   /// needs no file picker.
   String addCurrentRoomToProject() {
     if (currentConfigPath.isEmpty) {
-      return 'Save the room first - a project points at files, so a room that '
-          'has never been saved has nothing to point at.';
+      return 'Save the room first. A project points at files, so a room that\'s '
+          'never been saved has nothing to point at.';
     }
     return addRoomToProject(currentConfigPath);
   }
@@ -19214,7 +19214,7 @@ class AppStateProvider extends ChangeNotifier {
   /// again later. Returns what went wrong, or '' when signed in.
   Future<String> signInToGoogle() async {
     if (!hasGoogleClient) {
-      return 'This copy has no Google sign-in built in - set up your own '
+      return 'This copy has no Google sign-in built in. Set up your own '
           'client under Advanced.';
     }
     await signOutOfGoogle();
@@ -19255,11 +19255,11 @@ class AppStateProvider extends ChangeNotifier {
     try {
       text = await File(file).readAsString();
     } catch (e) {
-      return 'That file could not be read: $e';
+      return 'Couldn\'t read that file: $e';
     }
     final client = parseGoogleClientJson(text);
     if (client == null) {
-      return 'That is not a Google OAuth client file - it has no client_id.';
+      return 'That isn\'t a Google OAuth client file. It has no client_id.';
     }
     await updateSetting('googleClientId', client.clientId);
     await updateSetting('googleClientSecret', client.clientSecret);
@@ -19267,7 +19267,7 @@ class AppStateProvider extends ChangeNotifier {
     notifyListeners();
     return client.desktop
         ? ''
-        : 'Loaded, but this is not a "Desktop app" client - the sign-in will '
+        : 'Loaded, but this isn\'t a "Desktop app" client, so the sign-in will '
             'be refused. Make a Desktop app client in Google Cloud.';
   }
 
@@ -19319,7 +19319,7 @@ class AppStateProvider extends ChangeNotifier {
       interactive: true,
       sheetBlocked: (sheet?.error ?? '').isEmpty
           ? ''
-          : 'not updated: it could not be read first to check for edits '
+          : 'not updated: it couldn\'t be read first to check for edits '
                 '(${sheet!.error})',
     );
   }
@@ -20592,7 +20592,7 @@ class AppStateProvider extends ChangeNotifier {
     if (filePath.isEmpty) return 'No file chosen.';
     final absolute = path.normalize(filePath);
     if (!File(absolute).existsSync()) {
-      return 'There is no file at $absolute.';
+      return 'There\'s no file at $absolute.';
     }
     for (final existing in project.plans) {
       if (path.equals(resolveProjectPlanPath(existing), absolute)) {
@@ -22461,7 +22461,7 @@ class AppStateProvider extends ChangeNotifier {
           ? '${_bidderName(vendorId)}\'s quote reading taken off'
           : '${_bidderName(vendorId)}\'s quote read: '
                 '${next.lines.length} line${next.lines.length == 1 ? '' : 's'}'
-                '${next.balances ? ', adds up' : ', does not add up'}'
+                '${next.balances ? ', adds up' : ', doesn\'t add up'}'
                 ' (${next.readBy.label.toLowerCase()})',
     );
     _projectChanged(repricing: false);
@@ -23353,7 +23353,7 @@ class AppStateProvider extends ChangeNotifier {
     if (todo == null || files.isEmpty) return '';
     final folder = todoAttachmentFolder(id);
     if (folder.isEmpty) {
-      return 'Save the project first - attachments are kept in a folder '
+      return 'Save the project first. Attachments are kept in a folder '
           'beside the project file.';
     }
     final added = <String>[];
@@ -23372,7 +23372,7 @@ class AppStateProvider extends ChangeNotifier {
       }
     } catch (e, stack) {
       AppLogger.logError('Could not attach files to a job note', e, stack);
-      if (added.isEmpty) return 'The files could not be copied: $e';
+      if (added.isEmpty) return 'Couldn\'t copy the files: $e';
     }
     project.setTodoAttachments(
       id,
@@ -23677,10 +23677,10 @@ class AppStateProvider extends ChangeNotifier {
   /// them could be undone — a difference nobody could see and nobody chose.
   Future<String> saveRoomInPlace() async {
     if (currentConfigPath.isEmpty) {
-      return 'Error: this room has never been saved, so there is no file to '
+      return 'Error: this room has never been saved, so there\'s no file to '
           'save it back to. Use Save Room As once to give it one.';
     }
-    if (roomConfig.isEmpty) return 'Error: there is nothing to save.';
+    if (roomConfig.isEmpty) return 'Error: there\'s nothing to save.';
     final locked = roomLockMessage;
     if (locked.isNotEmpty) return locked;
     try {
@@ -23762,7 +23762,7 @@ class AppStateProvider extends ChangeNotifier {
     if (!ok) {
       return lastOpenError.isNotEmpty
           ? lastOpenError
-          : 'Could not open $absolute - see the log.';
+          : 'Couldn\'t open $absolute. See the log.';
     }
 
     loadAvFlowForCurrentConfig();
@@ -24015,12 +24015,12 @@ class AppStateProvider extends ChangeNotifier {
       AppLogger.logError('Could not switch the design option', e, stack);
       return 'Error: $e';
     }
-    if (options == null) return 'Error: that option is not on this room.';
+    if (options == null) return 'Error: that option isn\'t on this room.';
     _designOptionsChanged(configPath, options);
     final ok = await openConfigAtPath(configPath, remember: false);
     if (!ok) {
       return lastOpenError.isEmpty
-          ? 'Error: the room could not be opened again - see the log.'
+          ? 'Error: couldn\'t open the room again. See the log.'
           : 'Error: $lastOpenError';
     }
     loadAvFlowForCurrentConfig();
@@ -24035,7 +24035,7 @@ class AppStateProvider extends ChangeNotifier {
   /// disk. '' when it worked.
   Future<String> chooseProjectRoomDesignOption(String roomId, String id) async {
     final ref = project.rooms.where((r) => r.id == roomId).firstOrNull;
-    if (ref == null) return 'Error: that room is not on the project.';
+    if (ref == null) return 'Error: that room isn\'t on the project.';
     if (openProjectRoom?.id == roomId) return chooseRoomDesignOption(id);
     final configPath =
         BuildingProject.resolvePath(ref.configPath, currentProjectPath);
@@ -24052,7 +24052,7 @@ class AppStateProvider extends ChangeNotifier {
       AppLogger.logError('Could not switch the design option', e, stack);
       return 'Error: $e';
     }
-    if (options == null) return 'Error: that option is not on this room.';
+    if (options == null) return 'Error: that option isn\'t on this room.';
     _designOptionsChanged(configPath, options);
     _logProjectEdit(
       itemKey: 'room:$roomId',
@@ -24726,14 +24726,14 @@ class AppStateProvider extends ChangeNotifier {
   List<String> get unsavedWorkSummary {
     final out = <String>[];
     if (roomNeverSaved) {
-      out.add('This room has never been saved - it has no file yet.');
+      out.add('This room has never been saved, so it has no file yet.');
     } else if (roomHasUnsavedChanges) {
-      out.add('${roomConfigDisplayName(currentConfigPath)} has edits that are not in '
-          'the file - a field, a box on a drawing, a price, or all three.');
+      out.add('${roomConfigDisplayName(currentConfigPath)} has edits that aren\'t in '
+          'the file: a field, a box on a drawing, a price, or all three.');
     }
     if (projectDirty) {
-      out.add('The project "$projectDisplayName" has edits that are not on '
-          'disk - the room list, the vendors or the tags.');
+      out.add('The project "$projectDisplayName" has edits that aren\'t on '
+          'disk: the room list, the vendors or the tags.');
     }
     return out;
   }
@@ -25011,8 +25011,8 @@ class AppStateProvider extends ChangeNotifier {
     await File(path.join(folder, kRecoveryManifest)).writeAsString(
       encoder.convert({
         '__readme': 'Recovery copy written by the Room Config Builder while '
-            'this room had unsaved changes. It is offered back the next time '
-            'the room below is opened; nothing here is applied automatically.',
+            'this room had unsaved changes. It\'s offered back the next time '
+            'the room below is opened. Nothing here is applied automatically.',
         'kind': 'room',
         'origin': currentConfigPath,
         'takenAt': DateTime.now().toLocal().toIso8601String(),

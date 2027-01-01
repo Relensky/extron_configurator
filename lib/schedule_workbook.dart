@@ -244,7 +244,7 @@ List<ReportSection> classScheduleSections(
         : [
             [
               schedule.isEmpty
-                  ? 'The class schedule could not be read, so no classes are '
+                  ? 'Couldn\'t read the class schedule, so no classes are '
                       'shown.'
                   : 'No classes meet in these rooms while their windows are '
                       'open.',

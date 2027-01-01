@@ -207,8 +207,8 @@ Future<String> priceInCatalog({
 }) async {
   final model = line.model.trim();
   if (model.isEmpty) {
-    return 'Error: this part has no model, so there is nothing for the '
-        'catalog to file a price under. Price it on this job instead.';
+    return 'Error: this part has no model, so the catalog has nothing to '
+        'file a price under. Price it on this job instead.';
   }
 
   final existing = provider.avDeviceLibrary.templateForModel(model);
@@ -227,7 +227,7 @@ Future<String> priceInCatalog({
 
   final saved = await provider.saveAvDeviceLibrary();
   if (saved.isEmpty) {
-    return 'Error: the catalog could not be written - check the Catalog tab.';
+    return 'Error: couldn\'t write the catalog. Check the Catalog tab.';
   }
   AppLogger.logInfo(
     'Catalog price: "$model" set to $price from the project parts list '
@@ -248,7 +248,7 @@ Future<String> editPartInCatalog({
 }) async {
   final model = line.model.trim();
   if (model.isEmpty) {
-    return 'Error: this part has no model, so there is no catalog entry for '
+    return 'Error: this part has no model, so there\'s no catalog entry for '
         'its manufacturer and part number.';
   }
   final existing = provider.avDeviceLibrary.templateForModel(model);
@@ -273,7 +273,7 @@ Future<String> editPartInCatalog({
   );
   final saved = await provider.saveAvDeviceLibrary();
   if (saved.isEmpty) {
-    return 'Error: the catalog could not be written - check the Catalog tab.';
+    return 'Error: couldn\'t write the catalog. Check the Catalog tab.';
   }
   AppLogger.logInfo(
     'Catalog edit: "$model" maker "${manufacturer.trim()}", part number '

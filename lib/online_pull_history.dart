@@ -53,7 +53,7 @@ String formatOnlinePull({
         '${applied.length} change${applied.length == 1 ? '' : 's'} brought in',
       if (listed.isNotEmpty)
         '${listed.length} edit${listed.length == 1 ? '' : 's'} in other tabs '
-            'listed only - NOT brought in, make '
+            'listed only and not brought in. Make '
             '${listed.length == 1 ? 'it' : 'them'} in the app',
     ].join('; '));
   // By room and part of the job, so the file says what changed where.

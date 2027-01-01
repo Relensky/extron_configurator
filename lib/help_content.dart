@@ -221,23 +221,23 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Everywhere',
     plain:
         'It designs the audio-visual system in a room: what equipment goes '
-        'in, how it is wired, what it costs, and when it will need '
-        'replacing. One room, a whole building, or every building on '
-        'campus.',
+        'in, how it\'s wired, what it costs, and when it\'ll need '
+        'replacing. That works for one room, a whole building, or every '
+        'building on campus.',
     keywords: ['overview', 'intro', 'getting started', 'what is this'],
     body:
-        'You describe a room once - what is in it, what plugs into what, when '
-        'it went in - and the app writes the processor\'s config.json and '
-        'draws everything else off the same description.\n\n'
+        'You describe a room once (what\'s in it, what plugs into what, when '
+        'it went in) and the app writes the processor\'s config.json from '
+        'that. Everything else is drawn off the same description.\n\n'
         'From one room you get a control schematic, an AV signal flow, rack '
         'elevations, a floor plan, a cable schedule and a priced estimate. '
-        'From a folder of rooms you get a building: a master parts list, '
+        'A folder of rooms gives you a building: a master parts list, '
         'buying packages, purchase orders, a delivery log and a refresh plan. '
-        'From a folder of buildings you get an estate.\n\n'
-        'Nothing on any of those is typed twice. A model changed on the '
-        'drawing changes the quote, the rack, the cable schedule and the '
-        'twenty-year plan, because all five are readings of one description '
-        'rather than five documents to keep in step.',
+        'A folder of buildings gives you an estate.\n\n'
+        'You never type anything twice. Change a model on the drawing and '
+        'the quote, the rack, the cable schedule and the twenty-year plan '
+        'all change with it. All five are readings of one description, so '
+        'there\'s nothing to keep in step.',
   ),
   HelpTopic(
     title: 'Getting back to a file you had open',
@@ -245,8 +245,8 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Open Recent, beside Open in the title bar - and the start screen',
     plain:
         'The app remembers the last ten rooms, the last ten jobs and the last '
-        'ten campuses it opened or saved, so getting back to one is a click '
-        'instead of a hunt through folders.',
+        'ten campuses you opened or saved. Getting back to one is a click, '
+        'not a hunt through folders.',
     keywords: [
       'recent',
       'open recent',
@@ -256,39 +256,39 @@ const List<HelpTopic> kHelpTopics = [
       'start screen',
     ],
     body:
-        'THREE LISTS, NOT ONE. A room, a job and a campus all live as .json '
-        'files in the same folders, and one mixed list of thirty is a list '
-        'that has to be read rather than glanced at. Each kind keeps its own '
-        'ten, headed and in order, so the job somebody was quoting on Friday '
-        'and the room they were drawing on Friday are two different short '
+        'There are three lists, not one. Rooms, jobs and campuses all live as '
+        '.json files in the same folders, and a mixed list of thirty is one '
+        'you have to read instead of glance at. So each kind keeps its own '
+        'ten, headed and in order. The job you were quoting on Friday and the '
+        'room you were drawing on Friday sit on two different short '
         'lists.\n\n'
-        'Every open counts, not just the ones that went through the file '
-        'dialog: a room reached from the Project tab lands on the list the '
-        'same way as one picked by hand.\n\n'
-        'SAVING COUNTS TOO, because half the documents here are never opened '
-        'at all - a room comes out of the wizard, a job out of New Project, '
-        'an estate out of a list assembled by hand. Each of those goes on the '
-        'list the first time it is written, and a Save As moves the entry to '
-        'the file you are now working from. The one exception is Save All to '
-        'a room folder: that walks every room of the job on your behalf, and '
+        'Every open counts, not only the ones that went through the file '
+        'dialog. A room you reached from the Project tab lands on the list '
+        'the same way as one you picked by hand.\n\n'
+        'Saving counts too, because half the documents here never get opened '
+        'at all. A room comes out of the wizard, a job out of New Project, '
+        'an estate out of a list you put together by hand. Each one goes on '
+        'the list the first time it\'s written, and Save As moves the entry '
+        'to the file you\'re now working from. The one exception is Save All '
+        'to a room folder. That walks every room of the job for you, and '
         'nine rooms swept through in one press would push a week of real work '
-        'off the list, so the walk is not recorded.\n\n'
-        'An entry is a POINTER, never a copy. Choosing one re-reads the file '
-        'off disk exactly as Open would - same conversion check, same '
-        'drawings beside it - so a room somebody else has edited since comes '
-        'up as it stands now.\n\n'
-        'A file that has been moved, renamed or archived stays on the list, '
-        'drawn struck through; choosing it offers to drop the line rather '
-        'than pretending it opened. Clear the list forgets all of them and '
-        'touches no file. The lists are kept in app_config.json alongside '
-        'every other setting on this machine, so they survive an update.',
+        'off the list, so that walk isn\'t recorded.\n\n'
+        'An entry is a pointer, never a copy. Choosing one re-reads the file '
+        'off disk exactly as Open would, with the same conversion check and '
+        'the same drawings beside it. If somebody else has edited the room '
+        'since, you\'ll see it as it stands now.\n\n'
+        'A file that\'s been moved, renamed or archived stays on the list, '
+        'struck through. Choose it and the app offers to drop the line '
+        'instead of pretending it opened. Clear the list forgets all of them '
+        'and doesn\'t touch any file. The lists are kept in app_config.json '
+        'with every other setting on this machine, so they survive an update.',
   ),
   HelpTopic(
     title: "What's new and the app version",
     section: 'Start here',
     where: "Help - What's new, at the top of the list",
     plain:
-        'Which version of the app you are running, and a list of what has '
+        'Which version of the app you\'re running, and a list of what\'s '
         'changed in each release.',
     keywords: [
       'version',
@@ -310,9 +310,9 @@ const List<HelpTopic> kHelpTopics = [
     where: 'App Config tab, and the Schema, Flow Rules and Catalog tabs',
     plain:
         'Prices, labor rates, supplier names and the equipment list live in '
-        'shared files rather than inside each job, so everybody works off '
-        'the same numbers. Point them at a shared drive once and the team '
-        'stays in step.',
+        'shared files instead of inside each job, so everybody works off the '
+        'same numbers. Point the app at a shared drive once and the whole '
+        'team stays in step.',
     keywords: [
       'json',
       'settings',
@@ -323,46 +323,48 @@ const List<HelpTopic> kHelpTopics = [
       'configuration',
     ],
     body:
-        'Almost nothing about YOUR rooms is compiled into the program. It is '
-        'in plain JSON files beside it, and every one has an editor in the '
-        'app:\n\n'
-        'ui_schema.json decides how each config key looks on screen - its '
-        'label, its description, whether it is a dropdown or a switch. Edited '
-        'on the Schema tab.\n\n'
+        'Almost nothing about your rooms is compiled into the program. It '
+        'lives in plain JSON files beside it, and each one has an editor in '
+        'the app.\n\n'
+        'ui_schema.json decides how each config key looks on screen: its '
+        'label, its description, whether it\'s a dropdown or a switch. You '
+        'edit it on the Schema tab.\n\n'
         'av_flow_rules.json decides how a room turns into a drawing: which '
-        'box a config key means, what goes between two ends that do not '
-        'match. Edited on the Flow Rules tab.\n\n'
-        'av_devices.json is the equipment catalog - connectors, rack units, '
-        'power draw, price, life. Edited on the Catalog tab.\n\n'
+        'box a config key means, and what goes between two ends that don\'t '
+        'match. You edit it on the Flow Rules tab.\n\n'
+        'av_devices.json is the equipment catalog, with connectors, rack '
+        'units, power draw, price and life. You edit it on the Catalog '
+        'tab.\n\n'
         'base_costs.json and labor_rates.json are what the estimate falls back '
-        'to when no model has been chosen yet. Edited from the Cost tab.\n\n'
-        'delivery_locations.json is the docks kit is dropped at and the '
-        'rooms gear is held in. Edited from App Config, and offered on every '
-        'delivery.\n\n'
-        'vendor_list.json is the companies the shop asks to quote. Edited '
-        'from App Config, and every new job starts with them on its '
+        'to when nobody\'s chosen a model yet. You edit them from the Cost '
+        'tab.\n\n'
+        'delivery_locations.json holds the docks kit gets dropped at and the '
+        'rooms gear is held in. You edit it from App Config, and it\'s '
+        'offered on every delivery.\n\n'
+        'vendor_list.json is the companies the shop asks to quote. You edit '
+        'it from App Config, and every new job starts with them on its '
         'Quotes tab.\n\n'
-        'If the app does something you do not want, the fix is usually a rule '
-        'or a schema entry rather than a new build.',
+        'If the app does something you don\'t want, the fix is usually a rule '
+        'or a schema entry. You rarely need a new build.',
   ),
   HelpTopic(
     title: 'Pricing tier - list or education',
     section: 'Start here',
     where: 'App Config tab → Pricing',
     plain:
-        'Switches every price in the app between the manufacturer list '
+        'Switches every price in the app between the manufacturer\'s list '
         'price and the discounted education price. Pick the one your '
         'institution actually pays and every estimate follows.',
     keywords: ['msrp', 'list price', 'education', 'edu', 'tier', 'discount'],
     body:
-        'Every price in this app is published at two tiers: MSRP (list) and '
-        'the education / institutional price. The tier you pick here is the '
-        'one every estimate, every replacement figure and every report is '
-        'quoted at.\n\n'
-        'A catalog entry or a base cost card with only one of the two figures '
-        'filled in falls back to the other rather than reading as free, and '
-        'says it fell back. That is deliberate: a missing price is a gap '
-        'somebody has to close, and costing it at nothing hides it.',
+        'Every price in this app comes at two tiers: MSRP (list) and the '
+        'education / institutional price. Whichever you pick here is the one '
+        'every estimate, every replacement figure and every report is quoted '
+        'at.\n\n'
+        'If a catalog entry or a base cost card has only one of the two '
+        'figures filled in, it falls back to the other instead of reading as '
+        'free, and it says it fell back. That\'s on purpose. A missing price '
+        'is a gap somebody has to close, and costing it at nothing hides it.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -374,8 +376,8 @@ const List<HelpTopic> kHelpTopics = [
     where: 'New room - "Not yet - estimate only"; Cost tab - Convert to '
         'programmed room',
     plain:
-        'A room you are pricing before anyone programs it. Only the tabs '
-        'needed to draw and price the room are shown until you convert it.',
+        'A room you\'re pricing before anyone programs it. You only see the '
+        'tabs you need to draw and price it until you convert it.',
     keywords: [
       'estimate only',
       'av only',
@@ -385,19 +387,19 @@ const List<HelpTopic> kHelpTopics = [
       'hidden tabs',
     ],
     body:
-        'Choose "Not yet - estimate only" when creating a room. The Wizard, '
-        'Devices, System and Raw JSON tabs are hidden; the Cost tab, the '
+        'Choose "Not yet - estimate only" when you create a room. The Wizard, '
+        'Devices, System and Raw JSON tabs are hidden. The Cost tab, the '
         'schematic, the AV flow, the floor plan, cabling and racks all work '
-        'as normal. The building and room number are set at the top of the '
+        'as normal. You set the building and room number at the top of the '
         'Cost tab.\n\n'
-        'When the room is ready to be programmed, press Convert to programmed '
+        'When the room\'s ready to be programmed, press Convert to programmed '
         'room on the Cost tab. The hidden tabs come back and the Wizard '
         'opens. If the drawing has devices with no control block yet, you '
         'can build them from the drawing in the same step.\n\n'
         'An estimate starts empty. The template\'s devices are left out and '
-        'nothing is drawn automatically - no PC, document camera or receivers '
-        '- so every item is one you picked. Recreate from config on the AV '
-        'flow still draws from the config if you ask it to.\n\n'
+        'nothing\'s drawn automatically (no PC, document camera or '
+        'receivers), so every item is one you picked. Recreate from config on '
+        'the AV flow will still draw from the config if you ask it to.\n\n'
         'Rooms saved as "AV only" by earlier versions open as estimates.',
   ),
   HelpTopic(
@@ -406,17 +408,17 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Wizard tab',
     plain:
         'Most rooms are the same handful of designs over and over. Pick the '
-        'type of room you are building and the app fills in the usual '
-        'equipment, wiring and labelling, ready for you to adjust.',
+        'type of room you\'re building and the app fills in the usual '
+        'equipment, wiring and labeling, ready for you to adjust.',
     keywords: ['new room', 'preset', 'template', 'start', 'wizard'],
     body:
-        'The wizard walks the settings a room actually needs, in the order '
-        'somebody thinks about them, and writes the config.json at the end. '
-        'Presets are whole starting points - an active learning room, a '
-        'standard classroom - that you then edit rather than build from '
+        'The wizard walks through the settings a room actually needs, in the '
+        'order you\'d think about them, and writes the config.json at the '
+        'end. Presets are whole starting points, like an active learning room '
+        'or a standard classroom, that you edit instead of building from '
         'nothing.\n\n'
-        'Everything the wizard writes is editable afterwards on the ordinary '
-        'tabs. It is a faster start, never a separate kind of room.',
+        'Everything the wizard writes can be edited afterwards on the '
+        'ordinary tabs. It\'s a faster start, not a separate kind of room.',
   ),
   HelpTopic(
     title: 'Opening and converting an older config',
@@ -424,15 +426,15 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Open, from the title bar',
     plain:
         'Opens a room file made by an older version of the app and brings '
-        'it up to date. Nothing is thrown away, and you see what changed '
+        'it up to date. Nothing\'s thrown away, and you see what changed '
         'before you keep it.',
     keywords: ['load', 'legacy', 'key map', 'migrate', 'convert', 'old file'],
     body:
-        'A config written against an older key set is translated on load using '
-        'key_map.json, and what was translated is shown rather than done '
-        'quietly - the Conversion preview lists every key that changed name so '
-        'you can see what the app did before saving over anything.\n\n'
-        'Keys the app does not recognize are KEPT, not dropped. A room can '
+        'A config written against an older key set is translated on load '
+        'using key_map.json, and you get to see what was translated. The '
+        'Conversion preview lists every key that changed name, so you know '
+        'what the app did before you save over anything.\n\n'
+        'Keys the app doesn\'t recognize are kept, not dropped. A room can '
         'carry settings this app has never heard of and still round-trip '
         'through it unharmed.',
   ),
@@ -442,19 +444,19 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Devices tab',
     plain:
         'Every piece of equipment in the room, and the small piece of '
-        'software the control system needs in order to talk to it. '
-        'Equipment with no driver is flagged, because it will not work '
-        'until somebody supplies one.',
+        'software the control system needs to talk to it. Equipment with no '
+        'driver is flagged, because it won\'t work until somebody supplies '
+        'one.',
     keywords: ['driver', 'module', 'python', 'control', 'model'],
     body:
-        'Each device in the room has a model and, where something drives it, a '
-        'python module. Where the two disagree - a model swapped without the '
-        'driver following it - the app says so rather than writing a config '
-        'that will not commission.\n\n'
+        'Each device in the room has a model and, if something drives it, a '
+        'python module. When the two disagree (say a model got swapped and '
+        'the driver didn\'t follow), the app tells you instead of writing a '
+        'config that won\'t commission.\n\n'
         'Some equipment is never driven by anything: a USB capture stick, a '
-        'passive splitter, a wall plate. Those are marked on the CATALOG entry '
-        'rather than on each room, so the control-gap report stops nagging '
-        'about a thing that can never be fixed.',
+        'passive splitter, a wall plate. Those are marked on the catalog '
+        'entry, not on each room, so the control-gap report stops nagging '
+        'about something that can never be fixed.',
   ),
   HelpTopic(
     title: 'Converting an Extron driver to a python module, and back',
@@ -463,44 +465,45 @@ const List<HelpTopic> kHelpTopics = [
         'and Mac',
     plain:
         'Turns an Extron driver file (.pkp) into a python module this app '
-        'can use, with its manual as a PDF, or makes a new driver from a '
-        '.pkp with your edited copy of its own script.',
+        'can use, with its manual as a PDF. It can also make a new driver '
+        'from a .pkp with your edited copy of its own script.',
     keywords: [
       'pkp', 'convert', 'driver', 'global configurator', 'gc', 'controlscript',
       'module', 'comm sheet', 'command sheet', 'pdf', 'qualifier',
     ],
     body:
-        'Needs Python 3.9 or later on the computer (python.org; on Windows '
+        'You need Python 3.9 or later on the computer (python.org; on Windows '
         'tick "Add python.exe to PATH").\n\n'
-        '.PKP TO PYTHON MODULE: pick the .pkp. The module goes to the Python '
-        'Modules folder, and its command sheet PDF goes to the Documentation '
-        'folder under the module\'s name, so the Module manual button opens '
-        'it. The sheet is laid out like the ones Extron ships with its '
-        'modules: the connection classes with examples, then each Set and '
-        'status command with its values, qualifier keys and qualifier '
+        'Going from .pkp to a python module: pick the .pkp. The module goes '
+        'to the Python Modules folder, and its command sheet PDF goes to the '
+        'Documentation folder under the module\'s name, so the Module manual '
+        'button opens it. The sheet is laid out like the ones Extron ships '
+        'with its modules: the connection classes with examples, then each '
+        'Set and status command with its values, qualifier keys and qualifier '
         'values, and an example call. The comm sheet the driver carries, with '
         'its wiring and notes, is saved beside it as '
-        '<module>_comm_sheet.pdf. Either folder can be changed first. Use for '
+        '<module>_comm_sheet.pdf. You can change either folder first. Use for '
         'this device then puts the new module on the device. The log lists '
-        'what the conversion could not carry over; read it before the module '
-        'goes on a processor.\n\n'
-        'DRIVER SCRIPT TO .PKP: a .pkp runs Global Configurator\'s own kind '
-        'of script (a BaseDriver class for each model), not a ControlScript '
-        'module, so a module cannot go back in. Pick the original .pkp, then '
-        'Save its script to edit... saves that script; edit it, and pick it '
-        'as the edited driver script. The new driver is a copy of the '
-        'original with your script in it; the original is not changed. It '
-        'gets a driver number not used in its folder or in Global '
-        'Configurator\'s library (for example extr_17_90001_v1_0_0.pkp), '
-        'every model name ends with the word you give (Custom unless you '
-        'change it) and is set to version 1.0, so it never replaces or is '
-        'mistaken for an installed driver. Each build takes the next number. '
-        'It goes beside the original, or in Documents when the original is '
-        'in the driver library; Change... picks another folder. The result '
-        'is checked, and its manual PDF is saved beside it. To try it, close '
-        'Global Configurator, back up DataFile.dat and DriverLookup.dat in '
-        'its driver library, copy the driver in, and start it again.\n\n'
-        'Nothing is replaced without asking, and a copy of each replaced file '
+        'what the conversion couldn\'t carry over, so read it before the '
+        'module goes on a processor.\n\n'
+        'Going from a driver script back to .pkp: a .pkp runs Global '
+        'Configurator\'s own kind of script (a BaseDriver class for each '
+        'model), not a ControlScript module, so you can\'t put a module back '
+        'in. Pick the original .pkp, then Save its script to edit... saves '
+        'that script. Edit it, and pick it as the edited driver script. The '
+        'new driver is a copy of the original with your script in it, and '
+        'the original isn\'t changed. It gets a driver number that isn\'t '
+        'used in its folder or in Global Configurator\'s library (for example '
+        'extr_17_90001_v1_0_0.pkp). Every model name ends with the word you '
+        'give (Custom unless you change it) and is set to version 1.0, so it '
+        'never replaces an installed driver or gets mistaken for one. Each '
+        'build takes the next number. It goes beside the original, or in '
+        'Documents when the original is in the driver library; Change... '
+        'picks another folder. The result is checked, and its manual PDF is '
+        'saved beside it. To try it, close Global Configurator, back up '
+        'DataFile.dat and DriverLookup.dat in its driver library, copy the '
+        'driver in, and start it again.\n\n'
+        'Nothing\'s replaced without asking, and a copy of each replaced file '
         'is kept in driver_backups in the app\'s own folder.',
   ),
   HelpTopic(
@@ -509,29 +512,31 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Devices tab → Manuals (beside the device tabs); one device: '
         'Devices tab → Device manuals',
     plain:
-        'Two kinds of manual. Device manuals are the equipment maker\'s own '
-        'guides. Module manuals explain the control driver for that equipment. '
-        'The Manuals window lists both and shows which ones are missing.',
+        'There are two kinds of manual. Device manuals are the equipment '
+        'maker\'s own guides, and module manuals explain the control driver '
+        'for that equipment. The Manuals window lists both and shows which '
+        'ones are missing.',
     keywords: [
       'manual', 'manuals', 'missing manual', 'user guide', 'setup guide',
       'pdf', 'documentation', 'module manual', 'driver manual', 'spec',
     ],
     body:
-        'DEVICE MANUALS come from the Manuals catalog that the CTS Dashboard '
-        'also reads. App Config → Manuals Folder says where it is: blank means '
-        'the dashboard share, or press "Use the git folder" to read a clone '
-        'of the Manuals repo instead. A model is matched however it is spelled '
-        '(TR311, AVer TR311 and AVER - TR311 are the same camera).\n\n'
-        'MODULE MANUALS are the PDF for each python driver: <module name>.pdf '
+        'Device manuals come from the Manuals catalog that the CTS Dashboard '
+        'also reads. App Config → Manuals Folder says where it is. Leave it '
+        'blank for the dashboard share, or press "Use the git folder" to read '
+        'a clone of the Manuals repo instead. A model is matched however '
+        'it\'s spelled (TR311, AVer TR311 and AVER - TR311 are the same '
+        'camera).\n\n'
+        'Module manuals are the PDF for each python driver: <module name>.pdf '
         'in App Config → Documentation Path. The Module manual button on a '
         'device opens it.\n\n'
-        'THE MANUALS WINDOW has three tabs. This room lists every device in '
+        'The Manuals window has three tabs. This room lists every device in '
         'the open config with its manuals. Device manuals lists every model '
         'the drivers support and says which have no manual in the catalog. '
         'Module manuals lists every python driver and the file name its '
         'missing manual should be saved under. "Missing only" hides the ones '
-        'that are fine; "Copy missing list" puts the gaps on the clipboard as '
-        'a table that pastes into Excel.\n\n'
+        'that are fine, and "Copy missing list" puts the gaps on the '
+        'clipboard as a table that pastes into Excel.\n\n'
         'To fill a device manual, add it to the Manuals catalog and publish it '
         'to the share (see the Manuals repo README), then press refresh in the '
         'Manuals window. To fill a module manual, save the PDF under the name '
@@ -544,10 +549,10 @@ const List<HelpTopic> kHelpTopics = [
         'Settings (the whole room), and Edit module default settings (every '
         'room that picks a model)',
     plain:
-        'How many seconds a screen or a camera needs before it is usable, '
-        'and how long the startup and shutdown animation on the panel runs. '
-        'Set them where the equipment in the room is slower or faster than '
-        'its driver claims.',
+        'How many seconds a screen or camera needs before it\'s usable, and '
+        'how long the startup and shutdown animation on the panel runs. Set '
+        'these when the equipment in your room is slower or faster than its '
+        'driver says.',
     keywords: [
       'warm up',
       'warm_up_time',
@@ -565,39 +570,40 @@ const List<HelpTopic> kHelpTopics = [
     ],
     body:
         'Every driver carries the manufacturer\'s figure for how long its '
-        'kind of device takes to warm up and cool down. That is a number for a '
-        'FAMILY of products, not a measurement of the one hanging in this room: a '
-        'lamp projector at the end of its life is slower than the datasheet, a '
-        'laser panel is usually faster, and correcting either used to mean editing '
-        'a driver that the next module refresh writes over.\n\n'
-        'So each projector, display and camera can name its own. The processor '
-        'asks the room first, the driver second, and falls back to a built-in '
-        'figure only when neither says anything - so a room nobody has touched '
-        'behaves exactly as it did before.\n\n'
-        'LEAVE THEM BLANK unless the room needs correcting. Blank means ask the '
-        'driver; zero is a real answer meaning no wait at all, so clear the field '
-        'with the trash button rather than typing 0.\n\n'
-        'WHEN A WHOLE LINE IS WRONG, not one unit, the correction can go in the '
-        'driver\'s own defaults instead - Edit module default settings offers '
-        'warm_up_time and cool_down_time on a projector, display or camera '
-        'driver, and every room that picks one of its models is written the '
-        'number. The editor shows the driver\'s own WarmUpTime and CoolDownTime '
-        'beside them, which is the figure you would be overriding. Leave them '
-        'out where that figure is right: a default that only repeats it pins '
-        'every room to today\'s number, and they stop following the driver when '
-        'it is corrected.\n\n'
-        'THE WHOLE ROOM has a pair of its own on System Settings - how long the '
-        'loading bar runs at startup and at shutdown. Left blank the processor '
-        'works it out from the room\'s PROJECTORS, floored at five seconds and '
-        'capped at ten for startup and twenty for shutdown. That cap is the reason '
-        'to set one: a room whose projector genuinely takes twenty-five seconds '
-        'was being held to ten, dropping the user onto a live panel in front of a '
-        'screen that had not lit yet. A number here answers outright, cap and '
-        'all.\n\n'
-        'None of this is the power SCHEDULE. The times the room brings itself up '
-        'in the morning and shuts itself down at night are written by the '
-        'processor as the schedule shifts, and are shown on the same page for '
-        'reference only.',
+        'kind of device takes to warm up and cool down. That\'s a number for '
+        'a family of products. It isn\'t a measurement of the one hanging in '
+        'this room. A lamp projector near the end of its life is slower than '
+        'the datasheet, and a laser panel is usually faster. Correcting '
+        'either used to mean editing a driver that the next module refresh '
+        'would write over.\n\n'
+        'So each projector, display and camera can name its own. The '
+        'processor asks the room first, then the driver, and only falls back '
+        'to a built-in figure when neither says anything. A room nobody has '
+        'touched behaves exactly as it did before.\n\n'
+        'Leave them blank unless the room needs correcting. Blank means ask '
+        'the driver. Zero is a real answer that means no wait at all, so '
+        'clear the field with the trash button instead of typing 0.\n\n'
+        'When a whole product line is wrong, not one unit, the correction can '
+        'go in the driver\'s own defaults instead. Edit module default '
+        'settings offers warm_up_time and cool_down_time on a projector, '
+        'display or camera driver, and every room that picks one of its '
+        'models gets that number written in. The editor shows the driver\'s '
+        'own WarmUpTime and CoolDownTime beside them, which is the figure '
+        'you\'d be overriding. Leave them out where that figure is right. A '
+        'default that only repeats it pins every room to today\'s number, and '
+        'those rooms stop following the driver when it\'s corrected.\n\n'
+        'The whole room has a pair of its own on System Settings: how long '
+        'the loading bar runs at startup and at shutdown. Left blank, the '
+        'processor works it out from the room\'s projectors, never less than '
+        'five seconds, and capped at ten for startup and twenty for shutdown. '
+        'That cap is the reason to set one. A room whose projector really '
+        'takes twenty-five seconds was being held to ten, which dropped the '
+        'user onto a live panel in front of a screen that hadn\'t lit yet. A '
+        'number here is used as it stands, cap and all.\n\n'
+        'None of this is the power schedule. The times the room brings itself '
+        'up in the morning and shuts itself down at night are written by the '
+        'processor as the schedule shifts, and they\'re shown on the same '
+        'page for reference only.',
   ),
   HelpTopic(
     title: 'Which camera pages a camera gets, and how fast it moves',
@@ -606,9 +612,9 @@ const List<HelpTopic> kHelpTopics = [
         'room that picks a model)',
     plain:
         'The touch panel has one set of camera pages for a tracking camera and '
-        'another for a plain pan-tilt-zoom camera. These settings choose which '
-        'set each camera uses, and how fast it moves at each step of its speed '
-        'button.',
+        'another for a plain pan-tilt-zoom camera. These settings pick which '
+        'set each camera uses, and how fast it moves at each step of its '
+        'speed button.',
     keywords: [
       'camera_pages',
       'camera pages',
@@ -624,36 +630,38 @@ const List<HelpTopic> kHelpTopics = [
       'ptzoptics',
     ],
     body:
-        'THE PAGES. The panel carries two complete sets of camera pages. The '
-        'presenter set is built around a tracking camera - auto and manual '
-        'tracking, tracking size, switch presenter. The audience set is a plain '
-        'PTZ page with focus, PIP and the Cam570 tracking modes. camera_pages '
-        'says which set controls a camera, presenter or audience, whichever slot '
-        'it is in. A PTZOptics on CAMERADEVICE_1 belongs on the audience pages: '
-        'the presenter pages would be a page of tracking buttons it cannot '
-        'answer. Only the control pages move - the slot keeps its own nav '
-        'button, power button, power prompts and connection label.\n\n'
-        'There is one set of each, so two cameras cannot share one. If both ask '
-        'for the same set the one that asked explicitly in the room keeps it, '
-        'the other is given the remaining set, and the processor logs an '
-        'error.\n\n'
-        'THE SPEED. ptz_speeds is seven pan/tilt speeds, slowest to fastest, '
+        'The pages. The panel carries two complete sets of camera pages. The '
+        'presenter set is built around a tracking camera: auto and manual '
+        'tracking, tracking size, switch presenter. The audience set is a '
+        'plain PTZ page with focus, PIP and the Cam570 tracking modes. '
+        'camera_pages says which set controls a camera, presenter or '
+        'audience, whichever slot it\'s in. A PTZOptics on CAMERADEVICE_1 '
+        'belongs on the audience pages, because the presenter pages would '
+        'give it a page of tracking buttons it can\'t answer. Only the '
+        'control pages move. The slot keeps its own nav button, power button, '
+        'power prompts and connection label.\n\n'
+        'There\'s one set of each, so two cameras can\'t share one. If both '
+        'ask for the same set, the one that asked for it explicitly in the '
+        'room keeps it, the other gets the remaining set, and the processor '
+        'logs an error.\n\n'
+        'The speed. ptz_speeds is seven pan/tilt speeds, slowest to fastest, '
         'one per step of the speed button (1x to 7x), written as numbers '
-        'separated by commas - 3,5,7,9,11,13,15. The range belongs to the '
-        'camera: a CAM570 accepts 0-15, a TR311 1-24, a PTZOptics 24 across but '
-        'only 20 up and down. The same number is sent for pan and tilt, so the '
-        'fastest one has to fit inside both or the driver refuses it. '
-        'ptz_default_speed is the step (1-7) the button starts on and goes back '
-        'to when the camera is reset.\n\n'
-        'WHERE THE ANSWER COMES FROM. All three are in each camera driver\'s '
-        'own defaults, so picking a model writes them into the room - set them '
-        'there, in Edit module default settings, when a whole line of cameras '
-        'is wrong. Change them on the Devices tab for one room. Left blank the '
-        'processor asks the driver, and a driver with nothing to say falls back '
-        'to the old behavior: camera 1 on the presenter pages and camera 2 on '
-        'the audience pages, each with that page\'s speed scale (presenter '
-        'starting at 3x, audience at 7x). A value the processor cannot read is '
-        'logged and ignored rather than stopping the room.',
+        'separated by commas: 3,5,7,9,11,13,15. The range depends on the '
+        'camera. A CAM570 accepts 0-15, a TR311 1-24, and a PTZOptics 24 '
+        'across but only 20 up and down. The same number goes out for pan and '
+        'tilt, so the fastest one has to fit inside both or the driver '
+        'refuses it. ptz_default_speed is the step (1-7) the button starts on '
+        'and goes back to when the camera is reset.\n\n'
+        'Where the answer comes from. All three are in each camera driver\'s '
+        'own defaults, so picking a model writes them into the room. When a '
+        'whole line of cameras is wrong, set them there, in Edit module '
+        'default settings. For one room, change them on the Devices tab. Left '
+        'blank, the processor asks the driver. If the driver has nothing to '
+        'say, it falls back to the old behavior: camera 1 on the presenter '
+        'pages and camera 2 on the audience pages, each with that page\'s '
+        'speed scale (presenter starting at 3x, audience at 7x). A value the '
+        'processor can\'t read is logged and ignored, and the room carries '
+        'on.',
   ),
   HelpTopic(
     title: 'A driver that lists no models',
@@ -662,8 +670,8 @@ const List<HelpTopic> kHelpTopics = [
         'Modules Path',
     plain:
         'A driver file can carry a short description of itself: which '
-        'products it drives, and how they are reached. Without one it still '
-        'loads, but none of its equipment appears in the Model list - so it '
+        'products it drives, and how they\'re reached. Without one it still '
+        'loads, but none of its equipment shows up in the Model list, so it '
         'looks like the app has never heard of the product.',
     keywords: [
       'device_info',
@@ -677,32 +685,32 @@ const List<HelpTopic> kHelpTopics = [
     ],
     body:
         'At the top of each python driver is a short block naming the models '
-        'it drives, the kind of equipment they are, and how the box is '
-        'reached - the port, the protocol, the poll, the panel object names. '
-        'That block is where the Model list comes from, what picking a model '
-        'fills a device in with, and what "check module defaults" measures a '
-        'room against.\n\n'
-        'A driver without one is SILENT RATHER THAN BROKEN: it loads, it '
-        'answers, and its products simply never appear anywhere - which looks '
-        'exactly like the app not supporting them. The editor lists every '
-        'driver the app has read and marks the ones with no block.\n\n'
-        'THE FOLDER THOSE DRIVERS COME FROM is named at the top of the '
-        'editor and can be changed there - it is the same Python Modules '
-        'Path App Config carries, so the whole app follows it. A short '
-        'list, or a driver that is not in it at all, is usually the app '
-        'reading the wrong folder rather than a driver with no block.\n\n'
-        'READ THE FILE fills the form in from what the driver actually says '
-        'about itself: the models out of its own model list, and the baud '
-        'rate, protocol and connection styles out of the wrapper classes at '
-        'the bottom of it. Anything already typed in is left alone.\n\n'
-        'ONE THING A DRIVER CAN NEVER SAY IS ITS NETWORK PORT. Every driver '
-        'is TOLD which port to use rather than declaring one, so the port is '
-        'left blank and has to come off the manufacturer\'s communication '
-        'sheet. The rest of the blanks are site facts - an address, a COM '
-        'port, a password - and are deliberately left for the room.\n\n'
-        'The exact python is shown before anything is written, only that one '
+        'it drives, what kind of equipment they are, and how the box is '
+        'reached: the port, the protocol, the poll, the panel object names. '
+        'The Model list comes from that block. So does what a device gets '
+        'filled in with when you pick a model, and what "check module '
+        'defaults" measures a room against.\n\n'
+        'A driver without one fails silently. It loads, it answers, and its '
+        'products just never appear anywhere, which looks exactly like the '
+        'app not supporting them. The editor lists every driver the app has '
+        'read and marks the ones with no block.\n\n'
+        'The folder those drivers come from is named at the top of the '
+        'editor, and you can change it there. It\'s the same Python Modules '
+        'Path App Config carries, so the whole app follows it. A short list, '
+        'or a driver that isn\'t in it at all, usually means the app is '
+        'reading the wrong folder, not that a driver has no block.\n\n'
+        'Read the file fills the form in from what the driver actually says '
+        'about itself: the models from its own model list, and the baud '
+        'rate, protocol and connection styles from the wrapper classes at the '
+        'bottom of it. Anything you\'ve already typed in is left alone.\n\n'
+        'One thing a driver can never tell you is its network port. Every '
+        'driver is told which port to use and none declares one, so the port '
+        'is left blank and has to come off the manufacturer\'s communication '
+        'sheet. The other blanks are site facts (an address, a COM port, a '
+        'password), and they\'re left for the room on purpose.\n\n'
+        'You see the exact python before anything\'s written. Only that one '
         'block in the file is touched, and the whole folder is read again '
-        'afterwards so the Model list is looking at the file as it is now.',
+        'afterwards so the Model list sees the file as it is now.',
   ),
   HelpTopic(
     title: 'Building the control side from the drawing',
@@ -724,24 +732,24 @@ const List<HelpTopic> kHelpTopics = [
       'retype',
     ],
     body:
-        'Somebody walks the space, lists the gear, draws a rack and puts a '
-        'number on it. That leaves a full diagram and a priced estimate and '
-        'no control setup at all - so building the control side has meant '
+        'You walk the space, list the gear, draw a rack and put a number on '
+        'it. Now you\'ve got a full diagram and a priced estimate and no '
+        'control setup at all. Building the control side used to mean '
         'entering every device again by hand.\n\n'
         'This creates one control block per device on the drawing, in the '
-        'right family, with the same defaults the Setup Wizard writes, and '
-        'named in order per family - "Projector 1", "Projector 2" - rather '
-        'than from whatever was typed on the canvas. The box on the drawing '
+        'right family, with the same defaults the Setup Wizard writes. '
+        'They\'re named in order per family ("Projector 1", "Projector 2"), '
+        'not from whatever was typed on the canvas. The box on the drawing '
         'and the block become one device, and the cables come with it.\n\n'
-        'EVERYTHING IS SHOWN BEFORE ANYTHING IS WRITTEN, with two things '
-        'called out: equipment no driver claims, which is created with the '
-        'driver left blank rather than guessed, so it stays on every '
-        'missing-driver list until somebody answers it; and equipment that '
-        'fits no device family, which usually means a speaker or a wall plate '
-        'that never had a control block - though a projector on that list '
-        'means its catalog category is what needs fixing.\n\n'
-        'Nothing is destructive. Blocks that already exist are left alone, '
-        'and the counts per family are raised rather than reset.',
+        'You see everything before anything\'s written, with two things '
+        'called out. First, equipment no driver claims. It\'s created with '
+        'the driver left blank instead of guessed, so it stays on every '
+        'missing-driver list until somebody answers it. Second, equipment '
+        'that fits no device family. That usually means a speaker or a wall '
+        'plate that never had a control block, though a projector on that '
+        'list means its catalog category needs fixing.\n\n'
+        'Nothing\'s destructive. Blocks that already exist are left alone, '
+        'and the counts per family go up instead of being reset.',
   ),
   HelpTopic(
     title: 'Pushing a config to the processor',
@@ -754,8 +762,8 @@ const List<HelpTopic> kHelpTopics = [
     keywords: ['sftp', 'upload', 'deploy', 'processor', 'push', 'send'],
     body:
         'The finished config.json goes to the processor over SFTP. The app '
-        'writes the file it has just shown you - there is no separate export '
-        'step and no second copy that can drift from what is on screen.',
+        'sends the exact file it just showed you. There\'s no separate export '
+        'step and no second copy that can drift from what\'s on screen.',
   ),
   HelpTopic(
     title: 'Building rooms for deployment',
@@ -770,16 +778,16 @@ const List<HelpTopic> kHelpTopics = [
       'platform check', 'python',
     ],
     body:
-        'Runs the template\'s own local_build.py, so it is the same build as '
-        'one from a terminal: base assets, the room\'s layout and files, '
-        'only the device drivers the room uses (switch that off to copy '
-        'every driver), and the check of every Python file against the '
+        'This runs the template\'s own local_build.py, so it\'s the same build '
+        'you\'d get from a terminal: base assets, the room\'s layout and '
+        'files, only the device drivers the room uses (switch that off to '
+        'copy every driver), and a check of every Python file against the '
         'room\'s processor, Pro or Pro xi. The template folder is found from '
-        'the open room, or picked once.\n\n'
+        'the open room, or you pick it once.\n\n'
         'Each room builds into the template\'s dist folder. Rooms that pass '
         'are copied to the distribution folder when one is set. A room that '
-        'fails its check is not copied out; the output says why. The build '
-        'uses what is saved, so save the open room first.',
+        'fails its check isn\'t copied out, and the output says why. The '
+        'build uses what\'s saved, so save the open room first.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -791,15 +799,16 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Schematic tab',
     plain:
         'A picture of what controls what: which processor talks to which '
-        'piece of equipment, and over what sort of connection. It is the '
+        'piece of equipment, and over what sort of connection. It\'s the '
         'drawing you hand to whoever has to fix the room later.',
     keywords: ['control', 'diagram', 'processor', 'topology'],
     body:
-        'What talks to the processor and how - IP, serial, relay, IR. Drawn '
-        'from the config rather than laid out by hand, so a device added on '
-        'the Devices tab appears here without anybody redrawing anything.\n\n'
+        'What talks to the processor and how: IP, serial, relay, IR. It\'s '
+        'drawn from the config, not laid out by hand, so a device you add on '
+        'the Devices tab shows up here without anybody redrawing '
+        'anything.\n\n'
         '"Recreate from config" rebuilds the whole picture from the room as it '
-        'stands now, which is what to reach for after a big edit.\n\n'
+        'stands now. Reach for it after a big edit.\n\n'
         'The schematic is drawn around the processor, so it waits until the '
         'room has one: a control processor drawn on the AV flow, one quoted on '
         'the Cost tab, or a deployment processor chosen on the File menu. Until '
@@ -816,14 +825,14 @@ const List<HelpTopic> kHelpTopics = [
     keywords: ['signal', 'flow', 'hdmi', 'switcher', 'routing', 'diagram'],
     body:
         'What plugs into what, drawn from the switcher input and output '
-        'numbers already typed on the config. Where two ends do not match - a '
-        'display on the far side of a building, a USB device on the wrong side '
-        'of a switcher - the flow rules decide what goes between them, and the '
-        'routing report says what it chose and why.\n\n'
+        'numbers already typed on the config. When two ends don\'t match (a '
+        'display on the far side of a building, a USB device on the wrong '
+        'side of a switcher), the flow rules decide what goes between them, '
+        'and the routing report says what it chose and why.\n\n'
         'Rooms with no switcher, and rooms with a USB switcher hanging off the '
-        'main one, are both drawn correctly; they are the two shapes the rules '
+        'main one, both draw correctly. Those are the two shapes the rules '
         'spend most of their effort on.\n\n'
-        'The drawing can be edited by hand where the rules get it wrong, and '
+        'Where the rules get it wrong you can edit the drawing by hand, and '
         'what you moved survives a redraw.',
   ),
   HelpTopic(
@@ -832,18 +841,18 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Racks tab',
     plain:
         'A front-on drawing of the equipment rack showing what sits on '
-        'which shelf. It also warns you when things will not fit or will '
-        'run too hot.',
+        'which shelf. It also warns you when things won\'t fit or will run '
+        'too hot.',
     keywords: ['rack', 'ru', 'elevation', 'shelf', 'blank', 'vent'],
     body:
-        'Every racked box on its rails, at the height the catalog says it is. '
-        'Boxes can be dragged between rails and between racks.\n\n'
-        'A catalog entry can also declare CLEARANCE - rails it wants kept '
+        'Every racked box on its rails, at the height the catalog gives it. '
+        'You can drag boxes between rails and between racks.\n\n'
+        'A catalog entry can also ask for clearance: rails it wants kept '
         'empty above or below, for an amplifier that vents upwards or a shelf '
-        'whose lid opens. The rack shades those rails and still lets you drop '
-        'something there: the person in front of the frame knows things the '
-        'catalog does not, and a tool that refuses a placement is a tool people '
-        'stop recording placements in.',
+        'whose lid opens. The rack shades those rails but still lets you drop '
+        'something there. Whoever\'s standing in front of the frame knows '
+        'things the catalog doesn\'t, and a tool that refuses a placement is '
+        'a tool people stop recording placements in.',
   ),
   HelpTopic(
     title: 'Wall elevations',
@@ -864,12 +873,12 @@ const List<HelpTopic> kHelpTopics = [
         'A display sets its VESA pattern and where the holes are: the left '
         'holes in from its left edge and the low holes up from its bottom, '
         'the way a dimensional drawing gives them. It picks the mount it '
-        'hangs on, and the mount\'s size, VESA range, tilt and load can be '
-        'set from the display\'s panel. The mount sits on the display\'s '
+        'hangs on, and you can set the mount\'s size, VESA range, tilt and '
+        'load from the display\'s panel. The mount sits on the display\'s '
         'VESA holes and stands it off the wall by its own depth. A mount\'s '
-        'panel picks the display it holds, or drag a mount onto a display. '
-        'Its arm width and how far apart the arms go are checked against '
-        'the display\'s holes.\n\n'
+        'panel picks the display it holds, or you can drag a mount onto a '
+        'display. Its arm width and how far apart the arms go are checked '
+        'against the display\'s holes.\n\n'
         'Add item, From the catalog puts on any product whose Wall mounting '
         'section is filled in on the Catalog tab: its size, VESA and hole '
         'location for a display, its plate and arms for a mount. '
@@ -891,8 +900,8 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Floor Plan tab',
     plain:
         'Marks where things physically are in the room: screens, speakers, '
-        'wall plates, the rack. Drop them onto the architect drawing, or '
-        'onto a blank sheet if there is not one yet.',
+        'wall plates, the rack. Drop them onto the architect\'s drawing, or '
+        'onto a blank sheet if there isn\'t one yet.',
     keywords: [
       'plan', 'layout', 'location', 'room drawing', 'annotate',
       'readable', 'viewing distance', 'content type', 'paste', 'ctrl+v',
@@ -905,22 +914,22 @@ const List<HelpTopic> kHelpTopics = [
         'Right-click a device, location or callout for its details. To take '
         'one off, click it and press Delete.\n\n'
         'Place a device lists everything in the room: what the estimate '
-        'buys, what it leaves off, and the Devices tab\'s devices, so a room '
-        'with no estimate can be laid out too. Opening the tab draws the AV '
-        'Flow from the Devices tab if nothing is drawn yet.\n\n'
-        'Locations '
-        'defined here are what the cable schedule measures between and what '
-        'the lifecycle report names a position by, so a box placed on the plan '
-        'stops being "Display 2" and starts being "Display 2, north wall".\n\n'
+        'buys, what it leaves off, and the Devices tab\'s devices, so you can '
+        'lay out a room that has no estimate too. Opening the tab draws the '
+        'AV Flow from the Devices tab if nothing is drawn yet.\n\n'
+        'The cable schedule measures between the locations you define here, '
+        'and the lifecycle report names a position by them. A box placed on '
+        'the plan stops being "Display 2" and becomes "Display 2, north '
+        'wall".\n\n'
         'Readable from on a selected screen or display checks a seat: click '
         'it on the plan or type a distance. It needs the sheet\'s scale, and '
-        'starts setting one if there is none. '
-        'How far an image reads depends on what is on it, the same content '
-        'types as the CTS dashboard: video and photos to 8 image heights, '
-        'slides and large text 6, documents and web pages 5, spreadsheets '
-        'and CAD 4, all within 60° either side of straight on. The plan '
-        'shades where the content picked reads, marks where each other '
-        'type stops, and says which types a seat reads. Out to 8 image '
+        'if there isn\'t one it starts you setting it. '
+        'How far an image reads depends on what\'s on it, using the same '
+        'content types as the CTS dashboard: video and photos to 8 image '
+        'heights, slides and large text 6, documents and web pages 5, '
+        'spreadsheets and CAD 4, all within 60° either side of straight on. '
+        'The plan shades where the content you picked reads, marks where each '
+        'other type stops, and says which types a seat reads. Out to 8 image '
         'heights an image can be watched but not read.',
   ),
   HelpTopic(
@@ -933,11 +942,12 @@ const List<HelpTopic> kHelpTopics = [
     keywords: ['cable', 'schedule', 'run', 'length', 'pull', 'conduit'],
     body:
         'Every run on the AV flow, with the type it carries and the length it '
-        'needs, worked out from the locations on the floor plan. Runs can be '
-        'routed by hand where the straight line is wrong.\n\n'
+        'needs, worked out from the locations on the floor plan. Where the '
+        'straight line is wrong, you can route a run by hand.\n\n'
         'The schedule prices itself off the catalog: a made-up lead of the '
-        'right length where the catalog has one, and bulk cable where it does '
-        'not. Cable colors are yours to set and travel with the drawing.',
+        'right length where the catalog has one, and bulk cable where it '
+        'doesn\'t. Cable colors are yours to set, and they travel with the '
+        'drawing.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -956,10 +966,9 @@ const List<HelpTopic> kHelpTopics = [
         'schedule and the labor rates.\n\n'
         'Every line says where its price came from: the catalog\'s figure for '
         'that model, a base cost card figure for its category, or a price '
-        'typed on the line itself. A price the app had to guess at is marked '
-        'as an estimate rather than mixed in with the ones that are real - a '
-        'typical price presented as a quote is how a budget goes wrong '
-        'quietly.',
+        'typed on the line itself. A price the app had to guess is marked as '
+        'an estimate and kept apart from the real ones. A typical price '
+        'passed off as a quote is how a budget quietly goes wrong.',
   ),
   HelpTopic(
     title: 'Scope of work and estimate notes',
@@ -971,17 +980,17 @@ const List<HelpTopic> kHelpTopics = [
         'assumptions, exclusions and terms that go with the price.',
     keywords: ['scope', 'scope of work', 'notes', 'terms', 'exclusions'],
     body:
-        'Both are saved with the room, and both print on the PDF estimate - '
+        'Both are saved with the room, and both print on the PDF estimate: '
         'the scope of work near the top, the notes after the totals. A box '
         'left empty is left off the PDF and the screenshot.\n\n'
         'Typing in either one is a single undo step per run of keystrokes, '
         'like the other boxes on the Cost tab.\n\n'
-        'A NEW ESTIMATE STARTS WITH THE STANDARD QUALIFICATIONS in the notes - '
+        'A new estimate starts with the standard qualifications in the notes: '
         'that equipment costs are preliminary and may vary with final product '
         'selection, availability, shipping and tax; what the miscellaneous '
         'materials allowance covers; and that work beyond the scope described '
-        'may cost more. Edit or delete them like any other text. They are put '
-        'in only when the box is empty, so they never write over notes '
+        'may cost more. Edit or delete them like any other text. They\'re '
+        'only put in when the box is empty, so they never write over notes '
         'somebody typed.',
   ),
   HelpTopic(
@@ -996,22 +1005,22 @@ const List<HelpTopic> kHelpTopics = [
       'color',
     ],
     body:
-        'The logo and the name under "Prepared by" are set once in your profile '
-        'under Estimate PDF, with an optional contact line such as an email '
-        'address. The logo can be a PNG or a JPEG and prints in the top right '
-        'corner of the first page, or the top left if you pick Left under Logo '
-        'corner - the Estimate title and room name move to the other side. '
-        'The accent color for the headings, rules and total band can be one '
-        'of the swatches or anything off the color wheel.\n\n'
+        'You set the logo and the name under "Prepared by" once, in your '
+        'profile under Estimate PDF, with an optional contact line such as an '
+        'email address. The logo can be a PNG or a JPEG. It prints in the top '
+        'right corner of the first page, or the top left if you pick Left '
+        'under Logo corner, and the Estimate title and room name move to the '
+        'other side. The accent color for the headings, rules and total band '
+        'can be one of the swatches or anything off the color wheel.\n\n'
         'The PDF lists equipment, rack hardware, cabling, labor and other '
         'items with their quantities and amounts, then the subtotal, fees, '
         'tax and total. Lines furnished by somebody else say so instead of '
         'showing an amount, and a line with no price yet shows TBD. Where the '
-        'prices came from is not printed - that is working information, not '
+        'prices came from isn\'t printed. That\'s working information, not '
         'part of the quote.\n\n'
         'If the room is on the open project, the project name is printed too.\n\n'
-        'Every page is footed with "Estimate for" and the room - the building '
-        'and room number - so a page read on its own says which room it '
+        'Every page has "Estimate for" and the room (the building and room '
+        'number) in its footer, so a page read on its own says which room it '
         'belongs to. Who prepared it is printed on the first page, beside the '
         'date.',
   ),
@@ -1031,15 +1040,15 @@ const List<HelpTopic> kHelpTopics = [
       'placement',
     ],
     body:
-        'AV flow and room config draws the device on the AV flow and, if it is '
-        'something the processor drives, adds its control block. In an '
-        'estimate-only room the block waits until the room is converted.\n\n'
+        'AV flow and room config draws the device on the AV flow and, if the '
+        'processor drives it, adds its control block. In an estimate-only '
+        'room the block waits until you convert the room.\n\n'
         'AV flow only draws the device and marks it as never part of the room '
-        'config - a network switch, an owner-furnished display, a passive '
-        'splitter. It is still cabled, racked and priced, and it is never '
+        'config: a network switch, an owner-furnished display, a passive '
+        'splitter. It\'s still cabled, racked and priced, and it\'s never '
         'flagged as missing from the config.\n\n'
         'Estimate only puts a priced line on the estimate without drawing it. '
-        'A product the processor cannot drive starts on this choice.',
+        'A product the processor can\'t drive starts on this choice.',
   ),
   HelpTopic(
     title: 'Base costs - the category rate card',
@@ -1047,9 +1056,8 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Cost tab → Base costs',
     plain:
         'A typical price for each kind of equipment, used when a room has, '
-        'say, a projector on the drawing but nobody has chosen which '
-        'projector yet. It means an early budget still has a real number in '
-        'it.',
+        'say, a projector on the drawing but nobody\'s chosen which projector '
+        'yet. That way an early budget still has a real number in it.',
     keywords: [
       'base cost',
       'rate card',
@@ -1059,16 +1067,17 @@ const List<HelpTopic> kHelpTopics = [
       'budget',
     ],
     body:
-        'One typical unit price per kind of device, at both tiers. What the '
-        'estimate falls back to when a room has a switcher on the diagram but '
-        'no model chosen yet, and what the refresh plan budgets a position at '
-        'when the catalog has no price for its model.\n\n'
-        'A card can also record WHICH product its figure was benchmarked on '
-        'and when - see "Current models", on the campus, on a job\'s Lifecycle '
-        'pane and in any room, which is where that gets set. A figure with a model and a date behind it is one a '
-        'finance office can argue with; one without is a number.\n\n'
-        '0 means "not set" and is reported as an unpriced line rather than '
-        'costed at nothing.',
+        'One typical unit price per kind of device, at both tiers. The '
+        'estimate falls back to it when a room has a switcher on the diagram '
+        'but no model chosen yet, and the refresh plan budgets a position at '
+        'it when the catalog has no price for that model.\n\n'
+        'A card can also record which product its figure was benchmarked on, '
+        'and when. You set that under "Current models", on the campus, on a '
+        'job\'s Lifecycle pane and in any room. A finance office can argue '
+        'with a figure that has a model and a date behind it. Without them '
+        'it\'s just a number.\n\n'
+        '0 means "not set" and is reported as an unpriced line, not costed at '
+        'nothing.',
   ),
   HelpTopic(
     title: 'Labor rates',
@@ -1080,8 +1089,8 @@ const List<HelpTopic> kHelpTopics = [
     keywords: ['labor', 'labor', 'hours', 'rate', 'install', 'engineer'],
     body:
         'What an hour of each role costs, and how many hours the estimate '
-        'assumes per kind of work. A role nobody has priced reports as '
-        'unfilled rather than as free.',
+        'assumes per kind of work. A role nobody has priced shows up as '
+        'unfilled, not as free.',
   ),
   HelpTopic(
     title: 'Project labor',
@@ -1089,7 +1098,7 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Projects → Labor',
     plain:
         'Every room on the job with its labor cost, hours and the labor rates '
-        'it is costed from, plus totals by job type and by who provides it.',
+        'it\'s costed from, plus totals by job type and by who provides it.',
     keywords: ['labor', 'crew', 'hours', 'rate', 'department', 'contractor'],
     body:
         'Press the Labor figure at the top of a project, or the Labor tab. '
@@ -1097,7 +1106,7 @@ const List<HelpTopic> kHelpTopics = [
         'are added up by job type (department / contractor) and by who '
         'provides them: paid by the job, our staff in kind, or another '
         'department. The workbook and the Google Sheet carry the same '
-        'breakdown on their Labor tab. Crews are edited on each room\'s Cost '
+        'breakdown on their Labor tab. You edit crews on each room\'s Cost '
         'tab.',
   ),
   HelpTopic(
@@ -1105,14 +1114,14 @@ const List<HelpTopic> kHelpTopics = [
     section: 'The money',
     where: 'Cost tab → tag button → Charge to labor',
     plain:
-        'Charge a line - lumber, parts for a contractor - to one of the room '
-        'crews, and choose whether those charges count in the total.',
+        'Charge a line (lumber, say, or parts for a contractor) to one of the '
+        'room crews, and choose whether those charges count in the total.',
     keywords: ['labor', 'charge', 'fee', 'lumber', 'contractor', 'department'],
     body:
         'Open the tag button on a line and pick a crew under Charge to labor. '
         'The line moves to the Labor charges section with the crew it goes '
         'with. The switch on that section counts the charges in the room '
-        'total or leaves them out; on a project, the With labor charges chip '
+        'total or leaves them out. On a project, the With labor charges chip '
         'does the same for every room. The project Labor tab adds the charges '
         'to each crew by job type and by who provides it.',
   ),
@@ -1127,9 +1136,9 @@ const List<HelpTopic> kHelpTopics = [
     body:
         'The arrow beside the Buildings field lists every building on the '
         'job with its rooms and total. Untick one to leave it off the project '
-        'page; every building is shown again when the project is reopened. '
-        'Exports always cover the whole job. On Priorities and funding, type a '
-        'Department for each room; the tables under the budget split the '
+        'page. Every building comes back when the project is reopened, and '
+        'exports always cover the whole job. On Priorities and funding, type a '
+        'Department for each room, and the tables under the budget split the '
         'money by building and by department.',
   ),
   HelpTopic(
@@ -1137,15 +1146,15 @@ const List<HelpTopic> kHelpTopics = [
     section: 'The money',
     where: 'Cost tab → Spares',
     plain:
-        'Extra units bought alongside the job, so a failure in two years '
-        'does not mean the room waits weeks for a replacement. They are '
-        'priced separately so the spend is visible rather than buried.',
+        'Extra units bought along with the job, so a failure in two years '
+        'doesn\'t leave the room waiting weeks for a replacement. They\'re '
+        'priced separately so you can see the spend.',
     keywords: ['spare', 'attic stock', 'extra', 'shelf'],
     body:
-        'Parts bought for the shelf rather than for a position on the drawing. '
-        'They keep their place on the quote and on the master parts list, and '
-        'they are counted separately everywhere it matters - a spare is not a '
-        'room that has been done.',
+        'Parts bought for the shelf, not for a position on the drawing. They '
+        'keep their place on the quote and on the master parts list, and '
+        'they\'re counted separately everywhere it matters. A spare isn\'t a '
+        'room that\'s been done.',
   ),
   HelpTopic(
     title: 'Swapping a unit for another',
@@ -1153,15 +1162,15 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Cost tab → the swap control on a line',
     plain:
         'Quote a different product on a line without redrawing the room. '
-        'For the like-for-like substitution you make when the first choice '
-        'is unavailable or too expensive.',
+        'It\'s for the like-for-like substitution you make when the first '
+        'choice is unavailable or too expensive.',
     keywords: ['swap', 'substitute', 'change model', 'alternative'],
     body:
-        'Quote a different part on a line without redrawing the room. The swap '
-        'is recorded, so what was originally specified and what was actually '
-        'quoted are both still readable later.\n\n'
+        'Quote a different part on a line without redrawing the room. The '
+        'swap is recorded, so later you can still read what was originally '
+        'specified and what was actually quoted.\n\n'
         'To change a product everywhere on a whole job at once, use the '
-        'project-level swap on the Project tab instead.',
+        'project-level swap on the Project tab.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -1173,19 +1182,19 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Catalog tab → the shared-folder icon beside the catalog path, and '
         'the Spec sheet line on each device',
     plain:
-        'Each catalog device can have its spec sheet attached, kept in one '
-        'shared folder so everybody opens the same sheet.',
+        'Each catalog device can have its spec sheet attached. They\'re kept '
+        'in one shared folder, so everybody opens the same sheet.',
     keywords: ['spec sheet', 'datasheet', 'data sheet', 'pdf', 'cut sheet',
       'specification', 'shared folder'],
     body:
         'Set the Spec Sheet Folder once (Catalog tab or App Config) to a '
         'shared folder. Attach on a device copies the file into it as '
-        '<maker>/<model>.pdf and stores the name RELATIVE to the folder, so '
-        'the catalog works whether the share is S:\\ on one desk or '
+        '<maker>/<model>.pdf and stores the name relative to the folder. That '
+        'way the catalog works whether the share is S:\\ on one desk or '
         '\\\\server\\av on the next.\n\n'
-        'A file already in the folder under that naming is found without '
-        'attaching it. A web address works too. PDFs open in the app\'s own '
-        'viewer.',
+        'A file that\'s already in the folder under that naming is found '
+        'without attaching it. A web address works too. PDFs open in the '
+        'app\'s own viewer.',
   ),
   HelpTopic(
     title: 'What a project is',
@@ -1193,34 +1202,34 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Project tab',
     plain:
         'A job: one building, its rooms, its budget, and everything that '
-        'has to be bought and delivered for it. Rooms are linked in rather '
-        'than copied, so editing a room updates the job as well.',
+        'has to be bought and delivered for it. Rooms are linked in, not '
+        'copied, so editing a room updates the job too.',
     keywords: ['project', 'building', 'job', 'rollup'],
     body:
         'A building, quoted as one job: a list of rooms, everything they need '
         'merged into one parts list, and the packages, quotes, orders, '
         'deliveries, '
         'dates and refresh plan that go with it.\n\n'
-        'The panes across the top are readings of the same job. Whichever one '
-        'is open, the figure in the header is what the building costs.',
+        'The panes across the top are all views of the same job. Whichever '
+        'one\'s open, the figure in the header is what the building costs.',
   ),
   HelpTopic(
     title: 'Rooms on a job',
     section: 'The job',
     where: 'Project tab → Rooms',
     plain:
-        'Which rooms are on this job and what each one costs. Rooms nobody '
-        'has designed yet can still be listed with a name, a date and a '
-        'rough figure, so the budget covers the whole building rather than '
-        'the part of it somebody has drawn.',
+        'Which rooms are on this job and what each one costs. You can list '
+        'rooms nobody\'s designed yet with a name, a date and a rough figure, '
+        'so the budget covers the whole building and not just the part '
+        'somebody has drawn.',
     keywords: ['rooms', 'add room', 'alternate', 'included', 'line item'],
     body:
-        'Which configs are on the job and what each comes to. A room can be '
-        'excluded from the rollup without being removed - two versions of one '
-        'lecture hall, both priced, one chosen.\n\n'
-        'Rooms that have never been through this app can be typed in as LINE '
-        'ITEMS: a name, a date, a life and a figure. Most of an estate has '
-        'never been drawn, and a refresh plan covering only the rooms that '
+        'Which configs are on the job and what each one comes to. You can '
+        'exclude a room from the rollup without removing it: two versions of '
+        'one lecture hall, both priced, one chosen.\n\n'
+        'Rooms that have never been through this app can be typed in as line '
+        'items: a name, a date, a life and a figure. Most of an estate has '
+        'never been drawn, and a refresh plan that only covers the rooms that '
         'have is a plan for a fraction of the building.',
   ),
   HelpTopic(
@@ -1241,18 +1250,18 @@ const List<HelpTopic> kHelpTopics = [
     ],
     body:
         'Every part on the job once, with quantities merged across rooms, in '
-        'the buying PACKAGE it will be quoted on.\n\n'
-        'The Vendor column stays BLANK until that package is awarded. While it '
-        'is out, three companies may be quoting the same lines and naming one '
-        'of them would be a guess; the moment a bid wins, every part in the '
-        'package says who is supplying it.\n\n'
+        'the buying package it\'ll be quoted on.\n\n'
+        'The Vendor column stays blank until that package is awarded. While '
+        'it\'s out, three companies may be quoting the same lines, and naming '
+        'one of them would be a guess. The moment a bid wins, every part in '
+        'the package says who\'s supplying it.\n\n'
         'The chips across the top narrow the list: to one package, to the '
         'parts nothing has claimed, to the ones with no price, to the devices '
-        'nothing can drive, to spares. The counts on those chips are the job\'s '
-        'own to-do list - a building is not ready to go out for quotes while '
-        'anything is untagged or unpriced.\n\n'
-        'Rows can be selected in bulk to set a lead time, or moved onto '
-        'another package, many at once.',
+        'nothing can drive, to spares. The counts on those chips are the '
+        'job\'s own to-do list. A building isn\'t ready to go out for quotes '
+        'while anything\'s untagged or unpriced.\n\n'
+        'You can select rows in bulk to set a lead time, or move many at once '
+        'onto another package.',
   ),
   HelpTopic(
     title: 'Packages and the rules that fill them',
@@ -1260,9 +1269,9 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Project tab → Quotes',
     plain:
         'Splits the shopping list into batches that go to different '
-        'suppliers, screens from one and cabling from another. Rules decide '
-        'which parts land in which batch, so you are not sorting hundreds '
-        'of lines by hand.',
+        'suppliers, say screens from one and cabling from another. Rules '
+        'decide which parts land in which batch, so you\'re not sorting '
+        'hundreds of lines by hand.',
     keywords: [
       'package',
       'lot',
@@ -1274,23 +1283,23 @@ const List<HelpTopic> kHelpTopics = [
       'group',
     ],
     body:
-        'A PACKAGE is a set of parts the job buys as one lot: what goes out as '
+        'A package is a set of parts the job buys as one lot: it goes out as '
         'one quote request and comes back as one purchase order. Each one '
-        'carries the MANUFACTURERS and CATEGORIES it claims.\n\n'
-        'A part joins the FIRST package whose rules claim it. Manufacturer '
-        'rules are checked before category rules, so an Extron rule beats "the '
-        'reseller lot does speakers" on an Extron speaker. Order matters: drag '
-        'a package up its list to give it priority.\n\n'
-        'Both rule boxes offer a TICK-LIST built from what the job actually '
-        'holds, with a count beside each - "Display (18)" against "Screen '
-        '(2)". Rules are matched exactly, so typing "Extron Electronics" '
-        'against a catalog that says "Extron" writes a rule that claims '
-        'nothing and says nothing about it; ticking cannot go wrong that way. '
+        'carries the manufacturers and categories it claims.\n\n'
+        'A part joins the first package whose rules claim it. Manufacturer '
+        'rules are checked before category rules, so on an Extron speaker an '
+        'Extron rule beats "the reseller lot does speakers". Order matters: '
+        'drag a package up its list to give it priority.\n\n'
+        'Both rule boxes offer a tick-list built from what the job actually '
+        'holds, with a count beside each, like "Display (18)" against "Screen '
+        '(2)". Rules are matched exactly. Type "Extron Electronics" against a '
+        'catalog that says "Extron" and you\'ve written a rule that claims '
+        'nothing, and nothing tells you so. Ticking can\'t go wrong that way. '
         'The typed box is still there for a maker or category the job has no '
         'parts in yet.\n\n'
-        'Any part can also be pinned to a package by hand from the Equipment '
-        'list, which beats every rule.\n\n'
-        'The count chip on a package card - "19 lines, \$18,400" - opens the '
+        'You can also pin any part to a package by hand from the Equipment '
+        'list, and that beats every rule.\n\n'
+        'The count chip on a package card ("19 lines, \$18,400") opens the '
         'Equipment list already narrowed to exactly those parts.',
   ),
   HelpTopic(
@@ -1312,25 +1321,25 @@ const List<HelpTopic> kHelpTopics = [
     body:
         'A vendor is a company: a name, who the request goes to, and anything '
         'worth knowing about dealing with them.\n\n'
-        'That is ALL it is. A vendor claims no parts and holds no rules - what '
-        'it is being asked to price is a property of the PACKAGE that invited '
-        'it. The same company can be bidding three packages at once and have '
-        'won none of them, which is the ordinary state of a job halfway '
+        'That\'s all it is. A vendor claims no parts and holds no rules. What '
+        'it\'s being asked to price belongs to the package that invited it. '
+        'The same company can be bidding on three packages at once and have '
+        'won none of them, which is perfectly normal for a job halfway '
         'through pricing.\n\n'
         'The line at the end of each row says where the company stands: '
         '"bidding 2, won 1". A vendor that lost every bid is still worth '
         'keeping a phone number for.\n\n'
         'Deleting a company takes its bids off every package and hands back '
-        'any award it held. The purchase orders it won are LEFT ALONE - they '
-        'record something that happened.',
+        'any award it held. The purchase orders it won are left alone, '
+        'because they record something that happened.',
   ),
   HelpTopic(
     title: 'Sending one package to several vendors',
     section: 'The job',
     where: 'Project tab → Quotes → Invite a vendor',
     plain:
-        'Sends the same request for a price to several suppliers at once, '
-        'so what comes back can be compared like for like.',
+        'Sends the same price request to several suppliers at once, so you '
+        'can compare what comes back like for like.',
     keywords: [
       'rfq',
       'quote request',
@@ -1343,31 +1352,32 @@ const List<HelpTopic> kHelpTopics = [
       'tender',
     ],
     body:
-        'Open a package and INVITE as many vendors as you want prices from. '
-        'Each gets an identical copy of the request - the same parts, the same '
-        'terms, the same due date - because three vendors pricing three '
+        'Open a package and invite as many vendors as you want prices from. '
+        'Each one gets an identical copy of the request, with the same parts, '
+        'the same terms and the same due date. Three vendors pricing three '
         'slightly different requests come back with three numbers nobody can '
         'compare.\n\n'
-        'Sent is ONE action for the whole package, because that is how it '
+        'Sent is one action for the whole package, because that\'s how it '
         'happens: the file is written once and emailed to four companies in '
-        'one sitting. A vendor invited a week later gets a send date of their '
-        'own, so a quote that arrived after the decision is explainable.\n\n'
-        'OUR OWN ESTIMATE is left OFF the sheet once more than one vendor is '
+        'one sitting. A vendor you invite a week later gets a send date of '
+        'their own, so a quote that arrived after the decision can be '
+        'explained.\n\n'
+        'Our own estimate is left off the sheet once more than one vendor is '
         'bidding. Handing every bidder the figure the job holds anchors all of '
-        'them to it and collapses the spread that makes running a competition '
-        'worth anything. A single-source package still shows it, because there '
-        'the argument is whether the line is right. The switch on the card '
+        'them to it and collapses the spread that makes a competition worth '
+        'running. A single-source package still shows it, because there the '
+        'question is whether the line is right. The switch on the card '
         'overrides either way.\n\n'
         'Exporting the quote requests writes one file per bidder, named for '
-        'the job, the package and the company, so a folder of them can be read '
-        'without opening any.',
+        'the job, the package and the company, so you can read a folder of '
+        'them without opening any.',
   ),
   HelpTopic(
     title: 'Comparing the quotes that come back',
     section: 'The job',
     where: 'Project tab → Quotes, and the Timeline',
     plain:
-        'Puts the quotes side by side, line by line, so you can see who is '
+        'Puts the quotes side by side, line by line, so you can see who\'s '
         'cheaper on what, and where a quote has quietly left something out.',
     keywords: [
       'quote',
@@ -1382,32 +1392,32 @@ const List<HelpTopic> kHelpTopics = [
       'lowest',
     ],
     body:
-        'Every vendor asked is a row on the package card, cheapest first, '
-        'against the figure the job holds for those lines. Four columns, '
-        'because four things decide an award and were never on one screen '
-        'together: WHO, HOW MUCH, HOW FAR OFF our number, and WHEN they can '
-        'deliver. A quote four hundred cheaper that lands three weeks after '
-        'the deadline is not a cheaper quote.\n\n'
-        'The vendors who have NOT answered are on the table too, at the '
-        'bottom. Leaving them off would make a comparison of two look complete '
-        'when four were asked - the state most worth seeing before awarding, '
-        'because a phone call can still fix it.\n\n'
-        'A vendor who wrote back to say no is marked DECLINED. That is an '
-        'answer, not silence: without it the package never reads as fully '
-        'quoted and somebody chases a company that already replied.\n\n'
+        'Every vendor you asked is a row on the package card, cheapest first, '
+        'against the figure the job holds for those lines. There are four '
+        'columns, because four things decide an award and they\'d never been '
+        'on one screen together: who, how much, how far off our number, and '
+        'when they can deliver. A quote that\'s four hundred cheaper but lands '
+        'three weeks after the deadline isn\'t a cheaper quote.\n\n'
+        'The vendors who haven\'t answered are on the table too, at the '
+        'bottom. Leaving them off would make a comparison of two look '
+        'complete when four were asked. That\'s the state most worth seeing '
+        'before you award, because a phone call can still fix it.\n\n'
+        'A vendor who wrote back to say no is marked Declined. That\'s an '
+        'answer, not silence. Without it the package never reads as fully '
+        'quoted, and somebody chases a company that already replied.\n\n'
         'Recording a quote takes the date, the amount, the vendor\'s own quote '
-        'number, what they promised, and the exclusions - "excludes freight" '
+        'number, what they promised, and the exclusions. "Excludes freight" '
         'is what makes two prices four hundred apart actually the same price. '
-        'The quote PDF is attached in the same dialog, at the moment somebody '
-        'has it in front of them. Nothing is copied: the project stores where '
-        'the file IS, so moving it moves what this opens.\n\n'
-        'Recording a quote changes no price on the job. The estimate stays '
-        'what the parts say.\n\n'
-        'The stage chip on a closed card says where the round has got to - '
-        'Draft, Out, "2 of 4 in", Quoted, Awarded - so a list of six packages '
-        'answers "which of these are we still waiting on" without any of them '
-        'being opened. The Timeline says the same thing, with the prices side '
-        'by side and each quote one press away.',
+        'You attach the quote PDF in the same dialog, while you\'ve got it in '
+        'front of you. Nothing\'s copied. The project stores where the file '
+        'is, so moving the file changes what this opens.\n\n'
+        'Recording a quote doesn\'t change any price on the job. The estimate '
+        'stays what the parts say.\n\n'
+        'The stage chip on a closed card says how far the round has got '
+        '(Draft, Out, "2 of 4 in", Quoted, Awarded), so a list of six '
+        'packages answers "which of these are we still waiting on" without '
+        'opening any of them. The Timeline says the same thing, with the '
+        'prices side by side and each quote one press away.',
   ),
   HelpTopic(
     title: 'Adding quote PDFs and checking them',
@@ -1431,22 +1441,23 @@ const List<HelpTopic> kHelpTopics = [
       'missing',
     ],
     body:
-        'Pick one PDF or several. Each is read on this computer, line by '
-        'line, and the app says whether the lines add up to the quote\'s own '
-        'subtotal. It then guesses the vendor (from the file name and the '
+        'Pick one PDF or several. Each one is read on this computer, line by '
+        'line, and the app tells you whether the lines add up to the quote\'s '
+        'own subtotal. Then it guesses the vendor (from the file name and the '
         'letterhead) and the package (the one that vendor still owes, or the '
-        'one whose parts the quote matches most). Both can be changed before '
-        'adding. A vendor on the job who was not asked is invited; a company '
-        'not on the job yet can be typed in.\n\n'
+        'one whose parts the quote matches most). You can change both before '
+        'adding. A vendor on the job who wasn\'t asked gets invited, and you '
+        'can type in a company that isn\'t on the job yet.\n\n'
         'Adding fills in the total and the quote number, links the PDF where '
         'it sits, and opens the check: parts left out, short or extra '
         'quantities, prices more than 10% off the estimate, and rows whose '
-        'math is wrong. Any line can be matched to a part by hand.\n\n'
-        'On a vendor\'s row, one button adds their PDF when there is none, or '
-        'reads the one already attached. Once quotes are read, the package '
+        'math is wrong. You can match any line to a part by hand.\n\n'
+        'On a vendor\'s row, one button adds their PDF when there isn\'t one, '
+        'or reads the one already attached. Once quotes are read, the package '
         'names the best bid like for like.\n\n'
-        'When a quote will not add up, or is a scan with no text, "Read with '
-        'AI" sends it to Azure OpenAI instead. Only when you press it.',
+        'When a quote won\'t add up, or is a scan with no text, "Read with '
+        'AI" sends it to Azure OpenAI instead. It only does that when you '
+        'press it.',
   ),
   HelpTopic(
     title: 'Scanning a quote into lines',
@@ -1471,25 +1482,25 @@ const List<HelpTopic> kHelpTopics = [
       'cost file',
     ],
     body:
-        'Pick any number of quote PDFs; no project needs to be open. Each '
-        'shows as a table of part number, description, quantity, unit price '
-        'and extended price, with the quote\'s subtotal, tax, freight and '
-        'total under it.\n\n'
-        'Every line has its own copy button, and the text can be selected. '
+        'Pick as many quote PDFs as you like. You don\'t need a project open. '
+        'Each one shows as a table of part number, description, quantity, unit '
+        'price and extended price, with the quote\'s subtotal, tax, freight and '
+        'total underneath.\n\n'
+        'Every line has its own copy button, and you can select the text. '
         '"Copy all" copies the whole table with tabs between the columns, so '
         'it pastes into Excel as columns. "Save as..." writes an Excel '
-        'workbook (one sheet per quote, prices as numbers Excel can add), a '
-        'CSV, or plain text.\n\n'
-        'With a project open, "Add to the project..." files the quote showing '
-        'under a package and vendor, as Add quotes does.',
+        'workbook (one sheet per quote, with prices as numbers Excel can add '
+        'up), a CSV, or plain text.\n\n'
+        'If a project is open, "Add to the project..." files the quote you\'re '
+        'looking at under a package and vendor, the same way Add quotes does.',
   ),
   HelpTopic(
     title: 'Awarding a package',
     section: 'The job',
     where: 'Project tab → Quotes → Award...',
     plain:
-        'Records which supplier won a batch. From that moment every part in '
-        'it says who is supplying it.',
+        'Records which supplier won a batch. From then on, every part in it '
+        'says who\'s supplying it.',
     keywords: [
       'award',
       'order',
@@ -1501,36 +1512,37 @@ const List<HelpTopic> kHelpTopics = [
       'chosen',
     ],
     body:
-        'Pick the winning bid, and one action makes four things true: it '
-        'raises the purchase order, points it at that vendor, puts every part '
-        'in the package onto it, and finally gives those parts a supplier at '
-        'all.\n\n'
-        'The third one is the link back from a PO number to the equipment it '
-        'bought. Before it existed the first two got done and the third did '
-        'not, which leaves a PO nobody can trace to any equipment and nineteen '
-        'parts reading on the timeline as things nobody has bought.\n\n'
-        'THE LOSING QUOTES STAY ON THE PACKAGE. That is the point of running a '
-        'competition: six months later, "why did we not take the cheapest" has '
-        'to be answerable, and the card says which bid was lowest even when it '
-        'did not win. Awarding above the lowest is allowed and is written into '
-        'the history at the moment it is done.\n\n'
-        'The parts default to the WHOLE package, because that is what a '
-        'purchase order almost always is. Awarding only HALF of one to a '
-        'different vendor? Move those lines onto a package of their own first, '
-        'then award each - one part belongs to one package, one PO and one '
-        'delivery, and every color, filter and delivery link on the job rests '
-        'on that.\n\n'
-        'The signed order is attached here too, at the one moment somebody has '
-        'the PDF. Un-awarding hands the package back to the competition and '
-        'LEAVES the PO, the parts and every bid exactly as they were.',
+        'Pick the winning bid and one action does four things. It raises the '
+        'purchase order, points it at that vendor, puts every part in the '
+        'package onto it, and gives those parts a supplier.\n\n'
+        'That third step is the link from a PO number back to the equipment '
+        'it bought. Before it existed, the first two got done and the third '
+        'didn\'t. You ended up with a PO nobody could trace to any equipment, '
+        'and nineteen parts showing on the timeline as things nobody had '
+        'bought.\n\n'
+        'The losing quotes stay on the package. That\'s the point of running '
+        'a competition: six months later somebody will ask "why didn\'t we '
+        'take the cheapest?", and you\'ll need an answer. The card shows which '
+        'bid was lowest even when it didn\'t win. You can award above the '
+        'lowest, and the history records it when you do.\n\n'
+        'The parts default to the whole package, because that\'s almost always '
+        'what a purchase order is. Want to award only half of one to a '
+        'different vendor? Move those lines onto a package of their own '
+        'first, then award each. One part belongs to one package, one PO and '
+        'one delivery, and every color, filter and delivery link on the job '
+        'depends on that.\n\n'
+        'You attach the signed order here too, since this is when you have '
+        'the PDF in hand. Un-awarding hands the package back to the '
+        'competition and leaves the PO, the parts and every bid exactly as '
+        'they were.',
   ),
   HelpTopic(
     title: 'Purchase orders and the delivery log',
     section: 'The job',
     where: 'Project tab → Deliveries',
     plain:
-        'Tracks what has been ordered, what has actually turned up, and '
-        'where it is being kept until it goes into the room.',
+        'Tracks what\'s been ordered, what\'s actually turned up, and where '
+        'it\'s being kept until it goes into the room.',
     keywords: [
       'po',
       'purchase order',
@@ -1542,37 +1554,39 @@ const List<HelpTopic> kHelpTopics = [
       'storage',
     ],
     body:
-        'A row per purchase order, what is on it, and how much of that has '
-        'landed. Each PO can carry the order document itself - a PDF, a scan, '
-        'the vendor\'s acknowledgement as a .msg - and the app opens what it '
-        'can draw in-app and hands the rest to the machine.\n\n'
-        'Deliveries are logged against a PO or as one-offs. A delivery says '
-        'where it went: a dock, an address, or general storage. Gear held '
-        'rather than installed is tracked as held, so "we have it, it is just '
-        'not in the room yet" is a state the job can be in.\n\n'
-        'Every PO number the job mentions ANYWHERE - on a package, on a part, '
-        'on an earlier delivery - is one click away in the PO boxes rather '
-        'than something to retype and mistype. Numbers the job knows but has '
-        'no row for are offered when adding one. Picking a part that has '
-        'already gone out on a PO fills its number in for you, off the order '
-        'record; type over it when the packing slip disagrees.\n\n'
-        'A whole load is logged in one pass. "Log several" ticks off everything '
-        'that came together, with the place it went and the day it landed said '
-        'once for all of them - and each row still keeps the PO that bought '
-        'that part.\n\n'
-        'Kit that MOVES is moved in one pass too. Tick the rows that came off '
-        'the dock together, press "Move these", and they all go to the same '
-        'place on the same day - each one keeping a signed note of where it '
-        'moved from and to. See "Saved delivery locations".',
+        'There\'s a row for each purchase order, showing what\'s on it and how '
+        'much of that has arrived. Each PO can carry the order document '
+        'itself: a PDF, a scan, or the vendor\'s acknowledgement as a .msg. '
+        'The app opens what it can display itself and hands anything else to '
+        'whatever program your computer uses for it.\n\n'
+        'You log deliveries against a PO or as one-offs. Each delivery says '
+        'where it went: a dock, an address, or general storage. Gear that\'s '
+        'being held instead of installed is tracked as held, so "we have it, '
+        'it\'s just not in the room yet" is a state the job can be in.\n\n'
+        'Every PO number the job mentions anywhere (on a package, on a part, '
+        'on an earlier delivery) is one click away in the PO boxes, so you '
+        'don\'t have to retype it and risk a typo. When you add a row, the app '
+        'also offers numbers the job knows about but has no row for yet. Pick '
+        'a part that\'s already gone out on a PO and its number fills in for '
+        'you from the order record. Type over it if the packing slip '
+        'disagrees.\n\n'
+        'You can log a whole load in one go. "Log several" ticks off '
+        'everything that came together, and you enter where it went and the '
+        'day it arrived once for all of them. Each row still keeps the PO '
+        'that bought that part.\n\n'
+        'Moving gear works the same way. Tick the rows that came off the dock '
+        'together, press "Move these", and they all go to the same place on '
+        'the same day. Each one keeps a signed note of where it moved from '
+        'and to. See "Saved delivery locations".',
   ),
   HelpTopic(
     title: 'Saved delivery locations',
     section: 'The job',
     where: 'App Config tab -> Delivery locations, and every delivery log',
     plain:
-        'The loading docks and store rooms you receive equipment at, typed '
-        'in once and then picked from a list. It stops one store room being '
-        'spelled four different ways across a year of deliveries.',
+        'The loading docks and store rooms you receive equipment at. You type '
+        'them in once and pick from a list after that, so one store room '
+        'doesn\'t end up spelled four ways across a year of deliveries.',
     keywords: [
       'delivery location',
       'storage',
@@ -1584,26 +1598,25 @@ const List<HelpTopic> kHelpTopics = [
       'move',
     ],
     body:
-        'The docks kit is dropped at and the rooms gear waits in, set up '
-        'once and then one click away on every delivery. A loading dock is a '
-        'fact about the estate rather than about one job, and retyping '
-        '"MLIB basement, rack 3" per delivery is how one shelf becomes four '
-        'spellings that no filter can put back together.\n\n'
-        'Each place carries a name, what it is used for - deliveries, '
-        'storage, or both - an address, and notes on the room itself. The '
-        'NAME is what gets written onto a delivery; the address is looked up '
-        'here rather than retyped onto every row.\n\n'
-        'They live in delivery_locations.json. Point the path at a shared '
-        'drive and the whole shop logs deliveries against the same names, '
-        'which is what makes "everything at Central Stores" a question a job '
-        'can answer.\n\n'
-        'It never restricts anything. A delivery can still be logged to a '
-        'place that is not on the list, because the delivery worth writing '
-        'down carefully is usually the one that went somewhere new.\n\n'
+        'These are the docks where gear gets dropped off and the rooms where '
+        'it waits. Set them up once and they\'re one click away on every '
+        'delivery. A loading dock belongs to the estate, not to one job, and '
+        'retyping "MLIB basement, rack 3" on every delivery is how one shelf '
+        'ends up with four spellings that no filter can put back together.\n\n'
+        'Each place has a name, what it\'s used for (deliveries, storage, or '
+        'both), an address, and notes about the room itself. The name is what '
+        'gets written onto a delivery. The address is looked up here, so you '
+        'don\'t retype it on every row.\n\n'
+        'They\'re kept in delivery_locations.json. Point the path at a shared '
+        'drive and the whole shop logs deliveries against the same names. '
+        'That\'s what lets a job answer "what\'s at Central Stores?"\n\n'
+        'The list never restricts anything. You can still log a delivery to a '
+        'place that isn\'t on it, because the delivery most worth writing down '
+        'carefully is usually the one that went somewhere new.\n\n'
         'To move several lots at once, tick them in the delivery log and '
-        'press "Move these". Every row moved keeps a signed note saying where '
-        'it came from and where it went, so the log can still answer "where '
-        'was it in March" after somebody has moved it twice.',
+        'press "Move these". Every row you move keeps a signed note saying '
+        'where it came from and where it went, so the log can still tell you '
+        'where something was in March after it\'s been moved twice.',
   ),
   HelpTopic(
     title: 'The default vendor list',
@@ -1611,7 +1624,7 @@ const List<HelpTopic> kHelpTopics = [
     where: 'App Config tab -> Default vendors, and Project tab -> Quotes',
     plain:
         'Your usual suppliers, kept in one place, so every new job starts '
-        'with them already listed instead of being typed in again.',
+        'with them already listed and you don\'t have to type them in again.',
     keywords: [
       'vendor',
       'supplier',
@@ -1624,26 +1637,27 @@ const List<HelpTopic> kHelpTopics = [
       'shared',
     ],
     body:
-        'The companies this shop asks to quote, set up once and then on every '
-        'job without being retyped. Who the department buys from is a fact '
-        'about the department rather than about one building.\n\n'
-        'Each company carries a name, who a request goes to, and anything '
-        'worth knowing about them - the account number, the terms, what they '
-        'are slow on.\n\n'
-        'They live in vendor_list.json. Point the path at a shared drive and '
-        'everybody starts from one directory, which is what stops the same '
-        'supplier being spelled three ways across three quote comparisons.\n\n'
-        'A NEW JOB ARRIVES WITH THEM on its Quotes tab. A job started before '
-        'a company was added can take it from "Add saved vendors" beside Add '
-        'vendor on the same tab, which only ever offers what the job has not '
-        'got. It opens the list and you TICK the ones you want: a shop with '
-        'nineteen suppliers on the share is not asking eleven of them to '
-        'quote a two-room refresh, and adding all of them so nine can be '
-        'deleted is not a shortcut. "Tick all" is there for the job that has '
-        'never been seeded.\n\n'
-        'What lands on a job is a COPY. Renaming a vendor there, or dropping '
-        'the ones this job is not using, changes nothing on the share - and '
-        'changing the share does not rewrite a job that has already been '
+        'These are the companies your shop asks for quotes. Set them up once '
+        'and they\'re on every job without retyping. Who the department buys '
+        'from belongs to the department, not to one building.\n\n'
+        'Each company has a name, who a request goes to, and anything worth '
+        'knowing about them: the account number, the terms, what they\'re '
+        'slow on.\n\n'
+        'They\'re kept in vendor_list.json. Point the path at a shared drive '
+        'and everybody starts from the same directory. That\'s what stops one '
+        'supplier getting spelled three ways across three quote '
+        'comparisons.\n\n'
+        'A new job arrives with them already on its Quotes tab. If a job '
+        'started before a company was added, use "Add saved vendors" beside '
+        'Add vendor on the same tab. It only offers what the job doesn\'t have '
+        'yet. It opens the list and you tick the ones you want. A shop with '
+        'nineteen suppliers on the share isn\'t asking eleven of them to quote '
+        'a two-room refresh, and adding them all just to delete nine isn\'t a '
+        'shortcut. "Tick all" is there for a job that\'s never been '
+        'seeded.\n\n'
+        'What lands on a job is a copy. Renaming a vendor there, or dropping '
+        'the ones this job isn\'t using, changes nothing on the share. And '
+        'changing the share doesn\'t rewrite a job that\'s already been '
         'quoted.',
   ),
   HelpTopic(
@@ -1651,8 +1665,8 @@ const List<HelpTopic> kHelpTopics = [
     section: 'The job',
     where: 'Project tab → Timeline',
     plain:
-        'A calendar view of when equipment is due to arrive and when the '
-        'work is booked, so a clash shows up before it becomes a problem on '
+        'A calendar view of when equipment is due to arrive and when the work '
+        'is booked, so you spot a clash before it turns into a problem on '
         'site.',
     keywords: [
       'timeline',
@@ -1665,19 +1679,19 @@ const List<HelpTopic> kHelpTopics = [
       'graph',
     ],
     body:
-        'When each part has to be BOUGHT, worked back from the day the '
-        'building has to be finished and how long each part takes to arrive.\n\n'
-        'Parts that have to arrive earlier than the rest - screens, mounts, '
-        'floor boxes, conduit - carry their own need-by date, which is why an '
-        'order date can fall two months before a job whose deadline is in '
-        'June.\n\n'
-        'Read as a list of DAYS rather than a list of parts: an order date is '
-        'a trip to the purchasing office, and eleven parts sharing one is one '
-        'trip.\n\n'
-        'Above the list, the whole job is drawn on one rail - today, the first '
+        'This shows when each part has to be bought, worked back from the day '
+        'the building has to be finished and how long each part takes to '
+        'arrive.\n\n'
+        'Parts that need to arrive before the rest (screens, mounts, floor '
+        'boxes, conduit) carry their own need-by date. That\'s why an order '
+        'date can fall two months before a job whose deadline is in June.\n\n'
+        'Read it as a list of days, not a list of parts. An order date is a '
+        'trip to the purchasing office, and eleven parts sharing one date is '
+        'one trip.\n\n'
+        'Above the list, the whole job is drawn on one rail: today, the first '
         'order, each phase\'s on-site day, every order date as a dot, each '
         'package\'s quote round, and the delivery deadline. Nothing on it is '
-        'a new fact; it is the same schedule seen from far enough away to have '
+        'new. It\'s the same schedule, seen from far enough away that it has '
         'a shape.',
   ),
   HelpTopic(
@@ -1686,19 +1700,20 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Project tab → Timeline → the arrows on THE DATES card',
     plain:
         'Changes how much time the timeline shows at once, from a few weeks '
-        'to the whole job.',
+        'up to the whole job.',
     keywords: ['zoom', 'fit', 'multi year', 'rail', 'graph', 'scroll'],
     body:
-        'Fitted, the rail shows the whole job. On a three-year refresh that is '
-        'about four days per pixel, which makes every date in a fortnight one '
-        'dot - so it zooms, as far as thirty-two times, at which point three '
-        'years of rail is about six weeks in the frame.\n\n'
-        'The readout between the arrows says how much of the job is in front '
-        'of you - "3.0 yr", "9 mo", "6 wk" - rather than a percentage, because '
-        'a stretch of time is the number somebody wants off a calendar.\n\n'
-        'Zooming holds the middle of the frame rather than jumping back to the '
-        'start, and the fit button brings the whole job back from wherever you '
-        'had got to.',
+        'Fitted, the rail shows the whole job. On a three-year refresh that\'s '
+        'about four days per pixel, so every date in a two-week stretch lands '
+        'on one dot. That\'s why it zooms, up to thirty-two times. At full '
+        'zoom, three years of rail shows about six weeks in the frame.\n\n'
+        'The readout between the arrows tells you how much of the job you\'re '
+        'looking at: "3.0 yr", "9 mo", "6 wk". It isn\'t a percentage, because '
+        'a stretch of time is what you actually want to know off a '
+        'calendar.\n\n'
+        'Zooming keeps the middle of the frame where it is instead of jumping '
+        'back to the start. The fit button brings the whole job back from '
+        'wherever you\'ve got to.',
   ),
   HelpTopic(
     title: 'Phases and tracks',
@@ -1706,25 +1721,26 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Project tab → Timeline → the phase strip',
     plain:
         'Splits a long job into stages, and into strands of work that run '
-        'alongside each other, so the timeline reads as a plan rather than '
-        'as one very long bar.',
+        'side by side, so the timeline reads as a plan instead of one very '
+        'long bar.',
     keywords: ['phase', 'track', 'infrastructure', 'sequence', 'stage'],
     body:
         'A job is rarely one delivery. Infrastructure goes in while the walls '
-        'are open, weeks before the rack arrives, so phases each carry their '
-        'own delivery date and the parts on them are scheduled against it.\n\n'
-        'The reading this exists for is whether the infrastructure order going '
-        'in months before the tech order actually lines up with when the walls '
-        'close.',
+        'are open, weeks before the rack shows up. So each phase has its own '
+        'delivery date, and the parts on it are scheduled against that '
+        'date.\n\n'
+        'Here\'s what you\'re really checking: does the infrastructure order, '
+        'going in months before the tech order, actually line up with when '
+        'the walls close?',
   ),
   HelpTopic(
     title: 'The responsibility matrix',
     section: 'The job',
     where: 'Project tab → Responsibility',
     plain:
-        'Who is doing what: which parts your team supplies and installs, '
-        'and which the contractor or the department handles. It settles on '
-        'paper the arguments that otherwise happen on site.',
+        'Who\'s doing what: which parts your team supplies and installs, and '
+        'which the contractor or the department handles. It settles on paper '
+        'the arguments that would otherwise happen on site.',
     keywords: [
       'responsibility',
       'matrix',
@@ -1736,35 +1752,36 @@ const List<HelpTopic> kHelpTopics = [
       'division of work',
     ],
     body:
-        'Who furnishes and who installs each line of scope, room by room. The '
-        'document that settles "we thought you were pulling that conduit".\n\n'
-        'Each party carries its own color, the same one wherever its name '
-        'appears, so one contractor\'s share of the sheet is visible without '
+        'Who furnishes and who installs each line of scope, room by room. '
+        'It\'s the document that settles "we thought you were pulling that '
+        'conduit."\n\n'
+        'Each party has its own color, the same one wherever its name '
+        'appears, so you can see one contractor\'s share of the sheet without '
         'reading a cell. A line nobody has been named on reads NOBODY in the '
-        'error color - a blank is the exact thing this sheet exists to '
+        'error color. A blank is exactly what this sheet is there to '
         'catch.\n\n'
-        'Hovering any cell lights the whole line right across the sheet, '
-        'frozen room column included. The sheet zooms and fits, and each scope '
-        'column can carry a cutsheet that opens in the app.\n\n'
+        'Hover over any cell and the whole line lights up across the sheet, '
+        'frozen room column included. The sheet zooms and fits, and each '
+        'scope column can carry a cutsheet that opens in the app.\n\n'
         'It goes out two ways: a spreadsheet for the people who work from it, '
-        'and a picture for the people who only have to see it.',
+        'and a picture for the people who only need to see it.',
   ),
   HelpTopic(
     title: 'To-dos, notes and reminders on a job',
     section: 'The job',
     where: 'Project tab → To-do and Notes',
     plain:
-        'Loose ends recorded against the job itself rather than in somebody '
-        'notebook, so they survive that person being on leave.',
+        'Loose ends kept on the job itself instead of in somebody\'s notebook, '
+        'so they don\'t vanish when that person is on leave.',
     keywords: ['todo', 'to do', 'note', 'reminder', 'ics', 'calendar', 'task'],
     body:
-        'Open questions and decisions recorded against the job. Notes are '
-        'signed and dated for you, so who said what and when survives the '
-        'person who said it moving on.\n\n'
-        'Order dates can be exported as an ICS calendar - one all-day event '
-        'per order date with an alarm a week before - because the purchase '
-        'order is raised by somebody who lives in Outlook and will never open '
-        'this app.',
+        'Open questions and decisions, recorded against the job. Notes are '
+        'signed and dated for you, so who said what, and when, is still there '
+        'after the person who said it moves on.\n\n'
+        'You can export order dates as an ICS calendar: one all-day event per '
+        'order date, with an alarm a week before. That\'s because the purchase '
+        'order gets raised by somebody who lives in Outlook and will never '
+        'open this app.',
   ),
   HelpTopic(
     title: 'Project history',
@@ -1775,10 +1792,10 @@ const List<HelpTopic> kHelpTopics = [
         'login.',
     keywords: ['history', 'audit', 'log', 'who changed', 'undo', 'provenance'],
     body:
-        'Every edit to the job, under the thing it was about. "This says '
-        'bought - who said so, and when" is asked of the PART, and a single '
-        'line on the package cannot answer it, so orders, quotes, prices and '
-        'dates are all logged against both.',
+        'Every edit to the job, filed under the thing it was about. When you '
+        'want to know "this says bought, so who said so, and when?", you ask '
+        'that of the part, and a single line on the package can\'t answer it. '
+        'So orders, quotes, prices and dates are logged against both.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -1789,66 +1806,65 @@ const List<HelpTopic> kHelpTopics = [
     section: 'The job',
     where: 'Project tab → Budget',
     plain:
-        'Set what the job has to spend and add lines against it as the job '
-        'goes; the card shows what is left and how the rooms\' estimate '
-        'compares.',
+        'Set what the job has to spend and add lines against it as you go. '
+        'The card shows what\'s left and how the rooms\' estimate compares.',
     keywords: ['budget', 'spend', 'funding', 'allocation', 'remaining',
       'committed', 'invoice', 'forecast'],
     body:
         'Type the total budget, then add a line for each quote, purchase order '
         'or invoice as it happens. Each line is Planned, Committed or Spent. '
-        'Remaining is the budget less everything committed or spent; '
+        'Remaining is the budget minus everything committed or spent. '
         '"Remaining after planned" takes the planned lines off too.\n\n'
-        'The rooms\' estimate is shown beside it, so "are we inside the '
-        'budget" can be asked on day one, before anything is ordered. "Add '
-        'the rooms estimate" drops that figure in as a line.',
+        'The rooms\' estimate sits beside it, so you can ask "are we inside '
+        'the budget?" on day one, before anything is ordered. "Add the rooms '
+        'estimate" drops that figure in as a line.',
   ),
   HelpTopic(
     title: 'Maintenance windows',
     section: 'The job',
     where: 'Project tab → Timeline → Maintenance windows → Find maintenance windows...',
     plain:
-        'When each room on the job is free to work in, read off the class '
-        'schedule, drawn as a timeline of classes and free time. Click a '
+        'When each room on the job is free to work in, read from the class '
+        'schedule and drawn as a timeline of classes and free time. Click a '
         'free window to put it on the timeline.',
     keywords: ['maintenance window', 'class schedule', 'free time', 'gap',
       'calendar', 'when is the room free', 'facilities', 'cts dashboard',
       'astra', 'events', 'bookings'],
     body:
-        'Reads the Facilities class schedule export '
+        'It reads the Facilities class schedule export '
         '(FacilitiesLinkClassScheduleDaily.csv, the same file the CTS-Dashboard '
-        'uses; set it in Settings or from the finder). For each room on the job '
-        'it lists the stretches between classes and the whole days with nothing '
+        'uses; set it in Settings or from the finder). For each room on the '
+        'job it lists the gaps between classes and the whole days with nothing '
         'booked, between the dates you choose and no shorter than the length '
         'you pick. Online and TBA sections are ignored.\n\n'
         'Astra\'s bookings for the job\'s rooms are added over the same '
-        'dates: events, make-ups, finals and moves the class schedule does '
-        'not have. A class both have shows once. Astra bookings show the '
-        'term "Astra"; a line under the toolbar says how many were added, '
-        'or why none were.\n\n'
-        'The Timeline view draws each day as a row: classes are colored '
+        'dates: events, make-ups, finals and moves that the class schedule '
+        'doesn\'t have. A class that\'s in both shows once. Astra bookings show '
+        'the term "Astra". A line under the toolbar tells you how many were '
+        'added, or why none were.\n\n'
+        'The Timeline view draws each day as a row. Classes are colored '
         'blocks (hover for the course and times) and free stretches are '
-        'green. Several free days in a row share one row. The List view '
-        'lists the same windows by day.\n\n'
+        'green. Several free days in a row share one row. The List view shows '
+        'the same windows by day.\n\n'
         'The camera button at the top takes a picture of the whole timeline '
-        '(every room and day, not just what is on screen) to copy or '
+        '(every room and day, not just what\'s on screen) for you to copy, or '
         'annotate and save. Export saves the classes, free windows and '
         'planned windows as Excel or text, or copies them.\n\n'
-        'Click a window to add it to the job; it shows on the Timeline pane, '
+        'Click a window to add it to the job. It shows on the Timeline pane, '
         'as "Maintenance - <room number>" on the dates line, and in the Order '
-        'Timeline sheet of the project workbook, and is saved with the '
-        'project. Click it again, or the X on the '
-        'timeline, to take it off. A room the schedule does not know is marked '
-        'with a question mark and shows as free every day.',
+        'Timeline sheet of the project workbook, and it\'s saved with the '
+        'project. Click it again, or the X on the timeline, to take it off. A '
+        'room the schedule doesn\'t know is marked with a question mark and '
+        'shows as free every day.',
   ),
   HelpTopic(
     title: 'How old the gear is, and when it falls due',
     section: 'The refresh plan',
     where: 'Lifecycle tab, and Project tab → Lifecycle',
     plain:
-        'How old everything in a room is, and the year it will need '
-        'replacing, colored green through amber to red. This is the picture '
-        'a refresh budget gets written from.',
+        'How old everything in a room is and the year it\'ll need replacing, '
+        'colored green through amber to red. This is the picture a refresh '
+        'budget gets written from.',
     keywords: [
       'lifecycle',
       'refresh',
@@ -1860,29 +1876,29 @@ const List<HelpTopic> kHelpTopics = [
       'life',
     ],
     body:
-        'Every position in a room, how long it has been in, and the year it '
-        'falls due. The install year is year one.\n\n'
-        'The bands are the RYG sheet\'s bands: on an eight-year cycle, green '
-        'for years one to five and amber for six to eight, then red. Amber is '
-        'graded rather than flat, because three years of it are not one '
-        'state.\n\n'
-        'The life a position is held to comes from three places, most specific '
-        'first: the position itself ("this one, sooner"), the catalog entry '
-        'for its model ("this product does six"), and the blanket cycle for '
-        'anything nobody has said. Each row says which of the three it '
-        'used.\n\n'
-        'A position with no install date reads UNKNOWN and says so. Jack '
-        'fields, patch panels, mounts and poles can be taken off the cycle by '
-        'hand - they are still tracked, just not on the plan.',
+        'Every position in a room, how long it\'s been in, and the year it '
+        'falls due. The install year counts as year one.\n\n'
+        'The bands are the RYG sheet\'s bands. On an eight-year cycle that\'s '
+        'green for years one to five, amber for six to eight, then red. Amber '
+        'is graded instead of flat, because three years of it aren\'t all the '
+        'same.\n\n'
+        'The life a position is held to comes from three places, most '
+        'specific first: the position itself ("this one, sooner"), the '
+        'catalog entry for its model ("this product does six"), and the '
+        'blanket cycle for anything nobody has set. Each row says which one '
+        'it used.\n\n'
+        'A position with no install date reads UNKNOWN and says so. You can '
+        'take jack fields, patch panels, mounts and poles off the cycle by '
+        'hand. They\'re still tracked, just not on the plan.',
   ),
   HelpTopic(
     title: 'What a replacement costs',
     section: 'The refresh plan',
     where: 'Lifecycle tab',
     plain:
-        'What it would cost to replace a piece of equipment today. Where '
-        'the exact product is no longer sold, the figure used is the price '
-        'of whatever replaced it.',
+        'What it would cost to replace a piece of equipment today. If the '
+        'exact product isn\'t sold anymore, it uses the price of whatever '
+        'replaced it.',
     keywords: [
       'replacement cost',
       'budget',
@@ -1892,28 +1908,28 @@ const List<HelpTopic> kHelpTopics = [
       'discontinued',
     ],
     body:
-        'The catalog\'s price for the model, and failing that the base cost '
-        'card\'s figure for its category. A figure off the card is marked as a '
-        'typical price rather than mixed in with the ones that are the box\'s '
-        'own.\n\n'
-        'A RETIRED MODEL IS PRICED AT WHAT REPLACES IT. The drawing says what '
-        'is in the room; this figure is what it costs to take that out and put '
-        'something in, and for a discontinued product those are two different '
-        'numbers - often a third apart, always in the same direction. When the '
-        'catalog entry names a successor, that successor\'s price is what the '
-        'plan uses, and the row says whose price it is. The chain is followed '
-        'all the way: a 2012 model replaced by a 2016 one replaced by a 2024 '
-        'one prices at the 2024 one.\n\n'
-        'A retired entry that names nothing keeps its own price, because that '
-        'is still the best figure anybody has.',
+        'It\'s the catalog\'s price for the model or, if there isn\'t one, the '
+        'base cost card\'s figure for its category. A figure from the card is '
+        'marked as a typical price, so it doesn\'t get mixed in with prices '
+        'that belong to the actual box.\n\n'
+        'A retired model is priced at what replaces it. The drawing says '
+        'what\'s in the room. This figure is what it costs to take that out '
+        'and put something in, and for a discontinued product those are two '
+        'different numbers, often a third apart and always in the same '
+        'direction. When the catalog entry names a successor, the plan uses '
+        'that successor\'s price, and the row says whose price it is. The '
+        'chain is followed all the way: a 2012 model replaced by a 2016 one, '
+        'which was replaced by a 2024 one, prices at the 2024 one.\n\n'
+        'A retired entry that doesn\'t name a successor keeps its own price, '
+        'because that\'s still the best figure anybody has.',
   ),
   HelpTopic(
     title: 'Setting a replacement model on a retired product',
     section: 'The refresh plan',
     where: 'Catalog tab → tick Retired → Replaced by...',
     plain:
-        'When a product stops being sold, record what replaces it. Every '
-        'room still holding the old one is then costed at a price you can '
+        'When a product stops being sold, record what replaces it. Every room '
+        'still holding the old one then gets costed at a price you can '
         'actually buy at.',
     keywords: [
       'replaced by',
@@ -1925,27 +1941,28 @@ const List<HelpTopic> kHelpTopics = [
       'catalog',
     ],
     body:
-        'Retiring a catalog entry keeps it out of the pickers that specify new '
-        'work, and keeps everything it knows - ports, price, rack height - for '
-        'the rooms that already have one.\n\n'
-        'On its own that answers "do not specify this any more" and leaves '
-        '"what does it cost to replace the forty already on the estate" '
+        'Retiring a catalog entry keeps it out of the pickers you use to '
+        'specify new work, and keeps everything it knows (ports, price, rack '
+        'height) for the rooms that already have one.\n\n'
+        'On its own, that answers "don\'t specify this anymore." But it leaves '
+        '"what will it cost to replace the forty already on the estate?" '
         'answered with a discontinued product\'s list price. Naming the '
-        'successor fixes it in every reader at once: the room\'s cost page, '
-        'the project report and the campus report all price a replacement '
+        'successor fixes that everywhere at once: the room\'s cost page, the '
+        'project report and the campus report all price a replacement '
         'through the same ladder.\n\n'
-        'The successor is PICKED from the catalog rather than typed, because a '
-        'name the catalog does not have is a chain that stops silently at the '
-        'price it was trying to get away from.',
+        'You pick the successor from the catalog instead of typing it. A name '
+        'the catalog doesn\'t have would break the chain without telling you, '
+        'and you\'d be left at the very price you were trying to get away '
+        'from.',
   ),
   HelpTopic(
     title: 'What is in a room nobody has drawn',
     section: 'The refresh plan',
     where: 'Project tab -> Rooms or Lifecycle -> the box icon on a line item',
     plain:
-        'For rooms nobody has designed in the app, this shows what is '
-        'actually installed today, read off the control systems that run '
-        'them. You can correct it by hand wherever the reading is wrong.',
+        'For rooms nobody has designed in the app, this shows what\'s actually '
+        'installed today, read from the control systems that run them. You '
+        'can correct it by hand wherever the reading is wrong.',
     keywords: [
       'survey',
       'inventory',
@@ -1957,33 +1974,34 @@ const List<HelpTopic> kHelpTopics = [
       'poll',
     ],
     body:
-        'A line item is a date, a life and a figure, and the first question '
-        'anybody asks about a red row is the one it could not answer: what is '
-        'actually in there? The room type in its notes - "2 Projector" - is '
-        'what the estate sheet PRICED it against, which is a different '
-        'sentence from what a technician would find on the wall.\n\n'
+        'A line item is a date, a life and a figure. The first question '
+        'anybody asks about a red row is the one it can\'t answer: what\'s '
+        'actually in there? The room type in its notes ("2 Projector") is '
+        'what the estate sheet priced it against. That isn\'t the same thing '
+        'as what a technician would find on the wall.\n\n'
         'A survey of the control systems answers it. The row says what the '
-        'room is made of - "in the room: 2 Projector, 1 Switcher, 1 Camera" - '
+        'room is made of ("in the room: 2 Projector, 1 Switcher, 1 Camera"), '
         'and the box icon opens the models, with what each would cost to buy '
-        'today. Prices go down the same ladder a drawn room boxes do: the '
-        'catalog price for the model, following a retired part to whatever '
-        'replaced it; then the base cost card typical figure for what the box '
-        'does, marked est.; then nothing at all, and the room says how many '
-        'lines it could not price rather than counting them as free.\n\n'
-        'TWO FIGURES, AND THEY ARE NOT THE SAME FIGURE. The survey total is '
-        'what the boxes currently on the wall cost to buy - no labor, no '
-        'cabling. The plan cost is a REFRESH: a new room, gear, cabling, '
-        'mounting and labor. The report shows both and says which is which, '
-        'and the difference between them is not labor.\n\n'
-        'THE SURVEY DOES NOT AGE. It records models, not install dates, so a '
-        'line item with eleven surveyed boxes is still ONE thing falling due '
-        'on the year grid, at the estate own figure. It is an inventory '
+        'today. Prices go down the same ladder a drawn room\'s boxes do. First '
+        'the catalog price for the model, following a retired part to '
+        'whatever replaced it. Then the base cost card\'s typical figure for '
+        'what the box does, marked est. Then nothing at all, and the room '
+        'tells you how many lines it couldn\'t price instead of counting them '
+        'as free.\n\n'
+        'There are two figures, and they aren\'t the same figure. The survey '
+        'total is what the boxes on the wall right now cost to buy, with no '
+        'labor and no cabling. The plan cost is a refresh: a new room, with '
+        'gear, cabling, mounting and labor. The report shows both and says '
+        'which is which. Don\'t read the gap between them as labor.\n\n'
+        'The survey doesn\'t age. It records models, not install dates, so a '
+        'line item with eleven surveyed boxes is still one thing falling due '
+        'on the year grid, at the estate\'s own figure. It\'s an inventory '
         'behind a number, not a parts list anybody can re-total.\n\n'
-        'IT IS EDITABLE, because a poll is a machine reading of a room and a '
-        'machine gets rooms wrong. Correct a model, what it does, or how many '
-        'there are, and Save. The correction is written to the job history, '
-        'so if a later import overwrites it the overwrite is visible rather '
-        'than silent.',
+        'You can edit it, because a poll is a machine reading of a room and '
+        'machines get rooms wrong. Correct a model, what it does, or how many '
+        'there are, and press Save. The correction goes into the job history, '
+        'so if a later import overwrites it, you\'ll see the overwrite instead '
+        'of losing it silently.',
   ),
   HelpTopic(
     title: 'Turning line items into rooms',
@@ -1991,9 +2009,9 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Project tab -> Rooms -> the icons on a line item, and "Attach '
         'rooms already drawn"',
     plain:
-        'A room that is only a rough estimate becomes a properly designed '
-        'room here, either built fresh from a room type or linked to a '
-        'design somebody has already drawn.',
+        'Turns a room that\'s only a rough estimate into a properly designed '
+        'one, either built fresh from a room type or linked to a design '
+        'somebody has already drawn.',
     keywords: [
       'line item',
       'build room',
@@ -2005,32 +2023,33 @@ const List<HelpTopic> kHelpTopics = [
       'config',
     ],
     body:
-        'A refresh plan starts as four hundred estimates and becomes, one room '
-        'at a time over three years, four hundred drawn rooms. Two ways '
-        'across, both on the line.\n\n'
-        'BUILD A ROOM FROM THE LINE, for the room nobody has drawn yet - which '
-        'on a refresh plan is nearly all of them. The room type the line was '
-        'priced against is already known, so the new-room dialog opens on that '
-        'preset instead of on a list of twenty-seven. Once the room is drawn, '
-        'the survey is offered on top of it: the type keeps the drawing, the '
-        'cabling and the jack numbering, and the survey supplies the MODELS. '
-        'Matched by what a box does, never by name or position. A surveyed box '
-        'with no position on that room type is reported and NOT added - an '
-        'unwired box on a diagram is worse than one that is not there - and a '
-        'position the poll never saw keeps the type model, because a poll '
-        'cannot see a screen.\n\n'
-        'ATTACH THE ROOMS ALREADY DRAWN, for the folder of configs that exists '
-        'eighteen months in. It scans the job folder and matches each config '
-        'to a line on the ROOM CODE THE CONFIG STATES - not its file name, '
-        'which is the one fact about a file nobody maintains - then shows the '
-        'list before swapping any of them. Two files claiming one room are '
-        'reported and skipped rather than guessed between: picking either ends '
-        'with a budget pointing at somebody working copy. Swap on the line is '
-        'still there for the one you know.\n\n'
-        'EITHER WAY THE ESTIMATE ONLY LEAVES THE PLAN IF THE ROOM WENT ON. A '
-        'line item is the only record of its room, and losing it to a '
+        'A refresh plan starts as four hundred estimates and, one room at a '
+        'time over three years, becomes four hundred drawn rooms. There are '
+        'two ways to get there, and both are on the line.\n\n'
+        'Build a room from the line, for a room nobody has drawn yet (which '
+        'on a refresh plan is nearly all of them). The app already knows the '
+        'room type the line was priced against, so the new-room dialog opens '
+        'on that preset instead of a list of twenty-seven. Once the room is '
+        'drawn, you\'re offered the survey on top of it. The type keeps the '
+        'drawing, the cabling and the jack numbering, and the survey supplies '
+        'the models. Boxes are matched by what they do, never by name or '
+        'position. A surveyed box with no position on that room type is '
+        'reported and not added, because an unwired box on a diagram is worse '
+        'than a missing one. A position the poll never saw keeps the type\'s '
+        'model, since a poll can\'t see a screen.\n\n'
+        'Attach the rooms already drawn, for the folder of configs that '
+        'exists eighteen months in. It scans the job folder and matches each '
+        'config to a line by the room code the config states. It ignores the '
+        'file name, which is the one fact about a file nobody keeps up to '
+        'date. Then it shows you the list before swapping any of them. If two '
+        'files claim one room, both are reported and skipped instead of '
+        'guessed between: picking either could leave the budget pointing at '
+        'somebody\'s working copy. Swap on the line is still there for the '
+        'one you know.\n\n'
+        'Either way, the estimate only leaves the plan if the room went on. '
+        'A line item is the only record of its room, and losing it to a '
         'half-finished conversion would take the room off the budget '
-        'altogether.',
+        'entirely.',
   ),
   HelpTopic(
     title: 'What the estate is priced on',
@@ -2038,9 +2057,8 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Catalog tab -> Priced on...',
     plain:
         'The typical price used for each kind of equipment, and the actual '
-        'product each of those prices is based on. Worth checking once a '
-        'year so the budget is not built on something you can no longer '
-        'buy.',
+        'product each price is based on. Check it once a year so the budget '
+        'isn\'t built on something you can\'t buy anymore.',
     keywords: [
       'base cost',
       'benchmark',
@@ -2052,28 +2070,29 @@ const List<HelpTopic> kHelpTopics = [
       'catalog',
     ],
     body:
-        'Every figure the project and campus reports fall back to comes off '
-        'one line of the base cost card, and each of those lines can name the '
-        'MODEL it was benchmarked on and the day it was set. That is what '
+        'Every figure the project and campus reports fall back on comes from '
+        'one line of the base cost card. Each of those lines can name the '
+        'model it was benchmarked on and the day it was set. That\'s what '
         'turns "about 4,200" into a number a finance office can argue '
         'with.\n\n'
-        'Setting one category at a time off the campus report is right when '
-        'somebody is reading that report and has an opinion about projectors. '
-        'This is the other shape of the same question, and the shape it '
-        'usually has: the start of a budget year, a price list just imported, '
-        'eighteen categories, and one thing to find out - is anything here '
-        'still benchmarked on a product we cannot buy? The button carries the '
-        'count of lines worth looking at.\n\n'
-        'WHAT IT PROPOSES IS NOT A GUESS. A benchmark the catalog has retired '
-        'follows its own successor. A line with nothing set takes the dearest '
-        'current model in its category - dearest rather than cheapest, because '
-        'a base cost is what a room done properly comes to, and benchmarking '
-        'an estate on the cheapest thing in the aisle is how a budget comes in '
-        'short in the one direction nobody checks.\n\n'
-        'A LINE ALREADY ON A CURRENT MODEL IS LEFT ALONE. Re-pricing it '
-        'because a price list moved is a decision, and it stays one: press the '
-        'line and pick. Every proposal is shown before any of it is written, '
-        'because setting eighteen categories re-prices four hundred rooms.',
+        'Setting one category at a time from the campus report is right when '
+        'you\'re reading that report and have an opinion about projectors. '
+        'This is the other way in, and the more usual one. It\'s the start of '
+        'a budget year, you\'ve just imported a price list, there are '
+        'eighteen categories, and you want to know one thing: is anything '
+        'here still benchmarked on a product we can\'t buy? The button shows '
+        'the count of lines worth looking at.\n\n'
+        'What it proposes isn\'t a guess. A benchmark the catalog has retired '
+        'follows its own successor. A line with nothing set takes the most '
+        'expensive current model in its category. Most expensive, not '
+        'cheapest, because a base cost is what a room done properly comes to. '
+        'Benchmark an estate on the cheapest thing in the aisle and the '
+        'budget comes in short, in the one direction nobody checks.\n\n'
+        'A line already on a current model is left alone. Re-pricing it '
+        'because a price list moved is a decision, and it stays yours: press '
+        'the line and pick. You see every proposal before any of it is '
+        'written, because setting eighteen categories re-prices four hundred '
+        'rooms.',
   ),
   HelpTopic(
     title: 'The year grid',
@@ -2085,11 +2104,11 @@ const List<HelpTopic> kHelpTopics = [
     keywords: ['year', 'grid', 'budget year', 'plan', 'forecast', 'capital'],
     body:
         'A room per row, a year per column, and what falls due in each. This '
-        'is the sheet a capital budget is written off.\n\n'
-        'A room is rarely one date - the projector went in in 2016 and the '
-        'displays in 2019 - so a room appears in every year it owes something '
-        'in rather than only in the first.\n\n'
-        'The sheet zooms and fits, because it is read both for a figure and '
+        'is the sheet a capital budget gets written from.\n\n'
+        'A room is rarely one date. The projector went in in 2016 and the '
+        'displays in 2019, so a room shows up in every year it owes '
+        'something, not only the first.\n\n'
+        'The sheet zooms and fits, because you read it both for a figure and '
         'for its shape.',
   ),
   HelpTopic(
@@ -2097,10 +2116,10 @@ const List<HelpTopic> kHelpTopics = [
     section: 'The refresh plan',
     where: 'Lifecycle tab, Project tab → Lifecycle, and the campus report',
     plain:
-        'A refresh plan is a few big years with quiet ones between them. This '
-        'is the same plan drawn as a line, with the flat figure under it: '
-        'what it would cost a year to fund it evenly instead of asking for '
-        'it in lumps.',
+        'A refresh plan is a few big years with quiet ones in between. This '
+        'draws the same plan as a line, with a flat figure under it: what it '
+        'would cost each year to fund it evenly instead of asking for it in '
+        'lumps.',
     keywords: [
       'chart',
       'graph',
@@ -2117,21 +2136,21 @@ const List<HelpTopic> kHelpTopics = [
       'spike',
     ],
     body:
-        'The grid says which year and how much. The line says which year is '
-        'the bad one, which is the thing a room, a building or an estate is '
-        'usually being read for - and hovering any point on it names what is '
-        'in that year.\n\n'
-        'THE DASHED LINE IS THE OTHER HALF OF THE QUESTION. It is what the '
-        'same plan costs a year if the peaks are pushed off and the whole of '
-        'it is spread evenly from today to the end of the plan. The gap '
+        'The grid tells you which year and how much. The line tells you which '
+        'year is the bad one, and that\'s usually what you\'re looking at a '
+        'room, a building or an estate to find out. Hover any point on it to '
+        'see what\'s in that year.\n\n'
+        'The dashed line is the other half of the question. It\'s what the '
+        'same plan costs per year if the peaks are pushed off and the whole '
+        'thing is spread evenly from today to the end of the plan. The gap '
         'between the spike and the flat line is the size of the deferral '
         'being argued about, and the flat figure is printed beside the totals '
         'as "to set aside each year".\n\n'
-        'It is worked out over the years still AHEAD. Dividing a plan by '
-        'twenty years when twelve of them are behind you produces a '
-        'comfortable figure nobody can actually spend to.\n\n'
-        'Both the line and the figure are on the picture, so the sheet handed '
-        'to a budget meeting carries the shape and the ask rather than a grid '
+        'It\'s worked out over the years still ahead. Divide a plan by twenty '
+        'years when twelve of them are behind you and you get a comfortable '
+        'figure nobody can actually spend to.\n\n'
+        'The line and the figure are both on the picture, so the sheet you '
+        'hand to a budget meeting carries the shape and the ask, not a grid '
         'of cells somebody has to add up.',
   ),
   HelpTopic(
@@ -2142,7 +2161,7 @@ const List<HelpTopic> kHelpTopics = [
     plain:
         'See what a room, a building or the whole estate would cost if '
         'everything were replaced every so many years, whatever life is '
-        'recorded against it. Nothing is saved and one press puts it back.',
+        'recorded against it. Nothing is saved, and one press puts it back.',
     keywords: [
       'cycle',
       'what if',
@@ -2155,21 +2174,21 @@ const List<HelpTopic> kHelpTopics = [
       'custom year',
     ],
     body:
-        'The life on each position is a decision somebody made, and editing '
-        'it across forty rooms to see what twelve years looks like is not a '
-        'what-if - it is a rewrite with no way back. So the plan is RESTATED '
-        'instead: every sheet, grid, chart and picture is rebuilt as though '
-        'everything were on the cycle you asked for.\n\n'
+        'The life on each position is a decision somebody made. Editing it '
+        'across forty rooms just to see what twelve years looks like would be '
+        'a rewrite with no way back. So the plan is restated instead: every '
+        'sheet, grid, chart and picture is rebuilt as though everything were '
+        'on the cycle you picked.\n\n'
         'The picker offers six common cycles and "Type a year...", which '
-        'takes any number of years up to 60 - a department funding a '
-        'nine-year rotation asks for nine rather than picking the nearest '
+        'takes any number of years up to 60. A department funding a '
+        'nine-year rotation can ask for nine instead of picking the nearest '
         'entry on somebody else\'s list.\n\n'
-        'ONE SETTING, THREE SCREENS. A room, its building and the estate are '
-        'the same question at three sizes, so a cycle picked on one is the '
-        'cycle the others read at - they can never end up modelling the same '
-        'room two different ways.\n\n'
-        'NOTHING IS WRITTEN ANYWHERE. A note above the sheet says what is '
-        'being assumed and what it moved, anything exported while it is on '
+        'One setting covers three screens. A room, its building and the '
+        'estate are the same question at three sizes, so a cycle picked on '
+        'one is the cycle the other two read at. They can never end up '
+        'modeling the same room two different ways.\n\n'
+        'Nothing gets written anywhere. A note above the sheet says what\'s '
+        'being assumed and what it moved, anything you export while it\'s on '
         'says so on its face, and "As recorded" puts the plan back. One thing '
         'is never restated: a position somebody has taken off the refresh '
         'cycle stays off it.',
@@ -2183,8 +2202,8 @@ const List<HelpTopic> kHelpTopics = [
     section: 'The estate',
     where: 'Campus, from the title bar',
     plain:
-        'Every building replacement plan added together, so the whole '
-        'estate spend can be seen and argued over in one place.',
+        'Every building\'s replacement plan added together, so you can see and '
+        'argue over the whole estate\'s spend in one place.',
     keywords: [
       'campus',
       'estate',
@@ -2193,13 +2212,14 @@ const List<HelpTopic> kHelpTopics = [
       'roll up',
     ],
     body:
-        'Several buildings on one sheet: add the project files, or point it at '
-        'a folder, and every figure is read off the jobs themselves in one '
-        'pass over disk.\n\n'
-        'A building\'s figure on the calendar is a way INTO that building\'s '
-        'own plan. The campus total row is not - it is not any one building.\n\n'
-        'The assembly is a document in its own right: it can be named, saved, '
-        'reopened, and undone sixty steps deep like everything else in the '
+        'Several buildings on one sheet. Add the project files, or point it '
+        'at a folder, and every figure is read from the jobs themselves in '
+        'one pass over the disk.\n\n'
+        'A building\'s figure on the calendar takes you into that building\'s '
+        'own plan. The campus total row doesn\'t, since it isn\'t any one '
+        'building.\n\n'
+        'The assembly is a document of its own. You can name it, save it, '
+        'reopen it, and undo sixty steps deep like everything else in the '
         'app. It goes out as a picture, a spreadsheet or an online copy.',
   ),
   HelpTopic(
@@ -2209,9 +2229,9 @@ const List<HelpTopic> kHelpTopics = [
         'Campus → Current models, Project → Lifecycle → Current models, and a '
         'room\'s Lifecycle tab → Current models',
     plain:
-        'For each kind of equipment, how many are held and what it would cost '
-        'to replace them all with this year model. Read it of the estate, one '
-        'building or one room; choosing a model sets the price the whole plan '
+        'For each kind of equipment, how many you have and what it would cost '
+        'to replace them all with this year\'s model, for the estate, one '
+        'building or one room. Choosing a model sets the price the whole plan '
         'is built on.',
     keywords: [
       'current models',
@@ -2226,39 +2246,40 @@ const List<HelpTopic> kHelpTopics = [
       'building models',
     ],
     body:
-        'A whole refresh plan is built out of one number per kind of thing - '
-        'what a projector costs, what a switcher costs - and those numbers had '
-        'no provenance at all. Somebody typed them onto the base cost card '
-        'once, and an estate was budgeted off them for as long as nobody '
-        're-typed them.\n\n'
-        'This is where that number gets decided, in front of the evidence. '
-        'For every kind of thing actually held it says: how many there are, '
-        'which models they are, how many of those the catalog has already '
-        'retired, and what the plan presently budgets them at.\n\n'
-        'THE SAME READING AT THREE LEVELS, beside the plan it explains: the '
-        'whole estate, one building on the project tab, or the eleven boxes '
-        'in one room. Only the number of positions the arithmetic multiplies '
-        'changes - and the room is where somebody is usually standing when '
-        'they can actually name the gear.\n\n'
-        'Pick this year\'s model out of the catalog and the comparison is on '
-        'screen BEFORE anything is committed: the unit price, forty-one of '
-        'them, and the gap against what the plan assumes. That gap is the '
-        'reading - a budget short by it is a budget that fails at purchase '
-        'order time.\n\n'
-        'AND WHAT THAT IS A YEAR. The lump sum is what gets asked for once; '
-        'the annual figure beside it is what has to be in the budget every '
-        'year, and it is the one number on the card the refresh cycle moves. '
-        'The cycle picker sits on this pane for that reason: forty-one '
-        'projectors cost the same to buy on any cycle, but they are a very '
-        'different annual ask on eight years than on twenty, and that gap is '
-        'the argument a refresh cycle is actually about.\n\n'
+        'A whole refresh plan is built from one number per kind of thing: '
+        'what a projector costs, what a switcher costs. Those numbers used to '
+        'have no source at all. Somebody typed them onto the base cost card '
+        'once, and an estate was budgeted from them for as long as nobody '
+        'retyped them.\n\n'
+        'This is where that number gets decided, with the evidence in front '
+        'of you. For every kind of thing you actually have, it shows how many '
+        'there are, which models they are, how many of those the catalog has '
+        'already retired, and what the plan currently budgets them at.\n\n'
+        'You get the same reading at three levels, beside the plan it '
+        'explains: the whole estate, one building on the project tab, or the '
+        'eleven boxes in one room. The only thing that changes is how many '
+        'positions the math multiplies. The room is usually where you\'re '
+        'standing when you can actually name the gear.\n\n'
+        'Pick this year\'s model from the catalog and the comparison is on '
+        'screen before anything is committed: the unit price, forty-one of '
+        'them, and the gap against what the plan assumes. That gap is what '
+        'you\'re here for. A budget short by that much is a budget that fails '
+        'at purchase order time.\n\n'
+        'Then there\'s what that comes to each year. The lump sum is what you '
+        'ask for once. The annual figure beside it is what has to be in the '
+        'budget every year, and it\'s the one number on the card that the '
+        'refresh cycle moves. That\'s why the cycle picker sits on this pane. '
+        'Forty-one projectors cost the same to buy on any cycle, but they\'re '
+        'a very different annual ask on eight years than on twenty, and that '
+        'gap is what an argument about refresh cycles is really about.\n\n'
         'Accepting it writes the figure, the model and the date onto the base '
-        'cost card - the same card the room cost page, the project report and '
-        'the campus report already price from - so the decision reaches all '
-        'three without any of them knowing this tab exists. It is ONE card for '
-        'the whole app, not one per room: a projector benchmarked standing in '
-        'a room is benchmarked for the estate. A card set on a 2022 projector '
-        'in 2026 can then be SEEN to be four years stale.',
+        'cost card. That\'s the same card the room cost page, the project '
+        'report and the campus report already price from, so the decision '
+        'reaches all three without any of them knowing this tab exists. '
+        'There\'s one card for the whole app, not one per room: a projector '
+        'benchmarked while you\'re standing in a room is benchmarked for the '
+        'estate. And a card set on a 2022 projector in 2026 can then be seen '
+        'to be four years stale.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -2269,7 +2290,7 @@ const List<HelpTopic> kHelpTopics = [
     section: 'Getting work out',
     where: 'The Hand over / Export control on each tab',
     plain:
-        'Gets the work out of the app: a spreadsheet somebody can edit and '
+        'Gets your work out of the app: a spreadsheet somebody can edit and '
         'total, or a picture they can paste into a report.',
     keywords: [
       'export',
@@ -2284,15 +2305,15 @@ const List<HelpTopic> kHelpTopics = [
       'hand over',
     ],
     body:
-        'Most tabs export what they show. Two shapes, for two audiences: a '
-        'SPREADSHEET for the people who work from it - a contractor prices a '
-        'total, and a price gets typed into a spreadsheet - and a PICTURE for '
-        'the people who only have to see it, which goes in a submittal or an '
+        'Most tabs export what they show, in two shapes for two audiences. A '
+        'spreadsheet is for the people who work from it: a contractor prices '
+        'a total, and a price gets typed into a spreadsheet. A picture is for '
+        'the people who only need to see it, and it goes in a submittal or an '
         'email.\n\n'
-        'Pictures are produced from a preview you look at first rather than '
-        'captured off the working pane. What is on a pane is an editor, with '
-        'buttons on every row, and photographing an editor produces a picture '
-        'with delete buttons in it.\n\n'
+        'Pictures come from a preview you look at first. They\'re never '
+        'captured off the working pane, because that pane is an editor with '
+        'buttons on every row, and a photo of an editor has delete buttons in '
+        'it.\n\n'
         'A whole job can go out as one workbook: rooms, parts, packages, the '
         'quote comparison, orders, the schedule and the plan, each on its own '
         'sheet.',
@@ -2302,20 +2323,20 @@ const List<HelpTopic> kHelpTopics = [
     section: 'Getting work out',
     where: 'Project tab → Quotes → export',
     plain:
-        'A tidy bundle to send a supplier: what you want priced, with the '
-        'drawings and notes they need in order to price it.',
+        'A tidy bundle to send a supplier: what you want priced, plus the '
+        'drawings and notes they need to price it.',
     keywords: ['rfq', 'quote request', 'send to vendor', 'pack', 'xlsx'],
     body:
-        'One spreadsheet per BIDDER, holding exactly the parts that package\'s '
-        'rules claimed, ready to send. A package with three vendors on it '
-        'produces three files, identical but for the name at the top; one with '
-        'nobody invited yet produces a single unaddressed draft to read before '
-        'deciding who to send it to.\n\n'
-        'The files are named for the job, the package and the company, so a '
-        'folder of them can be read without opening any - and so the second '
-        'copy does not overwrite the first.\n\n'
-        'What happens after that - it went out on the 4th to three of them, '
-        'two came back, one won - is tracked back on the package cards.',
+        'You get one spreadsheet per bidder, holding exactly the parts that '
+        'package\'s rules claimed, ready to send. A package with three vendors '
+        'on it produces three files, identical except for the name at the '
+        'top. One with nobody invited yet produces a single unaddressed '
+        'draft, so you can read it before deciding who to send it to.\n\n'
+        'The files are named for the job, the package and the company. You '
+        'can tell what\'s in a folder of them without opening any, and the '
+        'second copy doesn\'t overwrite the first.\n\n'
+        'What happens next (it went out on the 4th to three of them, two came '
+        'back, one won) is tracked back on the package cards.',
   ),
   HelpTopic(
     title: 'Online copy',
@@ -2327,21 +2348,21 @@ const List<HelpTopic> kHelpTopics = [
     keywords: ['online', 'share', 'link', 'publish', 'web', 'history',
       'changes', 'google sheet', 'excel'],
     body:
-        'Publishes a read-only copy of a report for somebody who does not have '
-        'the app. Exports go to people outside your team, so keep '
-        'app-explanatory text out of anything that leaves.\n\n'
+        'Publishes a read-only copy of a report for somebody who doesn\'t have '
+        'the app. Exports go to people outside your team, so keep text that '
+        'explains the app out of anything that leaves.\n\n'
         'Changes brought back in from the published workbook or the live '
-        'Google Sheet are listed before they are applied. Once applied they '
-        'are also added to a history file beside the project, named after '
+        'Google Sheet are listed before they\'re applied. Once applied, '
+        'they\'re also added to a history file beside the project, named after '
         'the project file and ending .online_history.txt: when, who, where '
         'they came from, and each change.\n\n'
-        'Core Components, Deliveries and Purchase Orders are the tabs the '
-        'app can bring edits back from. Every other tab of the live Google '
-        'Sheet - a room\'s listing, the summary - is a report: an edit typed '
-        'there cannot be brought back into the room, but it is not lost. '
-        'Each pull, and each publish before it writes, compares every tab '
-        'with what was last published and lists what differs, marked to make '
-        'by hand in the app, and keeps the list in the history file. The '
+        'Core Components, Deliveries and Purchase Orders are the tabs the app '
+        'can bring edits back from. Every other tab of the live Google Sheet '
+        '(a room\'s listing, the summary) is a report. An edit typed there '
+        'can\'t be brought back into the room, but it isn\'t lost. Each pull, '
+        'and each publish before it writes, compares every tab with what was '
+        'last published and lists what\'s different, marked for you to make '
+        'by hand in the app, and keeps that list in the history file. The '
         'comparison starts from the first publish made with version 0.5.51.',
   ),
 
@@ -2353,7 +2374,7 @@ const List<HelpTopic> kHelpTopics = [
     section: 'Getting work out',
     where: 'Export (the floating button in the lower right)',
     plain:
-        'Every way a document leaves the app in one menu: the workbook, '
+        'Every way a document leaves the app, in one menu: the workbook, '
         'Google Sheets, the online copy, this tab\'s tables, and on the Cost '
         'tab the estimate as PDF, Excel, text or clipboard.',
     keywords: ['export', 'google sheets', 'google drive', 'sheets', 'publish',
@@ -2361,27 +2382,27 @@ const List<HelpTopic> kHelpTopics = [
     body:
         'Upload workbook to Google Sheets puts the room or project workbook '
         'into your Google Drive as a Google Sheet and opens it. Sign in with '
-        'your Google account under App Config > Working together (or just '
-        'let the first upload open the browser) - nothing else to set up. '
-        'Only files this app creates are visible to the upload. Under '
-        'Advanced you can use your own Google Cloud client instead, typed in '
-        'or loaded from the JSON file Google Cloud downloads for it; a copy '
-        'with neither saves the .xlsx and opens Google Sheets for you to '
-        'upload it (Open > Upload).\n\n'
-        'Publish the project online has two places it can write, ticked '
-        'separately: a synced folder, and one live Google Sheet that is '
-        'rewritten in place so its link stays current. The Sheet\'s link is '
-        'kept on the project, so everybody who opens the job publishes to the '
-        'same one - share it with them in Google as editors. The same Google '
-        'sign-in covers it. Edits typed into its deliveries, '
+        'your Google account under App Config > Working together (or just let '
+        'the first upload open the browser). There\'s nothing else to set up. '
+        'The upload can only see files this app creates. Under Advanced you '
+        'can use your own Google Cloud client instead, typed in or loaded '
+        'from the JSON file Google Cloud downloads for it. A copy with '
+        'neither saves the .xlsx and opens Google Sheets so you can upload it '
+        'yourself (Open > Upload).\n\n'
+        'Publish the project online can write to two places, and you tick '
+        'each one separately: a synced folder, and one live Google Sheet '
+        'that\'s rewritten in place so its link stays current. The Sheet\'s '
+        'link is kept on the project, so everybody who opens the job '
+        'publishes to the same one. Share it with them in Google as editors. '
+        'The same Google sign-in covers it. Edits typed into its deliveries, '
         'purchase orders and core components tabs come back with Pull '
         'updates.\n\n'
-        'The Screenshot button beside the light/dark toggle is a menu too: the '
-        'screen as it is, or - on the Cost tab - the whole estimate as a dated '
-        'picture, light or dark. Save AV Setup (the diagram and estimate '
-        'only) is in the Save menu, in the corner of the second row. New, '
-        'Open, Open Recent and the processor transfers are in the File menu '
-        'in the top-left corner.',
+        'The Screenshot button beside the light/dark toggle is a menu too. It '
+        'gives you the screen as it is or, on the Cost tab, the whole '
+        'estimate as a dated picture, light or dark. Save AV Setup (the '
+        'diagram and estimate only) is in the Save menu, in the corner of the '
+        'second row. New, Open, Open Recent and the processor transfers are '
+        'in the File menu in the top-left corner.',
   ),
   HelpTopic(
     title: 'Logs and crash reports',
@@ -2389,7 +2410,7 @@ const List<HelpTopic> kHelpTopics = [
     where: 'App Config - View logs, or Open log folder',
     plain:
         'The app keeps a record of errors and crashes on this computer, so a '
-        'problem can be looked into after it happens. It is always on.',
+        'problem can be looked into after it happens. It\'s always on.',
     keywords: [
       'log',
       'crash',
@@ -2404,23 +2425,23 @@ const List<HelpTopic> kHelpTopics = [
     ],
     body:
         'Three logs are written to the log folder: deployment_app_error_log.txt '
-        'for errors, deployment_app_info_log.txt for everyday events such as '
-        'each start of the app and its version, and '
+        'for errors, deployment_app_info_log.txt for everyday events like each '
+        'start of the app and its version, and '
         'deployment_app_migration_log.txt for older rooms being converted. '
-        'Logging cannot be switched off.\n\n'
+        'You can\'t switch logging off.\n\n'
         'If the app crashes, the error log records what failed and which part '
         'of the program it was in, and a crash dump (crash_<date>_<time>.dmp) '
         'is saved beside it. The newest five dumps are kept.\n\n'
-        'If the app stops without closing normally - ended from Task Manager '
+        'If the app stops without closing normally (ended from Task Manager '
         'after it stopped responding, or Windows shutting down while it was '
-        'open - the next start adds a line to the error log saying so.\n\n'
-        'View logs, in App Config, opens the log viewer: the three logs, newest '
-        'first, with a search and Problems only to find the part that matters. '
-        'Copy puts this log, what is shown, or all of them on the clipboard to '
-        'paste into a ticket or an email; Export saves the same as a .txt file '
-        'to attach. Both start with the app, its version, the computer and the '
-        'user.\n\n'
-        'When reporting a problem, send the error log and the newest crash '
+        'open), the next start adds a line to the error log saying so.\n\n'
+        'View logs, in App Config, opens the log viewer: the three logs, '
+        'newest first, with a search and Problems only to help you find the '
+        'part that matters. Copy puts this log, what\'s shown, or all of them '
+        'on the clipboard to paste into a ticket or an email. Export saves '
+        'the same thing as a .txt file to attach. Both start with the app, '
+        'its version, the computer and the user.\n\n'
+        'When you report a problem, send the error log and the newest crash '
         'dump from around the time it happened.',
   ),
   HelpTopic(
@@ -2444,12 +2465,12 @@ const List<HelpTopic> kHelpTopics = [
         'Every product the app knows: model, manufacturer, part number, '
         'category, connectors, rack units and clearance, power draw and heat, '
         'both prices, lead time, and how long it lasts.\n\n'
-        'Entries can be imported in bulk, merged, retired and given a '
-        'successor. A retired entry is never deleted - deleting it would '
-        'silently strip the ports and the price from every room that already '
-        'used it.\n\n'
-        'The category is what the base cost card and the package rules both '
-        'match on, so it is worth keeping tidy.',
+        'You can import entries in bulk, merge them, retire them and give '
+        'them a successor. A retired entry is never deleted. Deleting it '
+        'would quietly strip the ports and the price from every room that '
+        'already used it.\n\n'
+        'The category is what both the base cost card and the package rules '
+        'match on, so it\'s worth keeping tidy.',
   ),
   HelpTopic(
     title: 'The flow rules builder',
@@ -2472,43 +2493,42 @@ const List<HelpTopic> kHelpTopics = [
       'auto draw',
     ],
     body:
-        'How a room turns into a drawing. A rule says which box a config key '
-        'means, what goes between two ends that do not match, and what hangs '
-        'off a USB switcher.\n\n'
+        'This is how a room turns into a drawing. A rule says which box a '
+        'config key means, what goes between two ends that don\'t match, and '
+        'what hangs off a USB switcher.\n\n'
         'The extenders family covers both reasons a run needs a box in the '
-        'middle. Distance is the old one - a twisted-pair output lands on a '
-        'receiver at the display. FORMAT is the other: a VGA plate on an HDMI '
+        'middle. Distance is the old one: a twisted-pair output lands on a '
+        'receiver at the display. Format is the other. A VGA plate on an HDMI '
         'input is a VGA to HDMI converter, a USB-C plate is a USB-C HD 101, '
-        'and the same goes for DisplayPort and SDI. Two ends that do not '
-        'match and have no rule between them are reported rather than joined '
-        'by a lead nobody can buy - so the gap shows up on Draw the routing '
-        'from config instead of in an estimate that is short a box.\n\n'
+        'and the same goes for DisplayPort and SDI. Two ends that don\'t match '
+        'and have no rule between them get reported instead of joined by a '
+        'lead nobody can buy. That way the gap shows up on Draw the routing '
+        'from config, not in an estimate that\'s short a box.\n\n'
         'The families are: source boxes, source devices, display outputs, '
         'destination boxes, capture, extenders, USB switchers, the expansion '
-        'bus and outlet names. Adding a kind of source the app has never heard '
-        'of is a rule, not a build.\n\n'
-        'A destination box can also say what it is NOT drawn alongside. The '
-        'room\'s speakers are the reason: in a room with no audio processor '
-        'the amplifier is inside the switcher and the run really is a lead out '
-        'to the speakers, and in a room with one the program audio never leaves '
-        'the pair as analog. So that rule reads "speakers, unless this room '
-        'has a DSP" rather than being a condition buried in the code.\n\n'
-        'WHICH SPEAKERS follows the amplifier, and there is a rule for each. '
-        'An MA build puts out a 70 volt line, which is a distributed run in '
-        'the ceiling; an SA build is low impedance, which is a pair on the '
-        'wall either side of the screen. The output the number lands on says '
-        'which, and both rules name a real model, so the box arrives priced '
-        'rather than as a placeholder. A room fitted with something else is '
-        'one field on the box, and a shop that hangs its pairs somewhere else '
-        'is one edit to the rule.\n\n'
-        'A box the drawing already has is never drawn twice, however it has '
-        'since been renamed or re-modelled, and one you delete on purpose '
-        'stays deleted. So does a RUN you delete: the drawing knowing '
-        'something the config does not - a converter patched in by hand - is '
-        'the usual reason for deleting one, and putting it back beside the '
-        'run that replaced it helps nobody. Place all from config and '
-        'Recreate from config are the two ways of asking for all of it '
-        'again.',
+        'bus and outlet names. Adding a kind of source the app has never '
+        'heard of takes a rule, not a new build.\n\n'
+        'A destination box can also say what it\'s not drawn alongside. The '
+        'room\'s speakers are why. In a room with no audio processor, the '
+        'amplifier is inside the switcher and the run really is a lead out to '
+        'the speakers. In a room with one, the program audio never leaves the '
+        'pair as analog. So that rule reads "speakers, unless this room has a '
+        'DSP" instead of being a condition buried in the code.\n\n'
+        'Which speakers depends on the amplifier, and there\'s a rule for '
+        'each. An MA build puts out a 70 volt line, which means a distributed '
+        'run in the ceiling. An SA build is low impedance, which means a pair '
+        'on the wall either side of the screen. The output the number lands '
+        'on decides which. Both rules name a real model, so the box arrives '
+        'priced instead of as a placeholder. A room fitted with something '
+        'else is one field on the box, and a shop that hangs its pairs '
+        'somewhere else is one edit to the rule.\n\n'
+        'A box the drawing already has is never drawn twice, however it\'s '
+        'been renamed or re-modeled since, and one you delete on purpose stays '
+        'deleted. So does a run you delete. The usual reason for deleting one '
+        'is that the drawing knows something the config doesn\'t, like a '
+        'converter patched in by hand, and putting it back beside the run '
+        'that replaced it helps nobody. Place all from config and Recreate '
+        'from config are the two ways to ask for all of it again.',
   ),
   HelpTopic(
     title: 'The schema editor',
@@ -2516,7 +2536,8 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Schema tab',
     plain:
         'Edits the questions the setup wizard asks and the settings a room '
-        'is allowed to hold. For whoever maintains the app own vocabulary.',
+        'is allowed to hold. It\'s for whoever looks after the app\'s own '
+        'vocabulary.',
     keywords: [
       'schema',
       'ui_schema',
@@ -2528,10 +2549,10 @@ const List<HelpTopic> kHelpTopics = [
     ],
     body:
         'How each config key looks on screen: its label, its description, '
-        'whether it is a dropdown, a switch or free text, and which device '
+        'whether it\'s a dropdown, a switch or free text, and which device '
         'families exist at all.\n\n'
-        'If the app calls a field by a name your team does not use, this is '
-        'where that is fixed.',
+        'If the app calls a field by a name your team doesn\'t use, this is '
+        'where you fix it.',
   ),
   HelpTopic(
     title: 'Product manuals, in the app',
@@ -2539,9 +2560,9 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Anywhere a document is attached: Devices, Deliveries, Plans, '
         'Responsibilities and the quote pages',
     plain:
-        'Opens a PDF - a product manual, a quote, a delivery note, an '
-        'architect drawing - in a window inside the app, so looking something '
-        'up does not mean leaving what you were doing.',
+        'Opens a PDF (a product manual, a quote, a delivery note, an '
+        'architect\'s drawing) in a window inside the app, so looking '
+        'something up doesn\'t mean leaving what you were doing.',
     keywords: [
       'pdf',
       'manual',
@@ -2553,19 +2574,19 @@ const List<HelpTopic> kHelpTopics = [
       'quote',
     ],
     body:
-        'Documents are attached to the thing they belong to rather than kept '
-        'in a folder somebody has to know about: the manual against the '
-        'device, the acknowledgement against the purchase order, the '
-        'architect sheet against the building.\n\n'
-        'What the app can draw itself - PDFs and the ordinary image formats - '
-        'opens in a window here, with the page you were on remembered. '
-        'Anything else is handed to the machine own opener, because a viewer '
-        'that half-renders a drawing is worse than the program that was '
-        'written to.\n\n'
-        'The file is a REFERENCE, not a copy. It stays where it is on disk, '
-        'so a manual replaced with a newer revision is newer everywhere it is '
-        'attached, and moving the folder it lives in is what breaks the link '
-        'rather than editing the document.',
+        'Documents are attached to the thing they belong to, not kept in a '
+        'folder somebody has to know about: the manual on the device, the '
+        'acknowledgement on the purchase order, the architect\'s sheet on the '
+        'building.\n\n'
+        'What the app can display itself (PDFs and the ordinary image '
+        'formats) opens in a window here, and it remembers the page you were '
+        'on. Anything else is handed to your computer\'s own program for it, '
+        'because a viewer that half-renders a drawing is worse than the '
+        'program that was written to open it.\n\n'
+        'The file is a reference, not a copy. It stays where it is on disk, '
+        'so if you replace a manual with a newer revision, it\'s newer '
+        'everywhere it\'s attached. Editing the document is fine. Moving the '
+        'folder it lives in is what breaks the link.',
   ),
   HelpTopic(
     title: 'Undo and redo',
@@ -2576,13 +2597,12 @@ const List<HelpTopic> kHelpTopics = [
         'change your mind.',
     keywords: ['undo', 'redo', 'ctrl z', 'mistake', 'history', 'revert'],
     body:
-        'Sixty steps deep on every document the app edits - the room, the job, '
+        'Sixty steps deep on every document the app edits: the room, the job, '
         'the campus assembly, the catalog. Each step is labeled with what it '
-        'was, so what you are about to undo is something you can read rather '
-        'than guess at.\n\n'
-        'Typing is settled into one step rather than one per keystroke; '
-        'discrete presses like adding or removing a row are each their own '
-        'step.',
+        'was, so you can read what you\'re about to undo instead of '
+        'guessing.\n\n'
+        'Typing is grouped into one step, not one per keystroke. Separate '
+        'presses like adding or removing a row are each their own step.',
   ),
   HelpTopic(
     title: 'Theme, contrast and print mode',
@@ -2590,7 +2610,7 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Your profile → Appearance',
     plain:
         'Light or dark, higher contrast for a bright room, and a plain mode '
-        'that survives being printed or put through a projector.',
+        'that holds up when it\'s printed or shown through a projector.',
     keywords: [
       'theme',
       'dark',
@@ -2604,11 +2624,11 @@ const List<HelpTopic> kHelpTopics = [
     ],
     body:
         'Themes and accents, with every color on every screen checked against '
-        'the surface it is actually drawn on rather than against the one the '
-        'scheme assumes. That is why a chip on an error card and the same chip '
-        'on a normal card are not always the same ink.\n\n'
-        'Print mode drops the drawing onto white for a document that gets '
-        'printed or pasted, whatever theme you work in.',
+        'the surface it\'s actually drawn on, not the one the color scheme '
+        'assumes. That\'s why a chip on an error card and the same chip on a '
+        'normal card aren\'t always the same ink.\n\n'
+        'Print mode puts the drawing on white for anything that gets printed '
+        'or pasted, whatever theme you work in.',
   ),
   HelpTopic(
     title: 'Recovery and autosave',
@@ -2616,14 +2636,13 @@ const List<HelpTopic> kHelpTopics = [
     where: 'Automatic, with a prompt on next launch',
     plain:
         'The app keeps a live working copy as you go, so a crash or a power '
-        'cut does not cost you the afternoon.',
+        'cut doesn\'t cost you the afternoon.',
     keywords: ['autosave', 'recover', 'crash', 'backup', 'lost work'],
     body:
         'Work in progress is saved beside the document as you go. If the app '
-        'closes without saving, the next launch offers what it found rather '
-        'than restoring it silently - the file on disk is the one you chose to '
-        'write, and overwriting it without asking is not something a tool gets '
-        'to do.',
+        'closes without saving, the next launch offers you what it found. It '
+        'won\'t restore it silently: the file on disk is the one you chose to '
+        'write, and a tool has no business overwriting it without asking.',
   ),
   HelpTopic(
     title: 'Installing a new version',
@@ -2647,32 +2666,32 @@ const List<HelpTopic> kHelpTopics = [
       'start menu',
     ],
     body:
-        'The app looks in the Program_Releases folder on the CTS file share when '
-        'it starts and every 30 minutes after, for a room_config_builder zip '
-        'whose program is a newer version than the one running. It only ever '
-        'offers: Later hides the notice, and App Config → App Updates can still '
-        'install it afterwards.\n\n'
-        'Update, then Close and Update, copies the release to this computer and '
-        'asks about unsaved work exactly as closing the window does. The app '
-        'then closes, its program files (the .exe, the .dll files and the data '
-        'folder) are replaced, and it opens again on the new version. The '
-        'config.json, the catalog, pricing and every other file beside the app '
-        'are left as they are; a file the release adds that this copy does not '
-        'have yet is copied in. If anything fails part-way, the old version is '
-        'put back and the next start says why.\n\n'
-        'App Config -> App Updates also sets WHICH folder is watched. Type or '
-        'paste a path, or press Browse, then Save - for trying a build out of '
-        'a test folder before it goes on the share. The line under the box '
-        'says whether the folder can be seen from this computer, the choice is '
-        'remembered and survives an update, and Use default folder puts it '
+        'When it starts, and every 30 minutes after that, the app looks in '
+        'the Program_Releases folder on the CTS file share for a '
+        'room_config_builder zip whose program is newer than the one running. '
+        'It only ever offers. Later hides the notice, and you can still '
+        'install it from App Config → App Updates afterward.\n\n'
+        'Update, then Close and Update, copies the release to this computer '
+        'and asks about unsaved work the same way closing the window does. '
+        'The app then closes, its program files (the .exe, the .dll files and '
+        'the data folder) are replaced, and it opens again on the new '
+        'version. The config.json, the catalog, pricing and every other file '
+        'beside the app are left alone. If the release adds a file this copy '
+        'doesn\'t have yet, it\'s copied in. If anything fails part-way, the '
+        'old version is put back and the next start tells you why.\n\n'
+        'App Config -> App Updates also sets which folder is watched. Type or '
+        'paste a path, or press Browse, then Save. That\'s for trying a build '
+        'from a test folder before it goes on the share. The line under the '
+        'box tells you whether this computer can see the folder. Your choice '
+        'is remembered and survives an update, and Use default folder puts it '
         'back.\n\n'
         'Shortcuts: after Update, the "Update to version …?" notice offers Add '
-        'a Desktop shortcut and Add a Start menu shortcut for any the app does '
-        'not have yet. Tick the ones you want before Close and Update; nothing '
-        'is added unless you do. App Config -> App Updates -> Shortcuts adds '
-        'them at any time. They are named Room Config Builder and go in your '
-        'own Desktop and Start menu, and one that cannot be made never stops '
-        'the update.',
+        'a Desktop shortcut and Add a Start menu shortcut for any the app '
+        'doesn\'t have yet. Tick the ones you want before Close and Update. '
+        'Nothing is added unless you do. App Config -> App Updates -> '
+        'Shortcuts adds them any time. They\'re named Room Config Builder and '
+        'go in your own Desktop and Start menu, and if one can\'t be made, the '
+        'update still goes ahead.',
   ),
   HelpTopic(
     title: 'Editing together',
@@ -2682,7 +2701,7 @@ const List<HelpTopic> kHelpTopics = [
     plain:
         'Several people can have the same room, project or catalog open from '
         'a shared folder. Their Windows user names show on the banner, and '
-        'when one of them saves you are offered their changes to merge.',
+        'when one of them saves you\'re offered their changes to merge.',
     keywords: [
       'shared',
       'share',
@@ -2697,22 +2716,22 @@ const List<HelpTopic> kHelpTopics = [
       'username',
     ],
     body:
-        'While a document is open the app keeps a small note in a ".editing" '
-        'folder beside it saying you have it open, and refreshes it every few '
-        'seconds. Everybody else\'s copy reads those notes: each person shows '
+        'While you have a document open, the app keeps a small note in a '
+        '".editing" folder beside it saying so, and refreshes it every few '
+        'seconds. Everybody else\'s copy reads those notes. Each person shows '
         'on the banner as a colored circle with their initials and their '
         'Windows sign-in name. A pencil on the circle means they have changes '
-        'they have not saved yet.\n\n'
+        'they haven\'t saved yet.\n\n'
         'When somebody else saves, a "<name> saved - Merge" button appears. '
         'Merge brings their changes into your copy now. Anything only one of '
-        'you changed goes in without asking; a field you BOTH changed is '
+        'you changed goes in without asking. A field you both changed is '
         'listed with your value and theirs, and you pick which to keep.\n\n'
         'Save does the same merge on its own before it writes, so the second '
-        'person to press Save never erases the first person\'s work. Lists '
-        'are merged row by row - two people adding rooms, budget lines or '
-        'vendors both keep theirs.\n\n'
-        'The files stay ordinary JSON, which is what makes this work on any '
-        'shared or synced folder with no server. It can be turned off in App '
+        'person to press Save never wipes out the first person\'s work. Lists '
+        'are merged row by row: if two people add rooms, budget lines or '
+        'vendors, both keep theirs.\n\n'
+        'The files stay ordinary JSON. That\'s why this works on any shared '
+        'or synced folder without a server. You can turn it off in App '
         'Config.',
   ),
   HelpTopic(
@@ -2720,15 +2739,15 @@ const List<HelpTopic> kHelpTopics = [
     section: 'The machinery',
     where: 'Anywhere',
     plain:
-        'Ctrl+S saves what you are working on, Ctrl+Shift+S saves everything '
-        'that is open, Ctrl+Alt+S is Save As.',
+        'Ctrl+S saves what you\'re working on, Ctrl+Shift+S saves everything '
+        'that\'s open, and Ctrl+Alt+S is Save As.',
     keywords: ['ctrl s', 'shortcut', 'keyboard', 'save all', 'save as',
       'ctrl shift s'],
     body:
-        'Ctrl+S saves the document the tab you are on belongs to - the room, '
-        'the project or the catalog. Ctrl+Shift+S is Save All: the room and '
-        'the project together, whichever of them have unsaved changes. '
-        'Ctrl+Alt+S is Save As, for the room or the project.',
+        'Ctrl+S saves the document the tab you\'re on belongs to: the room, '
+        'the project or the catalog. Ctrl+Shift+S is Save All, which saves the '
+        'room and the project together, whichever of them have unsaved '
+        'changes. Ctrl+Alt+S is Save As, for the room or the project.',
   ),
   HelpTopic(
     title: 'Find on page',
@@ -2741,11 +2760,11 @@ const List<HelpTopic> kHelpTopics = [
       'keyword', 'f3'],
     body:
         'Type in the bar at the top right. Every match on screen is '
-        'highlighted and the current one is scrolled into view. Enter or F3 '
-        'goes to the next match, Shift+Enter or Shift+F3 to the one before, '
-        'and Esc closes the bar.\n\n'
-        'It searches the whole page you are on, long lists and tables '
-        'included, down to the last row. A tab you are not on is not '
-        'searched.',
+        'highlighted and the current one scrolls into view. Enter or F3 goes '
+        'to the next match, Shift+Enter or Shift+F3 to the one before, and '
+        'Esc closes the bar.\n\n'
+        'It searches the whole page you\'re on, long lists and tables '
+        'included, down to the last row. It doesn\'t search tabs you aren\'t '
+        'on.',
   ),
 ];

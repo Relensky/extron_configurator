@@ -96,7 +96,7 @@ class CampusFile {
     final raw = doc['projects'];
     if (raw is! List) {
       throw const FormatException(
-        'That file has no list of projects in it, so it is not a campus.',
+        'That file has no list of projects in it, so it isn\'t a campus.',
       );
     }
     return CampusFile(
@@ -119,7 +119,7 @@ class CampusFile {
   Future<void> save(String file) async {
     final doc = <String, dynamic>{
       '__readme':
-          'A campus is a LIST OF JOBS, not a set of figures. Opening it '
+          'A campus is a list of jobs, not a set of figures. Opening it '
               're-reads every project below off disk, so the plan is always '
               "today's. Paths are relative to this file where the job sits "
               'under it.',

@@ -93,8 +93,8 @@ class _TiePickerDialogState extends State<_TiePickerDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Removing, replacing or changing the count of either item '
-              'will warn about the other.',
+              'If you remove, replace or change the count of either item, '
+              'you\'ll get a warning about the other.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 8),

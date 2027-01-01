@@ -220,7 +220,7 @@ class _QuoteScannerDialogState extends State<QuoteScannerDialog> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Could not save it: $e'),
+          content: Text('Couldn\'t save it: $e'),
           backgroundColor: snackErrorFillOn(messenger),
         ),
       );
@@ -309,8 +309,8 @@ class _QuoteScannerDialogState extends State<QuoteScannerDialog> {
               Expanded(
                 child: Center(
                   child: Text(
-                    'Pick one or more quote PDFs. They are read on this '
-                    'computer; nothing is sent anywhere.',
+                    'Pick one or more quote PDFs. They\'re read on this '
+                    'computer, and nothing is sent anywhere.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                   ),

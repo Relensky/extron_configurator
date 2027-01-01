@@ -72,8 +72,8 @@ List<Widget> plansSlivers(BuildContext context, ProjectEstimate estimate) {
             // runs off the edge instead of wrapping.
             Expanded(
               child: Text(
-                'Plans are references. The file stays where it is: removing '
-                'a row here never deletes a drawing.',
+                'Plans are only references. Removing a row here never deletes '
+                'the drawing; the file stays where it is.',
                 textAlign: TextAlign.right,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -93,7 +93,7 @@ List<Widget> plansSlivers(BuildContext context, ProjectEstimate estimate) {
             child: Text(
               'No building plans on this project yet.\n\n'
               'Add the floor plans, ceiling plans and riser diagrams this job '
-              'is quoted against. PDFs and images open in the app; anything '
+              'is quoted against. PDFs and images open in the app. Anything '
               'else opens in whatever this machine uses.',
               textAlign: TextAlign.center,
             ),

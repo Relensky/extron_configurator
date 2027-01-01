@@ -36,12 +36,12 @@ Future<RoamingChoice?> showSettingsRoamingChoice(
             '$appName settings saved by ${roaming.login} on another computer '
             'were found in:\n$where\n\n'
             '${Platform.isIOS ? 'Use them here? Saved passwords are encrypted '
-                      'for Windows, so they stay on the share for your PCs - sign in '
-                      'again here where one is needed.' : 'Use them here? Saved '
-                      'passwords and sign-ins come too; they are encrypted so only '
+                      'for Windows, so they stay on the share for your PCs. Sign in '
+                      'again here where you need to.' : 'Use them here? Saved '
+                      'passwords and sign-ins come too. They\'re encrypted so only '
                       'your Windows account can open them.'}\n\n'
             'Keep this $here\'s settings puts this $here\'s settings on the '
-            'share instead. Either way, changes you make from now on are saved '
+            'share instead. Either way, changes you make from now on save '
             'to the share and reach your other computers the next time the app '
             'starts there.',
           ),
@@ -149,7 +149,7 @@ class _SettingsRoamingSectionState extends State<SettingsRoamingSection> {
           title: const Text('Keep my settings on the share'),
           subtitle: Text(
             folder.isEmpty
-                ? 'No team folder is set, so there is nowhere to keep them'
+                ? 'No team folder is set, so there\'s nowhere to keep them'
                 : folder,
           ),
           value: _enabled ?? true,

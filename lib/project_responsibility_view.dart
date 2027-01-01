@@ -92,9 +92,8 @@ List<Widget> responsibilitySlivers(
             child: Text(
               'Nothing agreed yet.\n\n'
               'The matrix says who buys each piece of scope and who installs '
-              'it - the thing that is discovered on site when it was never '
-              'written down. Start it from the usual lines and edit from '
-              'there.',
+              'it. If nobody writes that down, you find out on site. Start '
+              'from the usual lines and edit from there.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -232,7 +231,7 @@ Future<void> openResponsibilityCutsheet(
         !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       showTimedSnackBar(
         messenger,
-        SnackBar(content: Text('Could not open $link')),
+        SnackBar(content: Text('Couldn\'t open $link')),
       );
     }
     return;
@@ -253,7 +252,7 @@ Future<void> openResponsibilityCutsheet(
           isLocalDrivePath(link)
               ? 'The cutsheet for ${item.scope} is on the drive of the PC it '
                     'was chosen on ($link), so only that PC can open it. Edit '
-                    'the line and choose the file again - it is copied into '
+                    'the line and choose the file again. It\'ll be copied into '
                     "the job's $kCutsheetFolder folder, where every computer "
                     'and the iPad can open it. Or put '
                     '"${path.basename(link.replaceAll('\\', '/'))}" in that '
@@ -453,8 +452,8 @@ class _Toolbar extends StatelessWidget {
           ],
           if (open > 0)
             Text(
-              '$open line${open == 1 ? '' : 's'} with nobody named. A matrix '
-              'issued with blanks reads as agreed.',
+              '$open line${open == 1 ? '' : 's'} with nobody named. If you '
+              'send a matrix out with blanks, people will read it as agreed.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
@@ -553,8 +552,8 @@ Future<void> showPartyColorDialog(BuildContext context, String party) async {
               children: [
                 Text(
                   'Every line $named furnishes or installs is marked in this '
-                  'color - on the grid, in the picture that goes in the '
-                  'submittal, and in the spreadsheet the contractor prices.',
+                  'color. You\'ll see it on the grid, in the picture that goes '
+                  'in the submittal and in the spreadsheet the contractor prices.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -1143,9 +1142,9 @@ class _MatrixGridState extends State<_MatrixGrid> {
                     style: _headStyle(theme, zoomed),
                     message:
                         '$notes cell${notes == 1 ? '' : 's'} on this sheet '
-                        '${notes == 1 ? 'is' : 'are'} answered in words rather '
-                        'than a count, so ${notes == 1 ? 'it is' : 'they are'} '
-                        'in none of these totals.',
+                        '${notes == 1 ? 'has' : 'have'} words for an answer '
+                        'instead of a count, so ${notes == 1 ? 'it\'s' : 'they\'re'} '
+                        'left out of these totals.',
                   ),
                 ],
               );
@@ -1962,8 +1961,8 @@ class _TotalWithNotes extends StatelessWidget {
           fill: noteFill,
           style: style,
           message:
-              '$notes room${notes == 1 ? '' : 's'} answered in words rather '
-              'than a count, so ${notes == 1 ? 'it is' : 'they are'} not in '
+              '$notes room${notes == 1 ? '' : 's'} answered in words instead '
+              'of a count, so ${notes == 1 ? 'it\'s' : 'they\'re'} not in '
               'this total.',
         ),
       ],
@@ -2187,7 +2186,7 @@ class _PartyPromptDialogState extends State<_PartyPromptDialog> {
       autofocus: true,
       decoration: const InputDecoration(
         labelText: 'Party',
-        helperText: 'The name it is called on the job - "Valley/DPR", "CFCI".',
+        helperText: 'What it\'s called on the job, like "Valley/DPR" or "CFCI".',
         border: OutlineInputBorder(),
       ),
       onSubmitted: (_) => _save(),
@@ -2307,8 +2306,8 @@ class _QtyDialogState extends State<_QtyDialog> {
                 ? 'Blank takes this room off the line.'
                 : _isCount
                 ? 'A count. It adds into the line total.'
-                : 'Not a number, so it is kept as the answer for this room '
-                      'and highlighted on the sheet. It cannot add into the '
+                : 'Not a number, so it\'s kept as the answer for this room '
+                      'and highlighted on the sheet. It can\'t add into the '
                       'total.',
             key: const ValueKey('matrix_qty_kind'),
             style: theme.textTheme.bodySmall?.copyWith(
@@ -2594,7 +2593,7 @@ class _ResponsibilityEditorDialogState
         ScaffoldMessenger.of(context),
         SnackBar(
           content: Text(
-            "Could not copy the cutsheet into the job's $kCutsheetFolder "
+            "Couldn't copy the cutsheet into the job's $kCutsheetFolder "
             'folder: ${e.osError?.message ?? e.message}',
           ),
         ),
@@ -2979,7 +2978,7 @@ Future<void> _exportSpreadsheet(
     if (context.mounted) {
       showTimedSnackBar(
         ScaffoldMessenger.of(context),
-        SnackBar(content: Text('The matrix could not be written: $e')),
+        SnackBar(content: Text('Couldn\'t write the matrix: $e')),
       );
     }
   }
@@ -3057,7 +3056,7 @@ class _ResponsibilityImageDialogState
       if (mounted) {
         showTimedSnackBar(
           ScaffoldMessenger.of(context),
-          const SnackBar(content: Text('The matrix could not be captured.')),
+          const SnackBar(content: Text('Couldn\'t capture the matrix.')),
         );
       }
       return;
@@ -3080,7 +3079,7 @@ class _ResponsibilityImageDialogState
       if (mounted) {
         showTimedSnackBar(
           ScaffoldMessenger.of(context),
-          const SnackBar(content: Text('The matrix could not be captured.')),
+          const SnackBar(content: Text('Couldn\'t capture the matrix.')),
         );
       }
       return;
@@ -3112,7 +3111,7 @@ class _ResponsibilityImageDialogState
       if (mounted) {
         showTimedSnackBar(
           ScaffoldMessenger.of(context),
-          SnackBar(content: Text('The picture could not be written: $e')),
+          SnackBar(content: Text('Couldn\'t write the picture: $e')),
         );
       }
     }

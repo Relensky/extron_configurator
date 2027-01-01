@@ -49,10 +49,10 @@ class RoomDesignOptionsBar extends StatelessWidget {
                 Text('Design options', style: theme.textTheme.titleSmall),
                 Text(
                   !choosing
-                      ? 'one design - start an option to price another '
+                      ? 'one design. Start an option to price another '
                             'build of this room'
-                      : 'the chosen option is the room and goes to the '
-                            'project total',
+                      : 'the chosen option is the room, and it\'s what goes '
+                            'to the project total',
                   style: quiet,
                 ),
               ],
@@ -193,8 +193,8 @@ class RoomDesignOptionsBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'A copy of the room as it is now - drawing, racks, plans, '
-                'cabling and quote - to change into another build. '
+                'This copies the room as it is now (drawing, racks, plans, '
+                'cabling and quote) so you can change it into another build. '
                 '${provider.roomHasUnsavedChanges ? 'The room is saved first. ' : ''}'
                 'The room switches to the new option.',
               ),
@@ -244,7 +244,7 @@ class RoomDesignOptionsBar extends StatelessWidget {
       SnackBar(
         content: Text(
           result.isEmpty
-              ? 'Working on ${name.text.trim()}. Changes are saved to it.'
+              ? 'You\'re working on ${name.text.trim()}. Changes save to it.'
               : result,
         ),
       ),

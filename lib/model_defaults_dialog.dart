@@ -220,9 +220,9 @@ Future<int> showModelDefaultsDialog(
             child: ListView(
               children: [
                 Text(
-                  'You can compare the current application device '
-                  'configuration against the preset values in the python '
-                  'module. Use the check boxes to transfer settings.',
+                  'Compare this device\'s settings in the app against the '
+                  'preset values in its python module. Tick the boxes for the '
+                  'settings you want to bring across.',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 4),
@@ -232,8 +232,8 @@ Future<int> showModelDefaultsDialog(
                           'conversion. Nothing is ticked - the converted value '
                           'is usually the right one, so this is a list to read '
                           'before it is a list to take.'
-                      : 'Connection and keep-alive settings are ticked; the '
-                          'module’s own naming is not, because this room is '
+                      : 'Connection and keep-alive settings are ticked. The '
+                          'module’s own naming isn’t, because this room is '
                           'already named.',
                   style: theme.textTheme.bodySmall,
                 ),
@@ -296,11 +296,11 @@ Future<int> showModelDefaultsDialog(
                           ? 'Nothing here differs from the original file.'
                           : askingAbout == null
                               ? 'Every device already matches its python module '
-                                  'on the connection it is using. Pick a '
+                                  'on the connection it’s using. Pick a '
                                   'connection above to see what the module says '
                                   'about that one.'
                               : 'Nothing to change for a $askingAbout '
-                                  'connection - the block already says what the '
+                                  'connection. The block already says what the '
                                   'module does.',
                       style: theme.textTheme.bodySmall,
                     ),

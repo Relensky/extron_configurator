@@ -237,7 +237,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
       return;
     }
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      if (mounted) _snack('Could not open $text', error: true);
+      if (mounted) _snack('Couldn\'t open $text', error: true);
     }
   }
 
@@ -318,7 +318,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                 hint.isEmpty
                     ? 'Used by the projection calculator on the floor plan.'
                     : 'From the notes: ${hint.join(', ')}. Type a figure to '
-                          'override it.',
+                          'use your own instead.',
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -488,7 +488,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Draws it to scale on the Walls tab. Inches and mm, as the '
+                  'Draws it to scale on the Walls tab. Use inches and mm, just as the '
                   "maker's dimensional drawing gives them.",
                   style: theme.textTheme.bodySmall,
                 ),
@@ -626,8 +626,8 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
             child: Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                'The floor plan draws this as the camera cone when it is '
-                'placed.',
+                'Once it\'s placed, the floor plan draws this as the camera '
+                'cone.',
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -689,7 +689,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                   if (entry.nits <= 0 && fromNotes > 0)
                     'From the notes: ${fromNotes.round()} nits.',
                   if (size > 0) 'Size read as ${size.round()}".',
-                  'The floor plan uses these to show where it can be read '
+                  'The floor plan uses these to show where you can read it '
                       'in the room\'s light.',
                 ].join(' '),
                 style: theme.textTheme.bodySmall,
@@ -767,7 +767,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
             ),
             avRowIcon(
               Icons.attach_file,
-              'Attach a spec sheet - it is copied into the shared folder',
+              'Attach a spec sheet (it\'s copied into the shared folder)',
               () => _attachSpecSheet(entry, folder),
             ),
             avRowIcon(
@@ -787,7 +787,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
             child: Text(
               foundByName
                   ? 'Found in the spec sheet folder by its model name.'
-                  : 'The spec sheet named here is not in $folder.',
+                  : 'The spec sheet named here isn\'t in $folder.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: exists ? theme.disabledColor : theme.colorScheme.error,
               ),
@@ -813,10 +813,10 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
       );
       if (!mounted) return;
       setState(() => _apply(entry.copyWith(specSheet: ref)));
-      _snack('Spec sheet filed as $ref - save the catalog to keep it on the '
+      _snack('Spec sheet filed as $ref. Save the catalog to keep it on the '
           'entry.');
     } catch (e) {
-      _snack('The spec sheet could not be copied into $folder: $e',
+      _snack('The spec sheet couldn\'t be copied into $folder: $e',
           error: true);
     }
   }
@@ -940,15 +940,15 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
           const SizedBox(height: 2),
           Text(
             named.isEmpty
-                ? 'Nothing named, so a room holding one is still budgeted at '
-                      'this entry\'s own price - which is the price of a '
+                ? 'Nothing\'s named, so a room holding one is still budgeted at '
+                      'this entry\'s own price. That\'s the price of a '
                       'product nobody sells.'
                 : successor == null
                 ? 'The catalog has no "$named". The chain stops here and rooms '
                       'holding one are budgeted at this entry\'s own price.'
                 : chained
                 ? 'Rooms holding a ${entry.model} are budgeted at '
-                      '${buying.model} - $named is retired too, and the '
+                      '${buying.model}. $named is retired too, so the '
                       'chain runs on to it.'
                 : 'Rooms holding a ${entry.model} are budgeted at what a '
                       '$named costs'
@@ -1019,8 +1019,8 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Added categories are offered as equipment that is not '
-                    'tied to a config section. They are saved with the '
+                    'Categories you add show up as equipment that isn\'t '
+                    'tied to a config section. They\'re saved with the '
                     'catalog.',
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
@@ -1096,7 +1096,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
     if (saved.isEmpty) {
       final why = provider.avDeviceLibrary.lastSaveError;
       _snack(
-        why.isEmpty ? 'Could not save the device catalog.' : why,
+        why.isEmpty ? 'Couldn\'t save the device catalog.' : why,
         error: true,
       );
       return;
@@ -1222,14 +1222,14 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
         .toList();
     if (family.isEmpty) {
       return 'Nothing else is stocked for this signal yet. Add one entry per '
-          'length - 3 ft, 6 ft, 25 ft - each with its own price, and the '
-          'estimate buys every run the shortest one that reaches it.';
+          'length (3 ft, 6 ft, 25 ft), each with its own price, and the '
+          'estimate buys each run the shortest one that reaches.';
     }
     final lengths = family
         .map((t) => '${trimNumber(t.cableLengthFt)} ft')
         .join(', ');
     return 'Stocked for this signal: $lengths. A run longer than the longest '
-        'is quoted at the longest.';
+        'one gets quoted at the longest.';
   }
 
   List<AvDeviceTemplate> _filtered(AvDeviceLibrary library) {
@@ -1440,7 +1440,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
             return IconButton(
               key: const ValueKey('catalog_incoming'),
               tooltip: '${incoming.who} saved changes to the catalog. Press '
-                  'to bring them in - your own unsaved edits are kept.',
+                  'to bring them in. Your own unsaved edits stay.',
               icon: Badge(
                 smallSize: 10,
                 child: Icon(Icons.sync, color: theme.colorScheme.tertiary),
@@ -1746,8 +1746,8 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                 tooltip: 'Spec sheet folder: '
                     '${provider.effectiveSpecSheetFolder}'
                     '${provider.specSheetFolder.trim().isEmpty ? '\n(the '
-                        'default under the Root Folder - point it at a shared '
-                        'folder so everybody sees the same sheets)' : ''}'
+                        'default under the Root Folder. Point it at a shared '
+                        'folder so the whole team sees the same sheets)' : ''}'
                     '\nClick to change it.',
                 onPressed: () => _pickSpecSheetFolder(provider),
               ),
@@ -1945,7 +1945,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
               const SizedBox(height: 16),
               Text(
                 'Pick a model on the left to edit its connectors, rack '
-                'height, power draw and price - or add one with "New '
+                'height, power draw and price. Or add one with "New '
                 'device".',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium,
@@ -2352,16 +2352,16 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     entry.clearanceAboveU == 0 && entry.clearanceBelowU == 0
-                        ? 'Minimum space around this part in a frame - leave '
-                              'blank when it does not need any. The rails are '
-                              'shaded light red on the rack elevation as a '
-                              'warning; nothing is ever refused.'
+                        ? 'Minimum space around this part in a frame. Leave '
+                              'it blank if it doesn\'t need any. The rack '
+                              'elevation shades the rails light red as a '
+                              'warning, but it never stops you placing anything.'
                         : 'The rack elevation shades '
                               '${entry.clearanceAboveU} U above and '
                               '${entry.clearanceBelowU} U below every one of '
-                              'these light red. A warning to whoever is '
-                              'planning the frame, not a lock - anything can '
-                              'still be placed there.',
+                              'these light red. It\'s a warning for whoever\'s '
+                              'planning the frame. You can still place '
+                              'anything there.',
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -2387,9 +2387,9 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
           ),
           title: const Text('Never in the room config'),
           subtitle: const Text(
-            'Nothing can drive it - a USB interface, a passive splitter, a '
-            'plate. It is still drawn, racked and quoted; it just stops being '
-            'reported as a device waiting for a control module, and the '
+            'Nothing can drive it: a USB interface, a passive splitter, a '
+            'plate. It\'s still drawn, racked and quoted. It just stops showing '
+            'up as a device waiting for a control module, and the '
             'config prefill leaves it alone.',
           ),
         ),
@@ -2541,7 +2541,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                   PowerInput.poe =>
                     'Fed off the network switch; kept out of the mains total.',
                   PowerInput.none =>
-                    'Passive - a speaker, a cable, a blanking plate.',
+                    'Passive: a speaker, a cable, a blanking plate.',
                 },
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.disabledColor,
@@ -2653,7 +2653,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
               'No connectors yet. A model with none can still be priced and '
-              'counted - it just cannot be cabled on the AV diagram.',
+              'counted. You just can\'t cable it on the AV diagram.',
               style: theme.textTheme.bodySmall,
             ),
           ),
@@ -2768,7 +2768,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
         AvDeviceLibrary.normalizeModel(clash.model) !=
             AvDeviceLibrary.normalizeModel(entry.model)) {
       _snack(
-        '"$name" is already in the catalog - rename or remove that one '
+        '"$name" is already in the catalog. Rename or remove that one '
         'first.',
         error: true,
       );
@@ -2841,7 +2841,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'The room that is open uses this part: $using.',
+                  'The open room uses this part: $using.',
                   style: Theme.of(ctx).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 8),
@@ -2855,13 +2855,13 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                   title: const Text('Rename them too'),
                   subtitle: Text(
                     follow
-                        ? 'They become "$to", keeping their prices and their '
-                              'places. Only the part of a name that WAS the '
-                              'old model moves.'
-                        : 'They keep the name "$from" - which nothing in the '
-                              'catalog answers to any more, so they lose their '
-                              'connectors and their price until somebody '
-                              'repoints them.',
+                        ? 'They become "$to" and keep their prices and their '
+                              'places. Only the part of a name that was the '
+                              'old model changes.'
+                        : 'They keep the name "$from". Nothing in the '
+                              'catalog answers to that any more, so they lose their '
+                              'connectors and their price until you '
+                              'repoint them.',
                     style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                       color: follow ? null : Theme.of(ctx).colorScheme.error,
                     ),
@@ -2869,8 +2869,8 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Other rooms are not touched either way - they are not open, '
-                  'and each keeps its own record of what it was specified as.',
+                  'Other rooms aren\'t touched either way. They aren\'t open, '
+                  'and each one keeps its own record of what it was specified as.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
               ],
@@ -2897,9 +2897,9 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
       builder: (ctx) => AlertDialog(
         title: Text('Remove ${entry.model}?'),
         content: const Text(
-          'It goes out of the catalog on the next save. If it started as one '
+          'It leaves the catalog on the next save. If it started as one '
           "of the app's built-in models, the built-in version comes back the "
-          'next time the app starts - this only drops your edits to it.',
+          'next time the app starts. This only drops your edits to it.',
         ),
         actions: [
           TextButton(
@@ -2961,13 +2961,13 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
               const SizedBox(height: 8),
               Text(
                 costItem
-                    ? 'A billable line rather than a box - a license, a '
-                          'mount, a rental, a trip charge. Filed under '
+                    ? 'A billable line instead of a box: a license, a '
+                          'mount, a rental, a trip charge. It\'s filed under '
                           '"$kCategoryMisc" with a price and no connectors, '
-                          'and offered on the estimate\'s Other items.'
+                          'and you\'ll find it in the estimate\'s Other items.'
                     : copyFrom == null
-                    ? 'Everything else - connectors, rack height, power, '
-                          'price - is filled in on the next screen.'
+                    ? 'You fill in everything else (connectors, rack height, '
+                          'power, price) on the next screen.'
                     : 'Starts as a copy of ${copyFrom.model}, connectors '
                           'and all.',
                 style: const TextStyle(fontSize: 12),
@@ -3063,8 +3063,8 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                     'Works out each entry\'s education price as a discount off '
                     'its MSRP. Applies to the ${entries.length} priced '
                     'entr${entries.length == 1 ? 'y' : 'ies'} matching the '
-                    'current search and category filter - narrow those first '
-                    'if your contract discounts families differently.',
+                    'current search and category filter. Narrow those first '
+                    'if your contract discounts product families differently.',
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 16),
@@ -3115,8 +3115,8 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
                     onChanged: (v) => setLocal(() => overwrite = v ?? false),
                     title: const Text('Overwrite education prices already set'),
                     subtitle: const Text(
-                      'Off: only fills the blanks, so a price typed by hand '
-                      'survives.',
+                      'Off: only fills the blanks, so any price you typed by hand '
+                      'stays.',
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -3194,7 +3194,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
             child: Text(
               'Part ${entry.partNumber.trim()} is also on '
               '${others.map((t) => t.model).join(', ')}. Two entries for one '
-              'box drift apart - one gets the price, the other the '
+              'box drift apart. One gets the price, the other gets the '
               'connectors.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
@@ -3235,7 +3235,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
     });
     provider.avDeviceLibraryChanged();
     _snack(
-      'Merged $merged entr${merged == 1 ? 'y' : 'ies'} away - Save catalog to '
+      'Merged $merged entr${merged == 1 ? 'y' : 'ies'} away. Save catalog to '
       'write it to disk.',
     );
   }
@@ -3271,7 +3271,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
     });
     provider.avDeviceLibraryChanged();
     _snack(
-      'Refiled $moved entr${moved == 1 ? 'y' : 'ies'} - Save catalog to write '
+      'Refiled $moved entr${moved == 1 ? 'y' : 'ies'}. Save catalog to write '
       'it to disk.',
     );
   }
@@ -3290,14 +3290,14 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
       final theirs = await AvDeviceLibrary.readFile(chosen);
       diffs = diffCatalogs(provider.avDeviceLibrary, theirs);
     } catch (e) {
-      _snack('Could not read $chosen: $e', error: true);
+      _snack('Couldn\'t read $chosen: $e', error: true);
       return;
     }
     if (!mounted) return;
 
     if (diffs.isEmpty) {
       _snack(
-        'Nothing to merge - ${path.basename(chosen)} says the same as your '
+        'Nothing to merge. ${path.basename(chosen)} says the same as your '
         'catalog.',
       );
       return;
@@ -3317,7 +3317,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
     provider.avDeviceLibraryChanged();
     _snack(
       'Merged $applied model${applied == 1 ? '' : 's'} from '
-      '${path.basename(chosen)} - Save catalog to write it to disk.',
+      '${path.basename(chosen)}. Save catalog to write it to disk.',
     );
   }
 
@@ -3338,7 +3338,7 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
     );
     if (!mounted) return;
     if (saved.isEmpty) {
-      _snack('Could not write the copy.', error: true);
+      _snack('Couldn\'t write the copy.', error: true);
       return;
     }
     // A write reconciles the power inlets, so the entry on screen may have
@@ -3354,8 +3354,8 @@ class _DeviceEditorViewState extends State<DeviceEditorView> {
         builder: (ctx) => AlertDialog(
           title: const Text('Discard unsaved catalog changes?'),
           content: const Text(
-            'Reloading reads av_devices.json back off disk. Anything edited '
-            'here since the last save is lost.',
+            'Reloading reads av_devices.json back off disk. Anything you\'ve edited '
+            'here since the last save will be lost.',
           ),
           actions: [
             TextButton(
@@ -3527,9 +3527,9 @@ class _TidyCategoriesDialogState extends State<_TidyCategoriesDialog> {
                         'and lands in the right group on the estimate.'
                   : '${untracked.length} categor'
                         '${untracked.length == 1 ? 'y is' : 'ies are'} words '
-                        'the app does not track. Parts filed under them still '
-                        'work, and they price off nothing and group under '
-                        'nothing - a room with one on it falls back to what its '
+                        'the app doesn\'t track. Parts filed under them still '
+                        'work, but they don\'t price off anything or group under '
+                        'anything. A room with one on it falls back to what its '
                         'config section says it is. Pick what each one should '
                         'be, or leave it alone.',
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
@@ -3734,10 +3734,10 @@ class _MergeDialogState extends State<_MergeDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${added.length} model${added.length == 1 ? '' : 's'} you do not '
-              'have, ${changed.length} you describe differently. Tick what to '
-              'take; everything else is left exactly as it is. Nothing is '
-              'deleted, and nothing is written to disk until you save the '
+              '${added.length} model${added.length == 1 ? '' : 's'} you don\'t '
+              'have, ${changed.length} you describe differently. Tick what you want '
+              'to take. Everything else stays exactly as it is. Nothing gets '
+              'deleted, and nothing\'s written to disk until you save the '
               'catalog.',
               style: theme.textTheme.bodySmall,
             ),
@@ -4042,7 +4042,7 @@ class _DuplicatePartsDialogState extends State<_DuplicatePartsDialog> {
                 child: Text(
                   _merged == 0
                       ? 'Every part number in the catalog is on one entry.'
-                      : 'All merged - every part number is on one entry now.',
+                      : 'All merged. Every part number is on one entry now.',
                   style: theme.textTheme.bodyMedium,
                 ),
               )
@@ -4176,8 +4176,8 @@ class _DuplicatePartsDialogState extends State<_DuplicatePartsDialog> {
     if (!decisions.any((d) => d.fields.isNotEmpty)) {
       return [
         Text(
-          'The other entries say nothing this one does not - merging just '
-          'removes them.',
+          'The other entries don\'t say anything this one doesn\'t, so merging '
+          'just removes them.',
           style: theme.textTheme.bodySmall,
         ),
       ];

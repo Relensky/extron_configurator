@@ -1455,10 +1455,9 @@ String _undrivenWarning(ProjectEstimate estimate) {
   final one = devices == 1;
   return '$devices device${one ? '' : 's'} across $rooms '
       'room${rooms == 1 ? '' : 's'} ${one ? 'has' : 'have'} no control '
-      'module. ${one ? 'It is' : 'They are'} quoted and '
-      '${one ? 'it' : 'they'} will not commission as '
-      '${one ? 'it stands' : 'they stand'} - see the $kProjectControlSheet '
-      'sheet.';
+      'module. ${one ? 'It\'s' : 'They\'re'} quoted, but as '
+      '${one ? 'it stands' : 'they stand'}, ${one ? 'it' : 'they'} will not commission. '
+      'See the $kProjectControlSheet sheet.';
 }
 
 /// The things that should stop a quote going out, in the order they matter.
@@ -1469,13 +1468,13 @@ List<String> _projectWarnings(ProjectEstimate estimate) {
   return [
   if (estimate.failedRooms > 0)
     '${estimate.failedRooms} room${estimate.failedRooms == 1 ? '' : 's'} '
-        'could not be read, so the project total is short by whatever '
+        'couldn\'t be read, so the project total is short by whatever '
         '${estimate.failedRooms == 1 ? 'it costs' : 'they cost'}. See the '
         'Rooms table.',
   if (estimate.mixedCurrency)
-    'Rooms in this project are quoted in different currencies. The totals '
-        'add them as though they were the same one - fix the room currencies '
-        'before relying on any figure here.',
+    'Rooms in this project are quoted in different currencies, and the totals '
+        'add them up as if they were one. Fix the room currencies '
+        'before you rely on any figure here.',
   if (estimate.unpricedParts > 0)
     '${estimate.unpricedParts} part${estimate.unpricedParts == 1 ? '' : 's'} '
         '${estimate.unpricedParts == 1 ? 'is' : 'are'} missing pricing. '
@@ -1484,7 +1483,7 @@ List<String> _projectWarnings(ProjectEstimate estimate) {
   if (estimate.untaggedParts > 0)
     '${estimate.untaggedParts} item'
         '${estimate.untaggedParts == 1 ? ' is' : 's are'} missing a vendor and '
-        'will not be tracked. See the Untagged rows on Core Components.',
+        'won\'t be tracked. See the Untagged rows on Core Components.',
   // Not a pricing problem, and on the pricing sheet anyway. A building quoted
   // without anybody noticing that six of its boxes have no driver is a
   // building that arrives on site and cannot be commissioned, and the quote is
@@ -1499,7 +1498,7 @@ List<String> _projectWarnings(ProjectEstimate estimate) {
     'Nothing on this job has a spare. '
         '${estimate.partsWithoutSpares.length} '
         'product${estimate.partsWithoutSpares.length == 1 ? '' : 's'} would '
-        'be replaced out of the next budget rather than off the shelf - see '
+        'be replaced out of the next budget instead of off the shelf. See '
         'the $kProjectSparesSheet sheet.',
   // The job's rule, broken: one spare of everything a room installs. Said as
   // a count of PARTS rather than as a percentage of the job, because it is the
@@ -1520,7 +1519,7 @@ List<String> _projectWarnings(ProjectEstimate estimate) {
   for (final c in estimate.project.rfqConflicts)
     '${c.kind} rule "${c.rule}" is claimed by '
         '${c.rfqs.map((r) => r.name).join(' and ')}. '
-        '${c.rfqs.first.name} wins; the others never see those parts.',
+        '${c.rfqs.first.name} wins, and the others never see those parts.',
   ];
 }
 
@@ -1725,7 +1724,7 @@ List<ReportSection> projectTimelineSections(
       [
         'Delivery deadline',
         schedule.deadline == null
-            ? 'not set - nothing can be scheduled'
+            ? 'not set, so nothing can be scheduled'
             : formatScheduleDate(schedule.deadline!),
       ],
       [
@@ -1741,7 +1740,7 @@ List<ReportSection> projectTimelineSections(
       if (schedule.arrivingLateCount > 0)
         [
           'On order but promised LATE',
-          '${schedule.arrivingLateCount} - bought, and the room will not have '
+          '${schedule.arrivingLateCount} bought, but the room won\'t have '
               'them in time',
         ],
       ['Arrived', schedule.receivedCount],
@@ -1892,7 +1891,7 @@ List<ReportSection> projectTimelineSections(
             l.line.vendor?.name ?? 'UNTAGGED',
             l.status == OrderStatus.noDeadline
                 ? 'no delivery date for this part or the job'
-                : 'nobody has asked the vendor how long it takes',
+                : 'nobody\'s asked the vendor how long it takes',
           ],
       ],
     ));
@@ -2580,15 +2579,15 @@ List<ReportSection> projectControlGapSections(ProjectEstimate estimate) {
         if ((byKind[ControlGapKind.moduleUnset] ?? 0) > 0)
           [
             'Pick the module',
-            '${devices(byKind[ControlGapKind.moduleUnset]!)} - a module '
-                'already claims the model; the field is just empty.',
+            '${devices(byKind[ControlGapKind.moduleUnset]!)}. A module '
+                'already claims the model. The field is just empty.',
           ],
         if ((byKind[ControlGapKind.noModuleClaims] ?? 0) > 0)
           [
             'No driver exists',
-            '${devices(byKind[ControlGapKind.noModuleClaims]!)} - write or '
-                'import a module, or mark the product as never controlled on '
-                'the Catalog tab if it genuinely has no interface.',
+            '${devices(byKind[ControlGapKind.noModuleClaims]!)}. Write or '
+                'import a module. If the product really has no interface, mark it '
+                'as never controlled on the Catalog tab.',
           ],
         if ((byKind[ControlGapKind.noModel] ?? 0) > 0)
           [
@@ -2601,8 +2600,8 @@ List<ReportSection> projectControlGapSections(ProjectEstimate estimate) {
         if ((byKind[ControlGapKind.notDrawn] ?? 0) > 0)
           [
             'In the config, not on the drawing',
-            '${devices(byKind[ControlGapKind.notDrawn]!)} - undriven and not '
-                'on the signal flow either.',
+            '${devices(byKind[ControlGapKind.notDrawn]!)} with no driver, and '
+                'missing from the signal flow too.',
           ],
         ['Total', devices(estimate.undrivenDevices)],
       ],

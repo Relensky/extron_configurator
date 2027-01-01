@@ -64,7 +64,7 @@ Future<void> previewReportPdf(
   } catch (e) {
     messenger.showSnackBar(
       SnackBar(
-        content: Text('Could not make the $what PDF: $e'),
+        content: Text('Couldn\'t make the $what PDF: $e'),
         backgroundColor: snackErrorFillOn(messenger),
       ),
     );
@@ -100,7 +100,7 @@ Future<void> previewReportPdf(
       } catch (e) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('Could not save the $what PDF: $e'),
+            content: Text('Couldn\'t save the $what PDF: $e'),
             backgroundColor: snackErrorFillOn(messenger),
           ),
         );

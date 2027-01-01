@@ -268,7 +268,7 @@ class _CaptureDialogState extends State<_CaptureDialog> {
       _clash = other == null
           ? ''
           : '${binding.label} is also ${other.label}. Both will answer to it '
-                'where they are both live.';
+                'wherever they\'re both live.';
     });
     return KeyEventResult.handled;
   }

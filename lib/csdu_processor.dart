@@ -603,7 +603,7 @@ String roomStateAfterStall(LogFindings f, DateTime quietSince, {DateTime? now}) 
   // Could not reach the processor or read its logs (not: wrote nothing).
   if (f.problem != null && f.problem!.startsWith('could not')) {
     return 'Could not tell whether the program is running: ${f.problem}. '
-        'Check the room, and deploy it again if it is not working.';
+        'Check the room, and deploy it again if it isn\'t working.';
   }
   final newest = f.newest;
   if (newest == null) {
@@ -612,13 +612,13 @@ String roomStateAfterStall(LogFindings f, DateTime quietSince, {DateTime? now}) 
   }
   if (newest.difference(now ?? DateTime.now()).abs() >
       const Duration(minutes: 15)) {
-    return 'The processor\'s clock is off from this PC\'s, so its logs cannot '
-        'tell whether the program is running. Check the room.';
+    return 'The processor\'s clock doesn\'t match this PC\'s, so its logs can\'t '
+        'tell you whether the program is running. Check the room.';
   }
   if (newest.isAfter(quietSince)) {
     return 'The program is writing its log again (latest: ${f.newestLine}): '
-        'the project looks to be loaded and running. Check the room, as '
-        'CSDU did not report the deployment finishing.';
+        'the project looks loaded and running. Check the room anyway, '
+        'because CSDU never said the deployment finished.';
   }
   return 'Nothing in the processor\'s logs since CSDU went quiet (latest: '
       '${f.newestLine}): the program is probably not running. Deploy this '

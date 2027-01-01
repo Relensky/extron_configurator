@@ -369,7 +369,7 @@ class SettingsRoaming {
       if (fresh && firstChoice == null) {
         if (shareHasAny) {
           status.value =
-              'Your settings are on the share - waiting for a choice';
+              'Your settings are on the share, waiting for you to choose';
           return const RoamingResult(needsChoice: true);
         }
         firstChoice = RoamingChoice.keepThisPc;
@@ -567,7 +567,7 @@ class SettingsRoaming {
       return RoamingResult(
           pulledFiles: pulledFiles, pushed: pushed, pulled: pulled);
     } catch (e) {
-      final String problem = 'Could not sync settings with $share: $e';
+      final String problem = 'Couldn\'t sync settings with $share: $e';
       status.value = problem;
       log?.call('[SETTINGS SYNC] $problem');
       return RoamingResult(problem: problem);

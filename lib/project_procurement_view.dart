@@ -163,8 +163,8 @@ List<Widget> procurementSlivers(
           child: Center(
             child: Text(
               'Nothing on the log yet.\n\n'
-              'Every piece of equipment and hardware on the rooms is listed '
-              'here once the rooms have some. Lines can be added by hand too. '
+              'Once the rooms have equipment and hardware, every piece of it '
+              'shows up here. You can add lines by hand too. '
               'Each line says who buys it, when it has to be on site, and '
               'where its submittal has got to.',
               textAlign: TextAlign.center,
@@ -920,8 +920,8 @@ class _LogGridState extends State<_LogGrid> {
         content: Text(
           '${lines.length} line${lines.length == 1 ? '' : 's'} come off the '
           'procurement log, with their statuses and dates. The rooms and '
-          'their estimates are not changed. Lines that follow a room can be '
-          'put back afterwards from the toolbar.',
+          'their estimates don\'t change. Lines that follow a room can be '
+          'put back later from the toolbar.',
         ),
         actions: [
           TextButton(
@@ -1853,7 +1853,7 @@ Future<ProcurementEntry?> showProcurementEditor(
                       child: InputDecorator(
                         decoration: const InputDecoration(
                           labelText: 'Room and device',
-                          helperText: 'From the room. Rename or swap it on '
+                          helperText: 'This comes from the room. Rename or swap it on '
                               'the room or the Equipment page and it changes '
                               'here.',
                           isDense: true,
@@ -2056,7 +2056,7 @@ Future<void> _exportSpreadsheet(BuildContext context) async {
     if (context.mounted) {
       showTimedSnackBar(
         ScaffoldMessenger.of(context),
-        SnackBar(content: Text('The log could not be written: $e')),
+        SnackBar(content: Text('Couldn\'t save the log: $e')),
       );
     }
   }
@@ -2262,7 +2262,7 @@ Future<bool?> _confirmColumnDelete(
           ? 'The column comes off the log, along with what every line says '
                 'in it.'
           : 'The column comes off the log, the picture and the spreadsheet. '
-                'What the lines say in it is kept, and it can be put back '
+                'What the lines say in it is kept, and you can put it back '
                 'from Columns.',
     ),
     actions: [
@@ -2356,9 +2356,9 @@ class _ColumnsDialogState extends State<_ColumnsDialog> {
       builder: (ctx) => AlertDialog(
         title: const Text('Delete every column?'),
         content: const Text(
-          'Every column but Device comes off the log, so it can be built up '
-          'again from scratch. Added columns go with what the lines say in '
-          'them; built-in ones can be ticked back on here. The lines stay.',
+          'Every column but Device comes off the log, so you can build it up '
+          'again from scratch. Added columns take what the lines say in '
+          'them with them. Built-in ones can be ticked back on here. The lines stay.',
         ),
         actions: [
           TextButton(
@@ -2637,7 +2637,7 @@ class _ProcurementImageDialogState extends State<_ProcurementImageDialog> {
 
   void _failed() => showTimedSnackBar(
     ScaffoldMessenger.of(context),
-    const SnackBar(content: Text('The log could not be captured.')),
+    const SnackBar(content: Text('Couldn\'t capture the log.')),
   );
 
   Future<void> _copy() async {
@@ -2680,7 +2680,7 @@ class _ProcurementImageDialogState extends State<_ProcurementImageDialog> {
       if (mounted) {
         showTimedSnackBar(
           ScaffoldMessenger.of(context),
-          SnackBar(content: Text('The picture could not be written: $e')),
+          SnackBar(content: Text('Couldn\'t save the picture: $e')),
         );
       }
     }

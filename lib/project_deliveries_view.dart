@@ -232,11 +232,10 @@ List<Widget> deliveriesSlivers(
         child: Padding(
           padding: EdgeInsets.fromLTRB(28, 4, 16, 8),
           child: Text(
-            'No purchase orders on the job yet. Enter one and it can be '
-            'given the equipment it bought in one pass, picked from the '
-            'Bought? box on any part, and pulled onto a delivery off the '
-            'packing slip - so the number is typed once instead of once per '
-            'line.',
+            'No purchase orders on the job yet. Enter one and you can give '
+            'it the equipment it bought in one pass, pick it from the '
+            'Bought? box on any part, and pull it onto a delivery off the '
+            'packing slip. You type the number once, not once per line.',
           ),
         ),
       )
@@ -390,13 +389,13 @@ List<Widget> deliveriesSlivers(
           child: Center(
             child: Text(
               'Nothing logged as arrived.\n\n'
-              'Log what turns up as it turns up: what came, how many, and '
-              'where it went. A part that arrives in three shipments is three '
-              'entries, so "six of the eighteen are in 103 and the rest are '
-              'in the basement" is something the job can actually say.\n\n'
-              'A delivery does not need a PO or a part on the equipment list. '
-              'What went on a card is ticked as a one-off purchase and '
-              'tracked here like everything else.',
+              'Log things as they turn up: what came, how many, and where it '
+              'went. A part that arrives in three shipments is three entries, '
+              'so the job can actually say "six of the eighteen are in 103 and '
+              'the rest are in the basement."\n\n'
+              'A delivery doesn\'t need a PO or a part on the equipment list. '
+              'Anything that went on a card gets ticked as a one-off purchase '
+              'and tracked here like everything else.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -1179,8 +1178,8 @@ class _PoDialogState extends State<_PoDialog> {
                 decoration: InputDecoration(
                   labelText: 'Raised for',
                   prefixText: widget.provider.project.currency,
-                  helperText: 'What the PO was written for. Blank when nobody '
-                      'has said.',
+                  helperText: 'What the PO was written for. Leave it blank if '
+                      'nobody\'s said.',
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -1442,7 +1441,7 @@ class _PoPartsDialogState extends State<_PoPartsDialog> {
                   ? Center(
                       child: Text(
                         widget.estimate.master.isEmpty
-                            ? 'There is no equipment on the job yet.'
+                            ? 'There\'s no equipment on the job yet.'
                             : 'Nothing matches.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: muted,
@@ -1998,7 +1997,7 @@ class _MoveDeliveriesDialogState extends State<_MoveDeliveriesDialog> {
         duration: const Duration(seconds: 4),
         content: Text(
           moved == 0
-              ? 'Nothing moved - everything selected was already there.'
+              ? 'Nothing moved. Everything selected was already there.'
               : '${moved == 1 ? '1 delivery' : '$moved deliveries'} moved'
                     '${where.isEmpty ? '' : ' to $where'}. '
                     'Each row keeps a note of where it came from.',
@@ -2029,7 +2028,7 @@ class _MoveDeliveriesDialogState extends State<_MoveDeliveriesDialog> {
             children: [
               Text(
                 'Everything ticked goes to the same place on the same day. '
-                'The day each lot ARRIVED is left alone, and where it moved '
+                'The day each lot arrived stays as it is, and where it moved '
                 'from is kept as a signed note on every row.',
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
@@ -2489,7 +2488,7 @@ class _NoteThreadState extends State<_NoteThread> {
                   key: ValueKey(widget.fieldKey),
                   controller: _text,
                   decoration: const InputDecoration(
-                    hintText: 'Add a note - it is signed and dated for you',
+                    hintText: 'Add a note. It\'s signed and dated for you',
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -2650,15 +2649,15 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
     if (!noPaperwork && !noName) return '';
     if (noPaperwork && noName) {
       return 'Nothing here says what this is or what bought it. Log it '
-          'anyway if that is all anybody knows - but a PO, a name, or the '
+          'anyway if that\'s all anyone knows, but a PO, a name or the '
           'one-off box is what makes it findable later.';
     }
     if (noPaperwork) {
       return 'No PO on this row. Pick one above, or tick the one-off box if '
-          'it went on a card - a delivery that says neither is one nobody '
-          'can reconcile against an order later.';
+          'it went on a card. If a delivery says neither, nobody can '
+          'reconcile it against an order later.';
     }
-    return 'Nothing says what this is. It will read as "something not on the '
+    return 'Nothing says what this is. It\'ll read as "something not on the '
         'equipment list" everywhere it appears.';
   }
 
@@ -2885,8 +2884,8 @@ class _DeliveryDialogState extends State<_DeliveryDialog> {
                 value: _oneOff,
                 title: const Text('One-off purchase - P-Card'),
                 subtitle: const Text(
-                  'Bought outside the quote and the PO process. Tracked here, '
-                  'and on nothing else.',
+                  'Bought outside the quote and the PO process. It\'s tracked '
+                  'here and nowhere else.',
                 ),
                 onChanged: (v) => setState(() {
                   _oneOff = v ?? false;
@@ -3406,8 +3405,8 @@ class _BulkDeliveryDialogState extends State<_BulkDeliveryDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Everything that came in on the same load. Where it went and '
-                'the day it landed are said once, here, and each part keeps '
+                'Everything that came in on the same load. You say where it '
+                'went and the day it landed once, here, and each part keeps '
                 'the PO the job says bought it.',
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
@@ -3730,7 +3729,7 @@ class _LocationField extends StatelessWidget {
         hintText: stored
             ? 'MLIB 031'
             : 'MLIB loading dock, Central Stores, 1 Campus Drive',
-        helperText: 'Any address or place - type one that is not on the list.',
+        helperText: 'Any address or place. Type one that isn\'t on the list.',
         border: const OutlineInputBorder(),
         isDense: true,
         // ALWAYS THERE, even with nothing saved yet: with an empty list the
@@ -3935,8 +3934,8 @@ Future<void> attachPoFile(
     messenger,
     SnackBar(
       content: Text(
-        'Attached. The project stores where it IS, not a copy of it - move '
-        'the file and the link goes with it.',
+        'Attached. The project stores where the file is, not a copy of it. '
+        'Move the file and the link goes with it.',
       ),
     ),
   );

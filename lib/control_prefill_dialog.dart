@@ -34,12 +34,12 @@ Future<bool> showControlPrefillDialog(
           width: 460,
           child: Text(
             plan.alreadyConfigured > 0
-                ? 'Every device on the diagram already has a control block - '
-                      '${plan.alreadyConfigured} of them. Set each one\'s '
+                ? 'Every device on the diagram already has a control block '
+                      '(${plan.alreadyConfigured} of them). Set each one\'s '
                       'python module on the Devices tab.'
                 : 'There are no devices on the signal flow yet. Draw the room '
                       'first, or pick the equipment on the Cost tab, and this '
-                      'builds the control blocks from it.',
+                      'will build the control blocks from it.',
           ),
         ),
         actions: [
@@ -73,7 +73,7 @@ Future<bool> showControlPrefillDialog(
         '${result.created} control block'
         '${result.created == 1 ? '' : 's'} created'
         '${result.withoutModule == 0 ? '.' : ', ${result.withoutModule} with '
-            'no python module - they are flagged on the Devices tab and on '
+            'no python module. They\'re flagged on the Devices tab and in '
             'the exported report.'}',
       ),
     ),
@@ -102,8 +102,8 @@ class _ControlPrefillDialog extends StatelessWidget {
             Text(
               '${plan.creatable.length} control block'
               '${plan.creatable.length == 1 ? '' : 's'} will be created from '
-              'the devices on the signal flow, using this application\'s '
-              'defaults for each family and naming them in order.'
+              'the devices on the signal flow. Each one gets the app\'s '
+              'defaults for its family, and they\'re named in order.'
               '${plan.alreadyConfigured == 0 ? '' : ' '
                   '${plan.alreadyConfigured} device'
                   '${plan.alreadyConfigured == 1 ? '' : 's'} already '
@@ -124,13 +124,13 @@ class _ControlPrefillDialog extends StatelessWidget {
                 foregroundOn(theme.colorScheme,
                     theme.colorScheme.errorContainer),
                 '${plan.withoutModule.length} device'
-                    '${plan.withoutModule.length == 1 ? '' : 's'} have no '
+                    '${plan.withoutModule.length == 1 ? ' has' : 's have'} no '
                     'python module',
                 'No driver in the module library claims these models, so the '
-                    'processor cannot talk to them. They are still created - '
-                    'with the module left blank - and listed on the Devices '
-                    'tab and in the "Devices Without a Control Module" section '
-                    'of the exported report until one is chosen.',
+                    'processor can\'t talk to them. They\'re still created, '
+                    'with the module left blank. Until you choose one, they\'re '
+                    'listed on the Devices tab and in the "Devices Without a '
+                    'Control Module" section of the exported report.',
               ),
             if (plan.unplaceable.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -140,12 +140,12 @@ class _ControlPrefillDialog extends StatelessWidget {
                 theme.colorScheme.surfaceContainerHighest,
                 theme.colorScheme.onSurface,
                 '${plan.unplaceable.length} device'
-                    '${plan.unplaceable.length == 1 ? '' : 's'} do not belong '
+                    '${plan.unplaceable.length == 1 ? ' doesn\'t' : 's don\'t'} belong '
                     'to any device family',
-                'Nothing in the schema claims these, so there is nowhere to '
-                    'put a control block. Usually right - a speaker or a wall '
-                    'plate never had one. If a projector is on this list, its '
-                    'catalog category is what needs fixing: '
+                'Nothing in the schema claims these, so there\'s nowhere to '
+                    'put a control block. That\'s usually right: a speaker or '
+                    'a wall plate never had one. If a projector is on this '
+                    'list, its catalog category is what needs fixing: '
                     '${plan.unplaceable.map((e) => e.nodeLabel).take(6).join(', ')}'
                     '${plan.unplaceable.length > 6 ? '…' : ''}',
               ),

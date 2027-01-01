@@ -265,7 +265,7 @@ class QuoteCheck {
     for (final l in reading.badMath) {
       out.add(
         '${l.partNumber.isEmpty ? l.description : l.partNumber}: '
-        '${n(l.qty)} x ${money(l.unitPrice)} is not the '
+        '${n(l.qty)} x ${money(l.unitPrice)} isn\'t the '
         '${money(l.extended)} printed.',
       );
     }

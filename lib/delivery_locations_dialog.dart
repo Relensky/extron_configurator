@@ -122,9 +122,9 @@ class _DeliveryLocationsDialogState extends State<DeliveryLocationsDialog> {
           children: [
             Text(
               'The places deliveries land at and the rooms gear is held in. '
-              'The name is what gets written onto a delivery; the address is '
-              'looked up here rather than retyped onto every row. Deliveries '
-              'can still be logged to a place that is not on this list.',
+              'The name is what gets written onto a delivery. The address is '
+              'looked up here, so you don\'t retype it on every row. You can '
+              'still log a delivery to a place that isn\'t on this list.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -165,9 +165,9 @@ class _DeliveryLocationsDialogState extends State<DeliveryLocationsDialog> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Text(
-                        'No places saved yet. Add the docks kit gets dropped '
-                        'at and the rooms gear waits in, and every delivery can '
-                        'be filed against one of them in a click.',
+                        'No places saved yet. Add the docks where kit gets dropped '
+                        'off and the rooms where gear waits, and you can file every '
+                        'delivery against one of them in a click.',
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
@@ -335,7 +335,7 @@ class _DeliveryLocationsDialogState extends State<DeliveryLocationsDialog> {
           onPressed: () async {
             final saved = await provider.saveDeliveryLocations();
             if (saved.isEmpty) {
-              _snack('Could not save the delivery locations.', error: true);
+              _snack('Couldn\'t save the delivery locations.', error: true);
               return;
             }
             setState(() => _dirty = false);
@@ -373,7 +373,7 @@ class _DeliveryLocationsDialogState extends State<DeliveryLocationsDialog> {
     final saved = await provider.deliveryLocations.save(toPath: output);
     if (!mounted) return;
     if (saved.isEmpty) {
-      _snack('Could not write the delivery locations.', error: true);
+      _snack('Couldn\'t write the delivery locations.', error: true);
       return;
     }
     setState(() => _dirty = false);

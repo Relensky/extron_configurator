@@ -211,7 +211,7 @@ class _BrowserDialogState extends State<_BrowserDialog> {
       setState(() {
         _entries = const [];
         _loading = false;
-        _error = 'This folder could not be read: $e';
+        _error = 'Couldn\'t read this folder: $e';
       });
     }
   }
@@ -258,7 +258,7 @@ class _BrowserDialogState extends State<_BrowserDialog> {
       await Directory(p.join(_dir, clean)).create();
       _go(p.join(_dir, clean));
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not make the folder: $e');
+      if (mounted) setState(() => _error = 'Couldn\'t make the folder: $e');
     }
   }
 

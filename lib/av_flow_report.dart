@@ -255,8 +255,8 @@ ReportSection _roomSummary(AppStateProvider provider, AvFlowModel model) {
           model.nodes.any((n) => n.locationId.isEmpty))
         [
           'Devices with no location',
-          '${model.nodes.where((n) => n.locationId.isEmpty).length} - the '
-              'per-location counts below leave these out',
+          '${model.nodes.where((n) => n.locationId.isEmpty).length} (the '
+              'per-location counts below leave these out)',
         ],
       if (model.screenSwitches.isNotEmpty)
         ['Cable runs', model.screenSwitches.length],
@@ -624,7 +624,7 @@ ReportSection _locationSummary(AvFlowModel model) {
           .fold(0, (sum, n) => sum + n.ports.length),
       '',
       '',
-      'These are not counted under any location above',
+      'These aren\'t counted under any location above',
     ]);
   }
 
@@ -819,7 +819,7 @@ List<ReportSection> _lineCountsByLabel(AvFlowModel model) {
         '(no label)',
         unlabeled,
         '',
-        'These runs have no cable ID - they cannot be found from this sheet',
+        'These runs have no cable ID, so you can\'t find them from this sheet',
       ],
   ];
 
@@ -1207,7 +1207,7 @@ ReportSection _powerSummary(AvFlowModel model) {
     if (unmetered > 0)
       [
         'Devices with no power figure',
-        '$unmetered - the total above is short by whatever they draw',
+        '$unmetered (the total above is short by whatever they draw)',
       ],
   ];
 

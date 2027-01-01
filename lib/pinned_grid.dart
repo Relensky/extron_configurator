@@ -245,7 +245,7 @@ class GridZoomControls extends StatelessWidget {
             iconSize: kZoomIconSize,
             constraints: kZoomButtonConstraints,
             tooltip: fitted
-                ? 'Fitted to the window - press to leave it at this size'
+                ? 'Fitted to the window. Press to leave it at this size'
                 : 'Fit the whole sheet in the window',
           ),
       ],

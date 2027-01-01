@@ -41,13 +41,13 @@ Future<bool> showRoutingDialog(
             plan.unresolved.isNotEmpty
                 ? plan.unresolved.first.reason
                 : plan.alreadyDrawn > 0
-                    ? 'Every tie the config states is already on the diagram - '
-                        '${plan.alreadyDrawn} of them. Change a switcher input '
-                        'or output number on the System tab and press this '
+                    ? 'Every tie in the config is already on the diagram '
+                        '(${plan.alreadyDrawn} of them). Change a switcher input '
+                        'or output number on the System tab, then press this '
                         'again to draw the difference.'
-                    : 'This room states no switcher input or output numbers '
+                    : 'This room doesn\'t have any switcher input or output numbers '
                         'yet. Fill in the input_ and output_ fields on the '
-                        'System tab and they become the cabling here.',
+                        'System tab and they\'ll become the cabling here.',
           ),
         ),
         actions: [
@@ -79,8 +79,8 @@ Future<bool> showRoutingDialog(
         '${result.nodesAdded == 0 ? '' : ', ${result.nodesAdded} box'
             '${result.nodesAdded == 1 ? '' : 'es'} added'}'
         '${result.unresolved == 0 ? '.' : ', ${result.unresolved} tie'
-            '${result.unresolved == 1 ? '' : 's'} the numbers did not '
-            'resolve - draw those by hand.'}',
+            '${result.unresolved == 1 ? '' : 's'} the numbers didn\'t '
+            'resolve. Draw those by hand.'}',
       ),
     ),
   );
@@ -117,10 +117,10 @@ class _RoutingDialog extends StatelessWidget {
               'box on the canvas.'
               '${plan.newNodes.isEmpty ? '' : ' ${plan.newNodes.length} '
                   'box${plan.newNodes.length == 1 ? '' : 'es'} the config '
-                  'needs but has no device block for - the PC, the doc cam, '
-                  'the laptop plates, and the transmitter or receiver every '
-                  'DTP run needs at its HDMI end - will be added to the '
-                  'canvas.'}'
+                  'needs but has no device block for will be added to the '
+                  'canvas: the PC, the doc cam, the laptop plates, and the '
+                  'transmitter or receiver every DTP run needs at its HDMI '
+                  'end.'}'
               '${plan.alreadyDrawn == 0 ? '' : ' ${plan.alreadyDrawn} tie'
                   '${plan.alreadyDrawn == 1 ? ' is' : 's are'} already drawn '
                   'and left alone.'}',
@@ -138,12 +138,12 @@ class _RoutingDialog extends StatelessWidget {
                 foregroundOn(theme.colorScheme,
                     theme.colorScheme.errorContainer),
                 '${plan.unresolved.length} tie'
-                    '${plan.unresolved.length == 1 ? '' : 's'} could not be '
+                    '${plan.unresolved.length == 1 ? '' : 's'} couldn\'t be '
                     'placed',
-                'Nothing is drawn for these. Each one says why - usually a '
+                'Nothing is drawn for these. Each one says why. Usually it\'s a '
                     'connector this model\'s catalog entry spells differently '
                     'from the front panel, or a number left over from a room '
-                    'that has since changed.',
+                    'that\'s changed since.',
               ),
             const SizedBox(height: 12),
             Expanded(

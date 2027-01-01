@@ -436,10 +436,10 @@ ProjectBriefing buildProjectBriefing({
     lines.add(BriefingLine(
       urgency: BriefingUrgency.late,
       message: arrivingLate.length == 1
-          ? '1 part is on order but the vendor is promising it after the day '
-              'it is needed'
-          : '${arrivingLate.length} parts are on order but the vendor is '
-              'promising them after the day they are needed',
+          ? '1 part is on order, but the vendor is promising it after the day '
+              'it\'s needed'
+          : '${arrivingLate.length} parts are on order, but the vendor is '
+              'promising them after the day they\'re needed',
       pane: BriefingPane.timeline,
       detail: _some([
         for (final p in arrivingLate)
@@ -520,8 +520,8 @@ ProjectBriefing buildProjectBriefing({
     lines.add(BriefingLine(
       urgency: BriefingUrgency.open,
       message: noLead.length == 1
-          ? '1 part has no lead time, so it is not on the timeline'
-          : '${noLead.length} parts have no lead time, so they are not on the '
+          ? '1 part has no lead time, so it isn\'t on the timeline'
+          : '${noLead.length} parts have no lead time, so they aren\'t on the '
               'timeline',
       pane: BriefingPane.parts,
       detail: _some([for (final p in noLead) p.line.description]),
@@ -531,7 +531,7 @@ ProjectBriefing buildProjectBriefing({
   if (project.deliveryDeadline == null && estimate.master.isNotEmpty) {
     lines.add(const BriefingLine(
       urgency: BriefingUrgency.open,
-      message: 'No delivery deadline is set, so nothing can be scheduled.',
+      message: 'No delivery deadline is set, so nothing can be scheduled yet.',
       pane: BriefingPane.timeline,
     ));
   }
@@ -546,9 +546,9 @@ ProjectBriefing buildProjectBriefing({
     lines.add(BriefingLine(
       urgency: BriefingUrgency.open,
       message: estimate.failedRooms == 1
-          ? '1 room could not be read, so the project total is short by '
+          ? '1 room couldn\'t be read, so the project total is short by '
               'whatever it costs'
-          : '${estimate.failedRooms} rooms could not be read, so the project '
+          : '${estimate.failedRooms} rooms couldn\'t be read, so the project '
               'total is short by whatever they cost',
       pane: BriefingPane.rooms,
       detail: _some([
@@ -576,9 +576,9 @@ ProjectBriefing buildProjectBriefing({
     lines.add(BriefingLine(
       urgency: BriefingUrgency.open,
       message: estimate.untaggedParts == 1
-          ? '1 item is missing a vendor and will not be tracked'
-          : '${estimate.untaggedParts} items are missing a vendor and will '
-              'not be tracked',
+          ? '1 item is missing a vendor and won\'t be tracked'
+          : '${estimate.untaggedParts} items are missing a vendor and '
+              'won\'t be tracked',
       pane: BriefingPane.vendors,
       detail: _some([
         for (final l in estimate.master)
@@ -592,7 +592,7 @@ ProjectBriefing buildProjectBriefing({
       urgency: BriefingUrgency.open,
       message: '${estimate.undrivenDevices} device'
           '${estimate.undrivenDevices == 1 ? '' : 's'} on this job have no '
-          'control module - quoted, and they will not commission as they '
+          'control module. They\'re quoted, but they will not commission as they '
           'stand',
       pane: BriefingPane.parts,
       detail: _some([
@@ -610,7 +610,7 @@ ProjectBriefing buildProjectBriefing({
       message: 'Nothing on this job has a spare. '
           '${estimate.partsWithoutSpares.length} '
           'product${estimate.partsWithoutSpares.length == 1 ? '' : 's'} would '
-          'be replaced out of the next budget rather than off the shelf.',
+          'be replaced out of the next budget instead of off the shelf.',
       pane: BriefingPane.parts,
     ));
   }
@@ -618,8 +618,8 @@ ProjectBriefing buildProjectBriefing({
   if (estimate.mixedCurrency) {
     lines.add(const BriefingLine(
       urgency: BriefingUrgency.open,
-      message: 'Rooms on this job are quoted in different currencies, and the '
-          'totals add them as though they were the same one.',
+      message: 'Rooms on this job are quoted in different currencies, but the '
+          'totals add them up as if they were the same one.',
       pane: BriefingPane.rooms,
     ));
   }

@@ -133,7 +133,7 @@ void _report(
       SnackBar(
         duration: const Duration(seconds: 6),
         content: Text(
-          '$what could not be published: ${result.failed.join('; ')}',
+          '$what couldn\'t be published: ${result.failed.join('; ')}',
         ),
         backgroundColor: snackErrorFillOn(messenger),
       ),
@@ -314,7 +314,7 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
     if (error != null || review == null) {
       setState(() {
         _failed = true;
-        _result = 'That file could not be read: $error';
+        _result = 'Couldn\'t read that file: $error';
       });
       return;
     }
@@ -323,7 +323,7 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
         _failed = true;
         _result =
             'That workbook has no "$kEditableDeliveriesSheet" sheet in it, so '
-            'there is nothing to read back. Publish this job first, and edit '
+            'there\'s nothing to read back. Publish this job first, then edit '
             'the copy that comes out.';
       });
       return;
@@ -425,15 +425,15 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
         title: Text(
           error.isEmpty
               ? 'Overwrite the Google Sheet?'
-              : 'The Google Sheet could not be read',
+              : 'Couldn\'t read the Google Sheet',
         ),
         content: Text(
           error.isEmpty
-              ? 'The Sheet was pulled first and nothing in it differs from '
+              ? 'The Sheet was pulled first, and nothing in it differs from '
                     'this job. Publishing rewrites it with the job as it is '
                     'now.'
-              : 'It was not pulled, so any edits typed into it since the last '
-                    'publish cannot be checked, and publishing would write '
+              : 'It wasn\'t pulled, so there\'s no way to check edits typed '
+                    'into it since the last publish. Publishing would write '
                     'over them.\n\n$error',
         ),
         actions: [
@@ -467,7 +467,7 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
     if (review == null) {
       setState(() {
         _failed = true;
-        _result = 'The Google Sheet could not be read: $error';
+        _result = 'Couldn\'t read the Google Sheet: $error';
       });
       return;
     }
@@ -475,7 +475,7 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
       setState(() {
         _failed = true;
         _result = 'That Sheet has no "$kEditableDeliveriesSheet" tab in it, '
-            'so there is nothing to read back. Publish this job to it first.';
+            'so there\'s nothing to read back. Publish this job to it first.';
       });
       return;
     }
@@ -502,8 +502,8 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Puts the project workbook where other people can read it: a '
-                'folder that OneDrive or Google Drive keeps in sync, one '
+                'This puts the project workbook where other people can read '
+                'it: a folder that OneDrive or Google Drive keeps in sync, one '
                 'Google Sheet kept current, or both.',
                 style: theme.textTheme.bodyMedium,
               ),
@@ -512,15 +512,16 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
               // and both are easier to say now than to explain afterwards.
               _Point(
                 icon: Icons.link,
-                text: 'The same file name is rewritten every time, so a share '
-                    'link sent once keeps opening the current figures.',
+                text: 'It rewrites the same file name every time, so a share '
+                    'link you send once keeps opening the current figures.',
               ),
               _Point(
                 icon: Icons.sync_alt,
-                text: 'Two sheets in it - "$kEditableDeliveriesSheet" and '
-                    '"$kEditablePosSheet" - can be typed in and pulled back '
-                    'with the button below. Everything else is a picture of '
-                    'the job and is overwritten on the next publish.',
+                text: 'You can type in two of its sheets, '
+                    '"$kEditableDeliveriesSheet" and "$kEditablePosSheet", and '
+                    'pull them back with the button below. Everything else is '
+                    'a picture of the job and gets overwritten on the next '
+                    'publish.',
               ),
               const SizedBox(height: 8),
               // THE TWO PLACES IT CAN GO. Either, or both at once.
@@ -552,7 +553,7 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
                       enabled: !_busy && _toFolder,
                       decoration: const InputDecoration(
                         labelText: 'Folder',
-                        hintText: 'None picked yet - type a path or choose one',
+                        hintText: 'None picked yet. Type a path or choose one',
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -578,11 +579,12 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
                 title: const Text('A live Google Sheet'),
                 subtitle: Text(
                   _hasGoogleClient
-                      ? 'One Sheet, written cell by cell. Everybody who opens '
-                            'this job publishes to the same one - share it '
+                      ? 'One Sheet, written cell by cell. Everyone who opens '
+                            'this job publishes to the same one, so share it '
                             'with them in Google as editors.'
-                      : 'Needs Google sign-in, which this copy lacks - App '
-                            'Config > Working together > Advanced.',
+                      : 'Needs Google sign-in, which this copy doesn\'t '
+                            'have. Set it up in App Config > Working together '
+                            '> Advanced.',
                   style: theme.textTheme.bodySmall?.copyWith(color: muted),
                 ),
                 onChanged: _busy || (!_hasGoogleClient && !_toSheet)
@@ -602,8 +604,8 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
                       enabled: !_busy && _toSheet,
                       decoration: const InputDecoration(
                         labelText: 'Sheet link',
-                        hintText: 'Blank - a new Sheet is made on the first '
-                            'publish',
+                        hintText: 'Leave blank to make a new Sheet on the '
+                            'first publish',
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -644,9 +646,9 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
                 value: _includeProject,
                 title: const Text('Put the project file there too'),
                 subtitle: Text(
-                  'A copy of ${onlineProjectFileName(project)}, so the job can '
-                  'be opened from the folder on another machine as well as '
-                  'read as a spreadsheet.',
+                  'A copy of ${onlineProjectFileName(project)}, so you can '
+                  'open the job from the folder on another machine, not only '
+                  'read it as a spreadsheet.',
                   style: theme.textTheme.bodySmall?.copyWith(color: muted),
                 ),
                 onChanged: _busy || !_toFolder
@@ -662,7 +664,7 @@ class _OnlineCopyDialogState extends State<_OnlineCopyDialog> {
                 title: const Text('Update it every time the project is saved'),
                 subtitle: Text(
                   !_hasDestination
-                      ? 'Pick a folder or the Sheet first - there would be '
+                      ? 'Pick a folder or the Sheet first. Otherwise there\'s '
                             'nowhere to write.'
                       : 'The copy people are reading is never older than your '
                             'last save.',
@@ -916,7 +918,7 @@ class _ImportReviewDialogState extends State<_ImportReviewDialog> {
           showTimedSnackBar(
             messenger,
             SnackBar(
-              content: Text('The catalog could not be saved: $error'),
+              content: Text('Couldn\'t save the catalog: $error'),
               backgroundColor: snackErrorFillOn(messenger),
             ),
           );
@@ -1043,10 +1045,10 @@ class _ImportReviewDialogState extends State<_ImportReviewDialog> {
             ],
             const Divider(height: 20),
             Text(
-              'Deliveries and purchase orders are never deleted by an '
-              'import: a row missing from those sheets is one somebody '
-              'filtered or never scrolled to. A line deleted from a room\'s '
-              'tab comes off that room\'s estimate.',
+              'An import never deletes deliveries or purchase orders. A row '
+              'missing from those sheets is one someone filtered out '
+              'or never scrolled to. A line deleted from a room\'s tab does '
+              'come off that room\'s estimate.',
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           ],
@@ -1389,7 +1391,7 @@ class _HeldPublishDialog extends StatelessWidget {
 
     return AlertDialog(
       key: const ValueKey('online_hold_dialog'),
-      title: const Text('Somebody has edited the online copy'),
+      title: const Text('Someone\'s edited the online copy'),
       content: SizedBox(
         width: 560,
         child: Column(
@@ -1397,12 +1399,11 @@ class _HeldPublishDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'The job has been saved. The online copy has NOT been updated, '
-              'because '
+              'The job\'s saved, but the online copy hasn\'t been updated. '
+              'Someone typed in '
               '${hold.sheet ? 'the Google Sheet' : path.basename(hold.file)} '
-              'has been typed in since '
-              'this app last wrote it - updating it now would write over '
-              '$count change${count == 1 ? '' : 's'}.',
+              'since this app last wrote it, and updating it now would write '
+              'over $count change${count == 1 ? '' : 's'}.',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -1415,8 +1416,8 @@ class _HeldPublishDialog extends StatelessWidget {
               ),
             const _Point(
               icon: Icons.download_outlined,
-              text: 'Bringing the changes in first costs nothing: every one is '
-                  'listed and checked before it is applied.',
+              text: 'Bringing the changes in first is safe. You\'ll see every '
+                  'one listed and checked before it\'s applied.',
             ),
             const SizedBox(height: 8),
             Container(

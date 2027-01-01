@@ -15,7 +15,7 @@ class SetupWizardView extends StatelessWidget {
     final config = provider.roomConfig;
 
     if (config.isEmpty || !config.containsKey('SYSTEM_SETUP')) {
-      return const Center(child: Text("Please load a template config first in the App Config tab."));
+      return const Center(child: Text("Load a template config in the App Config tab first."));
     }
 
     final systemSetup = config['SYSTEM_SETUP'];
@@ -33,8 +33,8 @@ class SetupWizardView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        const Text("Set your core room identifiers and hardware counts here. "
-            "Generating these will reset the specific device tabs."),
+        const Text("Set the room's identifiers and hardware counts here. "
+            "Generating them resets the device tabs."),
         // Which devices still need a driver.
         const SizedBox(height: 12),
         const MissingModulesBanner(compact: true),
@@ -176,7 +176,7 @@ class SetupWizardView extends StatelessWidget {
                 helperMaxLines: 3,
                 helperText: isKnown
                     ? 'Auto-generated: Title Case building name + room number'
-                    : 'Building not found in buildings.json - enter the full room name yourself',
+                    : 'That building isn\'t in buildings.json, so type the full room name yourself',
               ),
               readOnly: isKnown, // Auto for known buildings, editable otherwise
               onChanged: (val) {
@@ -233,8 +233,8 @@ class SetupWizardView extends StatelessWidget {
       Text('Hardware Options', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),
       const Text(
-          'Room hardware settings that are not device counts. Rendered from '
-          'the UI schema like the System tab fields.'),
+          'Room hardware settings that aren\'t device counts. They come from '
+          'the UI schema, like the System tab fields.'),
       const SizedBox(height: 20),
     ];
 

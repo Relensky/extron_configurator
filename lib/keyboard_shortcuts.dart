@@ -259,7 +259,7 @@ const List<ShortcutAction> kShortcutActions = [
     id: Shortcut.save,
     label: 'Save',
     area: ShortcutArea.app,
-    help: 'Saves the document the page you are on belongs to.',
+    help: 'Saves the document that the page you\'re on belongs to.',
     defaults: [KeyBinding(_K.keyS, control: true)],
   ),
   ShortcutAction(

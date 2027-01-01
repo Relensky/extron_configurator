@@ -113,11 +113,11 @@ class _NewRoomDialogState extends State<_NewRoomDialog> {
               controlAffinity: ListTileControlAffinity.leading,
               title: const Text('Start from the cost estimator'),
               subtitle: const Text(
-                'Pick the devices out of the catalog with quantities and a '
-                'running total first. They become the boxes on the signal '
-                'flow, the gear in the racks and the lines on the estimate - '
-                'one list, entered once. It still runs after the room type '
-                'below, so both can be used together.',
+                'Pick the devices out of the catalog first, with quantities '
+                'and a running total. They become the boxes on the signal '
+                'flow, the gear in the racks and the lines on the estimate, so '
+                'you enter the list once. It runs after the room type below, '
+                'so you can use both.',
               ),
             ),
             const Divider(height: 28),
@@ -149,7 +149,7 @@ class _NewRoomDialogState extends State<_NewRoomDialog> {
                     subtitle: Text(
                       'Price the room first. The Wizard, Devices, System and '
                       'Raw JSON tabs stay hidden until you convert it to a '
-                      'programmed room; the cost estimate, schematic, AV flow '
+                      'programmed room. The cost estimate, schematic, AV flow '
                       'and racks all work as normal.',
                     ),
                   ),
@@ -161,8 +161,8 @@ class _NewRoomDialogState extends State<_NewRoomDialog> {
             const SizedBox(height: 2),
             Text(
               'A room type brings its usual equipment, locations, jack '
-              'numbering and cable runs. The room number, the building and the '
-              'control config are left alone.',
+              'numbering and cable runs. It won\'t touch the room number, the '
+              'building or the control config.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 6),
@@ -223,10 +223,10 @@ class _NewRoomDialogState extends State<_NewRoomDialog> {
               Padding(
                 padding: const EdgeInsets.only(left: 16, top: 4),
                 child: Text(
-                  'No room types found in the project root. They are written '
-                  'to "$kRoomPresetFolder" under the Root Folder set in App '
-                  'Config, and the four shipped ones appear there the first '
-                  'time this dialog can reach it.',
+                  'No room types found in the project root. They live in '
+                  '"$kRoomPresetFolder" under the Root Folder set in App '
+                  'Config. The four that ship with the app show up there the '
+                  'first time this dialog can reach it.',
                   style: theme.textTheme.bodySmall,
                 ),
               ),

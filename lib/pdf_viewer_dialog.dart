@@ -245,7 +245,7 @@ class _PdfViewerDialogState extends State<PdfViewerDialog> {
                     icon: const Icon(Icons.toc),
                     isSelected: _showChapters,
                     tooltip: _chapters.isEmpty
-                        ? 'Sheets - this document carries no chapters'
+                        ? 'Sheets (this document has no chapters)'
                         : 'Chapters',
                     onPressed: () =>
                         setState(() => _showChapters = !_showChapters),
@@ -355,7 +355,7 @@ class _PdfViewerDialogState extends State<PdfViewerDialog> {
             errorBuilder: (context, error, stack) => Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'That file could not be drawn: $error',
+                'That file couldn\'t be drawn: $error',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -412,7 +412,7 @@ class PdfChapterList extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
-                'This set carries no bookmarks, so there is no contents page '
+                'This set has no bookmarks, so there\'s no contents page '
                 'to read off it. Its sheets are listed instead.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,

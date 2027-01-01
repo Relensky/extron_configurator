@@ -241,14 +241,14 @@ class BuiltRoomReport {
   const BuiltRoomReport(this.build, this.missing);
 
   String get summary => build?.summary ?? 'No BUILD section in the built '
-      'config (the template\'s local_build.py does not write one yet)';
+      'config (the template\'s local_build.py doesn\'t write one yet)';
 
   /// The lines Build for Deployment logs for [room].
   List<String> lines(String room) => [
         '[$room] $summary',
         if (missing.isNotEmpty)
           '[$room] WARNING: the config names ${missing.join(', ')}, which '
-              'the build did not ship. That should not happen; check '
+              'the build did not ship. That shouldn\'t happen, so check '
               'local_build.py\'s output above before deploying.',
       ];
 }

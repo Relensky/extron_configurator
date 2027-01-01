@@ -882,7 +882,7 @@ class _BrowserPanelState extends State<_BrowserPanel> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text('The built-in browser could not start: ${tab.error}',
+          child: Text('The built-in browser couldn\'t start: ${tab.error}',
               textAlign: TextAlign.center),
         ),
       );

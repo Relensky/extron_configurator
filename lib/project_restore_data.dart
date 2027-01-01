@@ -143,7 +143,7 @@ XlsxSheet _sheetFromRows(List<List<String>> packed) => XlsxSheet(
       rows: [
         [
           'Room Config Builder: the whole project, for putting it back if its '
-              'files are lost. Do not edit this tab. Restore from it with '
+              'files are lost. Don\'t edit this tab. Restore from it with '
               'File, Open, Restore Project from Workbook.',
         ],
         ['File', 'Part', 'Of', 'Data'],
@@ -219,7 +219,7 @@ ProjectRestoreResult restoreProjectFromWorkbook(
   try {
     grids = readXlsxSheets(bytes);
   } catch (e) {
-    return fail('The workbook could not be read: $e');
+    return fail('Couldn\'t read the workbook: $e');
   }
   final tab = grids[kProjectDataSheet];
   if (tab == null) {
@@ -231,7 +231,7 @@ ProjectRestoreResult restoreProjectFromWorkbook(
       .where((k) => !k.contains(RegExp(r'[\\/]')) &&
           k.toLowerCase().endsWith(kProjectFileSuffix))
       .firstOrNull;
-  if (projectName == null) return fail('The project file is not in the tab.');
+  if (projectName == null) return fail('The project file isn\'t in the tab.');
 
   final written = <String>[];
   final kept = <String>[];

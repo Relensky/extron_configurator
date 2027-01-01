@@ -326,20 +326,20 @@ class BaseCostBook {
   Map<String, dynamic> toJson() => {
     '__readme':
         'Base costs for the Room Config Builder: one typical unit price per '
-        'device category at each of the two published tiers - "price" is MSRP '
-        '(list) and "educationPrice" is the education price - used when a room '
+        'device category at each of the two published tiers ("price" is MSRP '
+        '(list) and "educationPrice" is the education price). They\'re used when a room '
         'has a switcher on the diagram but no model chosen yet. A model with a '
-        'catalog price, or a price typed on the room, always wins over the '
-        'figure here. 0 means "not set" and is reported as an unpriced line '
-        'rather than costed at nothing. "aliases" translates a device '
-        'catalog\'s own category names onto the categories below - '
-        '"Matrix": "Switcher" - for families the app does not already know; '
-        'leave a family out when it holds more than one kind of device, and '
+        'catalog price, or a price typed on the room, always beats the '
+        'figure here. 0 means "not set" and shows up as an unpriced line '
+        'instead of being costed at nothing. "aliases" maps a device '
+        'catalog\'s own category names onto the categories below '
+        '("Matrix": "Switcher") for families the app doesn\'t already know. '
+        'Leave a family out when it holds more than one kind of device, and '
         'the estimate will price it from the room\'s config section instead. '
-        '"standardModel" and "standardSetOn" record WHICH product a '
+        '"standardModel" and "standardSetOn" record which product a '
         'category\'s figure was benchmarked on and when, so a refresh plan can '
-        'say what its projectors are eleven OF; they are set from the campus '
-        'report and never change a price themselves.',
+        'say what its projectors are eleven of. They\'re set from the campus '
+        'report and never change a price on their own.',
     'costs': [for (final c in costs) c.toJson()],
     if (aliases.isNotEmpty) 'aliases': Map<String, String>.of(aliases),
   };

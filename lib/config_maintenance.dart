@@ -110,13 +110,13 @@ Future<void> showCheckDefaultsDialog(BuildContext context,
               children: [
                 Text(
                   entries.length == 1
-                      ? '1 property exists in the defaults (template config / '
+                      ? '1 property is in the defaults (template config / '
                           'ui_schema.json) but not in this section. Add it '
-                          'below; the value can be edited normally afterwards.'
-                      : '${entries.length} properties exist in the defaults '
+                          'below, and you can edit the value as usual afterwards.'
+                      : '${entries.length} properties are in the defaults '
                           '(template config / ui_schema.json) but not in this '
-                          'section. Add them individually or all at once; '
-                          'values can be edited normally afterwards.',
+                          'section. Add them one at a time or all at once. '
+                          'You can edit the values as usual afterwards.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 10),

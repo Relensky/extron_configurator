@@ -173,7 +173,7 @@ class _AvRackViewState extends State<AvRackView> {
       contentKey: widget.captureKey,
       viewportKey: _viewportKey,
     );
-    if (!fitted) _snack('The elevation is still drawing - try again.');
+    if (!fitted) _snack('The elevation is still drawing. Try again.');
   }
 
   /// Puts the carried device on [startU]. Sharing is automatic: if something
@@ -250,8 +250,8 @@ class _AvRackViewState extends State<AvRackView> {
           .length;
       _snack(
         occupants >= kMaxRackColumns
-            ? 'U$startU of ${rack.name} already holds $occupants devices - '
-                  'that is as many as one rack unit will list.'
+            ? 'U$startU of ${rack.name} already holds $occupants devices, and '
+                  'that\'s as many as one rack unit will list.'
             : 'U$startU has no room for a ${height}U item on the '
                   '${face.name} of ${rack.name}.',
         error: true,
@@ -345,8 +345,8 @@ class _AvRackViewState extends State<AvRackView> {
           const Text('No racks yet.'),
           const SizedBox(height: 4),
           Text(
-            'Add a frame, then drag a device onto the U where it lands - or '
-            'click the device and click the U.',
+            'Add a frame, then drag a device onto the U where it lands. You '
+            'can also click the device and then click the U.',
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -456,15 +456,15 @@ class _AvRackViewState extends State<AvRackView> {
             Text(
               provider.avNodes.any((n) => n.rackUnits > 0)
                   ? 'Every rack-mount device is placed.'
-                  : 'No device has a rack height yet - press "Recheck '
-                        'devices" to take the heights off the catalog, or set '
+                  : 'No device has a rack height yet. Press "Recheck '
+                        'devices" to take the heights from the catalog, or set '
                         '"Rack U" in a device\'s edit dialog on the Signal '
                         'Flow page.',
               style: theme.textTheme.bodySmall,
             )
           else ...[
             Text(
-              'To place - drag one in, or click it:',
+              'To place (drag one in, or click it):',
               style: theme.textTheme.bodySmall,
             ),
             for (final n in unracked)
@@ -521,8 +521,8 @@ class _AvRackViewState extends State<AvRackView> {
       onPressed: onPressed,
       onDeleted: () => provider.removeAvRackItem(item.id),
       deleteIcon: const Icon(Icons.close, size: 16),
-      tooltip: 'Not in a rack - drag it onto a U, or click it and click '
-          'the U. × deletes it.',
+      tooltip: 'Not in a rack. Drag it onto a U, or click it and then '
+          'click the U. × deletes it.',
     );
   }
 
@@ -1243,7 +1243,7 @@ class _AvRackViewState extends State<AvRackView> {
     if (stranded.isNotEmpty) {
       _snack(
         '${stranded.length} device${stranded.length == 1 ? '' : 's'} '
-        'un-racked - ${stranded.length == 1 ? 'it no longer fits' : 'they no '
+        'un-racked because ${stranded.length == 1 ? 'it no longer fits' : 'they no '
                   'longer fit'} in ${height}U.',
       );
     }
@@ -1726,8 +1726,8 @@ class _AvRackViewState extends State<AvRackView> {
     if (!place) {
       // An unplaced add cannot fail to fit — there is nothing to fit into.
       _snack(
-        '$added × ${template.model} waiting to be placed - drag one onto a U, '
-        'or click it and click the U.',
+        '$added × ${template.model} waiting to be placed. Drag one onto a U, '
+        'or click it and then click the U.',
       );
       return;
     }
@@ -1735,7 +1735,7 @@ class _AvRackViewState extends State<AvRackView> {
       added == qty
           ? '$qty × ${template.model} added from U$startU up.'
           : added == 0
-          ? 'Nothing added - U$startU up is already occupied. '
+          ? 'Nothing added, because U$startU up is already occupied. '
                 'Add them unplaced and drag them in.'
           : '$added of $qty added; the rest had nowhere to go.',
       error: added < qty,
@@ -1771,7 +1771,7 @@ class _AvRackViewState extends State<AvRackView> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Add a device that is not in the catalog'),
+          title: const Text('Add a device that isn\'t in the catalog'),
           content: SizedBox(
             width: 520,
             child: SingleChildScrollView(
@@ -1780,8 +1780,8 @@ class _AvRackViewState extends State<AvRackView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'For the box that is going in the rack and has no catalog '
-                    'entry. It occupies rails like anything else and is quoted '
+                    'For a box that\'s going in the rack but has no catalog '
+                    'entry. It takes up rails like anything else and is quoted '
                     'with the equipment. Leave the price blank and the cost '
                     'sheet flags it as needing one.',
                     style: Theme.of(ctx).textTheme.bodySmall,
@@ -1850,7 +1850,7 @@ class _AvRackViewState extends State<AvRackView> {
                     decoration: InputDecoration(
                       labelText: 'Price each (${provider.avCost.currency})',
                       helperText:
-                          'Blank = the cost sheet reports it as not priced',
+                          'Leave it blank and the cost sheet reports it as not priced',
                       isDense: true,
                     ),
                     keyboardType: const TextInputType.numberWithOptions(
@@ -2007,8 +2007,8 @@ class _AvRackViewState extends State<AvRackView> {
     if (!mounted) return;
     final pricedNote = price > 0
         ? ''
-        : ' It is on the cost sheet under Equipment, flagged as not priced - '
-              'type a price there or here.';
+        : ' It\'s on the cost sheet under Equipment, flagged as not priced. '
+              'Type a price there or here.';
     if (!place) {
       _snack('$added × $name waiting to be placed.$pricedNote');
       return;
@@ -2017,7 +2017,7 @@ class _AvRackViewState extends State<AvRackView> {
       added == qty
           ? '$qty × $name added from U$startU up.$pricedNote'
           : added == 0
-          ? 'Nothing added - U$startU up is already occupied. '
+          ? 'Nothing added, because U$startU up is already occupied. '
                 'Add it unplaced and drag it in.'
           : '$added of $qty added; the rest had nowhere to go.$pricedNote',
       error: added < qty,
@@ -2122,11 +2122,11 @@ class _AvRackViewState extends State<AvRackView> {
       currentModel: item != null ? item.catalogModel : (node?.model ?? ''),
       only: item != null ? library.rackHardware : library.equipment,
       note: item != null
-          ? 'It keeps its rail if the new part still fits on it, and comes off '
-                'it if it does not.'
+          ? 'It keeps its rail if the new part still fits, and comes off '
+                'if it doesn\'t.'
           : 'The connectors come with it, the room config follows, and cables '
                 'are carried over to the matching connector wherever there is '
-                'one. This room\'s own settings - the address, the port - are '
+                'one. This room\'s own settings (the address, the port) are '
                 'kept.',
     );
     if (!mounted || picked == null) return;
@@ -2138,7 +2138,7 @@ class _AvRackViewState extends State<AvRackView> {
         SnackBar(
           content: Text(
             '${item.label} is now a ${picked.model}'
-            '${kept ? '' : ' — it does not fit where it was, so it has come '
+            '${kept ? '' : '. It doesn\'t fit where it was, so it\'s come '
                   'off its rail'}.',
           ),
           duration: kept
@@ -2165,13 +2165,13 @@ class _AvRackViewState extends State<AvRackView> {
         '${result.carried} cable${result.carried == 1 ? '' : 's'} carried '
             'across',
       if (result.dropped > 0)
-        '${result.dropped} cable${result.dropped == 1 ? '' : 's'} dropped - '
-            'the new model has no matching connector, so draw '
+        '${result.dropped} cable${result.dropped == 1 ? '' : 's'} dropped '
+            '(the new model has no matching connector), so draw '
             '${result.dropped == 1 ? 'it' : 'them'} again on the Signal Flow '
             'page',
       if (configured && module.isEmpty)
-        'no control module claims it, so the module was cleared - the Devices '
-            'tab is showing it in red until one is picked',
+        'no control module claims it, so the module was cleared and the Devices '
+            'tab shows it in red until one is picked',
       if (configured && module.isNotEmpty)
         'the config block moved to $module with this room\'s settings kept',
     ].join('. ');
@@ -2259,8 +2259,8 @@ class _AvRackViewState extends State<AvRackView> {
                         decoration: InputDecoration(
                           labelText: 'Price (${provider.avCost.currency})',
                           helperText: item.catalogModel.isEmpty
-                              ? 'blank = not priced'
-                              : 'blank = use the parts list price',
+                              ? 'Blank means not priced'
+                              : 'Blank uses the parts list price',
                         ),
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,

@@ -139,7 +139,7 @@ Future<void> showCopyDeviceSettingsDialog(
                     Expanded(
                       child: Text(
                         'Name, IP address and the panel and GVE ids start '
-                        'unticked: they belong to each unit.',
+                        'unticked, because they belong to each unit.',
                         style: Theme.of(ctx).textTheme.bodySmall,
                       ),
                     ),
@@ -226,11 +226,11 @@ class _DynamicDevicesTabsViewState extends State<DynamicDevicesTabsView> {
   Widget build(BuildContext context) {
     final provider = context.watch<AppStateProvider>();
     final config = provider.roomConfig;
-    if (config.isEmpty) return const Center(child: Text("No configuration template loaded."));
+    if (config.isEmpty) return const Center(child: Text("No config template is loaded."));
 
     final allKeys =
         getActiveDeviceKeys(config, provider.uiSchema.deviceCountMap);
-    if (allKeys.isEmpty) return const Center(child: Text("No devices found based on dev_ parameters."));
+    if (allKeys.isEmpty) return const Center(child: Text("The dev_ settings don't list any devices yet."));
 
     // WHICH TAB THIS OPENS ON. A flag on the project tab, a row on the
     // undriven list, a device on the estimate: all of them name a device, and
@@ -521,7 +521,7 @@ class DeviceConfigurationForm extends StatelessWidget {
               'matching connector and ${drawn.dropped == 1 ? 'was' : 'were'} '
               'removed',
         if (!drawn.full)
-          ' - its connectors are unchanged, because the AV catalog has no '
+          '. Its connectors haven\'t changed, because the AV catalog has no '
               'entry for this model',
         '.',
       ].join();
@@ -536,7 +536,7 @@ class DeviceConfigurationForm extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(
-              "Model saved - no module claims this model, so the control side "
+              "Model saved. No module claims this model, so the control side "
               "still needs one.$also")));
       return;
     }
@@ -549,7 +549,7 @@ class DeviceConfigurationForm extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(
-              "Model '$model' set - already using module "
+              "Model '$model' set. It's already using module "
               "${preview.newModule}.$also")));
       return;
     }
@@ -564,7 +564,7 @@ class DeviceConfigurationForm extends StatelessWidget {
       final also = syncTheRoom();
       if (!context.mounted) return;
       final msg = applied.isEmpty
-          ? "Model '$model' saved - module defaults already in place.$also"
+          ? "Model '$model' saved. The module defaults were already in place.$also"
           : "Model '$model': set ${applied.join(', ')}.$also";
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } else {
@@ -573,9 +573,9 @@ class DeviceConfigurationForm extends StatelessWidget {
       final also = syncTheRoom();
       if (!context.mounted) return;
       final msg = n == 0
-          ? "Kept current settings - switched to module "
+          ? "Kept current settings and switched to module "
               "${preview.newModule}.$also"
-          : "Kept current settings - $n field${n == 1 ? '' : 's'} differ from "
+          : "Kept current settings. $n field${n == 1 ? '' : 's'} differ from "
               "${preview.newModule} defaults.$also";
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
@@ -839,9 +839,9 @@ class DeviceConfigurationForm extends StatelessWidget {
                   Text(
                     'The catalog says this product has no control interface, '
                     'so nothing drives it anywhere and this block is finished '
-                    'without one. It is not on the room\'s missing-module '
-                    'list. Change that on the Catalog tab if the product does '
-                    'need a driver after all.',
+                    'without one. It isn\'t on the room\'s missing-module '
+                    'list. If the product does need a driver after all, change '
+                    'that on the Catalog tab.',
                     style: TextStyle(
                       fontSize: 13,
                       color: theme.colorScheme.onSurfaceVariant,
@@ -889,12 +889,12 @@ class DeviceConfigurationForm extends StatelessWidget {
                   noModule
                       ? 'The processor has nothing to talk to this device '
                             'with, so the room will not commission. Pick a '
-                            'module below - or set the model back to one a '
+                            'module below, or set the model back to one a '
                             'driver claims.'
-                      : 'That driver covers ${_claimList(fault.claims)}. The '
-                            'block would be commissioned as one of those, not '
-                            'as a ${fault.model}. Pick the right module below, '
-                            'or correct the model.',
+                      : 'That driver covers ${_claimList(fault.claims)}, so the '
+                            'block would be commissioned as one of those instead '
+                            'of a ${fault.model}. Pick the right module below, '
+                            'or fix the model.',
                   style: const TextStyle(fontSize: 13),
                 ),
               ],
@@ -1148,9 +1148,9 @@ class DeviceConfigurationForm extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: 'Model (type or select)',
                       helperText: provider.availableModels.isEmpty
-                          ? 'No models found - add DEVICE_INFO dicts to the python modules'
+                          ? 'No models found. Add DEVICE_INFO dicts to the python modules'
                           : '${provider.availableModelsFor(deviceKey).length} models for this device type '
-                              '(${provider.availableModels.length} total); picking one sets the module + defaults',
+                              '(${provider.availableModels.length} total). Picking one sets the module and its defaults',
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.arrow_drop_down),
@@ -1268,7 +1268,7 @@ class DeviceConfigurationForm extends StatelessWidget {
                     decoration: InputDecoration(
                       labelText: 'Python Module (type or select)',
                       helperText: provider.availableModules.isEmpty
-                          ? 'No modules found in ${provider.effectiveModulesPath} - check the Python Modules Path in App Config'
+                          ? 'No modules found in ${provider.effectiveModulesPath}. Check the Python Modules Path in App Config'
                           : '${provider.availableModules.length} modules found under ${provider.effectiveModulesPath}',
                       border: const OutlineInputBorder(),
                       // A real button: opens a searchable list of every module
@@ -1357,7 +1357,7 @@ class DeviceConfigurationForm extends StatelessWidget {
             IconButton(
               key: const ValueKey('edit_module_device_info'),
               icon: const Icon(Icons.description),
-              tooltip: 'Edit what this python module declares - its models, '
+              tooltip: 'Edit what this python module declares: its models, '
                   'device family and connection defaults',
               onPressed: () => showDeviceInfoEditor(
                 context,

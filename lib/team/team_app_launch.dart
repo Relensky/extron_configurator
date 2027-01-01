@@ -498,7 +498,7 @@ class TeamAppLaunch {
       TeamHost.log('[TEAM] could not start $name ($path): $e');
       if (context != null && context.mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text('Could not start $name: $e')),
+          SnackBar(content: Text('Couldn\'t start $name: $e')),
         );
       }
       return false;
@@ -511,10 +511,10 @@ class TeamAppLaunch {
       context: context,
       useRootNavigator: true,
       builder: (context) => AlertDialog(
-        title: Text('$name is not installed here'),
+        title: Text('$name isn\'t installed here'),
         content: Text(
-          'It was not found in Program Files. Install it from the CTS '
-          'releases folder, or point to $exe if it is somewhere else.',
+          'It isn\'t in Program Files. Install it from the CTS '
+          'releases folder, or point to $exe if it\'s somewhere else.',
         ),
         actions: [
           TextButton(
@@ -564,7 +564,7 @@ class TeamAppLinks extends StatelessWidget {
               final colour = TeamAppStyle.color(app, theme.brightness);
               return Tooltip(
                 message: 'Start ${teamAppName(app)}, or bring it to the '
-                    'front when it is open',
+                    'front if it\'s open',
                 child: OutlinedButton.icon(
                   key: ValueKey('team_app_link_$app'),
                   style: OutlinedButton.styleFrom(

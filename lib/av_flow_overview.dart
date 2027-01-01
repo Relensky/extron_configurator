@@ -196,8 +196,8 @@ class AvZoomBar extends StatelessWidget {
               magnifier ? Icons.search_off : Icons.search,
               magnifier
                   ? 'Turn the magnifier off'
-                  : 'Magnifier - a square lens over the drawing, at full '
-                      'size, with a minimap of where it is',
+                  : 'Magnifier: a square lens that shows the drawing at full '
+                      'size, with a minimap of where you are',
               () => onMagnifier(!magnifier),
               on: magnifier,
             ),
@@ -235,7 +235,7 @@ class AvZoomBar extends StatelessWidget {
               button(
                 'lens_size',
                 Icons.photo_size_select_large,
-                'Magnifier size: ${kLensSizes[lensSize].$2} - click for the '
+                'Magnifier size: ${kLensSizes[lensSize].$2}. Click for the '
                     'next size',
                 () => onLensSize!((lensSize + 1) % kLensSizes.length),
               ),

@@ -240,8 +240,8 @@ class RoomStatusIcons extends StatelessWidget {
                 tip: '${names(status.working.map((c) => c.whoLabel))} '
                     '${status.working.length == 1 ? 'is' : 'are'} working on '
                     'this room'
-                    '${locked ? '\nLocked: it cannot be saved over until they '
-                        'are taken off it' : mine ? '\nLocked for you: nobody '
+                    '${locked ? '\nLocked: nobody can save over it until they\'re '
+                        'taken off it' : mine ? '\nLocked for you: nobody '
                         'else can save over it' : ''}',
                 word: mine
                     ? 'Locked by you'
@@ -560,7 +560,7 @@ Future<bool> confirmRoomUnlocked(
       title: Text('$room is locked'),
       content: Text(
         '$names ${holders.length == 1 ? 'is' : 'are'} working on this room, '
-        'so it cannot be saved over.\n\n'
+        'so you can\'t save over it.\n\n'
         'Take ${holders.length == 1 ? 'them' : 'everyone'} off the room to '
         'save, or cancel and leave it locked.',
       ),

@@ -289,8 +289,8 @@ Future<void> main(List<String> args) async {
       if (context == null || !context.mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
         duration: Duration(seconds: 8),
-        content: Text('Connected to the CTS share. Changes made offline are '
-            'being sent to it.'),
+        content: Text('Connected to the CTS share. Changes you made offline '
+            'are on their way to it now.'),
       ));
     };
   }
@@ -875,7 +875,7 @@ class _MainDashboardState extends State<MainDashboard> {
             closeTooltip: 'Keep the app open'),
         content: Text('The ControlScript Deployment Utility is running '
             '(${describeCsdu(procs)}). If a deployment is still going, '
-            'closing it stops that deployment. Close it as well?'),
+            'closing it will stop it. Close it too?'),
         actions: [
           TextButton(
             key: const ValueKey('exit_csdu_leave'),
@@ -930,8 +930,8 @@ class _MainDashboardState extends State<MainDashboard> {
         builder: (ctx) => AlertDialog(
           title: const Text('Create New Config?'),
           content: const Text(
-              'This replaces the currently loaded configuration with a fresh '
-              'one from the template. Unsaved changes will be lost.'),
+              'This swaps the config you have open for a fresh one from the '
+              'template. Anything you haven\'t saved will be lost.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
@@ -973,7 +973,7 @@ class _MainDashboardState extends State<MainDashboard> {
               content: Text(
                 [
                   '${started.placed} device'
-                      '${started.placed == 1 ? '' : 's'} added - they are on '
+                      '${started.placed == 1 ? '' : 's'} added. They\'re on '
                       'the Signal Flow canvas and priced here',
                   // What the Wizard tab and the Devices tab will now show, so
                   // the blocks are not a silent side effect.
@@ -984,8 +984,8 @@ class _MainDashboardState extends State<MainDashboard> {
                   // Devices is hidden on an estimate.
                   if (started.withoutModule > 0 &&
                       choice.mode != RoomMode.estimate)
-                    '${started.withoutModule} still needing a python module - '
-                        'the Devices tab shows those in red',
+                    '${started.withoutModule} still need a python module '
+                        '(they\'re red on the Devices tab)',
                 ].join('. '),
               ),
             ),
@@ -1004,7 +1004,7 @@ class _MainDashboardState extends State<MainDashboard> {
           content: Text(
             choice.mode == RoomMode.estimate
                 ? 'New estimate created. Set the building and room number, '
-                      'then add the equipment.'
+                      'then add your equipment.'
                 : 'New config created from template.',
           ),
         ),
@@ -1038,9 +1038,9 @@ class _MainDashboardState extends State<MainDashboard> {
       // backup, and the edits they wanted back are on the real history.
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text(
-          'This room already matches the saved backup, so there is nothing to '
+          'This room already matches the saved backup, so there\'s nothing to '
           'revert to. To step back through your edits, use Undo (Ctrl+Z) or '
-          'the Undo button on the page you are editing.',
+          'the Undo button on the page you\'re editing.',
         ),
       ));
       return;
@@ -1070,8 +1070,8 @@ class _MainDashboardState extends State<MainDashboard> {
             children: [
               Text('Restoring $backupName rewrites both the file and what is '
                   'on screen. ${deltas.length} propert'
-                  '${deltas.length == 1 ? 'y' : 'ies'} would change - this '
-                  'includes anything you have edited since that save:'),
+                  '${deltas.length == 1 ? 'y' : 'ies'} would change, '
+                  'including anything you\'ve edited since that save:'),
               const SizedBox(height: 12),
               Expanded(
                 child: Container(
@@ -1113,9 +1113,9 @@ class _MainDashboardState extends State<MainDashboard> {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(ok
-          ? 'Restored $backupName - the file and the editor are back to the '
+          ? 'Restored $backupName. The file and the editor are back to the '
               'previous save.'
-          : 'Could not restore $backupName; nothing was changed.'),
+          : 'Couldn\'t restore $backupName. Nothing was changed.'),
       backgroundColor: ok ? Colors.green : Colors.orange.shade800,
     ));
   }
@@ -1415,14 +1415,14 @@ class _MainDashboardState extends State<MainDashboard> {
                       style: titleBarButtonStyle(context),
                       icon: titleBarIcon(Symbols.settings_backup_restore_rounded),
                       tooltip: provider.canUndoLastSave
-                          ? 'Revert to the saved backup - replace this room '
+                          ? 'Revert to the saved backup: replace this room '
                               'with '
                               '${provider.saveBackupPath.split(Platform.pathSeparator).last}'
-                              ', the copy taken before the last save. This is '
-                              'not Undo: it discards everything since that '
+                              ', the copy taken before the last save. It isn\'t '
+                              'Undo. It throws away everything since that '
                               'save.'
-                          : 'Revert to the saved backup - nothing has been '
-                              'saved over a local file yet',
+                          : 'Revert to the saved backup (nothing\'s been '
+                              'saved over a local file yet)',
                       onPressed: provider.canUndoLastSave
                           ? () => _undoLastSave(context, provider)
                           : null,
@@ -2016,7 +2016,7 @@ class _MainDashboardState extends State<MainDashboard> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'A room config, a project or a campus - it reads the file '
+                    'A room config, a project or a campus. It reads the file '
                     'and opens whichever it is.',
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: theme.disabledColor),
@@ -3114,7 +3114,7 @@ void _announceConversionAvailable(BuildContext context) {
       duration: const Duration(seconds: 8),
       content: const Text(
         'This file needs converting to the current format. The changes are '
-        'ready in memory - press Convert in the toolbar to review them.',
+        'ready in memory. Press Convert in the toolbar to look them over.',
       ),
       action: SnackBarAction(
         label: 'CONVERT',
@@ -3184,10 +3184,10 @@ void _showMigrationLogDialog(BuildContext context, List<String> logs) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                  "The loaded file was missing required fields for the current "
-                  "template. The following defaults were injected into memory. "
-                  "\"Use Original\" discards every change and edits the file "
-                  "exactly as it is on disk:"),
+                  "This file was missing fields the current template needs, "
+                  "so these defaults were filled in (in memory only). "
+                  "\"Use Original\" throws away every change and lets you edit "
+                  "the file exactly as it is on disk:"),
               const SizedBox(height: 16),
               Expanded(
                 child: Container(
@@ -3220,7 +3220,7 @@ void _showMigrationLogDialog(BuildContext context, List<String> logs) {
                 ),
               ),
               const SizedBox(height: 10),
-              const Text("Note: These changes are currently only in memory. Save the config to make them permanent.", 
+              const Text("These changes are only in memory for now. Save the config to keep them.", 
                 style: TextStyle(fontStyle: FontStyle.italic, fontSize: 12)),
             ],
           ),
@@ -3263,9 +3263,9 @@ void _showMigrationLogDialog(BuildContext context, List<String> logs) {
               if (ctx.mounted) Navigator.of(ctx).pop();
               messenger.showSnackBar(SnackBar(
                 content: Text(ok
-                    ? 'Changes discarded - editing the original file as-is.'
-                    : 'Could not reload the original file; the migrated '
-                        'version stays loaded.'),
+                    ? 'Changes discarded. You\'re editing the original file as it was.'
+                    : 'Couldn\'t reload the original file, so the converted '
+                        'version is still loaded.'),
                 backgroundColor: ok ? null : snackErrorFillOn(messenger),
               ));
             },
@@ -3992,8 +3992,8 @@ class AppearanceSettings extends StatelessWidget {
           decoration: const InputDecoration(
             labelText: 'Theme Style',
             helperText:
-                'Both styles use the accent color picked below. The sun/moon '
-                'button still toggles dark & light.',
+                'Both styles use the accent color you pick below. The sun/moon '
+                'button still switches between dark and light.',
             border: OutlineInputBorder(),
           ),
           initialValue: provider.themeStyle,
@@ -4035,7 +4035,7 @@ class AppearanceSettings extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(
-            'Colors highlights, chips, and toggles. Auto derives it from the accent color.',
+            'Colors highlights, chips and toggles. Auto works it out from the accent color.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
@@ -4073,12 +4073,11 @@ class AppearanceSettings extends StatelessWidget {
             decoration: InputDecoration(
               labelText: 'Interface Size',
               helperText: Platform.isMacOS
-                  ? 'This makes the whole app smaller or larger than macOS '
-                      'draws it. Pinch on the trackpad to change it too.'
-                  : 'The app fits itself to the screen, whatever the '
-                      'Windows display scaling is; this makes it smaller or '
-                      'larger on top of that. Pinch on a touchpad to change '
-                      'it too.',
+                  ? 'Makes the whole app smaller or larger than macOS '
+                      'draws it. You can pinch on the trackpad too.'
+                  : 'The app already fits itself to the screen, whatever your '
+                      'Windows display scaling is. This makes it smaller or '
+                      'larger on top of that. You can pinch on a touchpad too.',
               border: OutlineInputBorder(),
             ),
             initialValue: (current.isNotEmpty) ? current : null,
@@ -4192,7 +4191,7 @@ class AppSettingsView extends StatelessWidget {
           children: [
         const SizedBox(height: 10),
         Text(
-          'A log is written for each session and kept 30 days, in '
+          'Each session writes a log, and it\'s kept for 30 days in '
           '${AppLogger.logFolder}.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -4242,11 +4241,11 @@ class AppSettingsView extends StatelessWidget {
           title: const Text('Keep a recovery copy of unsaved work'),
           subtitle: const Text(
               'While a room or project has unsaved changes, the app keeps a '
-              'working copy of it - config, drawings, racks, plans and '
-              'estimate - in its own folder. Your files are never written to; '
-              'saving is what does that, and a save deletes the copy. If the '
-              'app closes without saving, the copy is offered back the next '
-              'time that file is opened, with a list of every difference.'),
+              'working copy of it (config, drawings, racks, plans and '
+              'estimate) in its own folder. It never writes to your files. '
+              'Only Save does that, and saving deletes the copy. If the app '
+              'closes before you save, you\'ll get the copy back the next '
+              'time you open that file, with a list of every difference.'),
           value: provider.autosaveEnabled,
           onChanged: (val) => provider.setAutosaveEnabled(val),
         ),
@@ -4255,10 +4254,10 @@ class AppSettingsView extends StatelessWidget {
           key: const ValueKey('catalog_autosave'),
           title: const Text('Save the catalog automatically'),
           subtitle: Text([
-            'Saves the device catalog itself on the same clock when it has '
-                'changes - no Save press needed. It merges with whatever '
-                'others have saved, the same as Save. It waits while a '
-                'changed entry has no category, so Save can ask for one.',
+            'Saves the device catalog on the same clock whenever it has '
+                'changes, so you don\'t have to press Save. It merges with '
+                'whatever others have saved, just like Save. If a changed '
+                'entry has no category it waits, so Save can ask you for one.',
             if (provider.catalogAutosaveNote.isNotEmpty)
               provider.catalogAutosaveNote
             else if (provider.lastCatalogAutosaveAt != null)
@@ -4317,8 +4316,8 @@ class AppSettingsView extends StatelessWidget {
                     duration: const Duration(seconds: 6),
                     content: Text(folder.isEmpty
                         ? (provider.lastAutosaveError.isEmpty
-                            ? 'Everything is saved - there is nothing a '
-                                'recovery copy would hold.'
+                            ? 'Everything\'s saved, so there\'s nothing for a '
+                                'recovery copy to hold.'
                             : 'The recovery copy failed: '
                                 '${provider.lastAutosaveError}')
                         : 'Recovery copy written to $folder'),
@@ -4349,7 +4348,7 @@ class AppSettingsView extends StatelessWidget {
         Text(
           '${autosaveStatusLine(provider)}\n'
           'Recovery copies live in ${provider.autosaveFolder}, one folder '
-          'per file, and each is deleted as soon as its document is saved.',
+          'per file. Each one\'s deleted as soon as you save its document.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
           ],
@@ -4528,8 +4527,8 @@ class AppSettingsView extends StatelessWidget {
                   helperText:
                       'Active catalog: ${provider.avDeviceLibrary.source} - '
                       '${provider.avDeviceLibrary.customCount} priced entries. '
-                      'Put it on a shared drive to keep one price list for '
-                      'everybody; saves merge rather than overwrite.',
+                      'Put it on a shared drive and everyone works from one '
+                      'price list. Saves merge, so nobody overwrites anybody.',
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.file_open),
@@ -4597,8 +4596,8 @@ class AppSettingsView extends StatelessWidget {
                       'Blank = av_flow_rules.json in the Root Folder / next to '
                       'the app',
                   helperText:
-                      'Active rules: ${provider.flowRules.source}. Edited on '
-                      'the Flow Rules tab; with no file at all the app draws '
+                      'Active rules: ${provider.flowRules.source}. You edit them on '
+                      'the Flow Rules tab. With no file at all, the app draws '
                       'with its built-in rules.',
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
@@ -4750,8 +4749,8 @@ class AppSettingsView extends StatelessWidget {
           title: const Text('Fill missing device defaults when loading'),
           subtitle: const Text(
               'Adds properties from ui_schema.json "device_defaults" that a '
-              'loaded config\'s devices are missing (e.g. DSP audio groups). '
-              'Additions are listed in the load acknowledgement - nothing is '
+              'loaded config\'s devices are missing (DSP audio groups, for example). '
+              'You\'ll see them listed when the file loads, and nothing\'s '
               'saved until you export or apply.'),
           value: provider.fillDeviceDefaultsOnLoad,
           onChanged: (val) => provider.setFillDeviceDefaultsOnLoad(val),
@@ -4764,10 +4763,10 @@ class AppSettingsView extends StatelessWidget {
         SwitchListTile(
           title: const Text('Confirm before deleting settings'),
           subtitle: const Text(
-              'Ask before a trash button removes a property from the config '
+              'Asks before a trash button removes a property from the config '
               '(Devices & System tabs), and before the Delete key removes a '
-              'device from the signal flow. Turn off for one-click deletes - '
-              '"Check Defaults" can re-add anything removed by mistake.'),
+              'device from the signal flow. Turn it off for one-click deletes. '
+              'If you remove something by mistake, "Check Defaults" can add it back.'),
           value: provider.confirmBeforeDelete,
           onChanged: (val) => provider.setConfirmBeforeDelete(val),
         ),
@@ -4806,8 +4805,8 @@ class AppSettingsView extends StatelessWidget {
               labelText: 'How deep to look for room configs',
               helperText:
                   'Sub-folders under the folder you point at. Raise it if '
-                  'each room keeps its config further down (e.g. '
-                  '101/code/upload_to_root); lower it if a scan comes back '
+                  'each room keeps its config further down (like '
+                  '101/code/upload_to_root). Lower it if a scan comes back '
                   'with backup copies.',
               helperMaxLines: 4,
               border: OutlineInputBorder(),
@@ -4859,8 +4858,8 @@ class AppSettingsView extends StatelessWidget {
                       'Blank = "devices" sub-folder of the Root Folder. '
                       '${provider.availableModules.length} module'
                       '${provider.availableModules.length == 1 ? '' : 's'} '
-                      'read. Drivers are parsed once, so re-read them after '
-                      'editing one.',
+                      'read. Drivers are only parsed once, so re-read them after '
+                      'you edit one.',
                   helperMaxLines: 3,
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
@@ -4922,7 +4921,7 @@ class AppSettingsView extends StatelessWidget {
           value: provider.deployTemplatePath,
           decoration: InputDecoration(
             labelText: 'Deployment Template Folder',
-            helperText: 'The ControlScript template (with local_build.py). Remembered from the open room too.',
+            helperText: 'The ControlScript template (with local_build.py). It\'s also picked up from the open room.',
             helperMaxLines: 2,
             border: const OutlineInputBorder(),
             suffixIcon: IconButton(
@@ -4972,7 +4971,7 @@ class AppSettingsView extends StatelessWidget {
             hintText: provider.effectiveDocumentationPath,
             helperText: 'Blank = "documentation" sub-folder of the '
                 'Root Folder. Each manual is '
-                'named after its python module, e.g. '
+                'named after its python module, like '
                 'extr_dsp_DMP_64_Plus_Series.pdf',
             helperMaxLines: 3,
             border: const OutlineInputBorder(),
@@ -5025,7 +5024,7 @@ class AppSettingsView extends StatelessWidget {
             labelText: 'Manuals Folder (device manuals)',
             hintText: provider.effectiveManualsFolder,
             helperText: 'Blank = the file share, or the Root Folder\'s manuals '
-                'folder when the share cannot be reached. Holds '
+                'folder when the share can\'t be reached. Holds '
                 'catalog\\manuals.json and files\\.',
             border: const OutlineInputBorder(),
             suffixIcon: IconButton(
@@ -5271,9 +5270,9 @@ class AppSettingsView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Every catalog entry carries both prices. A price typed on a room '
-          'still wins over either; a line the catalog can only price at the '
-          'other tier is flagged on the estimate rather than quietly costed.',
+          'Every catalog entry has both prices. A price you type on a room '
+          'still beats either one. If the catalog can only price a line at the '
+          'other tier, the estimate flags it instead of quietly costing it.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
           ],
@@ -5287,7 +5286,7 @@ class AppSettingsView extends StatelessWidget {
           children: [
         const Text(
             'SFTP settings used for every processor transfer. The defaults are '
-            'the Extron standards - only change them for nonstandard hardware.'),
+            'Extron\'s standards. Only change them for nonstandard hardware.'),
         const SizedBox(height: 20),
         Row(
           children: [
@@ -5344,9 +5343,9 @@ class AppSettingsView extends StatelessWidget {
           onChanged: (val) => provider.setUseDefaultProcessorPassword(val),
           title: const Text('Autofill the processor password'),
           subtitle: const Text(
-              'Pre-fills the password in the SFTP upload/download dialogs. '
-              'Kept in the Windows credential store, not in app_config.json - '
-              'turning this off deletes it again.'),
+              'Fills in the password in the SFTP upload/download dialogs. '
+              'It\'s kept in the Windows credential store, not in app_config.json, '
+              'and turning this off deletes it.'),
         ),
         if (provider.useDefaultProcessorPassword) ...[
           const SizedBox(height: 8),
@@ -5380,10 +5379,10 @@ class AppSettingsView extends StatelessWidget {
             style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
         Text(
-          'Set the places up once and every delivery on every job can be '
-          'filed against one of them in a click, instead of the same dock '
-          'being typed four ways. A delivery can still be logged somewhere '
-          'that is not on the list.',
+          'Set the places up once and you can file every delivery on every job '
+          'against one of them in a click, instead of typing the same dock '
+          'four different ways. You can still log a delivery somewhere '
+          'that isn\'t on the list.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -5477,7 +5476,7 @@ class AppSettingsView extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Set the companies up once and every new job starts with them on '
-          'its Quotes tab, instead of the same directory being retyped per '
+          'its Quotes tab, so you aren\'t retyping the same directory for each '
           'building. A job can still add, rename or drop any vendor it likes.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -5581,9 +5580,9 @@ class AppSettingsView extends StatelessWidget {
           subtitle: Text(
             'While a room, project or the catalog is open, a small note in a '
             '".editing" folder beside it tells other copies of the app you '
-            'have it open (as ${provider.collab.me.user}). Their names appear '
-            'on the banner, and when one of them saves you are offered their '
-            'changes to merge - Save merges them too.',
+            'have it open (as ${provider.collab.me.user}). Their names show up '
+            'on the banner, and when one of them saves, you\'re offered their '
+            'changes to merge. Save merges them too.',
           ),
           value: provider.collabEnabled,
           onChanged: provider.setCollabEnabled,
@@ -5624,8 +5623,8 @@ class AppSettingsView extends StatelessWidget {
         Text(
           'Sign in with your Google account to upload workbooks to Google '
           'Sheets and to publish a project to its live Google Sheet and read '
-          'changes back. Only Sheets this app makes, or that are shared with '
-          'you, are touched.',
+          'changes back. It only touches Sheets this app made or that are '
+          'shared with you.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
@@ -5654,8 +5653,8 @@ class AppSettingsView extends StatelessWidget {
             provider.googleClientId.trim().isNotEmpty
                 ? 'In use instead of the built-in sign-in'
                 : kBuiltInGoogleClientId.isNotEmpty
-                    ? 'Not needed - leave blank to use the built-in sign-in'
-                    : 'Needed - this copy has no built-in sign-in',
+                    ? 'Not needed. Leave it blank to use the built-in sign-in'
+                    : 'Needed, because this copy has no built-in sign-in',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           children: [
@@ -5712,8 +5711,8 @@ class AppSettingsView extends StatelessWidget {
           ),
           decoration: const InputDecoration(
             labelText: 'Google OAuth client secret',
-            helperText: 'Desktop-app clients are issued one; it is not a '
-                'password and is stored with the other settings.',
+            helperText: 'Google issues one to desktop-app clients. It isn\'t a '
+                'password, so it\'s stored with the other settings.',
             border: OutlineInputBorder(),
           ),
           initialValue: provider.googleClientSecret,
@@ -5792,10 +5791,10 @@ class _DefaultPasswordFieldState extends State<_DefaultPasswordField> {
       decoration: InputDecoration(
         labelText: 'Default Processor Password',
         helperText: _saveFailed
-            ? 'Could not save to the Windows credential store - the password '
-                'is in use for this session only.'
+            ? 'Couldn\'t save to the Windows credential store, so the password '
+                'only lasts for this session.'
             : 'Stored in the Windows credential store, encrypted for your user '
-                'account - never in app_config.json.',
+                'account. It\'s never written to app_config.json.',
         helperMaxLines: 2,
         helperStyle:
             _saveFailed ? TextStyle(color: Colors.red.shade400) : null,
@@ -6061,7 +6060,7 @@ class _ProcessorSftpDialogState extends State<ProcessorSftpDialog> {
                     const SizedBox(height: 4),
                     Text(
                       _extraFilePath.isEmpty
-                          ? 'None selected - only config.json will be uploaded.'
+                          ? 'None selected, so only config.json will be uploaded.'
                           : 'Will also upload: ${_extraFilePath.split(Platform.pathSeparator).last}'
                               '${_extraFromBuild ? ' (from the last build)' : ''}',
                       style: TextStyle(
@@ -6264,14 +6263,14 @@ class FirstRunSetupDialog extends StatelessWidget {
             children: [
               const Text(
                 'The Root Folder starts as the shared Configurator_Files folder on '
-                'the file server when it can be reached, else the app\'s own folder. '
-                'Press Set to file server to use the shared files everybody edits, '
+                'the file server if it can be reached, or the app\'s own folder if not. '
+                'Press Set to file server to use the shared files the whole team edits, '
                 'or pick another Root '
-                'Folder - every file found inside it is detected automatically. Use '
+                'Folder and the app finds every file inside it. Use '
                 'Browse on any row where a file lives somewhere else. '
-                'Green = found at the shown location, red = not found (you can still '
-                'finish and set it later in App Config). Choices are saved immediately, '
-                'and this dialog will not appear again after you finish.',
+                'Green means it was found where shown, red means it wasn\'t (you can still '
+                'finish and set it later in App Config). Your choices save right away, '
+                'and you won\'t see this dialog again once you finish.',
               ),
               const SizedBox(height: 14),
               const _FileServerBox(),
@@ -6516,8 +6515,8 @@ class _FileServerBoxState extends State<_FileServerBox> {
         messenger,
         const SnackBar(
           content: Text(
-            'Set to the file server, but it cannot be reached right now - '
-            'check the network connection.',
+            'Set to the file server, but it can\'t be reached right now. '
+            'Check your network connection.',
           ),
         ),
       );
@@ -6569,7 +6568,7 @@ class _FileServerBoxState extends State<_FileServerBox> {
                       ? 'Reachable. The app works from its own folder until '
                             'you set this.'
                       : 'Not reachable from this computer. The app works '
-                            'from its own folder; set this once you are on '
+                            'from its own folder for now. Set this once you\'re on '
                             'the network.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: scheme.onSecondaryContainer,
@@ -6871,8 +6870,8 @@ class _DeploymentTargetDialog extends StatelessWidget {
         child: ProcessorSearchField(
           label: 'Select Room Deployment',
           helperText:
-              'Search by building name, code, room number, or IP - '
-              'rooms from processors.json, names from buildings.json. '
+              'Search by building name, code, room number or IP. '
+              'Rooms come from processors.json, names from buildings.json. '
               'The X in the field clears the target.',
           initialProcessor: provider.selectedProcessor,
           onSelected: (proc) => provider.selectProcessor(proc),
@@ -6898,9 +6897,9 @@ Future<void> _useSharedFolder(
         '${AppStateProvider.kSharedRootFolder}\n\n'
         'and every file and folder chosen elsewhere in Settings (modules, '
         'catalog, processors, buildings, template, rules, vendors, delivery '
-        'locations, manuals, spec sheets, class schedule) is cleared so it is '
-        'read from there. Labor rates and base costs are reloaded from it too. '
-        'The log folder is not changed.',
+        'locations, manuals, spec sheets, class schedule) is cleared so it\'s '
+        'read from there. Labor rates and base costs reload from it too. '
+        'The log folder stays as it is.',
       ),
       actions: [
         TextButton(
@@ -6924,8 +6923,8 @@ Future<void> _useSharedFolder(
     SnackBar(
       content: Text(reachable
           ? 'All settings now use the shared folder.'
-          : 'All settings now use the shared folder, but it cannot be '
-              'reached right now - check the network connection.'),
+          : 'All settings now use the shared folder, but it can\'t be '
+              'reached right now. Check your network connection.'),
     ),
   );
 }
@@ -7348,7 +7347,7 @@ class _AgentApiSettingsState extends State<_AgentApiSettings> {
         const SizedBox(height: 4),
         Text(
           'Lets an AI agent or script on this PC read and fill in the open '
-          'room, its estimate and the project, as if typed here. Only this '
+          'room, its estimate and the project, as if you\'d typed it here. Only this '
           'PC can connect, and only with the key in agent_api.json in the '
           'settings folder. Guide: documentation/AGENT_API.md.',
           style: small,
@@ -7478,7 +7477,7 @@ class _GoogleSignInRowState extends State<_GoogleSignInRow> {
         Expanded(
           child: Text(
             !provider.hasGoogleClient
-                ? 'Google sign-in is not available in this copy - see '
+                ? 'Google sign-in isn\'t available in this copy. See '
                     'Advanced below.'
                 : signedIn
                     ? 'Signed in to Google.'

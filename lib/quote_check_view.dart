@@ -92,7 +92,7 @@ class QuoteReadingSummary extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            '$says${math > 0 ? ' $math line${math == 1 ? '' : 's'} do not '
+            '$says${math > 0 ? ' $math line${math == 1 ? ' doesn\'t' : 's don\'t'} '
                       'multiply out.' : ''} '
             '(${reading.readBy.label.toLowerCase()})',
             style: theme.textTheme.bodySmall,
@@ -136,7 +136,7 @@ class QuoteCheckDialog extends StatelessWidget {
     if (rfq == null || bid == null || reading == null) {
       return AlertDialog(
         title: Text('$vendorName\'s quote'),
-        content: const Text('This quote has not been read.'),
+        content: const Text('This quote hasn\'t been read.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -335,7 +335,7 @@ class QuoteCheckDialog extends StatelessWidget {
               if (parts.isEmpty)
                 Text(
                   'The package has no parts on the job to check against, so '
-                  'only the quote\'s own math is checked.',
+                  'all this checks is the quote\'s own math.',
                   style: theme.textTheme.bodySmall?.copyWith(color: muted),
                 )
               else

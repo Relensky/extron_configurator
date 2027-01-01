@@ -38,36 +38,37 @@ import 'responsive.dart' show kFloatingButtonClearance;
 /// The families, in the order the routing pass uses them.
 enum _RuleSection {
   sourceBoxes('Source boxes', Icons.input,
-      'Boxes the config mentions but never describes - the room PC, the doc '
-          'cam, the laptop at a plate. Each rule says what one of them is.'),
+      'Boxes the config mentions but never describes, like the room PC, the '
+          'doc cam or the laptop at a plate. Each rule says what one of them '
+          'is.'),
   sourceDevices('Source devices', Icons.videocam,
       'An input the config already has a device block for. The box is on the '
-          'canvas; only the cable is missing.'),
+          'canvas, and only the cable is missing.'),
   destinationDevices('Display outputs', Icons.tv,
       'Which display block an output key feeds.'),
   destinationBoxes('Destination boxes', Icons.speaker,
       'The same idea at the other end of the matrix: a confidence monitor, '
           'the assisted-listening transmitter.'),
   captureDestinations('Capture', Icons.cameraswitch,
-      'Where the capture feed lands - whichever of these boxes this room was '
+      'Where the capture feed lands: whichever of these boxes this room was '
           'built with.'),
   extenders('Extenders and converters', Icons.settings_ethernet,
-      'When the two ends of a run do not take the same cable, this is the box '
-          'that goes between them - a DTP receiver for the distance, a VGA or '
-          'USB-C converter for the format. A pair with no rule here is '
-          'reported rather than drawn.'),
+      'When the two ends of a run don\'t take the same cable, this is the box '
+          'that goes between them: a DTP receiver for the distance, or a VGA '
+          'or USB-C converter for the format. A pair with no rule here gets '
+          'reported, not drawn.'),
   usbSwitchers('USB switchers', Icons.usb,
-      'What is plugged into each port of a USB switcher. Nothing in the '
-          'config says, so this does.'),
+      'What\'s plugged into each port of a USB switcher. The config doesn\'t '
+          'say, so this does.'),
   expansion('Expansion bus', Icons.link,
       'Words on a connector label that mean "expansion bus".'),
   outletAliases('Outlet names', Icons.power,
-      'Outlet labels that name a device outright, whatever else on the '
+      'Outlet labels that name a device directly, whatever else on the '
           'drawing answers to the word.'),
   screens('Projection screens', Icons.aspect_ratio,
-      'What a projection screen\'s motor control runs to, tried from the top: '
-          'the first one free in the room is used. Switch one off and it is '
-          'never used; a wall switch is placed beside the screen.');
+      'What a projection screen\'s motor control runs to, tried from the top. '
+          'The first one free in the room gets used. Switch one off and it\'s '
+          'never used. A wall switch goes beside the screen.');
 
   final String label;
   final IconData icon;
@@ -106,7 +107,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
     final provider = context.read<AppStateProvider>();
     final saved = await provider.saveFlowRules();
     if (saved.isEmpty) {
-      _snack('Could not save the flow rules.', error: true);
+      _snack('Couldn\'t save the flow rules.', error: true);
       return;
     }
     setState(() => _dirty = false);
@@ -120,8 +121,8 @@ class _FlowRulesViewState extends State<FlowRulesView> {
         title: const Text('Back to the built-in rules?'),
         content: const Text(
           'Every family goes back to the rules the app ships with, and '
-          'anything you have added or changed here is lost.\n\n'
-          'Nothing is written to disk until you press Save - so if this turns '
+          'you\'ll lose anything you\'ve added or changed here.\n\n'
+          'Nothing\'s written to disk until you press Save. If this turns '
           'out to be the wrong idea, Reload from file brings your own rules '
           'back.',
         ),
@@ -532,12 +533,12 @@ class _FlowRulesViewState extends State<FlowRulesView> {
   /// stands in) but is nearly always a typo.
   String? _modelWarning(AppStateProvider provider, String model) {
     if (model.trim().isEmpty) {
-      return 'No model yet, so this box will be drawn with no connectors '
+      return 'No model yet, so this box gets drawn with no connectors '
           'on it.';
     }
     if (provider.avDeviceLibrary.templateForModel(model) != null) return null;
     return 'The catalog does not carry "$model" yet. The box still draws, '
-        'using the generic connectors for its family, but it will not be '
+        'using the generic connectors for its family, but it won\'t be '
         'priced.';
   }
 
@@ -641,7 +642,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
   Widget _aliasTile(FlowRules rules, String name, String prefix) => _tile(
         key: ValueKey('flow_rule_alias_$name'),
         title: '"$name"',
-        subtitle: 'An outlet with this name is $prefix - no scoring, no tie.',
+        subtitle: 'An outlet with this name is $prefix. No scoring, no tie.',
         onEdit: () => _editAlias(rules, name, prefix),
         onDelete: () => _apply(rules.copyWith(
           outletAliases: {
@@ -710,8 +711,8 @@ class _FlowRulesViewState extends State<FlowRulesView> {
                           'input_pc or output_monitor_1.'),
                   _field(label, 'Name on the drawing', ''),
                   _field(model, 'Catalog model',
-                      'The catalog entry to use - that is where its '
-                          'connectors, price and rack height come from.'),
+                      'The catalog entry to use. Its connectors, price and '
+                          'rack height come from there.'),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: zone,
@@ -744,7 +745,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
                     ),
                     _field(unless, 'Not in a room that has',
                         'Leave blank for most boxes. A room with one of these '
-                            'gets no box from this rule - the speakers are '
+                            'gets no box from this rule. For the speakers it\'s '
                             'DSPDEVICE_, because a room with a DSP carries its '
                             'program audio on the expansion bus instead.'),
                   ],
@@ -752,7 +753,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Not on the quote'),
                     subtitle: const Text(
-                        'Tick this for something the room is not buying, like '
+                        'Tick this for something the room isn\'t buying, like '
                         'the presenter’s own laptop.'),
                     value: excluded,
                     onChanged: (v) => setLocal(() => excluded = v),
@@ -776,7 +777,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
     );
     if (saved != true || !mounted) return;
     if (key.text.trim().isEmpty) {
-      _snack('Give the rule a config key - without one it never does '
+      _snack('Give the rule a config key. Without one it never does '
           'anything.', error: true);
       return;
     }
@@ -891,7 +892,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
                   ),
                   const SizedBox(height: 12),
                   _field(id, 'Rule id',
-                      'Something short that will not change - the box this '
+                      'Something short that won\'t change. The box this '
                           'places is named after it (rx, tx).'),
                   _field(label, 'Name on the drawing', ''),
                   _field(model, 'Catalog model', ''),
@@ -1039,7 +1040,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
                 Text(
                   'One line per port, in port order: the first line is '
                   'DEVICE 1 (or HOST 1), the second is DEVICE 2, and so on. '
-                  'Leave a line blank to leave that port empty - the ports '
+                  'Leave a line blank to leave that port empty. The ports '
                   'below it stay where they are.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
@@ -1101,7 +1102,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
         content: SizedBox(
           width: 420,
           child: _field(word, 'Word on the connector label',
-              'Matched as a whole word, so EXP does not also match EXPO.'),
+              'Matched as a whole word, so EXP doesn\'t also match EXPO.'),
         ),
         actions: [
           TextButton(
@@ -1139,7 +1140,7 @@ class _FlowRulesViewState extends State<FlowRulesView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _field(name, 'The whole outlet label',
-                  'Matched in full, and case does not matter. "Switch" '
+                  'Matched in full, and case doesn\'t matter. "Switch" '
                       'settles that word and leaves "USB Switch" alone.'),
               _field(target, 'The device it means',
                   'A family prefix like SWITCHERDEVICE_, or one block.'),

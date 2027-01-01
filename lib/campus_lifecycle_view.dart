@@ -94,7 +94,7 @@ Future<void> showCampusLifecycle(BuildContext context) async {
         ScaffoldMessenger.of(context),
         SnackBar(
           content: Text(
-            'This job is on ${path.basename(remembered)}, which could not be '
+            'This job is on ${path.basename(remembered)}, which couldn\'t be '
             'read: $e',
           ),
         ),
@@ -499,7 +499,7 @@ class _CampusViewState extends State<_CampusView> {
       showTimedSnackBar(
         messenger,
         SnackBar(
-          content: Text('The campus could not be saved: $e'),
+          content: Text('The campus couldn\'t be saved: $e'),
           backgroundColor: snackErrorFillOn(messenger),
         ),
       );
@@ -541,7 +541,7 @@ class _CampusViewState extends State<_CampusView> {
               '${result.written} job${result.written == 1 ? '' : 's'} now open '
                   'this campus from their own Campus button.',
             if (result.failed.isNotEmpty)
-              'These could not be told: ${result.failed.join(', ')}.',
+              'These couldn\'t be told: ${result.failed.join(', ')}.',
           ].join(' '),
         ),
       ),
@@ -653,7 +653,7 @@ class _CampusViewState extends State<_CampusView> {
             content: Text(
               provider.lastOpenError.isNotEmpty
                   ? provider.lastOpenError
-                  : '${path.basename(file)} could not be opened.',
+                  : '${path.basename(file)} couldn\'t be opened.',
             ),
           ),
         );
@@ -1289,7 +1289,7 @@ class _EmptyCampus extends StatelessWidget {
         children: [
           Text(
             'Put some jobs on the campus.\n\n'
-            'Every project you add is read off disk, priced and aged the way '
+            'Every project you add is read off disk, priced and aged just like '
             'its own Project tab would do it, and laid on one calendar beside '
             'the others. Nothing here opens a job or writes to one.',
             textAlign: TextAlign.center,
@@ -1395,8 +1395,8 @@ class _CampusHeadline extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               '${campus.undated} item${campus.undated == 1 ? '' : 's'} across '
-              'the campus have no install date, so they fall due in no year on '
-              'this sheet and are in none of these figures.',
+              'the campus have no install date, so they don\'t fall due in any year on '
+              'this sheet and aren\'t in any of these figures.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -1578,8 +1578,8 @@ class _CampusYearGridState extends State<CampusYearGrid> {
         SizedBox(height: gridMetric(context, 4)),
         Text(
           'What each building has falling due in each year, and the campus '
-          'total under it. The bar is that total against the worst year on '
-          'the sheet, which is the year a phased plan exists to flatten.',
+          'total under it. The bar shows that total against the worst year on '
+          'the sheet. That\'s the year a phased plan is there to flatten.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -2033,8 +2033,8 @@ class CampusPlanSheet extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 '${campus.undated} item${campus.undated == 1 ? '' : 's'} '
-                'across the campus have no install date, so they fall due in '
-                'no year on this sheet and are in none of the figures above.',
+                'across the campus have no install date, so they don\'t fall due in '
+                'any year on this sheet and aren\'t in any of the figures above.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -2369,7 +2369,7 @@ class _JobList extends StatelessWidget {
                   IconButton(
                     key: ValueKey('campus_rooms_${path.basename(j.path)}'),
                     tooltip: 'Rooms with no config: add them to this building '
-                        'so they are on the plan',
+                        'so they\'re on the plan',
                     icon: const Icon(Icons.add_home_outlined, size: 18),
                     onPressed: () => onManualRooms(j.path, j.name),
                   ),

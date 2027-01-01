@@ -133,7 +133,7 @@ Future<void> addCatalogEntryToRoom(
       duration: const Duration(seconds: 5),
       content: Text(
         added < 0
-            ? 'That room\'s cost file could not be written - nothing was added.'
+            ? 'Couldn\'t write that room\'s cost file, so nothing was added.'
             : '${entry.model} added to ${pick.name}.',
       ),
     ),

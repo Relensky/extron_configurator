@@ -90,7 +90,7 @@ class MacShare {
       problem = null;
       return;
     }
-    problem = 'The CTS share is not connected. On campus Wi-Fi or the VPN, '
+    problem = 'The CTS share isn\'t connected. On campus Wi-Fi or the VPN, '
         'connect to $smbUrl in Finder (Go > Connect to Server).';
     if (!simulateNoShare) unawaited(_mountInBackground());
   }

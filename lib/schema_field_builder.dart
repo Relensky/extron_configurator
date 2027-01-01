@@ -155,7 +155,7 @@ class SchemaFieldBuilder {
       decoration: InputDecoration(
         labelText: label,
         helperText: sources.isEmpty
-            ? 'This room has no sources filled in yet - set the input_ keys '
+            ? 'This room has no sources filled in yet. Set the input_ keys '
                 'on the System tab'
             : spec?.helperText,
         helperMaxLines: 3,
@@ -283,7 +283,7 @@ class SchemaFieldBuilder {
             labelColor == null ? null : TextStyle(color: labelColor),
         floatingLabelBehavior: FloatingLabelBehavior.always,
         helperText: sources.isEmpty
-            ? 'This room has no sources filled in yet - set the input_ keys '
+            ? 'This room has no sources filled in yet. Set the input_ keys '
                 'on the System tab'
             : incomplete
                 ? 'A substitution with no source on the right leaves this '
@@ -302,7 +302,7 @@ class SchemaFieldBuilder {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                'No substitutions - this screen shows whatever the room '
+                'No substitutions. This screen shows whatever the room '
                 'selected.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -448,7 +448,7 @@ class SchemaFieldBuilder {
       decoration: _decoration(label, spec.helperText,
           mismatch: valueMismatch || conflict != null,
           mismatchText: valueMismatch
-              ? 'Value "$current" is not in the schema options - pick a valid option'
+              ? 'Value "$current" isn\'t in the schema options. Pick a valid option'
               : conflict,
           labelColor: _originColor(context, provider, sectionKey, fieldKey)),
       items: options
@@ -569,13 +569,13 @@ class SchemaFieldBuilder {
         final List<String> states = snapshot.data ?? [];
         final String helper;
         if (moduleName.isEmpty) {
-          helper = "Select a Python module first - options come from its '$command' command";
+          helper = "Select a Python module first. The options come from its '$command' command";
         } else if (states.isNotEmpty) {
           helper = "${states.length} states from '$command' in $moduleName.py";
         } else if (snapshot.connectionState == ConnectionState.waiting) {
           helper = 'Parsing $moduleName.py...';
         } else {
-          helper = "Command '$command' not found in $moduleName.py - type the value manually";
+          helper = "Command '$command' not found in $moduleName.py, so type the value yourself";
         }
 
         // MISMATCH: the value isn't a state this module implements — the state
@@ -616,7 +616,7 @@ class SchemaFieldBuilder {
               decoration: _decoration('$label (type or select)', helper,
                   mismatch: valueMismatch,
                   mismatchText: '"$current" is not a \'$command\' state in '
-                      '$moduleName.py - pick one of the '
+                      '$moduleName.py. Pick one of the '
                       '${states.length} it supports, or add it to the module',
                   labelColor:
                       _originColor(context, provider, sectionKey, fieldKey)),
@@ -666,7 +666,7 @@ class SchemaFieldBuilder {
       decoration: _decoration(label, spec.helperText,
           mismatch: valueMismatch || conflict != null,
           mismatchText: valueMismatch
-              ? 'Combined value "$currentComboKey" (${writes.join(' + ')}) is not in the schema options - pick a valid option'
+              ? 'Combined value "$currentComboKey" (${writes.join(' + ')}) isn\'t in the schema options. Pick a valid option'
               : conflict,
           labelColor: _originColor(context, provider, sectionKey, fieldKey)),
       items: options
@@ -712,7 +712,7 @@ class SchemaFieldBuilder {
     if (isUnknown) {
       trailing.add(IconButton(
         icon: Icon(Icons.warning_amber_rounded, color: Colors.red.shade400),
-        tooltip: 'This key is not defined in the UI schema',
+        tooltip: 'This key isn\'t defined in the UI schema',
         onPressed: () {
           showDialog(
             context: context,
@@ -723,8 +723,8 @@ class SchemaFieldBuilder {
                 Expanded(child: Text(key)),
               ])),
               content: Text(
-                  'The key "$key" is not defined in ui_schema.json (or the '
-                  'built-in dictionary), so it is rendered as a plain field '
+                  'The key "$key" isn\'t defined in ui_schema.json (or the '
+                  'built-in dictionary), so it shows as a plain field '
                   'with no description or validation.\n\n'
                   'To fix: add an entry for "$key" under "fields" in '
                   'ui_schema.json (label, description, type, options...), '
@@ -1008,7 +1008,7 @@ class _SyncedTextFieldState extends State<_SyncedTextField> {
 
     final String displayValue = _display(widget.value);
     String? helper = widget.isUnknown
-        ? 'Not in UI schema - add "${widget.fieldKey}" to ui_schema.json'
+        ? 'Not in the UI schema. Add "${widget.fieldKey}" to ui_schema.json'
         : widget.spec?.helperText;
     if (!widget.isUnknown && displayValue.contains('\n')) {
       helper = helper == null

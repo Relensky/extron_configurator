@@ -88,10 +88,10 @@ class _ConversionPreviewDialogState extends State<_ConversionPreviewDialog> {
           children: [
             Text(
               conflictCount == 0
-                  ? 'Review what the conversion did. Reject anything you want '
-                      'kept as it was in the loaded file.'
+                  ? 'Here\'s what the conversion did. Reject anything you want '
+                      'kept the way it was in the loaded file.'
                   : '$conflictCount propert${conflictCount == 1 ? 'y was' : 'ies were'} '
-                      'dropped as invalid where they sat - those are struck '
+                      'dropped as invalid where they sat. They\'re struck '
                       'through on the left and flagged on the right.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -228,7 +228,7 @@ class _ConversionPreviewDialogState extends State<_ConversionPreviewDialog> {
         ));
         spans.add(TextSpan(
           text: '   // removed'
-              '${removed.conflictReason == null ? '' : ' — ${removed.conflictReason}'}',
+              '${removed.conflictReason == null ? '' : ': ${removed.conflictReason}'}',
           style: mono.copyWith(color: colors.punctuation, fontStyle: FontStyle.italic),
         ));
         punct('\n');

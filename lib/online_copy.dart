@@ -277,7 +277,7 @@ String onlineFreshnessText(DateTime? published, {DateTime? asOf}) {
     <= 0 => 'Published today.',
     1 => 'Published yesterday.',
     < 14 => 'Published $days days ago.',
-    _ => 'Published $days days ago - the copy people are reading is stale.',
+    _ => 'Published $days days ago. The copy people are reading is stale.',
   };
 }
 

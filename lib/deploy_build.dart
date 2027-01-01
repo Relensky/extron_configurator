@@ -274,7 +274,7 @@ Future<int> runLocalBuild(
     }
   }
   if (process == null) {
-    onLine('Python was not found. Install Python 3 so "python" or "py" '
+    onLine('Couldn\'t find Python. Install Python 3 so "python" or "py" '
         'runs from a command prompt, then build again.');
     return -1;
   }
@@ -629,7 +629,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'These do not match the room\'s project JSON, config, '
+          'These don\'t match the room\'s project JSON, config, '
           'processors.json, GUI or WhereUsed sheet:',
           style: TextStyle(fontWeight: FontWeight.bold, color: error),
         ),
@@ -951,7 +951,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           try {
             text = utf8.decode(files[at].readAsBytesSync(), allowMalformed: true);
           } catch (e) {
-            text = 'Could not read ${files[at].path}: $e';
+            text = 'Couldn\'t read ${files[at].path}: $e';
           }
           final mono = theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace');
           final screen = MediaQuery.sizeOf(ctx);
@@ -1110,9 +1110,9 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
             'keep waiting.');
         unawaited(widget.notify(
           '$room may be stuck in CSDU',
-          'Nothing from CSDU for ${_clock(now.difference(_lastNews))}. Keep '
-              'waiting in Build for deployment within '
-              '${_clock(widget.stallAnswer)}, or the room is stopped.',
+          'Nothing from CSDU for ${_clock(now.difference(_lastNews))}. Choose '
+              'to keep waiting in Build for deployment within '
+              '${_clock(widget.stallAnswer)}, or the room gets stopped.',
         ));
         return;
       }
@@ -2053,7 +2053,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
         _copiedTo[r] = await copyBuiltRoom(root, r, dest);
       } catch (e, stack) {
         AppLogger.logError('Copy of built $r to $dest failed', e, stack);
-        _copyError = 'Could not copy $r to $dest: $e';
+        _copyError = 'Couldn\'t copy $r to $dest: $e';
       }
     }
     AppLogger.logInfo('Build for deployment done (exit $code): '
@@ -2466,7 +2466,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               key: const ValueKey('csdu_busy_retry'),
               title: 'CSDU was busy',
               text: 'CSDU was busy${procs.isEmpty ? '' : ' (${describeCsdu(procs)})'}, '
-                  'so ${again.join(', ')} did not go out. Close CSDU and try '
+                  'so ${again.join(', ')} didn\'t go out. Close CSDU and try '
                   '${again.length == 1 ? 'it' : 'them'} again '
                   'in ${widget.csduRetryWait.inSeconds} s?',
               yes: 'Close CSDU and try again',
@@ -2813,9 +2813,9 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
     final close = await _askOrDo(
       key: const ValueKey('csdu_already_running'),
       title: 'CSDU is already running',
-      text: 'CSDU is running (${describeCsdu(procs)}). It may be left from a '
-          'deployment that stopped or stuck, and CSDU runs one copy at a '
-          'time, so this deployment would find it busy.',
+      text: 'CSDU is running (${describeCsdu(procs)}). It may be left over '
+          'from a deployment that stopped or got stuck. CSDU runs one copy '
+          'at a time, so this deployment would find it busy.',
       yes: 'Close CSDU and deploy',
       no: 'Deploy anyway',
     );
@@ -3214,8 +3214,8 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Only the device drivers each room uses'),
                   subtitle: const Text(
-                    'Off copies every driver: use it if a device fails to '
-                    'load after a pruned build.',
+                    'Turn it off to copy every driver. Do that if a device '
+                    'fails to load after a pruned build.',
                   ),
                   value: _prune,
                   onChanged:
@@ -3227,7 +3227,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Skip the Python platform check'),
                   subtitle: Text(
-                    'The only warning before a blocked import or newer '
+                    'It\'s your only warning before a blocked import or newer '
                     'syntax stops the room on its processor.',
                     style: _skipCheck
                         ? small?.copyWith(color: theme.colorScheme.error)
@@ -3402,7 +3402,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'The ControlScript Deployment Utility is not installed on this '
+              'The ControlScript Deployment Utility isn\'t installed on this '
               'PC.',
               key: const ValueKey('csdu_not_installed'),
               style: small?.copyWith(color: theme.colorScheme.error),
@@ -3415,7 +3415,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
               'No build in the distribution folder yet for '
               '${unbuilt.join(', ')}. Build and deploy builds '
               '${unbuilt.length == 1 ? 'it' : 'them'} and sends '
-              '${unbuilt.length == 1 ? 'it' : 'them'} out in one go; Deploy '
+              '${unbuilt.length == 1 ? 'it' : 'them'} out in one go. Deploy '
               'only sends builds already made.',
               key: const ValueKey('csdu_unbuilt'),
               style: small?.copyWith(color: Colors.orange.shade800),
@@ -3450,7 +3450,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           title: const Text('Run in the background'),
           subtitle: const Text(
             'CSDU works on a hidden desktop, so the PC stays free to use. '
-            'Close CSDU first if it is open. Problems show as Windows '
+            'Close CSDU first if it\'s open. Problems show up as Windows '
             'notifications.',
           ),
           value: _csduBackground,
@@ -3505,11 +3505,11 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
           contentPadding: EdgeInsets.zero,
           title: const Text('If CSDU stalls, check the room and try once more'),
           subtitle: Text(
-            'A room CSDU goes quiet on for ${_clock(widget.stallAfter)} is '
-            'stopped (you are asked first), then its logs show whether the '
-            'program is running. If it is not, the room is deployed once more '
-            'after the queue, with debug logging turned on in the config.json '
-            'sent to it.',
+            'If CSDU goes quiet on a room for ${_clock(widget.stallAfter)}, '
+            'the room is stopped (you\'re asked first) and its logs show '
+            'whether the program is running. If it isn\'t, the room is '
+            'deployed once more after the queue, with debug logging turned on '
+            'in the config.json sent to it.',
           ),
           value: _csduRetryStalled,
           onChanged: _busy ? null : (v) => setState(() => _csduRetryStalled = v),
@@ -3773,7 +3773,7 @@ class _DeployBuildDialogState extends State<DeployBuildDialog> {
                     message: extras.join('\n'),
                     child: Text(
                       'upload_to_root also holds ${extras.length} file(s) '
-                      'the program does not read (${_folders(extras)}). '
+                      'the program doesn\'t read (${_folders(extras)}). '
                       'Check them before sending.',
                       key: ValueKey('deploy_build_extras_$room'),
                       style: small?.copyWith(color: Colors.orange.shade800),

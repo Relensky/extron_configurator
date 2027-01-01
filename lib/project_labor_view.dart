@@ -138,7 +138,7 @@ List<Widget> laborSlivers(
                 const _Heading(
                   icon: Icons.meeting_room,
                   text: 'BY ROOM',
-                  hint: 'Each room\'s crews and the rates they are costed '
+                  hint: 'Each room\'s crews and the rates they\'re costed '
                       'from. Open a room to see its lines.',
                 ),
                 // iPhone: chips that wrap, each label whole - four

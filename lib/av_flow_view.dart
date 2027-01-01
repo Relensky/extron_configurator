@@ -383,7 +383,7 @@ class _AvFlowViewState extends State<AvFlowView>
       // for reading it from there.
       minScale: kAvMinZoom,
     );
-    if (!fitted) _snack('The diagram is still drawing - try again.');
+    if (!fitted) _snack('The diagram is still drawing. Try again.');
   }
 
   /// Zoom by [factor] about the middle of the view.
@@ -748,7 +748,7 @@ class _AvFlowViewState extends State<AvFlowView>
       );
       frame.image.dispose();
     } catch (e) {
-      _snack('That file could not be read as an image: $e', error: true);
+      _snack('Couldn\'t read that file as an image: $e', error: true);
       return;
     }
 
@@ -776,9 +776,9 @@ class _AvFlowViewState extends State<AvFlowView>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'A picture behind the diagram - a title block, a riser '
-                  'sketch, the last revision to draw over. It is there to be '
-                  'referred to, so the diagram has to stay readable on top of '
+                  'A picture behind the diagram: a title block, a riser '
+                  'sketch, the last revision to draw over. It\'s there for '
+                  'reference, so the diagram has to stay readable on top of '
                   'it.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
@@ -794,7 +794,7 @@ class _AvFlowViewState extends State<AvFlowView>
                 ),
                 Text('Size', style: Theme.of(ctx).textTheme.titleSmall),
                 Text(
-                  'How much of the canvas width it is drawn across.',
+                  'How much of the canvas width it\'s drawn across.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 Slider(
@@ -938,7 +938,7 @@ class _AvFlowViewState extends State<AvFlowView>
   /// thing back.
   Future<void> _recreateFromConfig(AppStateProvider provider) async {
     if (provider.roomConfig.isEmpty) {
-      _snack('No room config is open, so there is nothing to build from.',
+      _snack('No room config is open, so there\'s nothing to build from.',
           error: true);
       return;
     }
@@ -950,13 +950,13 @@ class _AvFlowViewState extends State<AvFlowView>
       builder: (ctx) => AlertDialog(
         title: const Text('Recreate from config?'),
         content: Text(
-          'This clears the drawing and builds it again from the config - the '
+          'This clears the drawing and builds it again from the config: the '
           'devices it lists, and the leads its input and output numbers '
           'describe.\n\n'
           'You have ${provider.avNodes.length} box(es)'
           '${byHand == 0 ? '' : ', $byHand of them added by hand,'} and '
-          '$cables cable(s) here now. Boxes added by hand stay, with the '
-          'cables on them; the config devices and their runs are drawn '
+          '$cables cable(s) here now. Boxes added by hand stay, with their '
+          'cables. The config devices and their runs are drawn '
           'again.\n\n'
           'Devices that come back keep their rack rails, and one press of '
           'Undo puts the whole drawing back the way it was.',
@@ -1013,7 +1013,7 @@ class _AvFlowViewState extends State<AvFlowView>
           cables: provider.avCables),
     );
     _snack(moved == 0
-        ? 'Already tidy - nothing needed to move.'
+        ? 'Already tidy. Nothing needed to move.'
         : 'Laid out again: $moved box${moved == 1 ? '' : 'es'} moved so '
             'nothing overlaps. Undo puts them back.');
   }
@@ -1105,7 +1105,7 @@ class _AvFlowViewState extends State<AvFlowView>
 
     if (match == PortMatch.invalid) {
       _snack(
-        'Can\'t connect ${fromPort.label} to ${port.label} - a cable runs '
+        'Can\'t connect ${fromPort.label} to ${port.label}. A cable runs '
         'from an output to an input.',
         error: true,
       );
@@ -1212,7 +1212,7 @@ class _AvFlowViewState extends State<AvFlowView>
   Future<void> _exportPng(AppStateProvider provider) async {
     final bytes = await captureBoundary(_diagramKey, pixelRatio: 2.0);
     if (bytes == null) {
-      _snack('Could not render the diagram to an image.', error: true);
+      _snack('Couldn\'t render the diagram to an image.', error: true);
       return;
     }
     if (!mounted) return;
@@ -1293,7 +1293,7 @@ class _AvFlowViewState extends State<AvFlowView>
       }
       _savedSnack(provider, 'AV report', outputFile);
     } catch (e) {
-      _snack('Failed to save report: $e', error: true);
+      _snack('Couldn\'t save the report: $e', error: true);
     }
   }
 
@@ -1301,13 +1301,13 @@ class _AvFlowViewState extends State<AvFlowView>
     // A wizard-built session has no file for the sidecar to sit beside yet.
     if (provider.avFlowSidecarPath.isEmpty) {
       _snack(
-        'No working config file yet - choose where to save the config, '
-        'then the AV setup is saved beside it.',
+        'No working config file yet. Choose where to save the config, '
+        'and the AV setup is saved beside it.',
       );
       final bool exported = await provider.exportRoomConfig();
       if (!exported) {
         _snack(
-          'AV setup not saved - the config save was canceled.',
+          'AV setup not saved because the config save was canceled.',
           error: true,
         );
         return;
@@ -1316,7 +1316,7 @@ class _AvFlowViewState extends State<AvFlowView>
     final saved = await provider.saveAvFlow();
     _snack(
       saved.isEmpty
-          ? 'Failed to save the AV setup.'
+          ? 'Couldn\'t save the AV setup.'
           : 'AV setup saved to $saved',
     );
   }
@@ -1593,8 +1593,8 @@ class _AvFlowViewState extends State<AvFlowView>
           onPressed: () => _showPlaceUndrawnDialog(provider, model),
         ),
       Tooltip(
-        message: 'Cable boxes whose names end the same - "NAV Decoder '
-            'Station 1" to "Station 1" - output to input on video. You '
+        message: 'Cable boxes whose names end the same ("NAV Decoder '
+            'Station 1" to "Station 1"), output to input on video. You '
             'see the list before anything is drawn.',
         child: OutlinedButton.icon(
           key: const ValueKey('av_route_by_name'),
@@ -1606,8 +1606,8 @@ class _AvFlowViewState extends State<AvFlowView>
         ),
       ),
       Tooltip(
-        message: 'Tie one set of boxes to another in order - 12 decoders '
-            'to 12 displays, 12 PCs to 12 encoders - or a run of one '
+        message: 'Tie one set of boxes to another in order (12 decoders '
+            'to 12 displays, 12 PCs to 12 encoders), or a run of one '
             'box\'s connectors, picking the output and input.',
         child: OutlinedButton.icon(
           key: const ValueKey('av_tie_sequence'),
@@ -1654,8 +1654,8 @@ class _AvFlowViewState extends State<AvFlowView>
       // drawing out again with nothing on top of anything.
       Tooltip(
         message: 'Lay the drawing out again so nothing overlaps and as few '
-            'cables cross as can be - '
-            'sources on the left, displays and projectors on the right '
+            'cables cross as possible. '
+            'Sources go on the left, displays and projectors on the right '
             '(as a table when there are many). Undo puts it back.',
         child: OutlinedButton.icon(
           key: const ValueKey('av_tidy_layout'),
@@ -1988,8 +1988,8 @@ class _AvFlowViewState extends State<AvFlowView>
   }
 
   String _removedNote(AvNode node, bool keptOnCost) => keptOnCost
-      ? '${node.label} taken off the drawing with its cables. It is still on '
-          'the Cost page; Place undrawn puts it back.'
+      ? '${node.label} taken off the drawing with its cables. It\'s still on '
+          'the Cost page, and Place undrawn puts it back.'
       : '${node.label} removed, along with its cables.';
 
   /// Removes a device and its cables, asking first unless App Config says
@@ -2779,7 +2779,7 @@ class _AvFlowViewState extends State<AvFlowView>
                       ),
                       subtitle: Text(
                         d.dismissed
-                            ? 'Removed from the canvas - tap to put it back'
+                            ? 'Removed from the canvas. Tap to put it back'
                             : (d.model.isEmpty ? d.key : d.model),
                         style: TextStyle(
                           fontSize: 11,
@@ -3221,7 +3221,7 @@ class _AvFlowViewState extends State<AvFlowView>
                               ),
                             ),
                       helperText:
-                          'Spaces and dashes are ignored - "dtpcross108" '
+                          'Spaces and dashes are ignored, so "dtpcross108" '
                           'finds "DTP CrossPoint 108".',
                     ),
                     onChanged: (_) => setLocal(() {}),
@@ -3233,7 +3233,7 @@ class _AvFlowViewState extends State<AvFlowView>
                             child: Text(
                               searchController.text.trim().isEmpty
                                   ? 'The catalog is empty.'
-                                  : 'No model matches - add it on the Catalog '
+                                  : 'No model matches. Add it on the Catalog '
                                         'tab, or leave the search blank and '
                                         'name the device by hand.',
                               textAlign: TextAlign.center,
@@ -3272,8 +3272,8 @@ class _AvFlowViewState extends State<AvFlowView>
                   const SizedBox(height: 4),
                   Text(
                     selectedModel == null
-                        ? 'Pick the closest model - the connectors it brings '
-                              'can be edited on the device afterwards.'
+                        ? 'Pick the closest model. You can edit the connectors '
+                              'it brings on the device afterwards.'
                         : 'Selected: $selectedModel',
                     style: const TextStyle(fontSize: 12),
                   ),
@@ -3410,8 +3410,8 @@ class _AvFlowViewState extends State<AvFlowView>
         '${result.created} device block${result.created == 1 ? '' : 's'} '
             'added to the config (${result.sectionKeys.join(', ')})',
         if (result.withoutModule > 0)
-          '${result.withoutModule} with no python module yet - the Devices '
-              'tab shows those in red',
+          '${result.withoutModule} with no python module yet (the Devices '
+              'tab shows those in red)',
         'fill in the address on the Devices tab',
       ].join('. '),
     );
@@ -3698,7 +3698,7 @@ class _AvFlowViewState extends State<AvFlowView>
   Future<void> _saveAsRoomPreset(AppStateProvider provider) async {
     if (provider.avNodes.isEmpty) {
       _snack(
-        'There is nothing on the canvas to save as a room type.',
+        'There\'s nothing on the canvas to save as a room type.',
         error: true,
       );
       return;
@@ -4195,7 +4195,7 @@ class _AvFlowViewState extends State<AvFlowView>
                                 text: '  - the building network switch, a '
                                     'codec another department manages, a '
                                     'passive box. It stays drawn, cabled and '
-                                    'quoted; it stops being reported as '
+                                    'quoted. It just stops being reported as '
                                     'missing a device block.',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -4241,7 +4241,7 @@ class _AvFlowViewState extends State<AvFlowView>
                                 text: '  - existing gear, owner-furnished, or '
                                     'somebody else\'s contract. It stays on '
                                     'the diagram, the cable schedule, the rack '
-                                    'and the power report; only the money '
+                                    'and the power report. Only the money '
                                     'comes off.',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -4494,8 +4494,8 @@ class _AvFlowViewState extends State<AvFlowView>
                 children: [
                   const Text(
                     'An installer finds a jack number on the report and '
-                    'expects one thing behind it. Two boxes numbered alike is '
-                    'a patch made to the wrong jack.',
+                    'expects one thing behind it. Two boxes with the same number '
+                    'means a patch made to the wrong jack.',
                   ),
                   const SizedBox(height: 10),
                   for (final clash in clashes.take(8))
@@ -4570,7 +4570,7 @@ class _AvFlowViewState extends State<AvFlowView>
           ),
         );
         _snack(
-          'Catalog entry copied - paste it into the "devices" array of '
+          'Catalog entry copied. Paste it into the "devices" array of '
           'av_devices.json.',
         );
       } else {
@@ -4600,7 +4600,7 @@ class _AvFlowViewState extends State<AvFlowView>
         final saved = await provider.saveAvDeviceLibrary();
         _snack(
           saved.isEmpty
-              ? 'Could not save the device catalog.'
+              ? 'Couldn\'t save the device catalog.'
               : '${entry.model} saved to the device catalog '
                     '(${path.basename(saved)}).',
           error: saved.isEmpty,
@@ -4652,7 +4652,7 @@ class _AvFlowViewState extends State<AvFlowView>
                   '${orphaned.length == 1 ? '' : 's'} removed with the '
                   'deleted connectors.'
               : '${orphaned.length} cable'
-                  '${orphaned.length == 1 ? '' : 's'} removed - '
+                  '${orphaned.length == 1 ? '' : 's'} removed, since '
                   '${modelController.text.trim()} has no connector matching '
                   'the one ${orphaned.length == 1 ? 'it was' : 'they were'} '
                   'drawn to. Draw ${orphaned.length == 1 ? 'it' : 'them'} '
@@ -5205,8 +5205,8 @@ class _AvFlowViewState extends State<AvFlowView>
             c.toNodeId == to.nodeId &&
             c.toPortId == to.portId)) {
       _snack(
-        'Those two connectors are already cabled together - the move was not '
-        'made.',
+        'Those two connectors are already cabled together, so the move '
+        'wasn\'t made.',
         error: true,
       );
       return;

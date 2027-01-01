@@ -52,8 +52,8 @@ Future<void> openRecentFile(
       SnackBar(
         duration: const Duration(seconds: 6),
         content: Text(
-          '${entry.label} is not at ${entry.file} any more. It may have been '
-          'moved, renamed or archived.',
+          '${entry.label} is not at ${entry.file} any more. Someone may have '
+          'moved, renamed or archived it.',
         ),
         action: SnackBarAction(
           label: 'DROP IT',
@@ -124,9 +124,9 @@ class RecentFilesButton extends StatelessWidget {
       return IconButton(
         key: const ValueKey('open_recent_empty'),
         icon: const Icon(Icons.history_toggle_off),
-        tooltip: 'Open Recent - nothing has been opened or saved on this '
-            'machine yet. Rooms, projects and campuses land here as they are '
-            'opened, and as they are first written.',
+        tooltip: 'Open Recent. Nothing\'s been opened or saved on this '
+            'machine yet. Rooms, projects and campuses show up here as you '
+            'open them, and the first time they\'re written.',
         onPressed: null,
       );
     }
@@ -134,7 +134,7 @@ class RecentFilesButton extends StatelessWidget {
     return PopupMenuButton<_RecentChoice>(
       key: const ValueKey('open_recent'),
       icon: const Icon(Icons.schedule),
-      tooltip: 'Open Recent - the last $kRecentFilesPerKind rooms, projects '
+      tooltip: 'Open Recent: the last $kRecentFilesPerKind rooms, projects '
           'and campuses this app opened or saved',
       onSelected: (choice) {
         final entry = choice.entry;
@@ -339,7 +339,7 @@ class RecentFilesPanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'The last $kRecentFilesPerKind of each that was opened or saved, '
-          'most recent first. Opening one re-reads the file, so it is the '
+          'most recent first. Opening one re-reads the file, so you get the '
           'document as it stands now.',
           style: theme.textTheme.bodySmall
               ?.copyWith(color: theme.disabledColor),

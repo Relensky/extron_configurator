@@ -99,8 +99,8 @@ Future<void> showCableColorsDialog(
                     children: [
                       Text(
                         'One color per cable type, used by every run of it on '
-                        'the cabling sheet and the floor plan. A run with a '
-                        'color of its own keeps it.',
+                        'the cabling sheet and the floor plan. A run that has its '
+                        'own color keeps it.',
                         style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 8),

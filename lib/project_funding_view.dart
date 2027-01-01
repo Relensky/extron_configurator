@@ -572,10 +572,10 @@ class _ProjectFundingCardState extends State<ProjectFundingCard> {
                     const Text(
                       'Pick the categories or items this priority replaces. '
                       'Everything else in its rooms is existing equipment '
-                      'that stays: it is left off the project and its '
+                      'that stays. It\'s left off the project and its '
                       'exports, and the room files still list it. Pick none '
                       'to replace everything. To quote something the rooms '
-                      'do not have, use Add-ons.',
+                      'don\'t have, use Add-ons.',
                     ),
                     if (terms.categories.isNotEmpty)
                       chips('Categories in these rooms', terms.categories),
@@ -649,10 +649,10 @@ class _ProjectFundingCardState extends State<ProjectFundingCard> {
                 children: [
                   Text(
                     'Items quoted for each of its $rooms room'
-                    '${rooms == 1 ? '' : 's'}, besides what they have - two '
-                    'speakers per room, say. They are priced from the catalog '
-                    'and go on the project quote; the room files are not '
-                    'changed.',
+                    '${rooms == 1 ? '' : 's'}, on top of what they already have (two '
+                    'speakers per room, say). They\'re priced from the catalog '
+                    'and go on the project quote. The room files don\'t '
+                    'change.',
                   ),
                   const SizedBox(height: 8),
                   for (var i = 0; i < rows.length; i++)

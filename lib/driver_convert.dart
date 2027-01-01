@@ -158,9 +158,9 @@ Future<PythonCommand?> findPython() async {
 
 /// What to tell somebody with no usable Python.
 String get noPythonMessage => Platform.isMacOS
-    ? 'Python ${kMinPython.$1}.${kMinPython.$2} or later was not found. '
+    ? 'Couldn\'t find Python ${kMinPython.$1}.${kMinPython.$2} or later. '
         'Install it from python.org (or Homebrew), then try again.'
-    : 'Python ${kMinPython.$1}.${kMinPython.$2} or later was not found. '
+    : 'Couldn\'t find Python ${kMinPython.$1}.${kMinPython.$2} or later. '
         'Install it from python.org with "Add python.exe to PATH" ticked, '
         'then try again.';
 
@@ -548,7 +548,7 @@ Future<({Map<String, String> sheets, String? commSheet})> _manualsFor(
       await tools.describe(pkp, pdfOut: comm, modules: modules);
   if (info == null) {
     log
-      ..add('No manual PDF: the driver could not be read.')
+      ..add('No manual PDF: the driver couldn\'t be read.')
       ..addAll(run.lines);
     return (sheets: <String, String>{}, commSheet: null);
   }
@@ -579,9 +579,9 @@ Future<({Map<String, String> sheets, String? commSheet})> _manualsFor(
     }
     sheets[m] = fallback;
     log.add(hasComm
-        ? 'No commands could be read from $file, so its manual PDF is '
+        ? 'Couldn\'t read any commands from $file, so its manual PDF is '
             '${info.commSheet}, from the driver.'
-        : 'No commands could be read from $file, so its manual PDF lists '
+        : 'Couldn\'t read any commands from $file, so its manual PDF lists '
             'the driver\'s ${info.commands.length} commands.');
   }
   if (hasComm) log.add('Comm sheet PDF: ${info.commSheet}, from the driver.');
@@ -629,7 +629,7 @@ Future<Conversion> extractDriverScript(
       'pkp_newdriver.py', ['extract', donor, '--key', script, '-o', made]);
   log.addAll(run.lines);
   if (!run.ok || !File(made).existsSync()) {
-    log.add('The script could not be taken out.');
+    log.add('Couldn\'t take the script out.');
     await _deleteQuietly(Directory(scratch));
     return Conversion(ok: false, log: log);
   }
@@ -685,7 +685,7 @@ Future<Conversion> convertPkpToPython(
         ..sort())
       : <String>[];
   if (!run.ok || made.isEmpty) {
-    log.add('The driver could not be converted.');
+    log.add('Couldn\'t convert the driver.');
     await _deleteQuietly(Directory(scratch));
     return Conversion(ok: false, log: log);
   }
@@ -763,7 +763,7 @@ Future<Conversion> convertPythonToPkp(
   final name = builtDriverName(run.lines);
   final built = name == null ? '' : path.join(scratch, name);
   if (!run.ok || name == null || !File(built).existsSync()) {
-    log.add('The driver could not be built.');
+    log.add('Couldn\'t build the driver.');
     await _deleteQuietly(Directory(scratch));
     return Conversion(ok: false, log: log);
   }
@@ -780,7 +780,7 @@ Future<Conversion> convertPythonToPkp(
   // Its closing note names a convert.py command that is not shipped here.
   log.addAll(check.lines.where((l) => !l.startsWith('note: valid')).map(short));
   if (!check.ok) {
-    log.add('The new driver did not pass the check, so it was not saved.');
+    log.add('The new driver didn\'t pass the check, so it wasn\'t saved.');
     await _deleteQuietly(Directory(scratch));
     return Conversion(ok: false, log: log);
   }
@@ -808,7 +808,7 @@ Future<String?> _newDriverManual(
   final (info, run) = await tools.describe(pkp, pdfOut: comm);
   if (info == null) {
     log
-      ..add('No manual PDF: the new driver could not be read.')
+      ..add('No manual PDF: the new driver couldn\'t be read.')
       ..addAll(run.lines);
     return null;
   }

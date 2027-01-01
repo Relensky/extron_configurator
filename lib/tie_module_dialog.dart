@@ -182,9 +182,9 @@ class _TieToModuleDialogState extends State<_TieToModuleDialog> {
             Text(
               _picked.isEmpty
                   ? 'Pick the driver that talks to this product.'
-                  : 'Writes into ${_provider.modulePyPath(_picked)}. Only the '
-                        'DEVICE_INFO models list changes, and every room that '
-                        'uses this folder will find the module for '
+                  : 'This writes into ${_provider.modulePyPath(_picked)}. '
+                        'Only the DEVICE_INFO models list changes, and every '
+                        'room that uses this folder will find the module for '
                         '${widget.model}.',
               style: theme.textTheme.bodySmall,
             ),

@@ -140,13 +140,13 @@ class IosShare {
             ? _offlineProblem()
             : match == _Match.unreachable
                 ? _unreachableProblem
-                : 'The CTS share folder could not be found. Choose Connect '
+                : 'The CTS share folder couldn\'t be found. Choose Connect '
                     'to the CTS Share to pick it again.';
       }
     } catch (_) {
       problem = _goOffline()
           ? _offlineProblem()
-          : 'The CTS share could not be reopened. Choose Connect to the CTS '
+          : 'The CTS share couldn\'t be reopened. Choose Connect to the CTS '
                 'Share to pick it again.';
     }
     _changed();
@@ -188,7 +188,7 @@ class IosShare {
   }
 
   static const String _macNotConnected =
-      'The CTS share is not connected. On campus Wi-Fi or the VPN, connect '
+      'The CTS share isn\'t connected. On campus Wi-Fi or the VPN, connect '
       'to ${MacShare.smbUrl} in Finder (Go > Connect to Server), or press '
       'Connect here.';
 
@@ -200,7 +200,7 @@ class IosShare {
     try {
       path = await _channel.invokeMethod<String>('pick');
     } on PlatformException catch (e) {
-      return e.message ?? 'The folder could not be opened.';
+      return e.message ?? 'The folder couldn\'t be opened.';
     }
     if (path == null) return '';
     switch (await _use(path)) {
@@ -209,11 +209,11 @@ class IosShare {
         _changed();
         return null;
       case _Match.unreachable:
-        return 'The share did not answer. Check you are on campus Wi-Fi or '
+        return 'The share didn\'t answer. Check you\'re on campus Wi-Fi or '
             'the VPN, open it once in the Files app, then try again.';
       case _Match.notShare:
         await clear();
-        return 'That folder is not the CTS share. Pick Classroom Technology '
+        return 'That folder isn\'t the CTS share. Pick Classroom Technology '
             '(ATEC > CTS > StaffFiles > Classroom Technology) on doit-files.';
     }
   }
@@ -255,7 +255,7 @@ class IosShare {
     try {
       return await _channel.invokeMethod<String>('preview', {'path': file});
     } catch (e) {
-      return 'Could not open ${p.basename(file)}';
+      return 'Couldn\'t open ${p.basename(file)}';
     }
   }
 
@@ -346,18 +346,18 @@ class IosShare {
   }
 
   static String get _unreachableProblem => Platform.isMacOS
-      ? 'The CTS share did not answer. On campus Wi-Fi or the VPN, connect '
+      ? 'The CTS share didn\'t answer. On campus Wi-Fi or the VPN, connect '
           'to ${MacShare.smbUrl} in Finder (Go > Connect to Server).'
-      : 'The CTS share did not answer. On campus Wi-Fi or the VPN, open the '
+      : 'The CTS share didn\'t answer. On campus Wi-Fi or the VPN, open the '
           'Files app and tap the doit-files server to reconnect.';
 
   static String _offlineProblem() => Platform.isMacOS
-      ? 'Working offline: the CTS share is not connected, so files come from '
-          'the copy kept on this Mac. Changes are kept and sent to the share '
-          'when it is connected again (campus Wi-Fi or the VPN, then '
+      ? 'Working offline: the CTS share isn\'t connected, so files come from '
+          'the copy kept on this Mac. Your changes are kept and sent to the share '
+          'once it\'s connected again (campus Wi-Fi or the VPN, then '
           '${MacShare.smbUrl} in Finder).'
-      : 'Working offline: the CTS share did not answer, so files come from the '
-          'copy kept on this device. Changes are kept and sent to the share when '
+      : 'Working offline: the CTS share didn\'t answer, so files come from the '
+          'copy kept on this device. Your changes are kept and sent to the share once '
           'it answers again (campus Wi-Fi or the VPN, and the doit-files server '
           'opened once in the Files app).';
 

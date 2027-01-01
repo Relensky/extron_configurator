@@ -305,12 +305,12 @@ class CombineHistoryStore {
         check = await this.check();
       }
       if (!check.matches) {
-        return 'The combine history and its backup do not match '
+        return 'The combine history and its backup don\'t match '
             '(${check.mainCount} and ${check.backupCount} entries).';
       }
       return '';
     } catch (e) {
-      return 'The combine history could not be saved: $e';
+      return 'The combine history couldn\'t be saved: $e';
     }
   }
 

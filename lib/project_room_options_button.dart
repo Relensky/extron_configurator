@@ -169,8 +169,8 @@ class ProjectRoomDesignButton extends StatelessWidget {
     return PopupMenuButton<String>(
       key: ValueKey('${keyPrefix}_${room.ref.id}'),
       tooltip: 'Design option: ${active?.name ?? 'none chosen'}'
-          '${active == null ? '' : ' ${totalOf(active)}'} - the chosen one '
-          'goes to the project total. Click to choose.',
+          '${active == null ? '' : ' ${totalOf(active)}'}. The chosen one '
+          'goes into the project total. Click to choose.',
       itemBuilder: (_) => [
         for (final o in options.options)
           PopupMenuItem(
@@ -199,7 +199,7 @@ class ProjectRoomDesignButton extends StatelessWidget {
           builder: (ctx) => AlertDialog(
             title: Text('Switch ${room.name} to $name?'),
             content: Text(
-              '${options.activeOption?.name ?? 'The current design'} is kept '
+              '${options.activeOption?.name ?? 'The current design'} stays '
               'as it is. The room\'s files become $name, and the project '
               'total counts it.',
             ),

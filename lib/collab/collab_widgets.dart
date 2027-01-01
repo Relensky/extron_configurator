@@ -406,8 +406,8 @@ class CollabEditorAvatar extends StatelessWidget {
     final about = '${presence.user} on ${presence.machine} has this $noun '
         'open (since ${_clock(presence.since)}).'
         '${presence.whereText.isEmpty ? '' : '\nNow in ${presence.whereText}.'}'
-        '${presence.unsaved ? '\nThey have changes they have not saved yet '
-            '- when they save, you will be offered their changes to combine.' : ''}'
+        '${presence.unsaved ? '\nThey have changes they haven\'t saved yet. '
+            'When they save, you\'ll be offered their changes to combine.' : ''}'
         '${presence.savedAt != null ? '\nLast saved at ${_clock(presence.savedAt!)}.' : ''}';
     // A pencil on the circle while they have unsaved work.
     final badged = Stack(
@@ -560,7 +560,7 @@ class _IncomingChip extends StatelessWidget {
       message: '${incoming.who} saved '
           '${name.isEmpty ? 'this ${collabDocNoun(kind)}' : name} at '
           '${_clock(incoming.at)}. Press to combine their changes with '
-          'yours now - nothing of either of yours is lost, and anything you '
+          'yours now. Nothing either of you did is lost, and anything you '
           'both changed is shown for you to choose. Saving combines them too.',
       // The badge: a save is waiting to be brought in.
       child: Badge(
@@ -865,7 +865,7 @@ Future<bool?> showCatalogMergeDialog(
               ),
               const SizedBox(height: 4),
               Text(
-                'Only fields you have not changed yourself are taken; yours '
+                'Only fields you haven\'t changed yourself are taken. Yours '
                 'stay as they are.',
                 style: small?.copyWith(color: muted),
               ),
@@ -1089,8 +1089,8 @@ Future<Set<String>?> showMergeReviewDialog(
                       ? 'Nothing of theirs is new to this copy.'
                       : '${changes.length} change'
                           '${changes.length == 1 ? '' : 's'} from $who. Tick '
-                          'the ones to take - anything left unticked keeps '
-                          'what you have. Your own changes are kept. Open '
+                          'the ones you want. Anything left unticked keeps '
+                          'what you have, and your own changes stay. Open '
                           'a line for its file, its place and the whole '
                           'value before and after.',
                   style: theme.textTheme.bodyMedium,
@@ -1292,7 +1292,7 @@ Future<Map<String, MergeSide>?> showMergeConflictDialog(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Everything else from both of you is already combined - '
+                  'Everything else from both of you is already combined, and '
                   'new items either of you added are all kept. '
                   '${conflicts.length == 1 ? 'One thing was' : '${conflicts.length} '
                       'things were'} changed by both of you, differently. '

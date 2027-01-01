@@ -335,7 +335,7 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
       content = await File(path).readAsString();
     } catch (e, stack) {
       AppLogger.logError('Could not read the module $path', e, stack);
-      _snack('Could not read $path.', error: true);
+      _snack('Couldn\'t read $path.', error: true);
       return;
     }
 
@@ -407,8 +407,8 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Only the DEVICE_INFO block is touched. Everything else in '
-                'the file is left exactly as it is.',
+                'Only the DEVICE_INFO block changes. Everything else in '
+                'the file stays exactly as it is.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
             ],
@@ -445,10 +445,10 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
       // The bundled drivers live under Program Files, which is read-only.
       _snack(
         e is FileSystemException && e.osError?.errorCode == 5
-            ? 'Could not write $path - that folder is read-only. Copy the '
+            ? 'Couldn\'t write $path. That folder is read-only. Copy the '
                 'drivers to a folder you can edit (such as the shared '
                 'folder) and set Modules Path in App Config to it.'
-            : 'Could not write $path - $e',
+            : 'Couldn\'t write $path: $e',
         error: true,
       );
       return;
@@ -474,7 +474,7 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
       builder: (ctx) => AlertDialog(
         title: const Text('Leave without writing?'),
         content: const Text(
-            'This block has been edited and not written to the file.'),
+            'You\'ve edited this block but haven\'t written it to the file yet.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -585,8 +585,8 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
               // nobody has pointed anywhere else.
               hintText: provider.effectiveModulesPath,
               helperText: 'The App Config setting, changed from here. Enter '
-                  'applies it; blank = the "devices" folder under the Root '
-                  'Folder.',
+                  'applies it. Leave it blank for the "devices" folder under the '
+                  'Root Folder.',
               helperMaxLines: 2,
               suffixIcon: IconButton(
                 key: const ValueKey('device_info_modules_path_pick'),
@@ -732,8 +732,8 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
           child: ListView(
             children: [
               _section(theme, 'Device family',
-                  'Which tabs offer these models. A driver with none shows on '
-                  'no tab at all.'),
+                  'Which tabs offer these models. A driver with none doesn\'t '
+                  'show on any tab.'),
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
@@ -769,8 +769,8 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
               const SizedBox(height: 16),
 
               _section(theme, 'Connection',
-                  'How the box is reached. Written onto a device block when '
-                  'somebody picks one of the models above.'),
+                  'How the box is reached. It\'s written onto a device block '
+                  'when you pick one of the models above.'),
               _rows(provider, theme, _connection, kConnectionKeys,
                   name: 'connection'),
               const SizedBox(height: 16),
@@ -795,7 +795,7 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
               const SizedBox(height: 16),
 
               _section(theme, 'One block per connection style',
-                  'What this driver wants when the device is reached THAT '
+                  'What this driver wants when the device is reached that '
                   'way. Changing com_type on a device loads the matching '
                   'block; picking a model merges it over the two above.'),
               for (final style in kComTypeStyleLabels.keys)
@@ -804,7 +804,7 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
 
               _section(theme, 'Keys this model does not use',
                   'Comma separated, "*" allowed. A family default this model '
-                  'has no use for - an IN1608 gets no group_* audio keys.'),
+                  'has no use for. An IN1608, for example, gets no group_* audio keys.'),
               TextField(
                 key: const ValueKey('device_info_omit'),
                 controller: _omitCtl,
@@ -889,10 +889,10 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
       key: const ValueKey('device_info_driver_timers'),
       padding: const EdgeInsets.only(top: 4),
       child: Text(
-        'This driver declares ${parts.join(' and ')} - what a room uses when '
-        'its config names none. Add warm_up_time or cool_down_time only '
-        'where these models differ from that; left out, every room follows '
-        'the driver, including when the driver is corrected.',
+        'This driver declares ${parts.join(' and ')}, which is what a room uses '
+        'when its config names none. Add warm_up_time or cool_down_time only '
+        'where these models differ from that. Leave them out and every room '
+        'follows the driver, even after the driver is corrected.',
         style: theme.textTheme.bodySmall
             ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
       ),

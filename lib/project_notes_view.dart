@@ -58,8 +58,8 @@ List<Widget> notesSlivers(BuildContext context, ProjectEstimate estimate) {
             _SectionLabel(
               icon: Icons.apartment,
               text: 'THE JOB',
-              hint: 'True of the whole building - the contract, site access, '
-                  'who signs off.',
+              hint: 'Anything true of the whole building: the contract, site '
+                  'access, who signs off.',
             ),
             const SizedBox(height: 6),
             Card(
@@ -85,8 +85,8 @@ List<Widget> notesSlivers(BuildContext context, ProjectEstimate estimate) {
               text: 'THE ROOMS',
               hint: project.rooms.isEmpty
                   ? 'Add rooms to the job and each gets its own note.'
-                  : 'True of one room only. Goes out beside that room on the '
-                        'workbook.',
+                  : 'Anything true of one room only. It goes out beside that '
+                        'room on the workbook.',
             ),
           ],
         ),
@@ -224,8 +224,8 @@ class _RoomNote extends StatelessWidget {
               fieldId: 'room_notes_$roomId',
               expandable: true,
               initial: notes,
-              hint: 'e.g. Ceiling is asbestos above the grid, contact '
-                  'facilities before any work above it.',
+              hint: 'e.g. Asbestos in the ceiling above the grid. Contact '
+                  'facilities before any work up there.',
               maxLines: 3,
               onChanged: (v) =>
                   provider.updateProjectRoom(roomId, notes: v),

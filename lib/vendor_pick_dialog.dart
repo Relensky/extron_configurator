@@ -84,9 +84,9 @@ class _VendorPickDialogState extends State<_VendorPickDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'The department list, minus the companies this job already has. '
-              'What lands on the job is a copy: renaming one here, or dropping '
-              'it later, changes nothing on the share.',
+              'This is the department list, minus the companies this job '
+              'already has. The job gets its own copy, so renaming one here '
+              'or dropping it later won\'t change anything on the share.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

@@ -158,7 +158,7 @@ class _OtherRoomDialogState extends State<_OtherRoomDialog> {
     final file = picked?.files.singleOrNull?.path;
     if (file == null || !mounted) return;
     if (_same(file, _provider.currentConfigPath)) {
-      setState(() => _error = 'That is the room that is open.');
+      setState(() => _error = 'That\'s the room you have open.');
       return;
     }
     final recent = _recent(RecentKind.room)
@@ -238,7 +238,7 @@ class _OtherRoomDialogState extends State<_OtherRoomDialog> {
       if (!mounted) return;
       setState(() {
         _loadingRooms = false;
-        _error = 'That project could not be read: $e';
+        _error = 'Couldn\'t read that project: $e';
       });
     }
   }
@@ -456,7 +456,7 @@ Future<void> showCompareRoomCosts(
   final estimate = priced.estimate;
   if (estimate == null) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${other.label} could not be read: ${priced.room.error}'),
+      content: Text('Couldn\'t read ${other.label}: ${priced.room.error}'),
     ));
     return;
   }
@@ -647,7 +647,7 @@ class _CostCompareDialogState extends State<CostCompareDialog> {
     if (n < 0) {
       setState(() {
         _busy = false;
-        _done = '${widget.thereName}\'s cost file could not be written. '
+        _done = 'Couldn\'t write ${widget.thereName}\'s cost file. '
             'No quantity was copied.';
       });
       return;
@@ -776,7 +776,7 @@ class _CostCompareDialogState extends State<CostCompareDialog> {
     if (n < 0) {
       setState(() {
         _busy = false;
-        _done = '${widget.thereName}\'s cost file could not be written. '
+        _done = 'Couldn\'t write ${widget.thereName}\'s cost file. '
             'Nothing was copied.';
       });
       return;
@@ -832,11 +832,11 @@ class _CostCompareDialogState extends State<CostCompareDialog> {
         message: !_inSource(r)
             ? 'Not in ${_intoHere ? widget.thereName : widget.hereName}'
             : !_replace
-            ? 'Already in $_targetName - tick Replace to copy over it, or '
+            ? 'Already in $_targetName. Tick Replace to copy over it, or '
                   'Copy anyway to add it alongside'
             : r.kind == CostDiffKind.same
             ? 'The same in both rooms'
-            : 'Drawn on $_targetName\'s diagram - change it there',
+            : 'Drawn on $_targetName\'s diagram, so change it there',
         child: const Checkbox(value: false, onChanged: null),
       );
     }
@@ -871,7 +871,7 @@ class _CostCompareDialogState extends State<CostCompareDialog> {
                 '${t.partNumber.isEmpty ? '' : ' (${t.partNumber})'}'
                 '${_swapsOnDrawing(r, t) ? ' - swapped on the AV Flow' : ''}'
                 '${_canSwap(r, t) ? '' : ' - drawn on the AV Flow, and '
-                          '${r.name} is not in the catalog'}',
+                          '${r.name} isn\'t in the catalog'}',
               ),
             ),
           if (chosen != null) ...[
@@ -1032,9 +1032,9 @@ class _CostCompareDialogState extends State<CostCompareDialog> {
               'Parts are matched by part number, else by model. '
               '${c.differences.length} of ${c.rows.length} differ. Both '
               'rooms are priced at today\'s catalog prices plus any price '
-              'typed in each room. Tick the parts to copy; a part the other '
-              'room already has can be ticked only with Replace or Copy '
-              'anyway on. The window stays open to copy either way.',
+              'typed in each room. Tick the parts to copy. You can only tick a '
+              'part the other room already has when Replace or Copy anyway is '
+              'on. The window stays open, so you can copy both ways.',
               style: small,
             ),
             const SizedBox(height: 8),
@@ -1306,7 +1306,7 @@ Future<bool> confirmCopyItems(
                     Text(
                       [
                         replacing == 0
-                            ? 'They are added without replacing any items.'
+                            ? 'They\'re added without replacing any items.'
                             : 'They replace $replacing '
                                   'line${replacing == 1 ? '' : 's'} in $to.',
                         copyAnyway
@@ -1318,8 +1318,8 @@ Future<bool> confirmCopyItems(
                             ? (replacing == 0
                                 ? 'Undo removes them.'
                                 : 'Undo puts the old lines back.')
-                            : '$to is not open here, so Undo cannot take '
-                                  'them back off - open it and change them.',
+                            : '$to isn\'t open here, so Undo can\'t take '
+                                  'them back off. Open it and change them there.',
                       ].join(' '),
                       style: theme.textTheme.bodySmall,
                     ),
@@ -1362,7 +1362,7 @@ Future<void> saveCostPresetFromRoom(
   final items = CostItemSet.wholePage(provider.avCost, provider.roomCost);
   if (items.isEmpty) {
     messenger.showSnackBar(const SnackBar(
-      content: Text('This room\'s cost page is empty - there is nothing to '
+      content: Text('This room\'s cost page is empty, so there\'s nothing to '
           'save.'),
     ));
     return;
@@ -1387,8 +1387,8 @@ Future<void> saveCostPresetFromRoom(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Saves the whole cost page - ${items.summary}, with the '
-                  'room\'s prices, spares and shipping - to the '
+                  'Saves the whole cost page (${items.summary}, with the '
+                  'room\'s prices, spares and shipping) to the '
                   '"$kCostPresetFolder" folder under the Root Folder, where '
                   'everybody can apply it. Devices, rack hardware and cable '
                   'drawn in this room are saved as lines of their own.',
@@ -1454,7 +1454,7 @@ Future<void> saveCostPresetFromRoom(
     ));
   } catch (e) {
     messenger.showSnackBar(SnackBar(
-      content: Text('The preset could not be saved: $e'),
+      content: Text('Couldn\'t save the preset: $e'),
     ));
   }
 }
