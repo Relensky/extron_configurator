@@ -270,7 +270,7 @@ List<AstraEvent> parseAstraCalendarList(String body) {
     j = jsonDecode(body);
   } catch (_) {
     throw AstraFormatException(
-      'Astra did not answer with JSON '
+      'Astra didn\'t answer with JSON '
       '(${body.length > 60 ? '${body.substring(0, 60)}...' : body})',
     );
   }
@@ -442,9 +442,8 @@ class AstraHttpTransport implements AstraTransport {
         r.passwordHash == hash &&
         DateTime.now().difference(r.at) < kAstraRejectedPause) {
       throw AstraSignInNeeded(
-        'Astra turned down the API account ${login.user}; not trying the '
-        'same password again until ${kAstraRejectedPause.inMinutes} min '
-        'have passed',
+        'Astra turned down the API account ${login.user}. It won\'t try the '
+        'same password again for ${kAstraRejectedPause.inMinutes} minutes',
       );
     }
     _cookies.clear();

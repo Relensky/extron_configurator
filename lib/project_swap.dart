@@ -472,10 +472,10 @@ Future<_RoomFiles> _readRoomFiles(String configPath) async {
     final file = File(configPath);
     if (!await file.exists()) return failed('The config is not at $configPath.');
     final doc = jsonDecode(await file.readAsString());
-    if (doc is! Map) return failed('The config could not be read.');
+    if (doc is! Map) return failed('Couldn\'t read the config.');
     config = Map<String, dynamic>.from(doc);
   } catch (e) {
-    return failed('The config could not be read: $e');
+    return failed('Couldn\'t read the config: $e');
   }
   for (final path in roomFlowCandidates(configPath)) {
     try {
