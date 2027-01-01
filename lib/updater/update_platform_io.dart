@@ -1045,6 +1045,22 @@ try {
   }
   Log "Replaced \$(\$moved.Count) files and added \$(\$added.Count)."
   Save-Result \$true ''
+  if (\$elevated) {
+    # Once is enough: with users allowed to change this folder (as the setup
+    # now grants on a new install), the next update needs no administrator
+    # prompt. BUILTIN\\Users by SID, so it works on any Windows language.
+    # Its own try: the update is already in, so this must never roll it back.
+    try {
+      & icacls.exe \$installDir /grant '*S-1-5-32-545:(OI)(CI)M' /Q | Out-Null
+      if (\$LASTEXITCODE -eq 0) {
+        Log 'Users may now update this folder; later updates will not ask for an administrator.'
+      } else {
+        Log "Could not let users update this folder (icacls exit \$LASTEXITCODE)."
+      }
+    } catch {
+      Log "Could not let users update this folder: \$(\$_.Exception.Message)"
+    }
+  }
 } catch {
   \$err = \$_.Exception.Message
   Log "Failed: \$err. Rolling back."

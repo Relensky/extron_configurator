@@ -622,7 +622,8 @@ void main() {
       put(staged, 'reference.csv', 'new reference file');
     });
 
-    Future<ProcessResult> runScript({int moveAttempts = 40}) async {
+    Future<ProcessResult> runScript(
+        {int moveAttempts = 40, bool elevated = false}) async {
       final script = File('${work.path}\\apply_update.ps1');
       script.writeAsBytesSync([
         0xEF, 0xBB, 0xBF,
@@ -636,7 +637,7 @@ void main() {
           arguments: const ['--kiosk'],
           fromVersion: '1.0.0',
           toVersion: '1.1.0',
-          elevated: false,
+          elevated: elevated,
           startApp: false,
           moveAttempts: moveAttempts,
         )),
@@ -677,6 +678,24 @@ void main() {
       expect(File('${work.path}\\helper_started.txt').existsSync(), isTrue);
       expect(File('${work.path}\\backup\\my_app.exe').readAsStringSync(),
           'old exe');
+    }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('an elevated update lets users change the folder afterwards',
+        () async {
+      // Elevated means Windows asked for an administrator once; opening the
+      // folder to users means the next update does not ask again.
+      final r = await runScript(elevated: true);
+      expect(r.exitCode, 0, reason: '${r.stdout}\n${r.stderr}');
+      expect(result()['ok'], isTrue, reason: '${result()}');
+      expect(read('my_app.exe'), 'new exe');
+      final acl = Process.runSync('icacls', [install.path]).stdout as String;
+      expect(
+          acl.contains('S-1-5-32-545:(OI)(CI)(M)') ||
+              acl.contains('\\Users:(OI)(CI)(M)'),
+          isTrue,
+          reason: acl);
+      expect(File('${work.path}\\apply_update.log').readAsStringSync(),
+          contains('Users may now update this folder'));
     }, timeout: const Timeout(Duration(minutes: 2)));
 
     test('a second helper leaves the update to the first', () async {

@@ -271,11 +271,14 @@ class _UpdateCardState extends State<_UpdateCard> {
                 progress,
                 const SizedBox(height: 8),
               ],
-              if (actions.isNotEmpty)
+              // Room between the message and the buttons under it.
+              if (actions.isNotEmpty) ...[
+                const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerRight,
                   child: Wrap(spacing: 8, children: actions),
                 ),
+              ],
             ],
           ),
         ),
