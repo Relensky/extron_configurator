@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.324+336';
+const String kAppVersion = '0.5.325+337';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,16 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.325',
+    date: 'December 31, 2026',
+    title: 'Updates without an administrator prompt',
+    changes: [
+      'An update that still had to ask for Windows administrator permission now lets users update the program folder afterwards, so the updates after it install without a prompt.',
+      'The update notice has a little more room between its message and its buttons.',
+      'Two more messages reworded to read plainly: Astra sign-in and reading a room config.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.324',
     date: 'December 30, 2026',
