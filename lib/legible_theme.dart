@@ -147,7 +147,43 @@ ThemeData legibleTheme(ThemeData theme) {
     listTileTheme: _measuredListTile(theme.listTileTheme, scheme, behind),
     navigationRailTheme: _measuredRail(theme.navigationRailTheme, scheme),
     inputDecorationTheme: _measuredField(theme.inputDecorationTheme, behind),
+    // Body text is written on containers as well as the page.
+    textTheme: _measuredText(theme.textTheme, [
+      ...behind,
+      scheme.surfaceContainerHigh,
+      scheme.surfaceContainerHighest,
+    ]),
   );
+}
+
+TextTheme _measuredText(TextTheme t, List<Color> grounds) => t.copyWith(
+      displayLarge: _styleOnAll(t.displayLarge, grounds),
+      displayMedium: _styleOnAll(t.displayMedium, grounds),
+      displaySmall: _styleOnAll(t.displaySmall, grounds),
+      headlineLarge: _styleOnAll(t.headlineLarge, grounds),
+      headlineMedium: _styleOnAll(t.headlineMedium, grounds),
+      headlineSmall: _styleOnAll(t.headlineSmall, grounds),
+      titleLarge: _styleOnAll(t.titleLarge, grounds),
+      titleMedium: _styleOnAll(t.titleMedium, grounds),
+      titleSmall: _styleOnAll(t.titleSmall, grounds),
+      bodyLarge: _styleOnAll(t.bodyLarge, grounds),
+      bodyMedium: _styleOnAll(t.bodyMedium, grounds),
+      bodySmall: _styleOnAll(t.bodySmall, grounds),
+      labelLarge: _styleOnAll(t.labelLarge, grounds),
+      labelMedium: _styleOnAll(t.labelMedium, grounds),
+      labelSmall: _styleOnAll(t.labelSmall, grounds),
+    );
+
+/// [border] with its side color held to 3:1 on [grounds].
+InputBorder? _measuredBorder(InputBorder? border, List<Color> grounds) {
+  if (border == null || border.borderSide.style == BorderStyle.none) {
+    return border;
+  }
+  final side = border.borderSide;
+  final color = _inkOnAll(side.color, grounds, min: kContrastLarge)!;
+  return color == side.color
+      ? border
+      : border.copyWith(borderSide: side.copyWith(color: color));
 }
 
 /// A color that reads on EVERY ground in [grounds].
@@ -237,6 +273,8 @@ AppBarThemeData _measuredAppBar(AppBarThemeData bar, ColorScheme scheme) {
 /// quieter is not the same as absent, and 1.03:1 is absent.
 TabBarThemeData _measuredTabBar(TabBarThemeData tabs, Color ground) =>
     tabs.copyWith(
+      // The underline is the only mark of the open tab.
+      indicatorColor: _ink(tabs.indicatorColor, ground, min: kContrastLarge),
       labelColor: _ink(tabs.labelColor, ground),
       unselectedLabelColor:
           _ink(tabs.unselectedLabelColor, ground, min: kContrastLarge),
@@ -305,6 +343,10 @@ InputDecorationThemeData _measuredField(
     prefixStyle: _styleOnAll(field.prefixStyle, grounds),
     suffixStyle: _styleOnAll(field.suffixStyle, grounds),
     counterStyle: _styleOnAll(field.counterStyle, grounds, min: kContrastLarge),
+    // A field's edge is how it is found; WCAG asks 3:1 for it.
+    border: _measuredBorder(field.border, grounds),
+    enabledBorder: _measuredBorder(field.enabledBorder, grounds),
+    focusedBorder: _measuredBorder(field.focusedBorder, grounds),
   );
 }
 
@@ -403,19 +445,41 @@ ColorScheme _legibleScheme(ColorScheme s) {
   // hue is kept, as everywhere else here, so the button is still the color
   // somebody picked. An accent that already carries a comfortable ink is left
   // exactly where it is, which is most of them and all of Auris.
-  final primary = _comfortableFill(s.primary, s.brightness);
+  //
+  // The accent roles are also written straight onto the page (checkboxes,
+  // switches, tab indicators, colored labels), so each must read as ink on
+  // every surface too. A light accent in a light theme (cyan, amber) sat at
+  // 2:1 there.
+  final grounds = [
+    s.surface,
+    s.surfaceContainerLowest,
+    s.surfaceContainerLow,
+    s.surfaceContainer,
+    s.surfaceContainerHigh,
+    s.surfaceContainerHighest,
+  ];
+  final primary = _comfortableFill(
+      _modeInk(s.primary, grounds, s.brightness), s.brightness);
+  final secondary = _modeInk(s.secondary, grounds, s.brightness);
+  final tertiary = _modeInk(s.tertiary, grounds, s.brightness);
+  final error = _modeInk(s.error, grounds, s.brightness);
   return s.copyWith(
       primary: primary,
+      secondary: secondary,
+      tertiary: tertiary,
+      error: error,
+      // Borders of fields and other controls: WCAG asks 3:1.
+      outline: _modeInk(s.outline, grounds, s.brightness, min: kContrastLarge),
       onPrimary: readableOn(primary, prefer: [s.onPrimary]),
-      onSecondary: readableOn(s.secondary, prefer: [s.onSecondary]),
-      onTertiary: readableOn(s.tertiary, prefer: [s.onTertiary]),
+      onSecondary: readableOn(secondary, prefer: [s.onSecondary]),
+      onTertiary: readableOn(tertiary, prefer: [s.onTertiary]),
       onPrimaryContainer:
           readableOn(s.primaryContainer, prefer: [s.onPrimaryContainer]),
       onSecondaryContainer:
           readableOn(s.secondaryContainer, prefer: [s.onSecondaryContainer]),
       onTertiaryContainer:
           readableOn(s.tertiaryContainer, prefer: [s.onTertiaryContainer]),
-      onError: readableOn(s.error, prefer: [s.onError]),
+      onError: readableOn(error, prefer: [s.onError]),
       onErrorContainer:
           readableOn(s.errorContainer, prefer: [s.onErrorContainer]),
       onInverseSurface:
@@ -429,6 +493,24 @@ ColorScheme _legibleScheme(ColorScheme s) {
         prefer: [s.onSurfaceVariant],
       ),
     );
+}
+
+/// [ink] darkened (light theme) or lightened (dark theme), hue kept, until it
+/// reads at [min] on every one of [grounds]. Left alone if it already does.
+Color _modeInk(Color ink, List<Color> grounds, Brightness brightness,
+    {double min = kContrastBody}) {
+  if (ink.a == 0) return ink;
+  bool reads(Color c) => grounds.every((g) => contrastRatio(c, g) >= min);
+  if (reads(ink)) return ink;
+  final step = brightness == Brightness.light ? -0.01 : 0.01;
+  var hsl = HSLColor.fromColor(ink);
+  while (!reads(hsl.toColor())) {
+    final next = hsl.lightness + step;
+    if (next < 0 || next > 1) break;
+    hsl = hsl.withLightness(next);
+  }
+  final out = hsl.toColor();
+  return reads(out) ? out : _inkOnAll(out, grounds, min: min)!;
 }
 
 /// [fill] moved until black or white is COMFORTABLE on it, or left alone.

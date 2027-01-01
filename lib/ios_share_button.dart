@@ -13,6 +13,7 @@ import 'mobile_sign_in.dart';
 import 'services/ios_share.dart';
 import 'services/share_sync.dart';
 import 'team/team_presence.dart' show TeamIdentity;
+import 'contrast.dart';
 
 // ============================================================================
 //  [iOS SHARE BUTTON]: the CTS share and the offline copy, in the top bar
@@ -58,7 +59,7 @@ class IosShareButton extends StatelessWidget {
         } else {
           icon = Icons.cloud_done_outlined;
           tip = 'Connected to the CTS share';
-          color = Colors.green.shade600;
+          color = statusGreen(context);
         }
         return IconButton(
           key: const ValueKey('ios_share_button'),

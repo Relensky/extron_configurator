@@ -6,6 +6,9 @@ import 'package:extron_configurator/app_snack.dart';
 import 'package:extron_configurator/contrast.dart';
 import 'package:extron_configurator/cost_estimate_view.dart'
     show projectNoteColors;
+import 'package:extron_configurator/estimate_pdf.dart'
+    show accentInkOnPaper, inkOnAccent;
+import 'package:pdf/pdf.dart' show PdfColor, PdfColors;
 import 'package:extron_configurator/main.dart';
 import 'package:extron_configurator/project_spares_view.dart'
     show spareSectionFill;
@@ -818,6 +821,154 @@ void main() {
         // The button is a shape of its own, not a bar lost in the note.
         expectReadable('the purchase button', c.button, c.note, t.name,
             min: kContrastLarge);
+      }
+    });
+  });
+
+  group('every accent and secondary color the pickers offer', () {
+    String hex(Color c) => (c.toARGB32() & 0xFFFFFF)
+        .toRadixString(16)
+        .padLeft(6, '0')
+        .toUpperCase();
+
+    // Each Classic accent with Auto and with every secondary swatch, and each
+    // Auris swatch, in both modes.
+    Iterable<({String name, ThemeData theme})> pickable() sync* {
+      final classic = RoomConfigApp.classicSwatches.map(hex).toList();
+      for (final dark in [false, true]) {
+        final mode = dark ? 'dark' : 'light';
+        for (final a in classic) {
+          for (final sec in ['', ...classic]) {
+            yield (
+              name: 'classic $mode #$a/${sec.isEmpty ? 'auto' : '#$sec'}',
+              theme: RoomConfigApp.themeFor('classic', dark, a, 'F0A500', sec),
+            );
+          }
+        }
+        for (final a in [...RoomConfigApp.aurisSwatches.map(hex), '000000']) {
+          yield (
+            name: 'auris $mode #$a',
+            theme: RoomConfigApp.themeFor('auris', dark, '2196F3', a, ''),
+          );
+        }
+      }
+    }
+
+    test('accent roles read as ink on every surface', () {
+      // Checkboxes, switches, tab underlines and colored labels paint these
+      // straight onto the page. A light accent in light mode sat at 2:1.
+      final failures = <String>[];
+      for (final t in pickable()) {
+        final s = t.theme.colorScheme;
+        final grounds = {
+          'surface': s.surface,
+          'scaffold': t.theme.scaffoldBackgroundColor,
+          'containerLow': s.surfaceContainerLow,
+          'containerHighest': s.surfaceContainerHighest,
+        };
+        for (final role in {
+          'primary': (s.primary, kContrastBody),
+          'secondary': (s.secondary, kContrastBody),
+          'tertiary': (s.tertiary, kContrastBody),
+          'error': (s.error, kContrastBody),
+          'outline': (s.outline, kContrastLarge),
+        }.entries) {
+          if (t.name.startsWith('auris') && role.key == 'outline') continue;
+          for (final g in grounds.entries) {
+            final r = contrastRatio(role.value.$1, g.value);
+            if (r < role.value.$2) {
+              failures.add('${role.key} on ${g.key} - ${t.name} - '
+                  '${r.toStringAsFixed(2)}:1');
+            }
+          }
+        }
+      }
+      expect(failures, isEmpty,
+          reason: '${failures.length} failures, e.g. ${failures.take(5)}');
+    });
+
+    test('components that pin their own colors read', () {
+      const sel = <WidgetState>{WidgetState.selected};
+      final failures = <String>[];
+      void check(String what, Color? fg, Color? bg, double min, String name) {
+        if (fg == null || bg == null) return;
+        final r = contrastRatio(fg, bg);
+        if (r < min) failures.add('$what - $name - ${r.toStringAsFixed(2)}:1');
+      }
+
+      for (final t in pickable()) {
+        final th = t.theme;
+        final s = th.colorScheme;
+        final bar = th.appBarTheme.backgroundColor ?? s.surface;
+        check('tab underline', th.tabBarTheme.indicatorColor ?? s.primary,
+            bar, kContrastLarge, t.name);
+        final field = th.inputDecorationTheme;
+        final fieldGround =
+            field.filled && field.fillColor != null ? field.fillColor : s.surface;
+        check('field border', field.enabledBorder?.borderSide.color,
+            fieldGround, kContrastLarge, t.name);
+        check('focused field border', field.focusedBorder?.borderSide.color,
+            fieldGround, kContrastLarge, t.name);
+        final fill = th.checkboxTheme.fillColor?.resolve(sel) ?? s.primary;
+        check('checkbox tick',
+            th.checkboxTheme.checkColor?.resolve(sel) ?? s.onPrimary, fill,
+            kContrastLarge, t.name);
+        check('checkbox', fill, s.surface, kContrastLarge, t.name);
+        for (final e in {
+          'body': th.textTheme.bodyMedium,
+          'small': th.textTheme.bodySmall,
+          'title': th.textTheme.titleMedium,
+        }.entries) {
+          for (final g in [s.surface, s.surfaceContainerHighest]) {
+            check('${e.key} text', e.value?.color, g, kContrastBody, t.name);
+          }
+        }
+      }
+      expect(failures, isEmpty,
+          reason: '${failures.length} failures, e.g. ${failures.take(5)}');
+    });
+
+    testWidgets('status green and orange read on every theme',
+        (tester) async {
+      for (final style in ['classic', 'auris']) {
+        for (final dark in [false, true]) {
+          final theme =
+              RoomConfigApp.themeFor(style, dark, '2196F3', 'F0A500', '');
+          late Color green, orange;
+          await tester.pumpWidget(Theme(
+            data: theme,
+            child: Builder(builder: (context) {
+              green = statusGreen(context);
+              orange = statusOrange(context);
+              return const SizedBox();
+            }),
+          ));
+          final name = '$style ${dark ? 'dark' : 'light'}';
+          expectReadable('status green', green, theme.colorScheme.surface, name);
+          expectReadable(
+              'status orange', orange, theme.colorScheme.surface, name);
+        }
+      }
+    });
+  });
+
+  group('the estimate accent on paper', () {
+    test('headings and the total band read on any accent', () {
+      Color c(PdfColor p) => Color(p.toInt());
+      final accents = <Color>[
+        ...RoomConfigApp.classicSwatches,
+        const Color(0xFFFFFFFF),
+        const Color(0xFF808080),
+        for (final hue in [0, 60, 120, 180, 240, 300])
+          for (final light in [0.2, 0.5, 0.8])
+            HSLColor.fromAHSL(1, hue.toDouble(), 0.75, light).toColor(),
+      ];
+      for (final a in accents) {
+        final pdf = PdfColor.fromInt(a.toARGB32());
+        expectReadable('the heading', c(accentInkOnPaper(pdf)),
+            c(PdfColors.white), '#${a.toARGB32().toRadixString(16)}');
+        expectReadable('the total', c(inkOnAccent(pdf)), a,
+            '#${a.toARGB32().toRadixString(16)}');
       }
     });
   });

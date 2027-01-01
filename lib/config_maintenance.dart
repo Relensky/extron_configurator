@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_snack.dart';
 import 'app_state.dart';
 import 'dialog_title.dart';
+import 'contrast.dart';
 
 /// ============================================================================
 ///  CONFIG MAINTENANCE DIALOGS
@@ -69,10 +70,10 @@ Future<void> showCheckDefaultsDialog(BuildContext context,
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const DialogTitle(Row(children: [
-          Icon(Icons.check_circle, color: Colors.green),
-          SizedBox(width: 10),
-          Text('Nothing Missing'),
+        title: DialogTitle(Row(children: [
+          Icon(Icons.check_circle, color: statusGreen(ctx)),
+          const SizedBox(width: 10),
+          const Text('Nothing Missing'),
         ])),
         content: Text(
             '$sectionKey has every property found in the template config and '
@@ -98,7 +99,7 @@ Future<void> showCheckDefaultsDialog(BuildContext context,
 
         return AlertDialog(
           title: DialogTitle(Row(children: [
-            const Icon(Icons.playlist_add_check, color: Colors.orange),
+            Icon(Icons.playlist_add_check, color: statusOrange(ctx)),
             const SizedBox(width: 10),
             Expanded(child: Text('Missing Defaults - $sectionKey')),
           ])),

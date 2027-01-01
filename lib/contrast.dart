@@ -203,6 +203,25 @@ Color warningOn(Color background, {double minRatio = kContrastBody}) =>
       minRatio: minRatio,
     );
 
+/// The green for a "done / found / fine" icon or label on this theme's page.
+/// Plain `Colors.green` is 2.8:1 on a light page.
+Color statusGreen(BuildContext context) => _statusTone(
+    context, const Color(0xFF2E7D32), const Color(0xFF81C784));
+
+/// The orange for a "look at this" icon or label on this theme's page.
+/// Plain `Colors.orange` is 2.2:1 on a light page.
+Color statusOrange(BuildContext context) => _statusTone(
+    context, const Color(0xFFB35C00), const Color(0xFFFFB74D));
+
+Color _statusTone(BuildContext context, Color onLight, Color onDark) {
+  final theme = Theme.of(context);
+  return legibleTone(
+    theme.brightness == Brightness.dark ? onDark : onLight,
+    theme.colorScheme.surface,
+    minRatio: kContrastBody,
+  );
+}
+
 /// True when [foreground] on [background] clears AA for body text.
 bool readsAsBody(Color foreground, Color background) =>
     contrastRatio(foreground, background) >= kContrastBody;

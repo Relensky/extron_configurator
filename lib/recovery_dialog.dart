@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 
 import 'app_snack.dart';
 import 'app_state.dart';
+import 'contrast.dart';
 
 /// ============================================================================
 ///  "THE APP CLOSED WITH WORK IN IT" — THE PROMPT ON THE WAY BACK IN
@@ -92,7 +93,7 @@ Future<void> showRecoveryDialog(
     builder: (ctx) => AlertDialog(
       key: const ValueKey('recovery_dialog'),
       title: Row(children: [
-        const Icon(Icons.restore_page, color: Colors.orange),
+        Icon(Icons.restore_page, color: statusOrange(context)),
         const SizedBox(width: 10),
         Expanded(
           child: Text('Unsaved work found for this $name',

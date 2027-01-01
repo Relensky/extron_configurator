@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.325+337';
+const String kAppVersion = '0.5.326+338';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,21 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.326',
+    date: 'January 1, 2027',
+    title: 'Readable colors with every theme and accent',
+    changes: [
+      'Light accent colors (amber, cyan, light blue, light green and similar) are now deepened just enough in the light theme that checkboxes, switches, tab underlines and accent-colored text stay readable. Filled buttons in those colors now use white text.',
+      'The Classic secondary color is now checked too: any secondary you pick stays readable on the page, in cards and in dialogs.',
+      'A very dark accent picked from the color wheel in Auris dark is brightened so it no longer disappears on the dark panels.',
+      'Text field borders and outlines are easier to see in every theme.',
+      'Green and orange status icons (found, missing, warning, signed in) are darker in the light theme so they can be seen on a white page.',
+      'Green snack bars, badges and the Finish Setup button use a deeper green so their white text reads.',
+      'The check mark on the selected color swatch is now dark on light swatches, and the color wheel swatch has a visible outline in the dark theme.',
+      'Estimates and reports: a light accent color no longer makes the title and section headings hard to read, and the total band switches to black text when white would not show.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.325',
     date: 'December 31, 2026',

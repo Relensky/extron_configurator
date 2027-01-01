@@ -25,6 +25,7 @@ import 'project_view.dart' show openProjectRoomOn;
 import 'responsive.dart' show kFloatingButtonClearance;
 import 'screenshot_tools.dart';
 import 'xlsx_writer.dart';
+import 'contrast.dart';
 
 /// ============================================================================
 ///  THE PROCUREMENT PANE
@@ -1228,7 +1229,7 @@ class _LogGridState extends State<_LogGrid> {
       date('submit', 'Date to be submitted', entry.submitBy,
           (d) => entry.copyWith(submitBy: d, clearSubmitBy: d == null)),
       entry.released
-          ? Icon(Icons.check_circle, color: Colors.green.shade600, size: w(18))
+          ? Icon(Icons.check_circle, color: statusGreen(context), size: w(18))
           : const SizedBox.shrink(),
       date('released', 'Actual release date', entry.releasedOn,
           (d) => entry.copyWith(releasedOn: d, clearReleasedOn: d == null)),

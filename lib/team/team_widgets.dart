@@ -395,7 +395,7 @@ class TeamToolbarButtons extends StatelessWidget {
                   : 'Team: $online other${online == 1 ? '' : 's'} online',
               icon: Badge(
                 isLabelVisible: online > 0 && !teamOn,
-                backgroundColor: Colors.green,
+                backgroundColor: Colors.green.shade800,
                 offset: compactBadge ? const Offset(5, -5) : null,
                 padding: compactBadge
                     ? const EdgeInsets.symmetric(horizontal: 4)
@@ -1243,7 +1243,7 @@ class _ChatHostState extends State<_ChatHost> {
           visualDensity: VisualDensity.compact,
           icon: Badge(
             isLabelVisible: online > 0,
-            backgroundColor: Colors.green,
+            backgroundColor: Colors.green.shade800,
             label: Text('$online'),
             child: const Icon(Icons.groups_outlined, size: 18),
           ),
@@ -2596,7 +2596,7 @@ class _ChatBodyState extends State<_ChatBody> {
                   width: 9,
                   height: 9,
                   decoration: BoxDecoration(
-                    color: Colors.green,
+                    color: Colors.green.shade700,
                     shape: BoxShape.circle,
                     border: Border.all(
                         color: scheme.surfaceContainerLow, width: 1.5),
@@ -5246,8 +5246,9 @@ class _TeamChatFabState extends State<TeamChatFab> {
                       ? 'Team chat: $unread unread'
                       : 'Team chat',
           backgroundColor: backgroundColor ??
-              (mentions > 0 ? scheme.error : Colors.green[700]),
-          foregroundColor: foregroundColor ?? Colors.white,
+              (mentions > 0 ? scheme.error : Colors.green[800]),
+          foregroundColor: foregroundColor ??
+              (mentions > 0 ? scheme.onError : Colors.white),
           onPressed: () => widget.onPressed(),
           child: TeamUnreadIcon(
             key: ValueKey(mentions > 0
@@ -5256,9 +5257,10 @@ class _TeamChatFabState extends State<TeamChatFab> {
             unread: unread,
             mentions: mentions,
             open: open,
-            color: foregroundColor ?? Colors.white,
+            color: foregroundColor ??
+                (mentions > 0 ? scheme.onError : Colors.white),
             badgeBorder: backgroundColor ??
-                (mentions > 0 ? scheme.error : Colors.green[700]),
+                (mentions > 0 ? scheme.error : Colors.green[800]),
             pillColor: pill,
             onPillColor: pill == null ? null : teamInkOn(pill),
           ),

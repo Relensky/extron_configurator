@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as path;
@@ -82,6 +83,34 @@ class EstimatePdfInfo {
 const _ink = PdfColor.fromInt(0xFF1F2933);
 const _muted = PdfColor.fromInt(0xFF616E7C);
 const defaultEstimateAccent = PdfColor.fromInt(0xFF1F3A5F);
+
+double _contrast(PdfColor a, PdfColor b) {
+  final la = a.luminance;
+  final lb = b.luminance;
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// [accent] darkened, hue kept, until it reads as text on white paper. A
+/// light accent (amber, yellow) is fine for rules but not for headings.
+PdfColor accentInkOnPaper(PdfColor accent) {
+  var hsl = accent.toHsl();
+  PdfColor c = accent;
+  while (_contrast(c, PdfColors.white) < 4.5 && hsl.lightness > 0) {
+    hsl = PdfColorHsl(
+        hsl.hue, hsl.saturation, math.max(0.0, hsl.lightness - 0.01));
+    c = hsl;
+  }
+  return c;
+}
+
+/// White on [fill] where it reads, otherwise black (one of the two always
+/// clears 4.5:1).
+PdfColor inkOnAccent(PdfColor fill) =>
+    _contrast(PdfColors.white, fill) >= 4.5 ||
+            _contrast(PdfColors.white, fill) >=
+                _contrast(PdfColors.black, fill)
+        ? PdfColors.white
+        : PdfColors.black;
 const _rule = PdfColor.fromInt(0xFFCBD2D9);
 const _band = PdfColor.fromInt(0xFFF0F3F7);
 
@@ -163,6 +192,8 @@ Future<Uint8List> buildEstimatePdf(
         );
 
   final accent = info.accent ?? defaultEstimateAccent;
+  final accentInk = accentInkOnPaper(accent);
+  final onAccent = inkOnAccent(accent);
   final subtitle = info.subtitle.trim().isNotEmpty
       ? info.subtitle.trim()
       : info.roomName.trim();
@@ -206,7 +237,7 @@ Future<Uint8List> buildEstimatePdf(
       t(text.toUpperCase()),
       style: pw.TextStyle(
         fontSize: 10.5,
-        color: accent,
+        color: accentInk,
         fontWeight: pw.FontWeight.bold,
         letterSpacing: 0.6,
       ),
@@ -457,7 +488,7 @@ Future<Uint8List> buildEstimatePdf(
                     t(info.word('total').toUpperCase()),
                     style: pw.TextStyle(
                       fontSize: 11,
-                      color: PdfColors.white,
+                      color: onAccent,
                       fontWeight: pw.FontWeight.bold,
                     ),
                   ),
@@ -466,7 +497,7 @@ Future<Uint8List> buildEstimatePdf(
                   cash(estimate.grandTotal),
                   style: pw.TextStyle(
                     fontSize: 12,
-                    color: PdfColors.white,
+                    color: onAccent,
                     fontWeight: pw.FontWeight.bold,
                   ),
                 ),
@@ -539,7 +570,7 @@ Future<Uint8List> buildEstimatePdf(
                   textAlign: titleTextAlign,
                   style: pw.TextStyle(
                     fontSize: 24,
-                    color: accent,
+                    color: accentInk,
                     fontWeight: pw.FontWeight.bold,
                     letterSpacing: 2,
                   ),

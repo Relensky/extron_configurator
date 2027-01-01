@@ -716,7 +716,7 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
                     ? Icons.fiber_manual_record
                     : Icons.description_outlined,
                 size: 18,
-                color: f.isCurrent ? Colors.green : theme.hintColor),
+                color: f.isCurrent ? _okGreen(theme) : theme.hintColor),
             title: _fileTitle(f, theme),
             subtitle: Text(_fileSubtitle(f),
                 style: TextStyle(fontSize: 11, color: theme.hintColor)),
@@ -989,7 +989,7 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
                       size: 18,
                       color: _statusIsError
                           ? theme.colorScheme.error
-                          : Colors.green),
+                          : _okGreen(theme)),
                   const SizedBox(width: 6),
                   Flexible(
                     child: SelectableText(status,
@@ -1011,3 +1011,9 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
     );
   }
 }
+
+/// A "fine" green that reads on the theme's page (plain green is 2.8:1 on
+/// light).
+Color _okGreen(ThemeData theme) => theme.brightness == Brightness.dark
+    ? const Color(0xFF81C784)
+    : const Color(0xFF2E7D32);

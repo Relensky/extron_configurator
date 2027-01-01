@@ -9,6 +9,7 @@ import 'dialog_title.dart';
 import 'in_app_browser.dart' show openWebLink;
 import 'manuals_catalog.dart';
 import 'pdf_viewer_dialog.dart';
+import 'contrast.dart';
 
 /// Opens one document: a PDF in the in-app viewer, a link in the browser.
 Future<void> openManualDocument(BuildContext context, AppStateProvider provider,
@@ -303,7 +304,7 @@ class _ManualsDialogState extends State<_ManualsDialog> {
                 : null;
     return ExpansionTile(
       leading: Icon(why == null ? Icons.check_circle : Icons.error_outline,
-          color: why == null ? Colors.green : Colors.orange),
+          color: why == null ? statusGreen(context) : statusOrange(context)),
       title: Text(name),
       subtitle: Text(why == null ? '$model - ${docs.length} document(s)' : '$model  ($why)'),
       initiallyExpanded: false,
@@ -344,7 +345,7 @@ class _ManualsDialogState extends State<_ManualsDialog> {
               dense: true,
               leading: Icon(
                   r.missing ? Icons.error_outline : Icons.check_circle,
-                  color: r.missing ? Colors.orange : Colors.green),
+                  color: r.missing ? statusOrange(context) : statusGreen(context)),
               title: Text(r.model),
               subtitle: Text('${r.module}  -  ${switch (r.status) {
                 DeviceManualStatus.found =>
@@ -382,7 +383,7 @@ class _ManualsDialogState extends State<_ManualsDialog> {
             return ListTile(
               dense: true,
               leading: Icon(r.exists ? Icons.check_circle : Icons.error_outline,
-                  color: r.exists ? Colors.green : Colors.orange),
+                  color: r.exists ? statusGreen(context) : statusOrange(context)),
               title: Text(r.module),
               subtitle: Text(r.exists
                   ? r.expectedName

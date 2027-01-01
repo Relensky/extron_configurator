@@ -1056,7 +1056,7 @@ class _MainDashboardState extends State<MainDashboard> {
         // the wrong promise: Undo steps back one edit, and this replaces the
         // room with a file.
         title: Row(children: [
-          const Icon(Icons.settings_backup_restore, color: Colors.orange),
+          Icon(Icons.settings_backup_restore, color: statusOrange(context)),
           const SizedBox(width: 10),
           Expanded(
               child: Text('Revert to the saved backup',
@@ -1116,7 +1116,7 @@ class _MainDashboardState extends State<MainDashboard> {
           ? 'Restored $backupName. The file and the editor are back to the '
               'previous save.'
           : 'Couldn\'t restore $backupName. Nothing was changed.'),
-      backgroundColor: ok ? Colors.green : Colors.orange.shade800,
+      backgroundColor: ok ? Colors.green.shade800 : Colors.orange.shade800,
     ));
   }
 
@@ -3172,7 +3172,7 @@ void _showMigrationLogDialog(BuildContext context, List<String> logs) {
       return AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+            Icon(Icons.warning_amber_rounded, color: statusOrange(context)),
             const SizedBox(width: 10),
             const Text('Legacy Config Updated'),
           ],
@@ -3350,7 +3350,7 @@ class AccentColorPicker extends StatelessWidget {
           border: selected
               ? Border.all(
                   color: Theme.of(context).colorScheme.onSurface, width: 3)
-              : Border.all(color: Colors.black26),
+              : Border.all(color: Theme.of(context).colorScheme.outline),
         ),
         child: child,
       ),
@@ -3392,7 +3392,7 @@ class AccentColorPicker extends StatelessWidget {
             color: color,
             onTap: () => provider.updateSetting(settingKey, _hexOf(color)),
             child: selected
-                ? const Icon(Icons.check, size: 18, color: Colors.white)
+                ? Icon(Icons.check, size: 18, color: readableOn(color))
                 : null,
           );
         }),
@@ -3818,7 +3818,7 @@ class ProfileButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Badge(
             isLabelVisible: badge > 0,
-            backgroundColor: Colors.green,
+            backgroundColor: Colors.green.shade800,
             label: Text('$badge'),
             child:
                 CollabAvatarCircle(user: user, picture: picture, radius: 15),
@@ -3987,7 +3987,7 @@ class AppearanceSettings extends StatelessWidget {
         // --- THEME STYLE ---
         // Two styles, each with its own accent swatch picker below:
         // Classic (flex_color_scheme, the default) and Auris (sci-fi HUD).
-        // Dark/light stays on thsdae toolbar toggle.
+        // Dark/light stays on the toolbar toggle.
         DropdownButtonFormField<String>(
           decoration: const InputDecoration(
             labelText: 'Theme Style',
@@ -4443,7 +4443,7 @@ class AppSettingsView extends StatelessWidget {
                       content: Text(valid
                           ? 'Template validated & saved as default. Use "Create New Config" to start from it.'
                           : 'No valid template at ${provider.effectiveTemplateFilePath} (missing or invalid JSON).'),
-                      backgroundColor: valid ? Colors.green : Colors.red,
+                      backgroundColor: valid ? Colors.green.shade800 : Colors.red.shade700,
                     ));
                   }
                 },
@@ -6392,7 +6392,7 @@ class FirstRunSetupDialog extends StatelessWidget {
           icon: const Icon(Icons.check),
           label: const Text('Finish Setup'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green.shade700,
+            backgroundColor: Colors.green.shade800,
             foregroundColor: Colors.white,
           ),
           onPressed: () => _finish(context, provider),
@@ -6415,7 +6415,7 @@ class FirstRunSetupDialog extends StatelessWidget {
         children: [
           Icon(
             exists ? Icons.check_circle : Icons.error_outline,
-            color: exists ? Colors.green : Colors.red.shade400,
+            color: exists ? statusGreen(context) : errorTextOn(Theme.of(context).colorScheme, Theme.of(context).colorScheme.surface),
             size: 20,
           ),
           const SizedBox(width: 10),
@@ -6580,7 +6580,7 @@ class _FileServerBoxState extends State<_FileServerBox> {
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle, color: Colors.green.shade600),
+                    Icon(Icons.check_circle, color: statusGreen(context)),
                     const SizedBox(width: 6),
                     const Text('In use'),
                   ],
@@ -7471,7 +7471,7 @@ class _GoogleSignInRowState extends State<_GoogleSignInRow> {
         Icon(
           signedIn ? Icons.check_circle : Icons.account_circle_outlined,
           size: 20,
-          color: signedIn ? Colors.green : theme.disabledColor,
+          color: signedIn ? statusGreen(context) : theme.disabledColor,
         ),
         const SizedBox(width: 8),
         Expanded(

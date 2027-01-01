@@ -366,7 +366,12 @@ class AurisScheme extends ThemeExtension<AurisScheme> {
     // The primary ramp. When an accent override is supplied it replaces the
     // active rung; dim and highlight are derived around it so the ramp stays
     // coherent. With no override the canonical amber/gold/bright ramp is used.
-    final Color active = accent ?? AurisTokens.gold;
+    // A dark wheel pick would vanish on the near-black panels, so it is
+    // lightened the way light mode darkens one.
+    final Color active = accent == null
+        ? AurisTokens.gold
+        : _lightenForContrast(
+            accent, AurisTokens.panelAlt, _kAccentContrastTarget);
     final Color dim = accent == null
         ? AurisTokens.amber
         : Color.alphaBlend(active.withValues(alpha: 0.78), AurisTokens.void_);
@@ -628,6 +633,16 @@ class AurisScheme extends ThemeExtension<AurisScheme> {
     HSLColor hsl = HSLColor.fromColor(c);
     while (_contrast(hsl.toColor(), bg) < target && hsl.lightness > 0.0) {
       hsl = hsl.withLightness((hsl.lightness - 0.01).clamp(0.0, 1.0));
+    }
+    return hsl.toColor();
+  }
+
+  /// The dark-mode twin of [_darkenForContrast]: lightness raised until [c]
+  /// clears [target] against [bg].
+  static Color _lightenForContrast(Color c, Color bg, double target) {
+    HSLColor hsl = HSLColor.fromColor(c);
+    while (_contrast(hsl.toColor(), bg) < target && hsl.lightness < 1.0) {
+      hsl = hsl.withLightness((hsl.lightness + 0.01).clamp(0.0, 1.0));
     }
     return hsl.toColor();
   }

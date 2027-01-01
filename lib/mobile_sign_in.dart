@@ -344,8 +344,8 @@ class _SignInPageState extends State<_SignInPage> {
           children: [
             CircleAvatar(
               radius: 14,
-              backgroundColor: done ? Colors.green.shade600 : scheme.primary,
-              foregroundColor: Colors.white,
+              backgroundColor: done ? Colors.green.shade800 : scheme.primary,
+              foregroundColor: done ? Colors.white : scheme.onPrimary,
               child: done
                   ? const Icon(Icons.check, size: 16)
                   : Text(number, style: const TextStyle(fontSize: 13)),

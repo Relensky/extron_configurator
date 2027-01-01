@@ -8,6 +8,7 @@ import 'dialog_title.dart';
 import 'history_sources.dart';
 import 'room_sidecar.dart' show RoomSidecarPart, roomSidecarPath;
 import 'project_estimate.dart';
+import 'contrast.dart';
 
 /// ============================================================================
 ///  WHO CHANGED WHAT, AND WHEN
@@ -650,7 +651,7 @@ class _FinishedRow extends StatelessWidget {
           Icon(
             task.completed ? Icons.check_circle_outline : Icons.delete_outline,
             size: 15,
-            color: task.completed ? Colors.green.shade600 : muted,
+            color: task.completed ? statusGreen(context) : muted,
           ),
           const SizedBox(width: 8),
           Expanded(

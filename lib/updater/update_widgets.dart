@@ -138,7 +138,9 @@ class _UpdateCardState extends State<_UpdateCard> {
     } else if (outcome != null) {
       if (outcome.succeeded) {
         icon = Icons.check_circle_outline;
-        iconColor = Colors.green;
+        iconColor = Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF81C784)
+            : const Color(0xFF2E7D32);
         title = 'Updated to version ${outcome.toVersion}';
         body = '${u.appName} is now up to date.';
       } else {

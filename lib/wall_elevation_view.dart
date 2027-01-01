@@ -19,6 +19,7 @@ import 'mount_spec.dart';
 import 'room_locations.dart';
 import 'screenshot_tools.dart';
 import 'wall_elevation.dart';
+import 'contrast.dart';
 
 /// ============================================================================
 ///  WALLS TAB
@@ -983,7 +984,7 @@ class _WallElevationViewState extends State<WallElevationView> {
 
     Widget none() => Row(
       children: [
-        const Icon(Icons.check_circle, color: Colors.green, size: 18),
+        Icon(Icons.check_circle, color: statusGreen(context), size: 18),
         const SizedBox(width: 8),
         Text('Nothing found.', style: theme.textTheme.bodySmall),
       ],

@@ -542,7 +542,11 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
                   )
                 : Icon(
                     found ? Icons.check_circle : Icons.error_outline,
-                    color: found ? Colors.green : missing,
+                    color: found
+                        ? (theme.brightness == Brightness.dark
+                            ? const Color(0xFF81C784)
+                            : const Color(0xFF2E7D32))
+                        : missing,
                     size: 20,
                   ),
           ),
@@ -629,7 +633,10 @@ class _FirstRunSetupDialogState extends State<FirstRunSetupDialog> {
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle, color: Colors.green.shade600),
+                    Icon(Icons.check_circle,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFF81C784)
+                            : const Color(0xFF2E7D32)),
                     const SizedBox(width: 6),
                     const Text('In use'),
                   ],

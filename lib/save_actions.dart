@@ -1655,7 +1655,7 @@ Future<bool> confirmCloseWithUnsavedWork(
     builder: (ctx) => AlertDialog(
       key: const ValueKey('exit_unsaved_dialog'),
       title: Row(children: [
-        const Icon(Icons.warning_amber, color: Colors.orange),
+        Icon(Icons.warning_amber, color: statusOrange(context)),
         const SizedBox(width: 10),
         Expanded(
           child: Text('Close without saving?',

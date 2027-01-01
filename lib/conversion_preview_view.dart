@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'conversion_colors.dart';
+import 'contrast.dart';
 
 /// ============================================================================
 ///  CONVERSION PREVIEW
@@ -73,7 +74,7 @@ class _ConversionPreviewDialogState extends State<_ConversionPreviewDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.compare_arrows, color: Colors.orange),
+          Icon(Icons.compare_arrows, color: statusOrange(context)),
           const SizedBox(width: 10),
           const Text('Conversion Preview'),
           const Spacer(),

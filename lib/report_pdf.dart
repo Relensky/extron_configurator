@@ -98,6 +98,7 @@ Future<Uint8List> buildReportSectionsPdf({
   const rule = PdfColor.fromInt(0xFFCBD2D9);
   const band = PdfColor.fromInt(0xFFF0F3F7);
   final accent = dress.accent ?? defaultEstimateAccent;
+  final accentInk = accentInkOnPaper(accent);
   pw.ImageProvider? logo;
   if (dress.logo != null) {
     try {
@@ -130,7 +131,7 @@ Future<Uint8List> buildReportSectionsPdf({
       t(text.toUpperCase()),
       style: pw.TextStyle(
         fontSize: 10.5,
-        color: accent,
+        color: accentInk,
         fontWeight: pw.FontWeight.bold,
         letterSpacing: 0.6,
       ),
@@ -341,7 +342,7 @@ Future<Uint8List> buildReportSectionsPdf({
                     t(title),
                     style: pw.TextStyle(
                       fontSize: 18,
-                      color: accent,
+                      color: accentInk,
                       fontWeight: pw.FontWeight.bold,
                     ),
                   ),
