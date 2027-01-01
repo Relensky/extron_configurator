@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.326+338';
+const String kAppVersion = '0.5.327+339';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,17 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.327',
+    date: 'January 1, 2027',
+    title: 'Searchable device pages, and the System page starts folded',
+    changes: [
+      'System: every section starts collapsed. The search box has Expand all and Collapse all beside it, and the section chips under it jump to a section and open it.',
+      'Devices: each device page now has the same layout as System, with a search box, Expand all and Collapse all, and the settings under headings: Model & Module, Names & IDs, Connection, Sources, Audio, Camera, Relays, Timing and Other. A heading folded on one device stays folded on the next.',
+      'System and device pages have a cleaner look: a title with a count of settings under it, the search and fold buttons together in one panel, and each section a card with an icon, a count and an arrow that turns as it opens.',
+      'Every Classic accent color is now checked with every secondary color, swatch or color wheel, in light and dark. Three panels that tinted text with the accent could drop below a readable contrast and now measure their text: the Cabling runs-left-off banner, the what-if cycle note, and the module notes in the device info editor.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.326',
     date: 'January 1, 2027',

@@ -22,6 +22,7 @@ import 'cabling_schematic.dart';
 import 'collapsible_bar.dart';
 import 'keyboard_shortcuts.dart';
 import 'color_wheel_picker.dart';
+import 'contrast.dart';
 import 'diagram_capture.dart';
 import 'cable_colors_dialog.dart';
 import 'export_tools.dart';
@@ -321,14 +322,23 @@ class _CablingViewState extends State<CablingView> {
     // Folds to its first line: on a phone the list of devices took a fifth
     // of the screen over the drawing. Remembered like the bars are.
     final folded = BarFolds.isFolded('cabling_left_off');
+    // Solid, so the words are measured against what they sit on: page ink on
+    // a half-strength secondary read at 3.6:1 with some secondaries.
+    final scheme = theme.colorScheme;
+    final fill = Color.alphaBlend(
+        scheme.secondaryContainer.withValues(alpha: 0.5), scheme.surface);
+    final ink = foregroundOn(scheme, fill);
+    final iconInk = readableOn(fill,
+        prefer: [theme.hintColor, scheme.onSurfaceVariant, ink],
+        minRatio: kContrastLarge);
     return Container(
       key: const ValueKey('cabling_left_off'),
       width: double.infinity,
-      color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
+      color: fill,
       padding: const EdgeInsets.only(left: 16, right: 4),
       child: Row(
         children: [
-          Icon(Icons.info_outline, size: 18, color: theme.hintColor),
+          Icon(Icons.info_outline, size: 18, color: iconInk),
           const SizedBox(width: 8),
           Expanded(
             child: Padding(
@@ -339,7 +349,7 @@ class _CablingViewState extends State<CablingView> {
                     : '$n run${n == 1 ? '' : 's'} left off this sheet. Set a '
                           'location on ${drawing.needLocation.join(', ')} to '
                           'show ${n == 1 ? 'it' : 'them'}.',
-                style: theme.textTheme.bodySmall,
+                style: theme.textTheme.bodySmall?.copyWith(color: ink),
               ),
             ),
           ),
@@ -347,7 +357,8 @@ class _CablingViewState extends State<CablingView> {
             key: const ValueKey('cabling_left_off_fold'),
             tooltip: folded ? 'Show which devices' : 'Hide the details',
             visualDensity: VisualDensity.compact,
-            icon: Icon(folded ? Icons.expand_more : Icons.expand_less),
+            icon: Icon(folded ? Icons.expand_more : Icons.expand_less,
+                color: iconInk),
             onPressed: () => setState(
               () => BarFolds.setFolded('cabling_left_off', !folded),
             ),

@@ -18,6 +18,7 @@ import 'model_defaults_dialog.dart';
 import 'device_manuals_view.dart';
 import 'pdf_viewer_dialog.dart';
 import 'schema_field_builder.dart';
+import 'settings_sections.dart';
 import 'search_match.dart';
 import 'responsive.dart';
 
@@ -913,10 +914,17 @@ class DeviceConfigurationForm extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: DeviceSettingsFold.instance,
+        builder: (context, _) => _form(context),
+      );
+
+  Widget _form(BuildContext context) {
     final provider = context.watch<AppStateProvider>();
     final deviceData = provider.roomConfig[deviceKey];
     final moduleName = deviceData['module'] as String? ?? '';
+    final fold = DeviceSettingsFold.instance;
+    final query = fold.search.text.trim().toLowerCase();
 
     // Captured from the module Autocomplete so 'Pick .py File' can push text into it
     TextEditingController? moduleFieldController;
@@ -983,9 +991,22 @@ class DeviceConfigurationForm extends StatelessWidget {
       ...placeholderKeys,
     ]..sort();
 
-    List<Widget> dynamicFormFields = [];
+    // The rest, under headings, narrowed by the search.
+    final section = deviceData.map((k, v) => MapEntry(k.toString(), v));
+    final grouped = <String, List<(Widget, bool)>>{};
+    var settingCount = 0;
     for (final key in formKeys) {
       if (skipKeys.contains(key)) continue;
+      final label = provider.uiSchema
+              .editorLabelFor(key, section, sectionKey: deviceKey) ??
+          key;
+      final group = deviceSettingsGroupOf(key);
+      if (query.isNotEmpty &&
+          !key.toLowerCase().contains(query) &&
+          !label.toLowerCase().contains(query) &&
+          !group.toLowerCase().contains(query)) {
+        continue;
+      }
 
       // SCHEMA-DRIVEN: labels, descriptions, dropdowns, and widget types
       // come from ui_schema.json (with type inference as the fallback), so a
@@ -1006,20 +1027,39 @@ class DeviceConfigurationForm extends StatelessWidget {
       );
       if (field == null) continue; // Schema marked the key "hidden"
 
-      dynamicFormFields.add(field);
-      dynamicFormFields.add(const SizedBox(height: 16));
+      settingCount++;
+      final wide =
+          provider.uiSchema.deviceSpecFor(deviceKey, key)?.type == 'combo' ||
+              provider.uiSchema.specFor(key, sectionKey: deviceKey)?.type ==
+                  'combo';
+      (grouped[group] ??= []).add((field, wide));
     }
+
+    // The fixed slots at the top answer to these words.
+    const modelWords =
+        'model & module python keep alive keep_alive_command input manual driver';
+    final showModel = query.isEmpty || modelWords.contains(query);
+    bool isOpen(String group) =>
+        query.isNotEmpty || !fold.collapsed.contains(group);
+    void toggle(String group) => fold.toggle(group);
+    final groupsShown = [
+      if (showModel) kDeviceModelGroup,
+      for (final g in kDeviceSettingsGroups)
+        if (grouped[g]?.isNotEmpty ?? false) g,
+    ];
+    final model = deviceData['model']?.toString().trim() ?? '';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, kFloatingButtonClearance),
       children: [
-        // A PHONE puts the name over the buttons: beside them, it was
-        // squeezed to a letter a line down the left of the page.
-        LayoutBuilder(
-          builder: (context, box) {
-            final title = Text(deviceData['name'] ?? deviceKey,
-                style: Theme.of(context).textTheme.headlineMedium);
-            final buttons = <Widget>[
+        SettingsPageHeader(
+          title: deviceData['name']?.toString() ?? deviceKey,
+          subtitle: [
+            if (model.isNotEmpty) model,
+            deviceKey,
+            '$settingCount settings',
+          ].join('  ·  '),
+          actions: [
             // Diff this device block against the template + schema defaults
             // and offer to add anything missing (e.g. a deleted property).
             OutlinedButton.icon(
@@ -1028,7 +1068,6 @@ class DeviceConfigurationForm extends StatelessWidget {
               onPressed: () =>
                   showCheckDefaultsDialog(context, provider, deviceKey),
             ),
-            const SizedBox(width: 8),
             // The other half of the question. "Check Defaults" is about keys
             // this block is MISSING; this is about keys it has FILLED IN
             // DIFFERENTLY from what the model's own python driver says — the
@@ -1062,35 +1101,34 @@ class DeviceConfigurationForm extends StatelessWidget {
                 onlySection: deviceKey,
               ),
             ),
-            ];
-            if (box.maxWidth < 700) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  title,
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      for (final b in buttons)
-                        if (b is! SizedBox) b,
-                    ],
-                  ),
-                ],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: title),
-                ...buttons,
-              ],
-            );
-          },
+          ],
         ),
-        const SizedBox(height: 20),
-
+        const SizedBox(height: 16),
+        SettingsToolbar(
+          keyPrefix: 'device_settings',
+          search: fold.search,
+          onSearch: (_) => fold.changed(),
+          onExpandAll: fold.expandAll,
+          onCollapseAll: () => fold.collapseAll(
+              [kDeviceModelGroup, ...kDeviceSettingsGroups]),
+        ),
+        const SizedBox(height: 16),
+        if (groupsShown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('No setting matches "${fold.search.text.trim()}".',
+                textAlign: TextAlign.center),
+          ),
+        if (showModel)
+          SettingsSectionCard(
+            headerKey: ValueKey('device_section_$kDeviceModelGroup'),
+            title: kDeviceModelGroup,
+            icon: settingsIconFor(kDeviceModelGroup),
+            open: isOpen(kDeviceModelGroup),
+            onToggle: () => toggle(kDeviceModelGroup),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
         // Above the two fields that fix it, so the sentence and the
         // answer are on screen together.
         ?_modelModuleBanner(context, provider),
@@ -1447,15 +1485,106 @@ class DeviceConfigurationForm extends StatelessWidget {
           )),
         if (inputHasSchemaOverride || deviceData.containsKey('input'))
           const SizedBox(height: 20),
+              ],
+            ),
+          ),
 
-        const Divider(height: 50, thickness: 2),
-        Text('Standard Configuration', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 20),
-
-        // --- AUTO-GENERATED FIELDS ---
-        ...dynamicFormFields,
+        // --- AUTO-GENERATED FIELDS, under headings ---
+        for (final g in kDeviceSettingsGroups)
+          if (grouped[g]?.isNotEmpty ?? false)
+            SettingsSectionCard(
+              headerKey: ValueKey('device_section_$g'),
+              title: g,
+              icon: settingsIconFor(g),
+              count: grouped[g]!.length,
+              open: isOpen(g),
+              onToggle: () => toggle(g),
+              child: settingsGrid(grouped[g]!),
+            ),
       ],
     );
+  }
+}
+
+/// The device page's first heading: model, module, keep alive and input.
+const kDeviceModelGroup = 'Model & Module';
+
+/// The headings a device's other settings go under, in order. Display only:
+/// nothing moves in config.json.
+const kDeviceSettingsGroups = [
+  'Names & IDs',
+  'Connection',
+  'Sources',
+  'Audio',
+  'Camera',
+  'Relays',
+  'Timing',
+  'Other',
+];
+
+/// Which heading [key] goes under on a device page.
+String deviceSettingsGroupOf(String key) {
+  const connection = {
+    'com_type', 'protocol', 'host', 'ip_address', 'net_port', 'service_port',
+    'serial_port', 'baud', 'user', 'password', 'auto_reconnect',
+    'manual_disconnect', 'device_id',
+  };
+  const names = {
+    'name', 'alias', 'btn_name', 'lbl_name', 'gve_id', 'element_ids',
+    'device_role',
+  };
+  if (connection.contains(key) || key.startsWith('keep_alive_')) {
+    return 'Connection';
+  }
+  if (names.contains(key)) return 'Names & IDs';
+  if (key.startsWith('relay_')) return 'Relays';
+  if (key.startsWith('volume_') ||
+      key.startsWith('speaker_') ||
+      key.startsWith('group_') ||
+      key.contains('mute')) {
+    return 'Audio';
+  }
+  if (key.startsWith('source') ||
+      key == 'default_input' ||
+      key == 'presenter_follow' ||
+      key == 'aspect_ratio') {
+    return 'Sources';
+  }
+  if (key.startsWith('ptz_') || key.startsWith('camera_')) return 'Camera';
+  if (key.endsWith('_time')) return 'Timing';
+  return 'Other';
+}
+
+/// The device pages' search and folds, shared by every device for the
+/// session: a heading folded on one device is folded on the next.
+class DeviceSettingsFold extends ChangeNotifier {
+  DeviceSettingsFold._();
+  static final instance = DeviceSettingsFold._();
+
+  final TextEditingController search = TextEditingController();
+  final Set<String> collapsed = {};
+
+  void changed() => notifyListeners();
+
+  void toggle(String group) {
+    collapsed.contains(group) ? collapsed.remove(group) : collapsed.add(group);
+    notifyListeners();
+  }
+
+  void expandAll() {
+    collapsed.clear();
+    notifyListeners();
+  }
+
+  void collapseAll(Iterable<String> groups) {
+    collapsed.addAll(groups);
+    notifyListeners();
+  }
+
+  @visibleForTesting
+  void reset() {
+    search.clear();
+    collapsed.clear();
   }
 }
 

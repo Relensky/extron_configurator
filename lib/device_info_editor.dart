@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'app_logger.dart';
 import 'app_state.dart';
+import 'contrast.dart';
 import 'device_info_source.dart';
 import 'dialog_title.dart';
 import 'search_match.dart';
@@ -712,7 +713,7 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
             width: double.infinity,
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: theme.colorScheme.tertiary.withValues(alpha: 0.10),
+              color: tertiaryTint(theme.colorScheme),
               borderRadius: BorderRadius.circular(6),
               border: Border.all(color: theme.colorScheme.tertiary),
             ),
@@ -721,8 +722,9 @@ class _DeviceInfoEditorDialogState extends State<DeviceInfoEditorDialog> {
               children: [
                 for (final note in _notes)
                   Text('• $note',
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.tertiary)),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          color: accentTextOn(theme.colorScheme,
+                              tertiaryTint(theme.colorScheme)))),
               ],
             ),
           ),

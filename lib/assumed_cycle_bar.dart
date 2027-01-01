@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'contrast.dart';
+
 import 'equipment_lifecycle.dart' show assumedCycleLabel, kAssumedCycleYears;
 
 /// ============================================================================
@@ -283,12 +285,15 @@ class AssumedCycleNote extends StatelessWidget {
     if (years == null || years <= 0) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final fill = tertiaryTint(scheme);
+    final accent = accentTextOn(scheme, fill);
+    final muted = readableOn(fill, prefer: [scheme.onSurfaceVariant]);
 
     return Container(
       key: ValueKey('${keyPrefix}_assumed_cycle_note'),
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
       decoration: BoxDecoration(
-        color: scheme.tertiary.withValues(alpha: 0.10),
+        color: fill,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: scheme.tertiary),
       ),
@@ -304,7 +309,7 @@ class AssumedCycleNote extends StatelessWidget {
               'life is recorded. Nothing is saved, positions held off the '
               'cycle are unchanged, and anything exported now says so on it.',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.tertiary,
+                color: accent,
               ),
             ),
           ),
@@ -312,6 +317,8 @@ class AssumedCycleNote extends StatelessWidget {
             _Shift(
               key: ValueKey('${keyPrefix}_shift_${shift.label}'),
               shift: shift,
+              accent: accent,
+              muted: muted,
             ),
         ],
       ),
@@ -323,12 +330,20 @@ class AssumedCycleNote extends StatelessWidget {
 class _Shift extends StatelessWidget {
   final CycleShift shift;
 
-  const _Shift({super.key, required this.shift});
+  /// Inks measured on the note's fill.
+  final Color accent;
+  final Color muted;
+
+  const _Shift({
+    super.key,
+    required this.shift,
+    required this.accent,
+    required this.muted,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final same = shift.was == shift.now;
 
     // BOTH FIGURES, NOT THE DIFFERENCE. 'Up 240,000' is a number nobody can
@@ -340,13 +355,13 @@ class _Shift extends StatelessWidget {
         Text(
           '${shift.label}  ',
           style: theme.textTheme.labelSmall?.copyWith(
-            color: scheme.onSurfaceVariant,
+            color: muted,
           ),
         ),
         Text(
           shift.was,
           style: theme.textTheme.labelLarge?.copyWith(
-            color: scheme.onSurfaceVariant,
+            color: muted,
             decoration: same ? null : TextDecoration.lineThrough,
           ),
         ),
@@ -356,14 +371,14 @@ class _Shift extends StatelessWidget {
             child: Icon(
               Icons.arrow_forward,
               size: 13,
-              color: scheme.onSurfaceVariant,
+              color: muted,
             ),
           ),
           Text(
             shift.now,
             style: theme.textTheme.labelLarge?.copyWith(
               fontWeight: FontWeight.bold,
-              color: scheme.tertiary,
+              color: accent,
             ),
           ),
         ],

@@ -150,6 +150,11 @@ Color accentTextOn(
 }) =>
     legibleTone(scheme.tertiary, background, minRatio: minRatio);
 
+/// A faint, solid wash of tertiary for a note panel. Solid so text on it can
+/// be measured: tertiary ink on the see-through tint fell to 3.9:1.
+Color tertiaryTint(ColorScheme scheme) =>
+    Color.alphaBlend(scheme.tertiary.withValues(alpha: 0.10), scheme.surface);
+
 /// The error color to paint ON a container fill.
 ///
 /// The obvious `colorScheme.error` is the wrong answer on a container and it

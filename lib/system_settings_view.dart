@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'build_section.dart';
 import 'config_maintenance.dart';
 import 'schema_field_builder.dart';
+import 'settings_sections.dart';
 import 'ui_schema.dart' show SystemGroup;
 import 'responsive.dart' show kFloatingButtonClearance;
 
@@ -48,7 +49,9 @@ class _Group {
 
 class _SystemSettingsViewState extends State<SystemSettingsView> {
   final TextEditingController _filter = TextEditingController();
-  final Set<String> _collapsed = {};
+
+  /// The headings opened. Every heading starts folded.
+  final Set<String> _open = {};
   final Map<String, GlobalKey> _cardKeys = {};
 
   @override
@@ -155,7 +158,7 @@ class _SystemSettingsViewState extends State<SystemSettingsView> {
   }
 
   void _jumpTo(String id) {
-    setState(() => _collapsed.remove(id));
+    setState(() => _open.add(id));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _cardKeys[id]?.currentContext;
       if (ctx != null) {
@@ -203,95 +206,57 @@ class _SystemSettingsViewState extends State<SystemSettingsView> {
             ),
           for (final g in shown)
             _card(context, provider, g, brightness,
-                open: query.isNotEmpty || !_collapsed.contains(g.id)),
+                open: query.isNotEmpty || _open.contains(g.id)),
         ],
       ),
     );
   }
 
-  /// Title, filter, Check Defaults for SYSTEM_SETUP, and a jump button per
-  /// heading.
+  /// Title, Check Defaults for SYSTEM_SETUP, the search with Expand all and
+  /// Collapse all, and a jump chip per heading.
   Widget _topBar(BuildContext context, AppStateProvider provider,
       List<_Group> groups, Brightness brightness) {
-    final theme = Theme.of(context);
+    final settings = groups
+        .where((g) => g.sectionKey != kBuildSection)
+        .fold<int>(0, (n, g) => n + g.keys.length);
     return Column(
       key: ValueKey('sys_settings_title_SYSTEM_SETUP_$brightness'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Wraps: on a phone the controls drop under the title.
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          runSpacing: 8,
-          children: [
-            Text(
-              'System Settings',
-              style: theme.textTheme.headlineMedium
-                  ?.copyWith(color: theme.colorScheme.onSurface),
-            ),
-            // A Wrap too: on a phone the button drops under the search.
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SizedBox(
-                  width: 240,
-                  child: TextField(
-                    key: const ValueKey('sys_settings_filter'),
-                    controller: _filter,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      prefixIcon: const Icon(Icons.search, size: 20),
-                      hintText: 'Find a setting',
-                      border: const OutlineInputBorder(),
-                      suffixIcon: _filter.text.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: 'Clear',
-                              icon: const Icon(Icons.close, size: 18),
-                              onPressed: () =>
-                                  setState(() => _filter.clear()),
-                            ),
-                    ),
-                  ),
-                ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.playlist_add_check),
-                  label: const Text('Check Defaults'),
-                  onPressed: () => showCheckDefaultsDialog(
-                      context, provider, 'SYSTEM_SETUP'),
-                ),
-              ],
+        SettingsPageHeader(
+          title: 'System Settings',
+          subtitle: '$settings settings in ${groups.length} sections',
+          actions: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.playlist_add_check),
+              label: const Text('Check Defaults'),
+              onPressed: () =>
+                  showCheckDefaultsDialog(context, provider, 'SYSTEM_SETUP'),
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final g in groups)
-              ActionChip(
-                key: ValueKey('sys_settings_jump_${g.id}'),
-                visualDensity: VisualDensity.compact,
-                label: Text(g.title),
-                onPressed: () => _jumpTo(g.id),
-              ),
-            if (groups.length > 1)
-              TextButton(
-                onPressed: () => setState(() {
-                  if (_collapsed.isEmpty) {
-                    _collapsed.addAll(groups.map((g) => g.id));
-                  } else {
-                    _collapsed.clear();
-                  }
-                }),
-                child: Text(_collapsed.isEmpty ? 'Collapse all' : 'Expand all'),
-              ),
-          ],
+        const SizedBox(height: 16),
+        SettingsToolbar(
+          keyPrefix: 'sys_settings',
+          search: _filter,
+          onSearch: (_) => setState(() {}),
+          onExpandAll: () =>
+              setState(() => _open.addAll(groups.map((g) => g.id))),
+          onCollapseAll: () => setState(_open.clear),
+          below: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final g in groups)
+                ActionChip(
+                  key: ValueKey('sys_settings_jump_${g.id}'),
+                  visualDensity: VisualDensity.compact,
+                  avatar: Icon(settingsIconFor(g.title), size: 16),
+                  label: Text(g.title),
+                  onPressed: () => _jumpTo(g.id),
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -301,68 +266,28 @@ class _SystemSettingsViewState extends State<SystemSettingsView> {
   /// its rows (two columns on a wide window).
   Widget _card(BuildContext context, AppStateProvider provider, _Group g,
       Brightness brightness, {required bool open}) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final isBuild = g.sectionKey == kBuildSection;
-    final count = isBuild ? '' : ' (${g.keys.length})';
-    return Card(
+    return SettingsSectionCard(
       key: _cardKeys.putIfAbsent(g.id, GlobalKey.new),
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 0,
-      color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            key: ValueKey('sys_settings_title_${g.id}_$brightness'),
-            onTap: () => setState(() =>
-                _collapsed.contains(g.id)
-                    ? _collapsed.remove(g.id)
-                    : _collapsed.add(g.id)),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
-              child: Row(
-                children: [
-                  Icon(open ? Icons.expand_more : Icons.chevron_right,
-                      color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${g.title}$count',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: scheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  // Blocks diff against their own defaults.
-                  if (!g.isSystem && !isBuild)
-                    TextButton.icon(
-                      icon: const Icon(Icons.playlist_add_check, size: 18),
-                      label: const Text('Check Defaults'),
-                      onPressed: () => showCheckDefaultsDialog(
-                          context, provider, g.sectionKey),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          if (open) ...[
-            Divider(height: 1, color: scheme.outlineVariant),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: isBuild
-                  ? _buildSummary(provider, g, brightness)
-                  : _rows(context, provider, g, brightness),
-            ),
-          ],
-        ],
-      ),
+      headerKey: ValueKey('sys_settings_title_${g.id}_$brightness'),
+      title: g.title,
+      icon: settingsIconFor(g.isSystem ? g.title : '${g.title} ${g.id}'),
+      count: isBuild ? null : g.keys.length,
+      open: open,
+      onToggle: () => setState(
+          () => _open.contains(g.id) ? _open.remove(g.id) : _open.add(g.id)),
+      // Blocks diff against their own defaults.
+      trailing: !g.isSystem && !isBuild
+          ? TextButton.icon(
+              icon: const Icon(Icons.playlist_add_check, size: 18),
+              label: const Text('Check Defaults'),
+              onPressed: () =>
+                  showCheckDefaultsDialog(context, provider, g.sectionKey),
+            )
+          : null,
+      child: isBuild
+          ? _buildSummary(provider, g, brightness)
+          : _rows(context, provider, g, brightness),
     );
   }
 
@@ -418,23 +343,6 @@ class _SystemSettingsViewState extends State<SystemSettingsView> {
         wide,
       ));
     }
-    return LayoutBuilder(builder: (context, box) {
-      const gap = 24.0;
-      final twoColumns = box.maxWidth >= 900;
-      final half = (box.maxWidth - gap) / 2;
-      return Wrap(
-        spacing: gap,
-        children: [
-          for (final (field, wide) in fields)
-            SizedBox(
-              width: twoColumns && !wide ? half : box.maxWidth,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: field,
-              ),
-            ),
-        ],
-      );
-    });
+    return settingsGrid(fields);
   }
 }

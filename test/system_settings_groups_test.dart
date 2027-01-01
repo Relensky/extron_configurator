@@ -102,6 +102,31 @@ void main() {
     return p;
   }
 
+  testWidgets('every heading starts folded; Expand all and Collapse all '
+      'sit beside the search', (tester) async {
+    await pump(tester);
+    final light = Brightness.light;
+    Finder row(String key) => find.byKey(ValueKey('SYSTEM_SETUP.${key}_$light'));
+    expect(find.byKey(const ValueKey('sys_settings_filter')), findsOneWidget);
+    expect(row('gve_room'), findsNothing);
+    expect(row('input_pc'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('sys_settings_expand_all')));
+    await tester.pumpAndSettle();
+    expect(row('gve_room'), findsOneWidget);
+    expect(row('input_pc'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('sys_settings_collapse_all')));
+    await tester.pumpAndSettle();
+    expect(row('gve_room'), findsNothing);
+
+    // A search opens what it finds, folded or not.
+    await tester.enterText(
+        find.byKey(const ValueKey('sys_settings_filter')), 'hdmi');
+    await tester.pumpAndSettle();
+    expect(row('input_hdmi'), findsOneWidget);
+  });
+
   testWidgets('headings show in order, rows A-Z by label, and the filter '
       'narrows them', (tester) async {
     await pump(tester);
@@ -112,7 +137,13 @@ void main() {
     expect(heading('SYSTEM_SETUP:Inputs'), findsOneWidget);
     expect(heading('SYSTEM_SETUP:Other'), findsOneWidget);
     expect(heading('ENVIRONMENT'), findsOneWidget);
-    expect(find.text('Room & Processor (3)'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: heading('SYSTEM_SETUP:Room & Processor'),
+            matching: find.text('3')),
+        findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sys_settings_expand_all')));
+    await tester.pumpAndSettle();
 
     // Reading order: row by row, left to right (two columns when wide).
     double order(String key) {
