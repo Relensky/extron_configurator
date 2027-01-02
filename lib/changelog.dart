@@ -9,7 +9,7 @@
 /// installed. Each entry's date range is the real record of when it happened.
 library;
 
-const String kAppVersion = '0.5.327+339';
+const String kAppVersion = '0.5.328+340';
 
 /// [kAppVersion] without the build number, for display.
 String get kAppVersionShort => kAppVersion.split('+').first;
@@ -32,6 +32,14 @@ class ChangelogEntry {
 
 /// Newest first.
 const List<ChangelogEntry> kChangelog = [
+  ChangelogEntry(
+    version: '0.5.328',
+    date: 'January 1, 2027',
+    title: 'A new app icon',
+    changes: [
+      'The app has a new icon: the same helmet over a gear, redrawn with bolder shapes and no outline. It shows on the window, the taskbar, the installer and the Start menu.',
+    ],
+  ),
   ChangelogEntry(
     version: '0.5.327',
     date: 'January 1, 2027',
