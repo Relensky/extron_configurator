@@ -23,6 +23,11 @@ import 'package:extron_configurator/project_view.dart';
 void main() {
   late Directory dir;
 
+  // The years below were written in 2026. Shift them with the clock so each
+  // sits the same distance from today: the sheet only looks back twelve years.
+  final shift = DateTime.now().year - 2026;
+  int yr(int year) => year + shift;
+
   setUp(() => dir = Directory.systemTemp.createTempSync('lifecycle_view_'));
   tearDown(() {
     try {
@@ -117,7 +122,7 @@ void main() {
 
   testWidgets('the date can be taken back off', (tester) async {
     final p = room();
-    p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(2018, 4, 1));
+    p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2018), 4, 1));
     await pumpRoom(tester, p);
 
     await tester.tap(
@@ -178,7 +183,7 @@ void main() {
       tester,
     ) async {
       final p = room();
-      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(2018, 4, 1));
+      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2018), 4, 1));
       await pumpRoom(tester, p);
       await openDialog(tester);
       await pickDay(tester, '14');
@@ -190,7 +195,7 @@ void main() {
 
       expect(
         p.avNodeById('PROJECTORDEVICE_1')!.installedOn,
-        DateTime(2018, 4, 1),
+        DateTime(yr(2018), 4, 1),
         reason: 'the recorded date must survive a survey sweep',
       );
       expect(p.avNodeById('DISPLAYDEVICE_1')!.installedOn!.day, 14);
@@ -201,7 +206,7 @@ void main() {
       tester,
     ) async {
       final p = room();
-      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(2018, 4, 1));
+      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2018), 4, 1));
       await pumpRoom(tester, p);
       await openDialog(tester);
       await tester.tap(find.byKey(const ValueKey('room_install_scope_all')));
@@ -256,7 +261,7 @@ void main() {
       // rollup actually reads.
       File('${dir.path}/${stem}_config_av_flow.json').writeAsStringSync(
         '{"nodes":[{"id":"PROJECTORDEVICE_1","label":"Projector 1",'
-        '"model":"PROJ-1","installedOn":"2014-05-01","ports":[]}],'
+        '"model":"PROJ-1","installedOn":"${yr(2014)}-05-01","ports":[]}],'
         '"cables":[]}',
       );
       p.addRoomToProject(file);
@@ -291,7 +296,7 @@ void main() {
       '2 rooms · 2 items, not priced',
     );
     // And the grid carries a cell for the year it fell due.
-    expect(find.textContaining('first due 2022'), findsNWidgets(2));
+    expect(find.textContaining('first due ${yr(2022)}'), findsNWidgets(2));
   });
 
   // -------------------------------------------------------------------------
@@ -304,8 +309,8 @@ void main() {
   testWidgets('the room tab draws the same year grid the project does',
       (tester) async {
     final p = room();
-    p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(2014, 5, 1));
-    p.setAvNodeInstalledOn('DISPLAYDEVICE_1', DateTime(2019, 5, 1));
+    p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2014), 5, 1));
+    p.setAvNodeInstalledOn('DISPLAYDEVICE_1', DateTime(yr(2019), 5, 1));
     await pumpRoom(tester, p);
 
     expect(find.text('REPLACEMENT YEAR'), findsOneWidget);
@@ -315,11 +320,11 @@ void main() {
     expect(find.byKey(const ValueKey('lifecycle_zoom_out')), findsOneWidget);
     // Two install dates, so two tranches, each with its own line and its own
     // due year - exactly what the building sheet opens a room into.
-    expect(find.textContaining('due 2022'), findsWidgets);
-    expect(find.textContaining('due 2027'), findsWidgets);
+    expect(find.textContaining('due ${yr(2022)}'), findsWidgets);
+    expect(find.textContaining('due ${yr(2027)}'), findsWidgets);
 
     // And the line plays through from here too.
-    await tester.tap(find.textContaining('due 2022').first);
+    await tester.tap(find.textContaining('due ${yr(2022)}').first);
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('lifecycle_walkthrough')),
@@ -341,7 +346,7 @@ void main() {
   testWidgets('the room can hand its own plan over as a picture',
       (tester) async {
     final p = room();
-    p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(2014, 5, 1));
+    p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2014), 5, 1));
     await pumpRoom(tester, p);
 
     // The Project tab has had this since the plan did; this is the tab
@@ -383,8 +388,8 @@ void main() {
           ],
         )
         ..avDeviceLibrary = AvDeviceLibrary.empty();
-      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(2014, 5, 1));
-      p.setAvNodeInstalledOn('DISPLAYDEVICE_1', DateTime(2019, 5, 1));
+      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2014), 5, 1));
+      p.setAvNodeInstalledOn('DISPLAYDEVICE_1', DateTime(yr(2019), 5, 1));
       await pumpRoom(tester, p);
       return p;
     }
@@ -454,9 +459,9 @@ void main() {
       File('${dir.path}/bss101_config_av_flow.json').writeAsStringSync(
         '{"nodes":['
         '{"id":"PROJECTORDEVICE_1","label":"Projector 1","model":"PROJ-1",'
-        '"installedOn":"2014-05-01","ports":[]},'
+        '"installedOn":"${yr(2014)}-05-01","ports":[]},'
         '{"id":"DISPLAYDEVICE_1","label":"Display 1","model":"DISP-1",'
-        '"installedOn":"2019-05-01","ports":[]}'
+        '"installedOn":"${yr(2019)}-05-01","ports":[]}'
         '],"cables":[]}',
       );
       p.addRoomToProject(file);
@@ -499,7 +504,7 @@ void main() {
         (tester) async {
       await played(tester);
 
-      await tester.tap(find.textContaining('due 2022').first);
+      await tester.tap(find.textContaining('due ${yr(2022)}').first);
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('lifecycle_walkthrough')),
@@ -509,11 +514,11 @@ void main() {
       // Every date pops up as the line reaches it, and the total lands once it
       // has been all the way across. pumpAndSettle has run the whole thing.
       expect(
-        find.byKey(const ValueKey('lifecycle_play_bss101_2022')),
+        find.byKey(ValueKey('lifecycle_play_bss101_${yr(2022)}')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('lifecycle_play_bss101_2027')),
+        find.byKey(ValueKey('lifecycle_play_bss101_${yr(2027)}')),
         findsOneWidget,
       );
       // THE TOTAL IS ON THE LINE, AT THE END OF IT - not in a box under the
@@ -524,7 +529,7 @@ void main() {
       expect(total, findsOneWidget);
       expect(find.text('FULL REFRESH'), findsOneWidget);
 
-      final last = find.byKey(const ValueKey('lifecycle_play_bss101_2027'));
+      final last = find.byKey(ValueKey('lifecycle_play_bss101_${yr(2027)}'));
       expect(
         tester.getRect(total).left,
         greaterThan(tester.getRect(last).left),
@@ -570,7 +575,7 @@ void main() {
     testWidgets('a life typed on the row is held against that position only',
         (tester) async {
       final p = room();
-      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(2018, 4, 1));
+      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2018), 4, 1));
       await pumpRoom(tester, p);
       await openLife(tester);
 
@@ -655,7 +660,7 @@ void main() {
         );
         File('${dir.path}/${stem}_config_av_flow.json').writeAsStringSync(
           '{"nodes":[{"id":"PROJECTORDEVICE_1","label":"Projector 1",'
-          '"model":"PROJ-1","installedOn":"2014-05-01","ports":[]}],'
+          '"model":"PROJ-1","installedOn":"${yr(2014)}-05-01","ports":[]}],'
           '"cables":[]}',
         );
         p.addRoomToProject(file);
@@ -773,7 +778,7 @@ void main() {
 
       final name = find.text('BSS 101').first;
       final before = tester.getTopLeft(name);
-      final yearBefore = tester.getTopLeft(find.text('2014').first);
+      final yearBefore = tester.getTopLeft(find.text('${yr(2014)}').first);
 
       // FROM A POINT INSIDE THE GRID, not from its center. The frame is
       // deliberately taller than what is left of the window below the header
@@ -791,7 +796,7 @@ void main() {
         reason: 'the room a cell is about has to stay beside the cell',
       );
       expect(
-        tester.getTopLeft(find.text('2014').first).dx,
+        tester.getTopLeft(find.text('${yr(2014)}').first).dx,
         lessThan(yearBefore.dx),
         reason: 'the year headings move with the cells under them',
       );
@@ -880,7 +885,7 @@ void main() {
     testWidgets('the sheet zooms, and comes back to 100%', (tester) async {
       await pumpPlan(tester, building(2));
       await atNaturalSize(tester);
-      const cell = ValueKey('lifecycle_cell_BSS 101_2014');
+      final cell = ValueKey('lifecycle_cell_BSS 101_${yr(2014)}');
       final natural = tester.getSize(find.byKey(cell));
 
       await tester.tap(find.byKey(const ValueKey('lifecycle_zoom_in')));
@@ -930,7 +935,7 @@ void main() {
     testWidgets('leaving the fit keeps the size it fitted to', (tester) async {
       await pumpPlan(tester, building(2), size: const Size(760, 1100));
       await atNaturalSize(tester);
-      const cell = ValueKey('lifecycle_cell_BSS 101_2014');
+      final cell = ValueKey('lifecycle_cell_BSS 101_${yr(2014)}');
 
       await tester.tap(find.byKey(const ValueKey('lifecycle_zoom_fit')));
       await tester.pumpAndSettle();
@@ -957,7 +962,7 @@ void main() {
       // The age in the 2014 cell, which is the figure a shrunk cell would
       // have put an ellipsis through.
       final year = find.descendant(
-        of: find.byKey(const ValueKey('lifecycle_cell_BSS 101_2014')),
+        of: find.byKey(ValueKey('lifecycle_cell_BSS 101_${yr(2014)}')),
         matching: find.byType(Text),
       );
       final before = tester.widget<Text>(year).style?.fontSize;
@@ -972,13 +977,13 @@ void main() {
       await pumpPlan(tester, building(2));
       await atNaturalSize(tester);
       final plain = tester.getSize(
-        find.byKey(const ValueKey('lifecycle_cell_BSS 101_2014')),
+        find.byKey(ValueKey('lifecycle_cell_BSS 101_${yr(2014)}')),
       );
 
       await pumpPlan(tester, building(2), textScale: 1.5);
       await atNaturalSize(tester);
       final scaled = tester.getSize(
-        find.byKey(const ValueKey('lifecycle_cell_BSS 101_2014')),
+        find.byKey(ValueKey('lifecycle_cell_BSS 101_${yr(2014)}')),
       );
 
       expect(scaled.width, greaterThan(plain.width));
@@ -1006,9 +1011,9 @@ void main() {
       File('${dir.path}/bss101_config_av_flow.json').writeAsStringSync(
         '{"nodes":['
         '{"id":"PROJECTORDEVICE_1","label":"Projector 1","model":"PROJ-1",'
-        '"installedOn":"2016-05-01","ports":[]},'
+        '"installedOn":"${yr(2016)}-05-01","ports":[]},'
         '{"id":"DISPLAYDEVICE_1","label":"Display 1","model":"DISP-1",'
-        '"installedOn":"2019-05-01","ports":[]}'
+        '"installedOn":"${yr(2019)}-05-01","ports":[]}'
         '],"cables":[]}',
       );
       p.addRoomToProject(file);
@@ -1041,21 +1046,21 @@ void main() {
       // The projector's run: 2016 to 2024. Its first year is drawn, the year
       // before it is not.
       expect(
-        find.byKey(const ValueKey('lifecycle_span_BSS 101_2024_2016')),
+        find.byKey(ValueKey('lifecycle_span_BSS 101_${yr(2024)}_${yr(2016)}')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('lifecycle_span_BSS 101_2024_2025')),
+        find.byKey(ValueKey('lifecycle_span_BSS 101_${yr(2024)}_${yr(2025)}')),
         findsNothing,
       );
       // The display's run starts three years later and lands three years
       // later - which is the whole point of drawing them apart.
       expect(
-        find.byKey(const ValueKey('lifecycle_span_BSS 101_2027_2019')),
+        find.byKey(ValueKey('lifecycle_span_BSS 101_${yr(2027)}_${yr(2019)}')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('lifecycle_span_BSS 101_2027_2016')),
+        find.byKey(ValueKey('lifecycle_span_BSS 101_${yr(2027)}_${yr(2016)}')),
         findsNothing,
       );
     });
@@ -1065,14 +1070,14 @@ void main() {
 
       final cell = tester.widget<Tooltip>(
         find.ancestor(
-          of: find.byKey(const ValueKey('lifecycle_cell_BSS 101_2024')),
+          of: find.byKey(ValueKey('lifecycle_cell_BSS 101_${yr(2024)}')),
           matching: find.byType(Tooltip),
         ),
       );
       // The name, not just a color and a figure. "Which boxes" is the first
       // thing anybody asks of a cell with money in it.
       expect(cell.message, contains('Projector 1'));
-      expect(cell.message, contains('due 2024'));
+      expect(cell.message, contains('due ${yr(2024)}'));
       expect(cell.message, isNot(contains('Display 1')));
     });
 
@@ -1084,11 +1089,11 @@ void main() {
       // One figure per date rather than one figure for the room: a budget
       // request is written a year at a time.
       expect(
-        find.byKey(const ValueKey('lifecycle_due_BSS 101_2024')),
+        find.byKey(ValueKey('lifecycle_due_BSS 101_${yr(2024)}')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('lifecycle_due_BSS 101_2027')),
+        find.byKey(ValueKey('lifecycle_due_BSS 101_${yr(2027)}')),
         findsOneWidget,
       );
     });
@@ -1099,7 +1104,7 @@ void main() {
 
       // Open by default: the room's own row plus one line per date.
       expect(
-        find.byKey(const ValueKey('lifecycle_span_BSS 101_2024_2016')),
+        find.byKey(ValueKey('lifecycle_span_BSS 101_${yr(2024)}_${yr(2016)}')),
         findsOneWidget,
       );
 
@@ -1111,18 +1116,18 @@ void main() {
       // Folded: the tranche lines are gone and the room is still there,
       // carrying its own figures.
       expect(
-        find.byKey(const ValueKey('lifecycle_span_BSS 101_2024_2016')),
+        find.byKey(ValueKey('lifecycle_span_BSS 101_${yr(2024)}_${yr(2016)}')),
         findsNothing,
       );
       expect(
-        find.byKey(const ValueKey('lifecycle_cell_BSS 101_2024')),
+        find.byKey(ValueKey('lifecycle_cell_BSS 101_${yr(2024)}')),
         findsOneWidget,
       );
 
       await tester.tap(fold);
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('lifecycle_span_BSS 101_2024_2016')),
+        find.byKey(ValueKey('lifecycle_span_BSS 101_${yr(2024)}_${yr(2016)}')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -1139,7 +1144,7 @@ void main() {
       File('${dir.path}/bss104_config_av_flow.json').writeAsStringSync(
         '{"nodes":['
         '{"id":"PROJECTORDEVICE_1","label":"Projector 1","model":"PROJ-1",'
-        '"installedOn":"2019-05-01","ports":[]}'
+        '"installedOn":"${yr(2019)}-05-01","ports":[]}'
         '],"cables":[]}',
       );
       p.addRoomToProject(file);
@@ -1170,7 +1175,7 @@ void main() {
       // under it says what that date adds.
       final roomCell = tester.widget<Text>(
         find.descendant(
-          of: find.byKey(const ValueKey('lifecycle_cell_BSS 101_2027')),
+          of: find.byKey(ValueKey('lifecycle_cell_BSS 101_${yr(2027)}')),
           matching: find.byType(Text),
         ),
       );
@@ -1189,9 +1194,9 @@ void main() {
       File('${dir.path}/bss102_config_av_flow.json').writeAsStringSync(
         '{"nodes":['
         '{"id":"PROJECTORDEVICE_1","label":"Projector 1","model":"PROJ-1",'
-        '"installedOn":"2019-05-01","ports":[]},'
+        '"installedOn":"${yr(2019)}-05-01","ports":[]},'
         '{"id":"DISPLAYDEVICE_1","label":"Display 1","model":"DISP-1",'
-        '"installedOn":"2019-05-01","ports":[]}'
+        '"installedOn":"${yr(2019)}-05-01","ports":[]}'
         '],"cables":[]}',
       );
       p.addRoomToProject(file);
@@ -1199,12 +1204,12 @@ void main() {
 
       // A second row saying the same thing as the first is a row to read past.
       expect(
-        find.byKey(const ValueKey('lifecycle_span_BSS 102_2027_2019')),
+        find.byKey(ValueKey('lifecycle_span_BSS 102_${yr(2027)}_${yr(2019)}')),
         findsNothing,
       );
       // The budget figure is still broken out on the list underneath.
       expect(
-        find.byKey(const ValueKey('lifecycle_due_BSS 102_2027')),
+        find.byKey(ValueKey('lifecycle_due_BSS 102_${yr(2027)}')),
         findsOneWidget,
       );
     });
@@ -1214,7 +1219,7 @@ void main() {
     tester,
   ) async {
     final p = room();
-    p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(2018, 4, 1));
+    p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2018), 4, 1));
     const size = Size(1000, 720);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
