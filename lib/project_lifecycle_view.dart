@@ -215,8 +215,7 @@ List<Widget> lifecycleSlivers(
             years: spend,
             currency: building.currency,
             asOfYear: building.asOf.year,
-            levelAmount:
-                LifecycleSpendChart.levelSpendFor(spend, building.asOf.year),
+            levelAmount: annualSetAsideFor(building),
           ),
         ),
       ),

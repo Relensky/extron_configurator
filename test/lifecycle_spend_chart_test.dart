@@ -47,16 +47,15 @@ void main() {
       expect(LifecycleSpendChart.levelSpendFor(plan, 2026), 10000);
     });
 
-    test('ignores the years already gone', () {
-      // MONEY THAT FELL DUE IN 2019 CANNOT BE BUDGETED FOR. Counting it, and
-      // counting the years it sat in, produces a comfortable figure nobody
-      // can actually spend to.
+    test('counts overdue money but not the years it sat in', () {
+      // 10,000 that fell due in 2019 is still owed, so it joins 2026. The
+      // years since are gone and spread nothing: 30,000 over two years.
       final plan = [
-        year(2019, 999999),
+        year(2019, 10000),
         year(2026, 10000),
         year(2027, 10000),
       ];
-      expect(LifecycleSpendChart.levelSpendFor(plan, 2026), 10000);
+      expect(LifecycleSpendChart.levelSpendFor(plan, 2026), 15000);
     });
 
     test('is nothing at all when there is no future left to spread over', () {

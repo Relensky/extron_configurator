@@ -412,6 +412,33 @@ void main() {
       );
     });
 
+    testWidgets('overdue items count toward the set-aside', (tester) async {
+      // The projector (6,000) is overdue and the display (3,000) falls due
+      // next year: 9,000 over two years. Counting only the display gave 1,500.
+      await planned(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('lifecycle_room_set_aside')),
+          matching: find.text(r'$4,500'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an item older than the sheet still counts', (tester) async {
+      // Due long before the sheet's twelve-year window starts.
+      final p = await planned(tester);
+      p.setAvNodeInstalledOn('PROJECTORDEVICE_1', DateTime(yr(2000), 5, 1));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('lifecycle_room_set_aside')),
+          matching: find.text(r'$4,500'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('the picture carries the line and the figure with it', (
       tester,
     ) async {

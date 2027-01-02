@@ -118,14 +118,14 @@ void main() {
     tester,
   ) async {
     // Same arithmetic the chart prints, checked here rather than by reading a
-    // label off a canvas: 2026 to 2030 is five years, and 50,000 in them is
-    // 10,000 a year.
+    // label off a canvas: 2026 to 2030 is five years, and 60,000 over them,
+    // the overdue 10,000 from 2024 included, is 12,000 a year.
     final plan = <SpendYear>[
-      (year: 2024, amount: 99000, parts: const []),
+      (year: 2024, amount: 10000, parts: const []),
       (year: 2026, amount: 10000, parts: const []),
       (year: 2028, amount: 40000, parts: const []),
       (year: 2030, amount: 0, parts: const []),
     ];
-    expect(LifecycleSpendChart.levelSpendFor(plan, 2026), 10000);
+    expect(LifecycleSpendChart.levelSpendFor(plan, 2026), 12000);
   });
 }

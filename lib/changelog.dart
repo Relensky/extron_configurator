@@ -39,6 +39,7 @@ const List<ChangelogEntry> kChangelog = [
     changes: [
       'Catalog: every IN1608 xi now labels its inputs VGA IN 1-2, HDMI IN 3-6 and DTP IN 7-8, and its outputs HDMI OUT A, HDMI OUT B and DTP OUT C. Before, inputs 4 to 8 and output C could not be found, so a room asking for input 5 or the projector on C was left undrawn.',
       'Rooms already drawn with an IN1608 xi (THMA 130, THMA 106, THMA 116, AYRS 106, PAC 134, PAC 144, HOLT 170, PLMS 201, PLMS 203B and OCNL 337) have the new labels on their switcher. If a cable to input 5 or to the projector is missing, use Add all cables from config.',
+      'Replacement plan: the yearly set-aside figure, and the level line on its chart, now include items already past their replacement year. Before, only items still to come were counted, so a room with overdue equipment showed too small a figure.',
     ],
   ),
   ChangelogEntry(

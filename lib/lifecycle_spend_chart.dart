@@ -69,9 +69,14 @@ List<SpendYear> spendYearsOf(BuildingLifecycle building) => [
 /// asked for on its own: "what should we be saving a year for this room" is
 /// the question a refresh plan is usually being read to answer, and it is the
 /// one number on the sheet somebody writes down.
+///
+/// Read off every year, not the sheet's window, so overdue items the window
+/// has dropped still count.
 double? annualSetAsideFor(BuildingLifecycle building) =>
-    LifecycleSpendChart.levelSpendFor(
-        spendYearsOf(building), building.asOf.year);
+    LifecycleSpendChart.levelSpendFor([
+      for (final year in building.allYears)
+        (year: year, amount: building.costDueIn(year), parts: const []),
+    ], building.asOf.year);
 
 /// The plan as a line with a readout on it.
 ///
@@ -110,15 +115,13 @@ class LifecycleSpendChart extends StatelessWidget {
   /// The level annual spend for [plan] over the years from [asOfYear] to the
   /// last year on it - what it would cost a year to stop having peaks.
   ///
-  /// Worked out over the FUTURE only. Years already gone cannot be budgeted
-  /// for, and dividing a plan by twenty years when twelve of them are behind
-  /// the reader produces a comfortable figure nobody can actually spend to.
+  /// Spread over the FUTURE only: years already gone cannot be budgeted for.
+  /// Overdue money still counts - it is owed now, so it joins this year.
   /// Null when there is no future left on the plan to spread anything over.
   static double? levelSpendFor(List<SpendYear> plan, int asOfYear) {
     var total = 0.0;
     var last = asOfYear;
     for (final y in plan) {
-      if (y.year < asOfYear) continue;
       total += y.amount;
       if (y.year > last) last = y.year;
     }

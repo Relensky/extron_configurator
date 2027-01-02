@@ -908,7 +908,11 @@ class _CampusViewState extends State<_CampusView> {
       years: spend,
       currency: campus.currency,
       asOfYear: campus.asOf.year,
-      levelAmount: LifecycleSpendChart.levelSpendFor(spend, campus.asOf.year),
+      // Every year, so overdue money the window drops still counts.
+      levelAmount: LifecycleSpendChart.levelSpendFor([
+        for (final year in campus.allYears)
+          (year: year, amount: campus.totalIn(year), parts: const []),
+      ], campus.asOf.year),
       title: 'THE BUDGET, YEAR BY YEAR',
       height: 240,
     );
