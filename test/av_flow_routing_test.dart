@@ -83,6 +83,39 @@ void main() {
       // an old room's laptop plate really is on it.
       expect(portForIoValue(in1608, '1', wantOutput: false)?.label, 'VGA IN 1');
     });
+
+    // Every IN1608 xi once spelled its inputs RGBHV 001, HDMI 003, HDMI 1..3,
+    // DTP IN 1..2, so inputs 4 to 8 named nothing and THMA 130 had no input 5.
+    test('an IN1608 xi has inputs 1 to 8 and outputs A, B and C', () async {
+      for (final model in const [
+        'IN1608 xi',
+        'IN1608 xi SA',
+        'IN1608 xi MA 70',
+        'IN1608 xi IPCP SA',
+        'IN1608 xi IPCP Q SA',
+      ]) {
+        final node = await switcherNode(model);
+        final labels = [
+          for (var i = 1; i <= 8; i++)
+            portForIoValue(node, '$i', wantOutput: false)?.label,
+        ];
+        expect(
+            labels,
+            [
+              'VGA IN 1',
+              'VGA IN 2',
+              'HDMI IN 3',
+              'HDMI IN 4',
+              'HDMI IN 5',
+              'HDMI IN 6',
+              'DTP IN 7',
+              'DTP IN 8',
+            ],
+            reason: model);
+        expect(portForIoValue(node, 'C', wantOutput: true)?.label, 'DTP OUT C',
+            reason: model);
+      }
+    });
   });
 
   group('finding the output a number names', () {

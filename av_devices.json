@@ -63789,7 +63789,7 @@
       "ports": [
         {
           "id": "rgbhv_001",
-          "label": "RGBHV 001",
+          "label": "VGA IN 1",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -63803,7 +63803,7 @@
         },
         {
           "id": "rgbhv_002",
-          "label": "RGBHV 002",
+          "label": "VGA IN 2",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -63817,7 +63817,7 @@
         },
         {
           "id": "hdmi_003",
-          "label": "HDMI 003",
+          "label": "HDMI IN 3",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -63831,7 +63831,7 @@
         },
         {
           "id": "hdmi_1",
-          "label": "HDMI 1",
+          "label": "HDMI IN 4",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -63845,7 +63845,7 @@
         },
         {
           "id": "hdmi_2",
-          "label": "HDMI 2",
+          "label": "HDMI IN 5",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -63859,7 +63859,7 @@
         },
         {
           "id": "hdmi_3",
-          "label": "HDMI 3",
+          "label": "HDMI IN 6",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -63873,7 +63873,7 @@
         },
         {
           "id": "dtp_in_1",
-          "label": "DTP IN 1",
+          "label": "DTP IN 7",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -63887,7 +63887,7 @@
         },
         {
           "id": "dtp_in_2",
-          "label": "DTP IN 2",
+          "label": "DTP IN 8",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -63915,21 +63915,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -63991,7 +63991,7 @@
       "ports": [
         {
           "id": "rgbhv_001",
-          "label": "RGBHV 001",
+          "label": "VGA IN 1",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -64005,7 +64005,7 @@
         },
         {
           "id": "rgbhv_002",
-          "label": "RGBHV 002",
+          "label": "VGA IN 2",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -64019,7 +64019,7 @@
         },
         {
           "id": "hdmi_003",
-          "label": "HDMI 003",
+          "label": "HDMI IN 3",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -64033,7 +64033,7 @@
         },
         {
           "id": "hdmi_1",
-          "label": "HDMI 1",
+          "label": "HDMI IN 4",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -64047,7 +64047,7 @@
         },
         {
           "id": "hdmi_2",
-          "label": "HDMI 2",
+          "label": "HDMI IN 5",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -64061,7 +64061,7 @@
         },
         {
           "id": "hdmi_3",
-          "label": "HDMI 3",
+          "label": "HDMI IN 6",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -64075,7 +64075,7 @@
         },
         {
           "id": "dtp_in_1",
-          "label": "DTP IN 1",
+          "label": "DTP IN 7",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -64089,7 +64089,7 @@
         },
         {
           "id": "dtp_in_2",
-          "label": "DTP IN 2",
+          "label": "DTP IN 8",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -64117,21 +64117,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -64277,7 +64277,7 @@
       "ports": [
         {
           "id": "rgbhv_001",
-          "label": "RGBHV 001",
+          "label": "VGA IN 1",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -64291,7 +64291,7 @@
         },
         {
           "id": "rgbhv_002",
-          "label": "RGBHV 002",
+          "label": "VGA IN 2",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -64305,7 +64305,7 @@
         },
         {
           "id": "hdmi_003",
-          "label": "HDMI 003",
+          "label": "HDMI IN 3",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -64319,7 +64319,7 @@
         },
         {
           "id": "hdmi_1",
-          "label": "HDMI 1",
+          "label": "HDMI IN 4",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -64333,7 +64333,7 @@
         },
         {
           "id": "hdmi_2",
-          "label": "HDMI 2",
+          "label": "HDMI IN 5",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -64347,7 +64347,7 @@
         },
         {
           "id": "hdmi_3",
-          "label": "HDMI 3",
+          "label": "HDMI IN 6",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -64361,7 +64361,7 @@
         },
         {
           "id": "dtp_in_1",
-          "label": "DTP IN 1",
+          "label": "DTP IN 7",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -64375,7 +64375,7 @@
         },
         {
           "id": "dtp_in_2",
-          "label": "DTP IN 2",
+          "label": "DTP IN 8",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -64403,21 +64403,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -64767,21 +64767,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -65077,21 +65077,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -65387,21 +65387,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -65704,21 +65704,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -65817,7 +65817,7 @@
       "ports": [
         {
           "id": "rgbhv_001",
-          "label": "RGBHV 001",
+          "label": "VGA IN 1",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -65831,7 +65831,7 @@
         },
         {
           "id": "rgbhv_002",
-          "label": "RGBHV 002",
+          "label": "VGA IN 2",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -65845,7 +65845,7 @@
         },
         {
           "id": "hdmi_003",
-          "label": "HDMI 003",
+          "label": "HDMI IN 3",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -65859,7 +65859,7 @@
         },
         {
           "id": "hdmi_1",
-          "label": "HDMI 1",
+          "label": "HDMI IN 4",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -65873,7 +65873,7 @@
         },
         {
           "id": "hdmi_2",
-          "label": "HDMI 2",
+          "label": "HDMI IN 5",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -65887,7 +65887,7 @@
         },
         {
           "id": "hdmi_3",
-          "label": "HDMI 3",
+          "label": "HDMI IN 6",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -65901,7 +65901,7 @@
         },
         {
           "id": "dtp_in_1",
-          "label": "DTP IN 1",
+          "label": "DTP IN 7",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -65915,7 +65915,7 @@
         },
         {
           "id": "dtp_in_2",
-          "label": "DTP IN 2",
+          "label": "DTP IN 8",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -65943,21 +65943,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -66110,7 +66110,7 @@
       "ports": [
         {
           "id": "rgbhv_001",
-          "label": "RGBHV 001",
+          "label": "VGA IN 1",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -66124,7 +66124,7 @@
         },
         {
           "id": "rgbhv_002",
-          "label": "RGBHV 002",
+          "label": "VGA IN 2",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -66138,7 +66138,7 @@
         },
         {
           "id": "hdmi_003",
-          "label": "HDMI 003",
+          "label": "HDMI IN 3",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66152,7 +66152,7 @@
         },
         {
           "id": "hdmi_1",
-          "label": "HDMI 1",
+          "label": "HDMI IN 4",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66166,7 +66166,7 @@
         },
         {
           "id": "hdmi_2",
-          "label": "HDMI 2",
+          "label": "HDMI IN 5",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66180,7 +66180,7 @@
         },
         {
           "id": "hdmi_3",
-          "label": "HDMI 3",
+          "label": "HDMI IN 6",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66194,7 +66194,7 @@
         },
         {
           "id": "dtp_in_1",
-          "label": "DTP IN 1",
+          "label": "DTP IN 7",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -66208,7 +66208,7 @@
         },
         {
           "id": "dtp_in_2",
-          "label": "DTP IN 2",
+          "label": "DTP IN 8",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -66236,21 +66236,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -66404,7 +66404,7 @@
       "ports": [
         {
           "id": "rgbhv_001",
-          "label": "RGBHV 001",
+          "label": "VGA IN 1",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -66418,7 +66418,7 @@
         },
         {
           "id": "rgbhv_002",
-          "label": "RGBHV 002",
+          "label": "VGA IN 2",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -66432,7 +66432,7 @@
         },
         {
           "id": "hdmi_003",
-          "label": "HDMI 003",
+          "label": "HDMI IN 3",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66446,7 +66446,7 @@
         },
         {
           "id": "hdmi_1",
-          "label": "HDMI 1",
+          "label": "HDMI IN 4",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66460,7 +66460,7 @@
         },
         {
           "id": "hdmi_2",
-          "label": "HDMI 2",
+          "label": "HDMI IN 5",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66474,7 +66474,7 @@
         },
         {
           "id": "hdmi_3",
-          "label": "HDMI 3",
+          "label": "HDMI IN 6",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66488,7 +66488,7 @@
         },
         {
           "id": "dtp_in_1",
-          "label": "DTP IN 1",
+          "label": "DTP IN 7",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -66502,7 +66502,7 @@
         },
         {
           "id": "dtp_in_2",
-          "label": "DTP IN 2",
+          "label": "DTP IN 8",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -66530,21 +66530,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
@@ -66614,7 +66614,7 @@
       "ports": [
         {
           "id": "rgbhv_001",
-          "label": "RGBHV 001",
+          "label": "VGA IN 1",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -66628,7 +66628,7 @@
         },
         {
           "id": "rgbhv_002",
-          "label": "RGBHV 002",
+          "label": "VGA IN 2",
           "signal": "vga",
           "direction": "input",
           "side": "left"
@@ -66641,8 +66641,8 @@
           "side": "left"
         },
         {
-          "id": "hdmi_1",
-          "label": "HDMI 1",
+          "id": "hdmi_003",
+          "label": "HDMI IN 3",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66655,8 +66655,8 @@
           "side": "left"
         },
         {
-          "id": "hdmi_2",
-          "label": "HDMI 2",
+          "id": "hdmi_1",
+          "label": "HDMI IN 4",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66669,8 +66669,8 @@
           "side": "left"
         },
         {
-          "id": "hdmi_003",
-          "label": "HDMI 003",
+          "id": "hdmi_2",
+          "label": "HDMI IN 5",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66684,7 +66684,7 @@
         },
         {
           "id": "hdmi_3",
-          "label": "HDMI 3",
+          "label": "HDMI IN 6",
           "signal": "hdmi",
           "direction": "input",
           "side": "left"
@@ -66698,14 +66698,14 @@
         },
         {
           "id": "dtp_in_1",
-          "label": "DTP IN 1",
+          "label": "DTP IN 7",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
         },
         {
           "id": "dtp_in_2",
-          "label": "DTP IN 2",
+          "label": "DTP IN 8",
           "signal": "hdbaset",
           "direction": "input",
           "side": "left"
@@ -66761,21 +66761,21 @@
         },
         {
           "id": "hdmi_001",
-          "label": "HDMI 001",
+          "label": "HDMI OUT A",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "hdmi_002",
-          "label": "HDMI 002",
+          "label": "HDMI OUT B",
           "signal": "hdmi",
           "direction": "output",
           "side": "right"
         },
         {
           "id": "dtp_out_003",
-          "label": "DTP OUT 003",
+          "label": "DTP OUT C",
           "signal": "hdbaset",
           "direction": "output",
           "side": "right"
